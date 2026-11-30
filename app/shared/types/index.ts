@@ -1,0 +1,235 @@
+// Theme Types
+export type ThemeName =
+  | "golden-hour"
+  | "paper"
+  | "crystal"
+  | "dracula-light"
+  | "obsidian-forge"
+  | "catppuccin"
+  | "midnight"
+  | "dracula-night";
+export type ThemeTone = "light" | "dark";
+
+export type CheckboxStyle = "minimal" | "rounded" | "bold";
+
+export interface ThemePrefs {
+  lightTheme: ThemeName | null;
+  darkTheme: ThemeName | null;
+  updatedAt: string | null;
+}
+
+export interface ThemeOption {
+  id: ThemeName;
+  label: string;
+  description: string;
+  tone: ThemeTone;
+  swatch: string[];
+}
+
+export interface CheckboxStyleOption {
+  id: CheckboxStyle;
+  label: string;
+  description: string;
+  preview: "minimal" | "rounded" | "bold";
+}
+
+// Note and Task Types
+export interface NoteBlock {
+  id: string;
+  text: string;
+  isCheckbox: boolean;
+  completed: boolean;
+  completedAt?: string;
+  routineId?: string;
+  parentId?: string;
+  /** Horário de início do bloco ("HH:MM", 24h). Ausente = nota sem horário. */
+  startTime?: string;
+  /** Horário de término do bloco ("HH:MM", 24h). */
+  endTime?: string;
+}
+
+export interface BacklogSubtask {
+  id: string;
+  text: string;
+  completed: boolean;
+  completedAt?: string;
+}
+
+export interface BacklogItem {
+  id: string;
+  text: string;
+  completed: boolean;
+  completedAt?: string;
+  subtasks?: BacklogSubtask[];
+}
+
+export interface TagSuggestion {
+  tag: string;
+  label: string;
+  count?: number;
+}
+
+// Day Mood Types
+/** Registro atual do dia: humor escolhido pelo usuário + nota opcional. */
+export interface DayMood {
+  id: string;
+  date: string;
+  emoji: string;
+  note: string;
+  /** Última alteração do registro (ISO 8601). */
+  updatedAt: string;
+}
+
+/** Histórico imutável: um evento por humor registrado, com data/horário. */
+export interface DayMoodHistoryEntry {
+  id: string;
+  date: string;
+  emoji: string;
+  /** Nota vigente no momento do registro (pode ser vazia). */
+  note: string;
+  selectedAt: string;
+}
+
+// Routine Types
+export type MoonPhase =
+  | "new"
+  | "waxing-crescent"
+  | "first-quarter"
+  | "waxing-gibbous"
+  | "full"
+  | "waning-gibbous"
+  | "last-quarter"
+  | "waning-crescent";
+
+export interface RoutineSubtask {
+  id: string;
+  text: string;
+}
+
+/** Horário próprio de um dia da semana (0 = domingo … 6 = sábado). */
+export interface RoutineWeekdayTime {
+  startTime: string;
+  endTime?: string;
+}
+
+export interface Routine {
+  id: string;
+  text: string;
+  type: "daily" | "weekly" | "biweekly" | "monthly" | "lunar";
+  days?: number[];
+  weekInterval?: number;
+  monthlyDay?: number;
+  monthDays?: number[];
+  lastDayOfMonth?: boolean;
+  moonPhase?: MoonPhase;
+  startDate?: string;
+  /**
+   * Horário do bloco da rotina ("HH:MM", 24h). Ausente = rotina sem horário:
+   * a ocorrência nasce na régua "Sem horário" do Time blocking e pode ser
+   * agendada depois, dia a dia.
+   */
+  startTime?: string;
+  /** Horário de término do bloco da rotina ("HH:MM", 24h). */
+  endTime?: string;
+  /**
+   * Horário próprio por dia da semana, sobrepondo `startTime`/`endTime`. Ausente
+   * para um dia = aquele dia usa o horário padrão da rotina. Só faz sentido em
+   * rotinas com `days` (semanal/quinzenal/diária).
+   */
+  weekdayTimes?: Record<number, RoutineWeekdayTime>;
+  subtasks?: RoutineSubtask[];
+  order?: number;
+}
+
+// Meta Types
+export type MetaPeriod =
+  | "week"
+  | "month"
+  | "year"
+  | "forever"
+  | "custom";
+
+export interface Meta {
+  id: string;
+  text: string;
+  period: MetaPeriod;
+  startDate?: string;
+  endDate?: string;
+  /** Meses do ano (1-12) em que a meta mensal recorre. Vazio/ausente = todos os meses. */
+  months?: number[];
+  texture: string;
+  active: boolean;
+  order?: number;
+}
+
+// Page Types
+export interface Page {
+  id: string;
+  title: string;
+  content: string;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  user_id?: string;
+}
+
+// Lunar Data Types
+export interface LunarDayInfo {
+  date: string;
+  phase?: string | null;
+  illumination?: number | null;
+  sign?: string | null;
+  signSymbol?: string | null;
+  signName?: string | null;
+  phaseLabel?: string | null;
+  phaseFraction?: number | null;
+  moonrise?: string | null;
+  moonset?: string | null;
+  emoji?: string;
+  waxing?: boolean;
+  seasonEvent?: SeasonEvent | null;
+  error?: boolean;
+}
+
+export type SeasonEventKey =
+  | "march-equinox"
+  | "june-solstice"
+  | "september-equinox"
+  | "december-solstice";
+
+/** Solstício ou equinócio, datado pelo calendário de São Paulo. */
+export interface SeasonEvent {
+  key: SeasonEventKey;
+  kind: "equinox" | "solstice";
+  label: string;
+  season: string;
+  emoji: string;
+  /** Horário local (pt-BR, 24h) do evento astronômico. */
+  time: string;
+}
+
+export type MoonStage =
+  | "new"
+  | "waxing-crescent"
+  | "first-quarter"
+  | "waxing-gibbous"
+  | "full"
+  | "waning-gibbous"
+  | "last-quarter"
+  | "waning-crescent";
+
+export type MainMoonPhase = "nova" | "crescente" | "cheia" | "minguante";
+
+export interface LunationEvent {
+  date: string;
+  stage: "new" | "full";
+  signSymbol: string | null;
+  signName: string | null;
+  emoji: string;
+}
+
+// UI Settings Types
+export type BarOrientation = "vertical" | "horizontal";
+export type PrimaryView = "notes" | "calendar";
+export type CalendarViewRange = "month" | "week";
+export type AgendaTab = "calendar" | "pages";

@@ -1,0 +1,1528 @@
+@media screen and (max-width: 1024px) {
+  @layer components {
+    .modal {
+      z-index: 80;
+    }
+
+    /* Confirmações abertas a partir de uma tela cheia (ex.: .mobile-settings-screen,
+       z-index 96) precisam ficar acima dela, senão renderizam escondidas atrás. */
+    .modal-elevated {
+      z-index: 100;
+    }
+
+    /* iOS/Safari aplica zoom automático ao focar campos com fonte < 16px.
+       Manter 16px nos controles evita o zoom (ex.: criar rotina, editar notas
+       e itens de Pendências). */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea,
+    [contenteditable="true"],
+    .input,
+    .header-search-input {
+      font-size: 16px;
+    }
+
+    :root {
+      --modal-overlay-padding: 6px;
+      --modal-content-max-width: min(560px,
+          calc(100vw - 12px - var(--mobile-safe-left) - var(--mobile-safe-right)));
+      --modal-content-max-height: calc(100dvh - 14px - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+      --modal-content-margin: 6px;
+      --modal-content-radius: 16px;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────────
+     Data-mobile-surface: Source of truth for overlay state via attribute
+     Instead of reading .open classes, CSS reads data-mobile-surface value
+     ───────────────────────────────────────────────────────────────────── */
+
+    /* Menu overlay & drawer */
+    [data-mobile-surface="menu"] .mobile-menu-overlay,
+    [data-mobile-surface="menu"] .mobile-menu-drawer {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    [data-mobile-surface="menu"] .mobile-menu-drawer {
+      transform: translateX(0);
+    }
+
+    /* Calendar sheet */
+    [data-mobile-surface="calendar"] .mobile-calendar-sheet {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    [data-mobile-surface="calendar"] .mobile-calendar-sheet {
+      transform: translateY(0);
+    }
+
+    /* Week sheet */
+    [data-mobile-surface="week"] .mobile-week-sheet {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Backlog sheet */
+    [data-mobile-surface="backlog"] .mobile-backlog-sheet {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* The pages sheet has its own inline Pendências list, so the peeking backlog
+       handle is redundant there — hide it so it cannot steal taps. */
+    [data-mobile-surface="pages"] .mobile-backlog-sheet {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* When the backlog opens over a full-screen sheet, keep that sheet visible
+       underneath instead of revealing the daily notes behind it. */
+    [data-mobile-behind-surface="week"] .mobile-week-sheet,
+    [data-mobile-behind-surface="calendar"] .mobile-calendar-sheet {
+      opacity: 1;
+      pointer-events: none;
+      transform: translateY(0);
+    }
+
+    [data-mobile-surface="backlog"] .mobile-backlog-sheet {
+      transform: translateY(0);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* Pages sheet */
+    [data-mobile-surface="pages"] .pages-mobile-sheet-overlay,
+    [data-mobile-surface="pages"] .pages-mobile-sheet {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    [data-mobile-surface="pages"] .pages-mobile-sheet {
+      transform: translateY(0);
+    }
+
+    .mobile-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(12px + var(--mobile-safe-top)) calc(16px + var(--mobile-safe-right)) 12px calc(16px + var(--mobile-safe-left));
+      background: var(--color-theme-bg-secondary);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .mobile-pages-topbar {
+      z-index: 40;
+    }
+
+    :is(.mobile-topbar-icon,
+      .mobile-date-pill,
+      .mobile-menu-item,
+      .mobile-moon-toggle,
+      .mobile-calendar-today,
+      .mobile-week-go,
+      .mobile-week-add,
+      .mobile-week-backlog,
+      .mobile-week-nav,
+      .mobile-week-layout-toggle,
+      .mobile-fab-menu button,
+      .mobile-fab-main,
+      .mobile-settings-screen-close,
+      .pages-mobile-sheet-item,
+      .pages-mobile-sheet-item-delete,
+      .swipe-to-delete-btn,
+      .pages-mobile-fab-add) {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    :is(.mobile-topbar,
+      .mobile-pages-topbar,
+      .mobile-shell,
+      .mobile-menu-drawer,
+      .mobile-calendar-sheet,
+      .mobile-week-sheet,
+      .mobile-backlog-sheet,
+      .pages-shell,
+      .mobile-fab) {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    :is(.mobile-topbar,
+      .mobile-pages-topbar,
+      .mobile-shell,
+      .mobile-menu-drawer,
+      .mobile-calendar-sheet,
+      .mobile-week-sheet,
+      .mobile-backlog-sheet,
+      .pages-shell,
+      .mobile-fab) :is([contenteditable="true"], input, textarea) {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    .mobile-topbar-icon {
+      @apply flex items-center justify-center rounded-xl border border-theme-border text-theme-text-primary bg-theme-bg-secondary transition-all duration-200;
+    }
+
+    .mobile-topbar-icon,
+    .mobile-topbar-icon-placeholder {
+      width: 48px;
+      min-width: 48px;
+      height: 48px;
+    }
+
+    .mobile-topbar-icon:hover {
+      border-color: var(--color-theme-accent-primary);
+      color: var(--color-theme-accent-primary);
+      background: var(--color-theme-surface-muted);
+    }
+
+    .mobile-topbar-icon:active {
+      transform: scale(0.94);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Botão do avatar: apenas a foto, sem a moldura quadrada. */
+    .mobile-avatar-button,
+    .mobile-avatar-button:hover,
+    .mobile-avatar-button:active {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .mobile-avatar-button:active {
+      box-shadow: none;
+      transform: scale(0.94);
+    }
+
+    .mobile-date-controls {
+      @apply flex items-center justify-center gap-1.5 flex-1;
+      position: relative;
+      min-width: 0;
+    }
+
+    .mobile-date-pill {
+      @apply inline-flex items-center justify-center rounded-lg border-2 border-theme-border bg-theme-bg-secondary text-theme-text-primary font-semibold transition-all duration-200;
+      min-height: 44px;
+      padding: 0 16px;
+      font-size: 0.95rem;
+      line-height: 1;
+      white-space: nowrap;
+      max-width: min(60vw, 240px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mobile-date-pill:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .mobile-date-moon {
+      margin-left: 6px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .mobile-date-season {
+      margin-left: 6px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .mobile-date-details {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--color-theme-border);
+      background: var(--color-theme-bg-secondary);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      white-space: nowrap;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-theme-text-primary);
+    }
+
+    .mobile-date-details-sign {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    @media (max-width: 360px) {
+
+      .mobile-topbar-icon,
+      .mobile-topbar-icon-placeholder {
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+      }
+
+      .mobile-date-pill {
+        font-size: 0.88rem;
+        padding: 0 12px;
+        max-width: min(58vw, 200px);
+        min-height: 40px;
+      }
+
+      .mobile-week-sheet-actions .mobile-topbar-icon {
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+      }
+
+      .mobile-week-sheet-header h3 {
+        font-size: 0.9rem;
+      }
+
+      .mobile-topbar {
+        gap: 8px;
+        padding: calc(10px + var(--mobile-safe-top)) calc(12px + var(--mobile-safe-right)) 10px calc(12px + var(--mobile-safe-left));
+      }
+    }
+
+    .notes-container-mobile {
+      max-height: none;
+      min-height: 0;
+      padding-top: 16px;
+      padding-bottom: calc(190px + var(--mobile-safe-bottom));
+      padding-left: calc(20px + var(--mobile-safe-left));
+      padding-right: calc(20px + var(--mobile-safe-right));
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+    }
+
+    :is(.mobile-menu-overlay, .mobile-fab-overlay, .pages-mobile-sheet-overlay) {
+      position: fixed;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mobile-fab-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-menu-overlay {
+      background: rgba(7, 10, 18, 0.42);
+      transition: opacity 180ms ease;
+      z-index: 80;
+    }
+
+    .mobile-menu-drawer {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(85vw, 360px);
+      transform: translateX(-104%);
+      transition: transform 220ms ease;
+      z-index: 81;
+      background: var(--color-theme-bg-secondary);
+      border-right: 1px solid var(--color-theme-border);
+      display: flex;
+      flex-direction: column;
+      padding: calc(20px + var(--mobile-safe-top)) calc(16px + var(--mobile-safe-right)) calc(16px + var(--mobile-safe-bottom)) calc(16px + var(--mobile-safe-left));
+      gap: 16px;
+      overflow-y: auto;
+      box-shadow: 16px 0 38px rgba(0, 0, 0, 0.24);
+    }
+
+    .mobile-menu-header {
+      @apply flex flex-col;
+      gap: 12px;
+      padding-bottom: 6px;
+    }
+
+    .day-mood-modal-content {
+      max-width: none;
+      max-height: var(--modal-content-max-height);
+      margin: var(--modal-content-margin);
+      border-radius: var(--modal-content-radius);
+    }
+
+    .emoji-picker-grid {
+      max-height: min(34dvh, 260px);
+    }
+
+    .emoji-picker-cell {
+      min-height: 44px;
+    }
+
+    .emoji-picker-group {
+      width: 44px;
+      height: 44px;
+    }
+
+    .day-mood-note-input {
+      font-size: 16px;
+    }
+
+    .day-mood-badge {
+      margin: 8px calc(12px + var(--mobile-safe-right)) 0 calc(12px + var(--mobile-safe-left));
+      padding: 4px 12px 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .day-mood-badge-note {
+      max-width: 62vw;
+    }
+
+    .mobile-menu-section {
+      @apply flex flex-col gap-2.5;
+      padding-bottom: 12px;
+    }
+
+    .mobile-user-card {
+      @apply grid rounded-2xl border-2 border-theme-border bg-theme-bg-primary;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      column-gap: 12px;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg,
+          rgba(56, 189, 248, 0.12),
+          rgba(94, 234, 212, 0.12)),
+        var(--color-theme-bg-primary);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    .mobile-user-card-profile {
+      grid-column: 1 / 3;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mobile-user-avatar {
+      @apply flex items-center justify-center rounded-full overflow-hidden;
+      width: 40px;
+      height: 40px;
+      margin-right: 4px;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
+      background: transparent;
+      contain: layout style paint;
+      flex-shrink: 0;
+    }
+
+    .mobile-user-avatar svg,
+    .mobile-user-avatar canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mobile-user-name {
+      @apply text-sm font-semibold text-theme-text-primary;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mobile-menu-action {
+      @apply text-xs font-semibold rounded-lg border border-theme-border bg-theme-bg-secondary text-theme-text-secondary px-3 py-1.5 no-underline;
+      background: linear-gradient(135deg,
+          rgba(14, 165, 233, 0.15),
+          rgba(56, 189, 248, 0.15));
+      color: var(--color-theme-text-primary);
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-menu-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-menu-search-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-menu-item {
+      @apply w-full text-left rounded-2xl border-2 border-theme-border bg-theme-bg-secondary text-theme-text-primary transition-all duration-200 flex items-center gap-3.5;
+      padding: 12px;
+      min-height: 76px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+      line-height: 1;
+      overflow: visible;
+    }
+
+    .mobile-menu-item:hover {
+      border-color: rgba(14, 165, 233, 0.55);
+    }
+
+    .mobile-menu-item:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px var(--color-theme-bg-secondary),
+        0 0 0 4px var(--color-theme-accent-primary),
+        0 8px 18px rgba(15, 23, 42, 0.16);
+    }
+
+    .mobile-menu-item:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    .mobile-menu-item-search.active {
+      border-color: var(--color-theme-accent-primary);
+      background: rgba(14, 165, 233, 0.08);
+    }
+
+    .mobile-menu-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--color-theme-bg-primary);
+      @apply flex items-center justify-center border-2 border-theme-border text-theme-text-primary;
+      flex-shrink: 0;
+      line-height: 0;
+      overflow: visible;
+    }
+
+    .mobile-topbar-icon svg,
+    .mobile-menu-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      overflow: visible;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-item-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .mobile-menu-item-copy strong {
+      @apply font-semibold text-sm text-theme-text-primary;
+      line-height: 1.2;
+    }
+
+    .mobile-menu-item-copy span {
+      @apply text-xs text-theme-text-muted;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .mobile-menu-chevron {
+      margin-left: auto;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--color-theme-text-secondary);
+      transition:
+        transform 180ms ease,
+        color 180ms ease;
+      line-height: 0;
+    }
+
+    .mobile-menu-chevron.open {
+      transform: rotate(180deg);
+      color: var(--color-theme-accent-primary);
+    }
+
+    .mobile-search-panel {
+      @apply rounded-2xl border border-theme-border bg-theme-bg-primary;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+    }
+
+    .mobile-search-input {
+      @apply flex-1 min-w-0 bg-transparent text-theme-text-primary text-sm outline-none border-none;
+      height: 36px;
+      padding: 0 6px;
+    }
+
+    .mobile-search-clear {
+      @apply flex items-center justify-center rounded-full border border-theme-border text-theme-text-secondary;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    :is(.mobile-calendar-sheet, .mobile-week-sheet, .pages-mobile-sheet) {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      border: none;
+      border-radius: 0;
+      background: var(--color-theme-bg-secondary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-calendar-sheet {
+      transform: translateY(-100%);
+      transition: transform 220ms ease;
+      z-index: 56;
+    }
+
+    .mobile-week-sheet {
+      transform: translateY(-100%);
+      transition: transform 220ms ease;
+      z-index: 57;
+    }
+
+    :is(.mobile-calendar-sheet-header, .pages-mobile-sheet-header) {
+      @apply flex items-center justify-between border-b border-theme-border;
+      padding: calc(16px + var(--mobile-safe-top)) calc(16px + var(--mobile-safe-right)) 16px calc(16px + var(--mobile-safe-left));
+      min-height: 64px;
+    }
+
+    .mobile-calendar-sheet-header {
+      @apply bg-theme-bg-secondary;
+    }
+
+    .mobile-calendar-sheet-header h3 {
+      @apply text-base font-semibold text-theme-text-primary;
+    }
+
+    .mobile-calendar-sheet-actions {
+      @apply flex items-center gap-2;
+    }
+
+    .mobile-calendar-today {
+      @apply inline-flex items-center justify-center rounded-xl border border-theme-border bg-theme-bg-primary text-theme-text-primary font-semibold transition-all duration-200;
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    .mobile-calendar-today:active {
+      transform: scale(0.96);
+      background: var(--color-theme-surface-muted);
+    }
+
+    :is(.mobile-moon-toggle, .mobile-settings-screen-close) {
+      width: 44px;
+      height: 44px;
+    }
+
+    .mobile-moon-toggle {
+      @apply flex items-center justify-center rounded-full border-2 border-theme-border bg-theme-bg-primary text-theme-accent-primary transition-all duration-200;
+    }
+
+    .mobile-moon-toggle.active {
+      color: #ffffff;
+      border-color: transparent;
+      background: linear-gradient(135deg,
+          var(--color-theme-accent-primary),
+          var(--color-theme-accent-secondary));
+    }
+
+    .mobile-calendar-sheet-content {
+      @apply overflow-auto flex-1;
+      touch-action: pan-y;
+    }
+
+    .mobile-week-sheet-header {
+      @apply flex items-center justify-between border-b border-theme-border bg-theme-bg-secondary;
+      padding: calc(16px + var(--mobile-safe-top)) calc(16px + var(--mobile-safe-right)) 16px calc(16px + var(--mobile-safe-left));
+      min-height: 64px;
+    }
+
+    .mobile-week-sheet-header h3 {
+      @apply text-base font-semibold text-theme-text-primary;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-week-sheet-title {
+      @apply flex items-center gap-1 min-w-0;
+    }
+
+    .mobile-week-nav {
+      @apply flex items-center justify-center rounded-lg text-theme-text-secondary border-none bg-transparent transition-all duration-200;
+      width: 32px;
+      height: 32px;
+      flex: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-week-nav:active {
+      transform: scale(0.92);
+      color: var(--color-theme-text-primary);
+      background: var(--color-theme-surface-muted);
+    }
+
+    .mobile-week-sheet-actions {
+      @apply flex items-center gap-1.5;
+      flex: none;
+    }
+
+    /* O cabeçalho da semana tem quatro ações (Hoje, formato, calendário e
+       fechar): ícones um pouco menores cabem em telas de 320-360px. */
+    .mobile-week-sheet-actions .mobile-topbar-icon {
+      width: 40px;
+      min-width: 40px;
+      height: 40px;
+    }
+
+    .mobile-week-sheet .mobile-calendar-today {
+      min-height: 40px;
+      padding: 0 10px;
+      font-size: 0.75rem;
+    }
+
+    .mobile-week-sheet-body {
+      @apply overflow-auto flex-1;
+      padding: 4px calc(14px + var(--mobile-safe-right)) calc(24px + var(--mobile-safe-bottom)) calc(14px + var(--mobile-safe-left));
+    }
+
+    /* Grade de horários da semana: a folha é o container de rolagem. */
+    .mobile-week-sheet--grid .mobile-week-sheet-header {
+      padding-top: calc(10px + var(--mobile-safe-top));
+      padding-bottom: 10px;
+      min-height: 56px;
+    }
+
+    .mobile-week-sheet-body--grid {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
+      min-height: 0;
+    }
+
+    .mobile-week-sheet[data-week-layout="time-blocking"] .time-blocking {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .mobile-week-sheet[data-week-layout="time-blocking"] .time-blocking-unscheduled {
+      padding: 0.375rem calc(10px + var(--mobile-safe-right)) 0.375rem calc(10px + var(--mobile-safe-left));
+    }
+
+    .mobile-week-sheet[data-week-layout="time-blocking"] .time-blocking-footer {
+      padding: 0.5rem calc(12px + var(--mobile-safe-right)) calc(0.5rem + var(--mobile-safe-bottom)) calc(12px + var(--mobile-safe-left));
+    }
+
+    .mobile-week-status {
+      padding: 40px 0;
+      text-align: center;
+      color: var(--color-theme-text-muted);
+    }
+
+    .mobile-week-day {
+      padding-bottom: 2px;
+    }
+
+    .mobile-week-day-header {
+      @apply flex items-center gap-1;
+    }
+
+    .mobile-week-day-heading {
+      @apply flex items-center gap-2 flex-1 min-w-0;
+      padding: 12px 4px 4px;
+      color: var(--color-theme-text-primary);
+    }
+
+    .mobile-week-day-label {
+      @apply flex items-baseline gap-2 min-w-0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .mobile-week-day-date {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-theme-text-muted);
+    }
+
+    .mobile-week-day.is-today .mobile-week-day-label {
+      color: var(--color-theme-accent-primary);
+    }
+
+    .mobile-week-day.is-today .mobile-week-day-date {
+      color: var(--color-theme-accent-primary);
+      opacity: 0.7;
+    }
+
+    .mobile-week-day-moon {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .mobile-week-day-sign {
+      font-size: 0.85rem;
+      color: var(--color-theme-text-secondary);
+    }
+
+    .mobile-week-day-season {
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .mobile-week-day-actions {
+      @apply flex items-center gap-0.5;
+      flex: none;
+    }
+
+    .mobile-week-go,
+    .mobile-week-add,
+    .mobile-week-backlog {
+      @apply flex items-center justify-center rounded-full text-theme-text-muted transition-all duration-200;
+      width: 30px;
+      height: 30px;
+      flex: none;
+      border: none;
+      background: transparent;
+    }
+
+    .mobile-week-go:active,
+    .mobile-week-add:active,
+    .mobile-week-backlog:active {
+      transform: scale(0.92);
+      background: var(--color-theme-surface-muted);
+      color: var(--color-theme-text-primary);
+    }
+
+    .mobile-week-day-card {
+      overflow: hidden;
+    }
+
+    .mobile-week-note-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-week-note-list .note-block {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--color-theme-border);
+      --row-pad-y: 9px;
+      --row-inset: 10px;
+    }
+
+    .mobile-week-note-list .note-block:last-child {
+      border-bottom: none;
+    }
+
+    .subtask-children {
+      margin-left: 1rem;
+      padding-left: 0.4rem;
+    }
+
+    .mobile-week-day-body {
+      padding: 0 4px 10px;
+    }
+
+    .mobile-week-empty {
+      margin: 0;
+      padding: 2px 4px 10px;
+      font-size: 0.84rem;
+      color: var(--color-theme-text-muted);
+    }
+
+    .mobile-week-month {
+      margin-bottom: 18px;
+    }
+
+    .mobile-week-month-title {
+      margin: 0 0 2px;
+      padding: 16px 4px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-theme-text-muted);
+    }
+
+    .mobile-week-month-empty {
+      margin: 0;
+      padding: 2px 4px 6px;
+      font-size: 0.78rem;
+      color: var(--color-theme-text-muted);
+    }
+
+    .mobile-week-day.compact .mobile-week-day-heading {
+      padding: 6px 4px;
+      gap: 8px;
+    }
+
+    .mobile-week-day.compact .mobile-week-day-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-theme-text-secondary);
+    }
+
+    .mobile-week-day.compact .mobile-week-day-date {
+      font-size: 0.76rem;
+    }
+
+    .mobile-week-day.compact .mobile-week-day-moon {
+      font-size: 0.78rem;
+    }
+
+    .mobile-week-day.compact .mobile-week-day-season {
+      font-size: 0.78rem;
+    }
+
+    .mobile-week-day.compact .mobile-week-go,
+    .mobile-week-day.compact .mobile-week-add,
+    .mobile-week-day.compact .mobile-week-backlog {
+      width: 26px;
+      height: 26px;
+    }
+
+    .mobile-week-day.compact .mobile-week-day-body {
+      padding: 0 4px 6px;
+    }
+
+    .mobile-calendar-sheet .lunar-calendar {
+      padding: 10px 10px 12px;
+    }
+
+    .mobile-calendar-sheet .lunar-month-header {
+      padding-bottom: 8px;
+    }
+
+    .mobile-calendar-sheet .lunar-month-title {
+      font-size: 0.92rem;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .mobile-calendar-sheet .lunar-nav-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .mobile-calendar-sheet .lunar-grid {
+      gap: 3px;
+    }
+
+    .mobile-calendar-sheet .lunar-day {
+      aspect-ratio: 1;
+      min-height: unset;
+      border-radius: 10px;
+      padding: 3px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .mobile-calendar-sheet :is(.lunar-day-number, .lunar-emoji-row, .lunar-sign-row) {
+      line-height: 1;
+    }
+
+    .mobile-calendar-sheet .lunar-day-number {
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .mobile-calendar-sheet .lunar-emoji-row {
+      font-size: 0.85rem;
+    }
+
+    .mobile-calendar-sheet .lunar-sign-row {
+      position: static;
+      font-size: 8px;
+      text-align: center;
+    }
+
+    .mobile-calendar-sheet .lunar-day-tooltip {
+      display: none;
+    }
+
+    .mobile-backlog-sheet {
+      position: fixed;
+      inset: auto 0 0;
+      transform: translateY(calc(100% - 48px));
+      transition: transform 200ms ease;
+      z-index: 58;
+      border-top: 1px solid var(--color-theme-border);
+      border-radius: 18px 18px 0 0;
+      background: var(--color-theme-bg-secondary);
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+
+    .mobile-backlog-handle {
+      @apply w-full border-none bg-transparent cursor-row-resize;
+      padding: 12px 0 8px;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-backlog-handle span {
+      display: block;
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--color-theme-text-muted);
+      opacity: 0.6;
+    }
+
+    .mobile-backlog-sheet-header {
+      @apply flex items-center justify-between border-b border-theme-border;
+      padding: 12px calc(16px + var(--mobile-safe-right)) 12px calc(16px + var(--mobile-safe-left));
+      min-height: 56px;
+    }
+
+    .mobile-backlog-sheet-header h3 {
+      @apply text-base font-semibold text-theme-text-primary;
+    }
+
+    .mobile-backlog-sheet-title-group {
+      @apply flex items-center gap-2;
+    }
+
+    .mobile-backlog-target-date {
+      @apply inline-flex items-center gap-1 text-xs font-medium rounded-full;
+      padding: 3px 10px 3px 7px;
+      background: var(--color-theme-accent-primary);
+      color: var(--color-theme-bg-primary);
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+
+    .mobile-backlog-target-date svg {
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .mobile-backlog-sheet-body {
+      @apply flex-1 overflow-y-auto flex flex-col;
+      min-height: 120px;
+      padding: 10px calc(12px + var(--mobile-safe-right)) calc(14px + var(--mobile-safe-bottom)) calc(12px + var(--mobile-safe-left));
+      gap: 0;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+    }
+
+    :is(.mobile-fab, .pages-mobile-fab-add) {
+      position: fixed;
+      right: calc(20px + var(--mobile-safe-right));
+      bottom: calc(24px + var(--mobile-safe-bottom));
+    }
+
+    .mobile-fab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+      z-index: 90;
+    }
+
+    .mobile-fab-overlay {
+      background: rgba(7, 10, 18, 0.35);
+      transition: opacity 160ms ease;
+      z-index: 85;
+    }
+
+    .mobile-fab-menu {
+      @apply flex flex-col gap-1 rounded-2xl border border-theme-border bg-theme-bg-secondary shadow-soft overflow-hidden;
+      padding: 8px;
+      min-width: 160px;
+      animation: fadeInUp 150ms ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .mobile-fab-menu button {
+      @apply text-sm font-semibold text-theme-text-primary bg-transparent border-none text-left rounded-xl transition-all duration-150;
+      padding: 12px 16px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-fab-menu button svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .mobile-fab-menu button:active {
+      @apply bg-theme-hover;
+      transform: scale(0.98);
+    }
+
+    :is(.mobile-fab-main, .pages-mobile-fab-add) {
+      @apply flex items-center justify-center rounded-full text-theme-bg-primary border-none;
+      width: 64px;
+      height: 64px;
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .mobile-fab-main {
+      @apply bg-theme-accent-primary cursor-pointer;
+      /* segurar o FAB não pode virar scroll/zoom do navegador */
+      touch-action: none;
+      font-size: 28px;
+      font-weight: 300;
+      box-shadow:
+        0 8px 24px rgba(94, 234, 212, 0.45),
+        0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .mobile-fab-main:active {
+      transform: scale(0.92);
+      box-shadow: 0 3px 10px rgba(94, 234, 212, 0.3);
+    }
+
+    .mobile-fab.open .mobile-fab-main {
+      transform: rotate(45deg);
+      box-shadow: 0 4px 15px rgba(94, 234, 212, 0.35);
+    }
+
+    .mobile-settings-screen {
+      --mobile-settings-horizontal-padding: clamp(14px, 4vw, 22px);
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      background: var(--color-theme-bg-secondary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-settings-screen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: calc(12px + var(--mobile-safe-top)) calc(var(--mobile-settings-horizontal-padding) + var(--mobile-safe-right)) 12px calc(var(--mobile-settings-horizontal-padding) + var(--mobile-safe-left));
+      border-bottom: 1px solid var(--color-theme-border);
+      background: var(--color-theme-bg-secondary);
+    }
+
+    .mobile-settings-screen-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--color-theme-text-primary);
+    }
+
+    .mobile-settings-screen-close {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--color-theme-border);
+      background: var(--color-theme-bg-primary);
+      color: var(--color-theme-text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+
+    .mobile-settings-screen-body {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-gutter: stable both-edges;
+      padding: 12px calc(var(--mobile-settings-horizontal-padding) + var(--mobile-safe-right)) calc(16px + var(--mobile-safe-bottom)) calc(var(--mobile-settings-horizontal-padding) + var(--mobile-safe-left));
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+    }
+
+    .mobile-settings-screen-panel {
+      width: min(100%, 540px);
+      margin: 0 auto;
+      padding-inline: clamp(6px, 2.2vw, 12px);
+    }
+
+    .mobile-settings-screen .routines-modal-body {
+      padding: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+
+    .mobile-settings-screen .modal-description {
+      font-size: 0.83rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    /* No mobile a exclusão de Rotinas/Metas usa swipe (SwipeToDeleteRow).
+       Mantém a lixeira fixa oculta — o desktop mostra via .expanded/:focus-within. */
+    .mobile-settings-screen .routine-row-actions,
+    .mobile-settings-screen .metas-row-actions {
+      display: none;
+    }
+
+    /* Editor da meta no mobile: alvos maiores e sem grade apertada de 8 colunas. */
+    .metas-modal-body .metas-row {
+      padding: 12px 14px;
+    }
+
+    .metas-modal-body .metas-row-expanded {
+      padding: 12px 10px;
+    }
+
+    .metas-modal-body .meta-texture-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metas-modal-body .meta-month-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metas-modal-body .meta-month-btn {
+      min-height: 44px;
+      font-size: 0.78rem;
+    }
+
+    .metas-modal-body .meta-editor .routine-segment {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metas-modal-body .meta-editor .routine-segment-btn {
+      min-height: 44px;
+      font-size: 0.8rem;
+    }
+
+    .metas-modal-body .metas-row-editor-done {
+      min-height: 36px;
+      padding: 6px 14px;
+      font-size: 0.76rem;
+    }
+
+    .metas-modal-body .meta-editor-date-input {
+      min-height: 44px;
+    }
+
+    .pages-mobile-sheet-overlay {
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 72;
+      transition: opacity 180ms ease;
+    }
+
+    .pages-mobile-sheet {
+      max-height: none;
+      transform: translateY(100%);
+      transition: transform 220ms ease;
+      z-index: 74;
+    }
+
+    .pages-mobile-sheet-header h3 {
+      @apply text-lg font-bold text-theme-text-primary;
+    }
+
+    .pages-mobile-sheet-search {
+      padding: 0 calc(12px + var(--mobile-safe-right)) 10px calc(12px + var(--mobile-safe-left));
+    }
+
+    .pages-mobile-sheet-search-input {
+      width: 100%;
+    }
+
+    .pages-mobile-sheet-list {
+      @apply flex-1 overflow-y-auto;
+      padding: 6px calc(12px + var(--mobile-safe-right)) calc(18px + var(--mobile-safe-bottom)) calc(12px + var(--mobile-safe-left));
+      display: block;
+    }
+
+    .pages-mobile-sheet-item-row {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: block;
+      width: 100%;
+      margin-bottom: 12px;
+      touch-action: pan-y;
+      transform: translateZ(0);
+      --swipe-x: 0px;
+      --swipe-progress: 0;
+    }
+
+    .pages-mobile-sheet-item-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pages-mobile-sheet-item {
+      @apply w-full text-left rounded-xl border-2 border-theme-border bg-theme-bg-primary text-theme-text-primary;
+      padding: 22px 64px 22px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 100px;
+      will-change: transform;
+      position: relative;
+      z-index: 1;
+      /* Posição vem do mesmo deslocamento do arrasto; nenhuma transição aqui
+         para o dedo não ficar atrás do gesto. */
+      transform: translate3d(var(--swipe-x), 0, 0);
+      scale: 1;
+      transition: scale 120ms ease;
+    }
+
+    :is([data-theme="dracula-light"], [data-theme="golden-hour"], [data-theme="paper"]) .pages-mobile-sheet-item {
+      background: var(--color-theme-bg-tertiary);
+    }
+
+    .pages-mobile-sheet-item-row:not(.is-dragging) .pages-mobile-sheet-item:active {
+      scale: 0.985;
+    }
+
+    .pages-mobile-sheet-item-row.is-dragging .pages-mobile-sheet-item {
+      transition: none;
+    }
+
+    .pages-mobile-sheet-item-main {
+      @apply flex flex-col items-start gap-2;
+      min-width: 0;
+    }
+
+    .pages-mobile-sheet-pin {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 2;
+      padding: 10px;
+    }
+
+    .pages-mobile-sheet-item-title {
+      @apply text-lg font-semibold text-theme-text-primary truncate;
+    }
+
+    .pages-mobile-sheet-item-subtitle {
+      @apply text-xs text-theme-text-secondary;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pages-mobile-sheet-item-delete,
+    .swipe-to-delete-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      @apply flex items-center justify-center rounded-full bg-red-500 text-white border-none;
+      width: 52px;
+      height: 52px;
+      box-shadow: 0 10px 24px rgba(248, 113, 113, 0.45);
+      z-index: 0;
+      /* O botão fica parado atrás do conteúdo; o conteúdo desliza e o revela. */
+      opacity: var(--swipe-progress);
+      pointer-events: none;
+    }
+
+    .pages-mobile-sheet-item-row.swiped,
+    .swipe-to-delete-row.swiped {
+      --swipe-x: -84px;
+      --swipe-progress: 1;
+    }
+
+    .pages-mobile-sheet-item-row.swiped .pages-mobile-sheet-item-delete,
+    .swipe-to-delete-row.swiped .swipe-to-delete-btn {
+      pointer-events: auto;
+    }
+
+    .pages-mobile-sheet-item-row.swiped .pages-mobile-sheet-item {
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    .pages-mobile-sheet-item-delete:active,
+    .swipe-to-delete-btn:active {
+      transform: translateY(-50%) scale(0.96);
+    }
+
+    .pages-mobile-sheet-empty {
+      @apply flex flex-col items-center justify-center text-center gap-3;
+      padding: 32px 16px;
+    }
+
+    .pages-mobile-sheet-empty p {
+      @apply text-sm text-theme-text-secondary;
+    }
+
+    .pages-mobile-fab-add {
+      background: linear-gradient(135deg,
+          var(--color-theme-accent-primary),
+          var(--color-theme-accent-strong));
+      box-shadow:
+        0 8px 24px rgba(94, 234, 212, 0.45),
+        0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 80;
+    }
+
+    .pages-mobile-fab-add:active {
+      transform: scale(0.92);
+      box-shadow: 0 4px 14px rgba(94, 234, 212, 0.35);
+    }
+
+    .pages-mobile-fab-add svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .swipe-to-delete-row {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+      touch-action: pan-y;
+      isolation: isolate;
+      --swipe-x: 0px;
+      --swipe-progress: 0;
+    }
+
+    .swipe-to-delete-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .swipe-row-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: inherit;
+    }
+
+    /* A camada de transform só existe durante o gesto ou com a linha aberta.
+       Em repouso o texto da nota fica em conteúdo normal — dentro de uma
+       camada 3D/will-change o toque em contenteditable não abre o teclado
+       no mobile. */
+    .swipe-to-delete-row.is-sliding .swipe-row-inner,
+    .swipe-to-delete-row.swiped .swipe-row-inner {
+      transform: translateX(var(--swipe-x));
+      will-change: transform;
+    }
+
+    .swipe-to-delete-row .backlog-item {
+      margin-bottom: 0;
+      border-radius: inherit;
+    }
+
+    .notes-container-mobile .swipe-to-delete-row .note-block {
+      border-bottom: 1px solid var(--color-theme-border);
+      border-radius: inherit;
+    }
+
+    /* No mobile o card do swipe recorta a linha. Com a linha em edição (ela
+       cresce 2px + o respiro lateral) o recorte sai do card e o raio de
+       `--row-focus-radius` assume o lugar do `inherit`. */
+    .notes-container-mobile .swipe-to-delete-row:has(.note-block:focus-within) {
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .notes-container-mobile .swipe-to-delete-row .note-block:focus-within {
+      --row-inset: 14px;
+    }
+
+    .notes-container-mobile .swipe-to-delete-row:last-child .note-block {
+      border-bottom: none;
+    }
+
+    .swipe-to-delete-row.swiped .swipe-row-inner {
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .mobile-calendar-sheet.has-backlog-above {
+      pointer-events: none;
+    }
+
+    .mobile-calendar-sheet.has-backlog-above .mobile-calendar-sheet-header,
+    .mobile-calendar-sheet.has-backlog-above .mobile-calendar-sheet-content {
+      pointer-events: auto;
+    }
+
+    .mobile-backlog-sheet [contenteditable="true"],
+    .notes-container-mobile [contenteditable="true"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    /* Gestos são animados por JS (mola semeada pela velocidade). Sem transição
+       em transform para não atrasar o dedo; reduced motion desliga o resto. */
+    @media (prefers-reduced-motion: reduce) {
+      .mobile-backlog-sheet,
+      .pages-mobile-sheet,
+      .pages-mobile-sheet-overlay {
+        transition: none;
+      }
+
+      .pages-mobile-sheet-item,
+      .swipe-row-inner {
+        will-change: auto;
+      }
+    }
+  }
+}

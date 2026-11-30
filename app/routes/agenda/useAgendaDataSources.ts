@@ -1,0 +1,133 @@
+import {
+  useTheme,
+  useUiSettings,
+  useDatabase,
+  useDateNavigation,
+  useLunarData,
+  useMobileUI,
+  useNotes,
+  useBacklog,
+  usePages,
+  useRoutines,
+  useMetas,
+} from "@features/index";
+import { useAuth } from "@core/auth";
+
+export function useAgendaDataSources() {
+  const { selectedDate, selectedDateStr, navigateToDate, navigateDays, goToToday } = useDateNavigation();
+  const { routines, addRoutine, removeRoutine, updateRoutine, reorderRoutines } = useRoutines();
+  const {
+    metas,
+    addMeta,
+    removeMeta,
+    updateMeta,
+    toggleMetaActive,
+    reorderMetas,
+  } = useMetas();
+  const { checkboxStyle } = useTheme();
+  const {
+    backlog,
+    focusedBacklogId,
+    setFocusedBacklogId,
+    filterBacklog,
+    updateBacklog,
+    addBacklogItem,
+    removeBacklogItem,
+  } = useBacklog();
+  const { lunarData, ensureDates: ensureLunarDates } = useLunarData();
+  const {
+    pages,
+    selectedPage,
+    selectedPageId,
+    addPage,
+    updatePage,
+    deletePage,
+    selectPage,
+  } = usePages();
+  const { user, isAuthenticated, displayName } = useAuth();
+  const { barOrientation, primaryView, setPrimaryView } = useUiSettings();
+  const { exportDatabase, importDatabase, clearDatabase } = useDatabase();
+  const mobile = useMobileUI();
+  const {
+    notes,
+    setNotes,
+    isLoaded: isNotesLoaded,
+    focusedNoteId,
+    setFocusedNoteId,
+    filterNotes,
+    reorderNotes,
+    getProgress,
+    updateNote,
+    addNote,
+    removeNote,
+    indentNote,
+    outdentNote,
+    expandedNoteIds,
+    toggleExpanded,
+    addChildNote,
+    syncRoutineNotes,
+  } = useNotes();
+
+  return {
+    selectedDate,
+    selectedDateStr,
+    navigateToDate,
+    navigateDays,
+    goToToday,
+    routines,
+    addRoutine,
+    removeRoutine,
+    updateRoutine,
+    reorderRoutines,
+    metas,
+    addMeta,
+    removeMeta,
+    updateMeta,
+    toggleMetaActive,
+    reorderMetas,
+    checkboxStyle,
+    backlog,
+    focusedBacklogId,
+    setFocusedBacklogId,
+    filterBacklog,
+    updateBacklog,
+    addBacklogItem,
+    removeBacklogItem,
+    lunarData,
+    ensureLunarDates,
+    pages,
+    selectedPage,
+    selectedPageId,
+    addPage,
+    updatePage,
+    deletePage,
+    selectPage,
+    user,
+    isAuthenticated,
+    displayName,
+    barOrientation,
+    primaryView,
+    setPrimaryView,
+    exportDatabase,
+    importDatabase,
+    clearDatabase,
+    mobile,
+    notes,
+    setNotes,
+    isNotesLoaded,
+    focusedNoteId,
+    setFocusedNoteId,
+    filterNotes,
+    reorderNotes,
+    getProgress,
+    updateNote,
+    addNote,
+    removeNote,
+    indentNote,
+    outdentNote,
+    expandedNoteIds,
+    toggleExpanded,
+    addChildNote,
+    syncRoutineNotes,
+  };
+}
