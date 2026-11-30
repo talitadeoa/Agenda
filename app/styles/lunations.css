@@ -1,0 +1,779 @@
+/* Lunations — celestial redesign
+   Deep navy field, starfield, two wavy rows of moons and a quiet notes surface.
+   All data/interaction still comes from useLunations. */
+
+.lunations-page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #e9f0ff;
+  background:
+    radial-gradient(120% 90% at 50% -12%, rgba(38, 88, 172, 0.34) 0%, transparent 56%),
+    radial-gradient(70% 55% at 84% 16%, rgba(66, 64, 168, 0.16) 0%, transparent 62%),
+    radial-gradient(85% 65% at 12% 82%, rgba(18, 64, 138, 0.2) 0%, transparent 62%),
+    linear-gradient(180deg, #040915 0%, #02060f 52%, #010308 100%);
+}
+
+.lunations-cosmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lunations-stars {
+  position: absolute;
+  inset: -12%;
+  display: block;
+  background-repeat: repeat;
+}
+
+.lunations-stars--far {
+  background-image:
+    radial-gradient(1px 1px at 18px 32px, rgba(255, 255, 255, 0.62), transparent),
+    radial-gradient(1px 1px at 78px 118px, rgba(196, 214, 255, 0.5), transparent),
+    radial-gradient(1.4px 1.4px at 152px 62px, rgba(255, 245, 226, 0.55), transparent),
+    radial-gradient(1px 1px at 214px 172px, rgba(168, 196, 255, 0.46), transparent),
+    radial-gradient(1px 1px at 268px 96px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1.2px 1.2px at 38px 208px, rgba(210, 226, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 118px 248px, rgba(255, 255, 255, 0.34), transparent),
+    radial-gradient(1px 1px at 292px 226px, rgba(186, 208, 255, 0.48), transparent),
+    radial-gradient(1px 1px at 332px 42px, rgba(255, 255, 255, 0.3), transparent),
+    radial-gradient(1px 1px at 46px 92px, rgba(214, 228, 255, 0.42), transparent),
+    radial-gradient(1px 1px at 104px 178px, rgba(255, 255, 255, 0.34), transparent),
+    radial-gradient(1.2px 1.2px at 192px 128px, rgba(198, 216, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 246px 272px, rgba(255, 247, 232, 0.34), transparent),
+    radial-gradient(1px 1px at 318px 158px, rgba(178, 204, 255, 0.36), transparent),
+    radial-gradient(1px 1px at 162px 232px, rgba(255, 255, 255, 0.28), transparent);
+  background-size: 300px 260px;
+  opacity: 0.85;
+}
+
+.lunations-stars--dust {
+  inset: -8%;
+  background-image:
+    radial-gradient(0.8px 0.8px at 22px 44px, rgba(214, 228, 255, 0.5), transparent),
+    radial-gradient(0.7px 0.7px at 64px 16px, rgba(255, 255, 255, 0.34), transparent),
+    radial-gradient(0.8px 0.8px at 96px 78px, rgba(190, 210, 255, 0.42), transparent),
+    radial-gradient(0.7px 0.7px at 138px 32px, rgba(255, 244, 226, 0.36), transparent),
+    radial-gradient(0.9px 0.9px at 48px 124px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(0.7px 0.7px at 118px 142px, rgba(170, 198, 255, 0.38), transparent),
+    radial-gradient(0.8px 0.8px at 164px 104px, rgba(222, 234, 255, 0.32), transparent),
+    radial-gradient(0.7px 0.7px at 176px 154px, rgba(255, 255, 255, 0.3), transparent);
+  background-size: 190px 168px;
+  opacity: 0.62;
+}
+
+.lunations-stars--near {
+  inset: -16%;
+  background-image:
+    radial-gradient(1.8px 1.8px at 62px 128px, rgba(255, 255, 255, 0.95) 12%, rgba(200, 220, 255, 0.35) 48%, transparent 72%),
+    radial-gradient(2.4px 2.4px at 246px 58px, rgba(255, 248, 235, 0.9) 10%, rgba(236, 218, 190, 0.28) 50%, transparent 74%),
+    radial-gradient(1.6px 1.6px at 388px 214px, rgba(214, 230, 255, 0.85) 12%, rgba(170, 200, 255, 0.3) 48%, transparent 72%),
+    radial-gradient(2px 2px at 152px 326px, rgba(255, 255, 255, 0.8) 10%, rgba(200, 218, 255, 0.25) 48%, transparent 72%),
+    radial-gradient(1.5px 1.5px at 468px 348px, rgba(255, 244, 226, 0.8) 12%, rgba(238, 214, 178, 0.26) 48%, transparent 72%),
+    radial-gradient(1.7px 1.7px at 512px 162px, rgba(206, 226, 255, 0.8) 12%, rgba(160, 194, 255, 0.24) 48%, transparent 72%);
+  background-size: 560px 430px;
+  opacity: 0.55;
+  animation: lunations-twinkle 11s ease-in-out infinite;
+}
+
+.lunations-nebula {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(42% 30% at 50% 16%, rgba(58, 108, 210, 0.2) 0%, transparent 70%),
+    radial-gradient(28% 24% at 82% 52%, rgba(92, 74, 198, 0.1) 0%, transparent 72%),
+    radial-gradient(32% 26% at 16% 62%, rgba(20, 74, 158, 0.14) 0%, transparent 72%);
+  filter: blur(26px);
+}
+
+.lunations-horizon {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -34%;
+  height: 66%;
+  background: radial-gradient(58% 100% at 50% 100%, rgba(40, 88, 176, 0.26) 0%, rgba(20, 54, 116, 0.12) 44%, transparent 72%);
+  filter: blur(12px);
+}
+
+.lunations-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 100% at 50% 42%, transparent 42%, rgba(1, 3, 8, 0.62) 100%);
+}
+
+/* ── Header ─────────────────────────────────────────────────────── */
+
+.lunations-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(14px, 2.4vh, 24px) clamp(16px, 3.2vw, 40px);
+  flex-shrink: 0;
+}
+
+.lunations-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(168, 196, 255, 0.16);
+  background: rgba(12, 24, 48, 0.38);
+  color: #dbe6ff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.lunations-back:hover {
+  border-color: rgba(186, 210, 255, 0.42);
+  background: rgba(24, 44, 86, 0.55);
+  transform: translateX(-1px);
+}
+
+.lunations-back:focus-visible {
+  outline: 1px solid rgba(190, 215, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.lunations-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lunations-kicker {
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(150, 178, 226, 0.6);
+}
+
+.lunations-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.38rem);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #eef4ff;
+}
+
+.lunations-year-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(158, 188, 250, 0.13);
+  background: rgba(8, 18, 36, 0.38);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.lunations-year-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(178, 198, 236, 0.66);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.lunations-year-btn:hover {
+  color: #eaf2ff;
+  background: rgba(126, 162, 232, 0.16);
+}
+
+.lunations-year-btn:focus-visible {
+  outline: 1px solid rgba(190, 215, 255, 0.6);
+  outline-offset: 2px;
+}
+
+.lunations-year-label {
+  min-width: 4.2ch;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(222, 233, 255, 0.92);
+}
+
+/* ── Body & orbit ───────────────────────────────────────────────── */
+
+.lunations-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 4.5vh, 48px);
+  padding: clamp(6px, 2vh, 22px) clamp(14px, 4vw, 48px) calc(clamp(24px, 4vh, 44px) + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 152, 214, 0.35) transparent;
+}
+
+.lunations-semesters {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(158, 188, 250, 0.13);
+  background: rgba(8, 18, 36, 0.38);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.lunations-semester {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(170, 194, 236, 0.6);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.lunations-semester:hover {
+  color: #eaf2ff;
+  background: rgba(126, 162, 232, 0.12);
+}
+
+.lunations-semester.is-active {
+  color: #f2f7ff;
+  background: rgba(122, 158, 232, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(180, 208, 255, 0.18);
+}
+
+.lunations-semester:focus-visible {
+  outline: 1px solid rgba(190, 215, 255, 0.6);
+  outline-offset: 2px;
+}
+
+.lunations-viewport {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  padding: 10px 0 18px;
+  margin: -10px 0 -18px;
+}
+
+.lunations-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.lunations-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+.lunations-track.is-dragging {
+  transition: none;
+}
+
+.lunations-pane {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 5vh, 52px);
+}
+
+.lunations-orbit {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 5vh, 52px);
+  padding: clamp(16px, 5vh, 54px) 0 clamp(2px, 1vh, 10px);
+}
+
+.lunations-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: clamp(2px, 1.5vw, 22px);
+  row-gap: clamp(20px, 3.4vw, 32px);
+  min-height: clamp(74px, 8vw, 108px);
+}
+
+/* ── Moon buttons ───────────────────────────────────────────────── */
+
+.lunations-moon {
+  --moon-size: clamp(32px, 4vw, 58px);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 3px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transform: translateY(var(--moon-rise, 0px));
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation: lunations-moon-in 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: calc(var(--moon-order, 0) * 45ms);
+}
+
+.lunations-moon:hover,
+.lunations-moon:focus-visible {
+  transform: translateY(calc(var(--moon-rise, 0px) - 3px));
+}
+
+.lunations-moon:focus-visible {
+  outline: none;
+}
+
+.lunations-moon:focus-visible .lunations-moon-disc::after {
+  border-color: rgba(220, 234, 255, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(220, 234, 255, 0.22),
+    0 0 20px rgba(148, 186, 255, 0.4);
+}
+
+.lunations-moon-disc {
+  position: relative;
+  display: block;
+  width: var(--moon-size);
+  height: var(--moon-size);
+  border-radius: 50%;
+  transition: transform 0.45s ease, filter 0.45s ease;
+}
+
+.lunations-moon-texture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.lunations-moon-texture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+.lunations-moon-texture.is-lit img {
+  filter: brightness(1.06) contrast(1.01);
+}
+
+.lunations-moon-texture.is-shadowed img {
+  filter: brightness(0.4) contrast(1.08) sepia(0.32) hue-rotate(176deg) saturate(1.9);
+}
+
+.lunations-moon-disc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 10px rgba(2, 6, 16, 0.35),
+    inset -5px -7px 14px rgba(1, 4, 10, 0.38);
+}
+
+.lunations-moon--dark .lunations-moon-disc::before {
+  background: radial-gradient(circle at 34% 28%, rgba(104, 142, 208, 0.2) 0%, transparent 58%);
+  box-shadow:
+    inset 0 0 12px rgba(2, 6, 16, 0.72),
+    inset -6px -8px 16px rgba(0, 2, 8, 0.6);
+}
+
+.lunations-moon--bright .lunations-moon-disc {
+  filter: drop-shadow(0 0 12px rgba(214, 226, 255, 0.2));
+}
+
+.lunations-moon--dark .lunations-moon-disc {
+  filter: drop-shadow(0 0 9px rgba(104, 144, 220, 0.28));
+}
+
+.lunations-moon:hover .lunations-moon-disc,
+.lunations-moon:focus-visible .lunations-moon-disc {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 18px rgba(206, 224, 255, 0.42));
+}
+
+.lunations-moon-disc::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  z-index: 2;
+  border-radius: 50%;
+  border: 1px solid rgba(202, 222, 255, 0);
+  box-shadow: 0 0 0 0 rgba(148, 186, 255, 0);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.lunations-moon.is-active .lunations-moon-disc::after {
+  border-color: rgba(204, 224, 255, 0.52);
+  box-shadow:
+    0 0 22px rgba(148, 186, 255, 0.32),
+    inset 0 0 12px rgba(148, 186, 255, 0.12);
+}
+
+.lunations-moon-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.54rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(154, 176, 214, 0.48);
+  transition: color 0.3s ease;
+}
+
+.lunations-moon-day {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lunations-moon:hover .lunations-moon-caption,
+.lunations-moon:focus-visible .lunations-moon-caption {
+  color: rgba(226, 238, 255, 0.92);
+}
+
+.lunations-moon.is-active .lunations-moon-caption {
+  color: rgba(234, 243, 255, 0.96);
+}
+
+.lunations-moon.has-note .lunations-moon-caption {
+  color: rgba(206, 224, 255, 0.76);
+}
+
+.lunations-moon-note {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #d6e6ff;
+  box-shadow: 0 0 7px rgba(176, 206, 255, 0.9);
+  transform: translateX(-50%);
+}
+
+/* ── Manifestation surface ──────────────────────────────────────── */
+
+.lunations-manifest {
+  width: 100%;
+  max-width: 680px;
+  animation: lunations-fade-up 0.7s ease both;
+}
+
+.lunations-manifest-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 24px;
+  border: 1px solid rgba(150, 182, 235, 0.09);
+  background:
+    linear-gradient(158deg, rgba(18, 34, 64, 0.48) 0%, rgba(7, 16, 32, 0.4) 55%, rgba(5, 11, 24, 0.54) 100%);
+  box-shadow:
+    0 30px 80px -42px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(190, 215, 255, 0.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: lunations-fade-up 0.6s ease both;
+}
+
+.lunations-manifest-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lunations-manifest-moon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(190, 215, 255, 0.35));
+}
+
+.lunations-manifest-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lunations-manifest-phase {
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(154, 186, 235, 0.82);
+}
+
+.lunations-manifest-date {
+  margin: 0;
+  font-size: clamp(0.95rem, 2.4vw, 1.12rem);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  color: #eef4ff;
+}
+
+.lunations-manifest-sign {
+  margin-left: auto;
+  padding-left: 10px;
+  font-family: var(--font-body);
+  font-variant-emoji: text;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: rgba(176, 200, 244, 0.5);
+}
+
+.lunations-textarea {
+  width: 100%;
+  min-height: clamp(118px, 16vh, 158px);
+  padding: 16px 18px;
+  border: 1px solid rgba(148, 180, 235, 0.16);
+  border-radius: 16px;
+  background-color: rgba(6, 14, 30, 0.45);
+  color: #e8f0ff;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  resize: vertical;
+  transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lunations-textarea::placeholder {
+  color: rgba(150, 174, 214, 0.4);
+  font-style: italic;
+}
+
+.lunations-textarea:focus {
+  outline: none;
+  border-color: rgba(168, 202, 255, 0.42);
+  background-color: rgba(9, 20, 42, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(168, 202, 255, 0.16),
+    0 0 40px -14px rgba(96, 146, 232, 0.6);
+}
+
+.lunations-manifest-foot {
+  margin: 0;
+  font-size: 0.54rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(140, 163, 201, 0.38);
+}
+
+.lunations-status {
+  margin: 0;
+  padding: 18px 0;
+  text-align: center;
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(170, 192, 228, 0.46);
+  animation: lunations-pulse 2.6s ease-in-out infinite;
+}
+
+/* ── Motion ─────────────────────────────────────────────────────── */
+
+@keyframes lunations-moon-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes lunations-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lunations-twinkle {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes lunations-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+
+@media (max-width: 720px) {
+  .lunations-header {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .lunations-kicker {
+    font-size: 0.5rem;
+    letter-spacing: 0.32em;
+  }
+
+  .lunations-title {
+    font-size: 1rem;
+    letter-spacing: 0.22em;
+  }
+
+  .lunations-body {
+    gap: 20px;
+    padding: 4px 14px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .lunations-orbit {
+    gap: 18px;
+    padding: 10px 0 0;
+  }
+
+  .lunations-pane {
+    gap: 18px;
+  }
+
+  .lunations-semester {
+    padding: 6px 12px;
+    font-size: 0.54rem;
+    letter-spacing: 0.16em;
+  }
+
+  .lunations-row {
+    column-gap: 4px;
+    row-gap: 16px;
+    min-height: 0;
+  }
+
+  .lunations-moon {
+    gap: 6px;
+    padding: 3px 2px;
+  }
+
+  .lunations-moon-caption {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    font-size: 0.46rem;
+    letter-spacing: 0.08em;
+  }
+
+  .lunations-moon-day {
+    font-size: 0.6rem;
+  }
+
+  .lunations-manifest-inner {
+    gap: 14px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .lunations-textarea {
+    min-height: 108px;
+    padding: 14px;
+    font-size: 0.88rem;
+  }
+
+  .lunations-manifest-foot {
+    font-size: 0.48rem;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (max-width: 560px) {
+  .lunations-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    justify-items: center;
+    column-gap: 0;
+    row-gap: 16px;
+  }
+
+  .lunations-row > .lunations-moon:last-child:nth-child(6n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  .lunations-moon {
+    --moon-size: 30px;
+
+    padding: 3px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lunations-moon,
+  .lunations-manifest,
+  .lunations-manifest-inner,
+  .lunations-status,
+  .lunations-stars--near {
+    animation: none;
+  }
+
+  .lunations-moon,
+  .lunations-moon-disc {
+    transition: none;
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "generatedAt": "2026-02-22T00:07:09.394Z",
+  "totals": {
+    "filesScanned": 5,
+    "totalLines": 4620,
+    "totalClassSelectors": 707,
+    "uniqueClasses": 291,
+    "crossFileClassOverlap": 19,
+    "totalMediaQueries": 8,
+    "totalImportant": 19,
+    "totalIsSelectors": 41
+  },
+  "files": [
+    {
+      "file": "app/app.css",
+      "lines": 7,
+      "classCount": 0,
+      "mediaCount": 0,
+      "importantCount": 0,
+      "isSelectorCount": 0
+    },
+    {
+      "file": "app/styles/components.css",
+      "lines": 2203,
+      "classCount": 457,
+      "mediaCount": 6,
+      "importantCount": 19,
+      "isSelectorCount": 10
+    },
+    {
+      "file": "app/styles/glass.css",
+      "lines": 774,
+      "classCount": 67,
+      "mediaCount": 0,
+      "importantCount": 0,
+      "isSelectorCount": 22
+    },
+    {
+      "file": "app/styles/mobile.css",
+      "lines": 1028,
+      "classCount": 183,
+      "mediaCount": 2,
+      "importantCount": 0,
+      "isSelectorCount": 9
+    },
+    {
+      "file": "app/styles/themes.css",
+      "lines": 608,
+      "classCount": 0,
+      "mediaCount": 0,
+      "importantCount": 0,
+      "isSelectorCount": 0
+    }
+  ],
+  "classOverlap": [
+    {
+      "className": "btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "btn-primary",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "calendar-classic-today-btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "calendar-day-cell",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "calendar-mode-toggle",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "calendar-nav-btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "day-cell",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "icon-btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "layout-toggle-btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "layout-vertical",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "lunar-nav-btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "mobile-fab-main",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/mobile.css"
+      ]
+    },
+    {
+      "className": "note-action-btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "tab",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "theme-picker",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "vertical-nav",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "vertical-nav-btn",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "vertical-nav-search-panel",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    },
+    {
+      "className": "vertical-nav-tab",
+      "fileCount": 2,
+      "files": [
+        "app/styles/components.css",
+        "app/styles/glass.css"
+      ]
+    }
+  ],
+  "unreachableMedia": []
+}

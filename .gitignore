@@ -1,0 +1,52 @@
+.DS_Store
+**/.DS_Store
+.env
+.env.local
+.env.production
+.env.staging
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+
+# Database
+*.db
+
+# Backups (podem conter dados sensíveis)
+/backups/
+
+# Dados locais (podem conter PII)
+/data/*.json
+
+# Config de MCP por máquina (contém caminho e id de usuário)
+/.mcp.json
+
+# Ferramentas de agente por máquina
+/.opencode/
+
+# Logs
+*.log
+/logs/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ferramentas locais (config por máquina, permissões, taste)
+.commandcode/
+
+# Vercel (artefatos de build gerados)
+.vercel/
+
+# OS
+Thumbs.db
+
+# Docker
+.docker/
+
+# Ferramentas locais (instruções por máquina)
+/AGENTS.md
+/.mcp-call.mjs

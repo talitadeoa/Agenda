@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda — Arquitetura</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #161b22;
+    --border: #2d333b;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #7c3aed;
+    --cyan: #22d3ee;
+    --pink: #f472b6;
+    --green: #2dd4a8;
+    --amber: #f59e0b;
+    --red: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    padding: 40px 24px 80px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 1.9rem; letter-spacing: -0.02em; margin-bottom: 6px; }
+  h1 .grad { background: linear-gradient(135deg, var(--cyan), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); margin-bottom: 40px; }
+  h2 { font-size: 1.15rem; margin: 44px 0 14px; letter-spacing: -0.01em; }
+  h2 .num { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    overflow-x: auto;
+  }
+  .card p { color: var(--muted); font-size: 0.92rem; max-width: 70ch; margin-top: 12px; }
+  svg { display: block; }
+  svg text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font-size: 0.82rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 16px; }
+  .flag { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .flag b { display: block; margin-bottom: 4px; font-size: 0.95rem; }
+  .flag span { color: var(--muted); font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--pink)); }
+  .tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .tag.hot { color: var(--red); border-color: rgba(244,63,94,0.4); }
+  .tag.warn { color: var(--amber); border-color: rgba(245,158,11,0.4); }
+  .tag.ok { color: var(--green); border-color: rgba(45,212,168,0.4); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Arquitetura da <span class="grad">Agenda</span></h1>
+  <p class="sub">Mapa visual do app — camadas, fluxo de dados, anatomia dos stores e onde mora a complexidade. Gerado a partir do código atual (nov/2026).</p>
+
+  <h2><span class="num">01</span>Camadas e direção de dependências</h2>
+  <div class="card">
+    <svg viewBox="0 0 920 470" width="920" role="img" aria-label="Diagrama de camadas">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/>
+        </marker>
+      </defs>
+
+      <!-- routes -->
+      <rect x="30" y="16" width="860" height="52" rx="8" fill="#1a2333" stroke="#3b82f6" stroke-opacity="0.5"/>
+      <text x="48" y="40" fill="#e6edf3" font-size="14" font-weight="bold">routes/</text>
+      <text x="48" y="58" fill="#8b949e" font-size="11">rota fina (Agenda) + orquestração: useAgendaController, viewProps, panels, effects</text>
+
+      <!-- layouts + components -->
+      <rect x="30" y="84" width="422" height="52" rx="8" fill="#1a2333" stroke="#f59e0b" stroke-opacity="0.5"/>
+      <text x="48" y="108" fill="#e6edf3" font-size="14" font-weight="bold">layouts/</text>
+      <text x="48" y="126" fill="#8b949e" font-size="11">DesktopShell · MobileShell + drawer/sheets</text>
+      <rect x="468" y="84" width="422" height="52" rx="8" fill="#1a2333" stroke="#f59e0b" stroke-opacity="0.5"/>
+      <text x="486" y="108" fill="#e6edf3" font-size="14" font-weight="bold">components/</text>
+      <text x="486" y="126" fill="#8b949e" font-size="11">views (CalendarView, PagesView…) + widgets (RoutineRow…)</text>
+
+      <!-- features -->
+      <rect x="30" y="152" width="860" height="56" rx="8" fill="#1a2333" stroke="#22d3ee" stroke-opacity="0.5"/>
+      <text x="48" y="176" fill="#e6edf3" font-size="14" font-weight="bold">features/ — 12 domínios</text>
+      <text x="48" y="195" fill="#8b949e" font-size="11">notes · backlog · pages · routines · settings · mobile · calendar · celebration · interaction · lunations · stats · providers</text>
+
+      <!-- core / api / shared -->
+      <rect x="30" y="230" width="276" height="150" rx="8" fill="#161b22" stroke="#f472b6" stroke-opacity="0.5"/>
+      <text x="46" y="254" fill="#e6edf3" font-size="13" font-weight="bold">core/</text>
+      <text x="46" y="273" fill="#8b949e" font-size="11">auth (AuthContext)</text>
+      <text x="46" y="290" fill="#8b949e" font-size="11">realtime (useRealtimeChannel)</text>
+      <text x="46" y="307" fill="#8b949e" font-size="11">config (env)</text>
+
+      <rect x="322" y="230" width="276" height="150" rx="8" fill="#161b22" stroke="#f472b6" stroke-opacity="0.5"/>
+      <text x="338" y="254" fill="#e6edf3" font-size="13" font-weight="bold">api/</text>
+      <text x="338" y="273" fill="#8b949e" font-size="11">persistence (adapter remoto+local)</text>
+      <text x="338" y="290" fill="#8b949e" font-size="11">notes · backlog · pages · routines · stats</text>
+      <text x="338" y="307" fill="#8b949e" font-size="11">auth · sync · realtime · lunar · lunations</text>
+      <text x="338" y="324" fill="#8b949e" font-size="11">client (Supabase) — só aqui importa</text>
+
+      <rect x="614" y="230" width="276" height="150" rx="8" fill="#161b22" stroke="#f472b6" stroke-opacity="0.5"/>
+      <text x="630" y="254" fill="#e6edf3" font-size="13" font-weight="bold">shared/</text>
+      <text x="630" y="273" fill="#8b949e" font-size="11">utils (dateUtils, sunTimes, validation…)</text>
+      <text x="630" y="290" fill="#8b949e" font-size="11">hooks (useAuthGatedInit, useResizable…)</text>
+      <text x="630" y="307" fill="#8b949e" font-size="11">ui (Button, Dialog, ConfirmDialog…)</text>
+      <text x="630" y="324" fill="#8b949e" font-size="11">constants · types — não importa o app</text>
+
+      <!-- infra -->
+      <rect x="30" y="410" width="860" height="44" rx="8" fill="#10151c" stroke="#8b949e" stroke-opacity="0.4"/>
+      <text x="48" y="437" fill="#8b949e" font-size="12">Supabase (Postgres + Realtime) · localStorage · astronomy-engine · Capacitor (iOS/Android) · Vercel</text>
+
+      <!-- arrows -->
+      <line x1="245" y1="68" x2="245" y2="84" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="675" y1="68" x2="675" y2="84" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="245" y1="136" x2="245" y2="152" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="675" y1="136" x2="675" y2="152" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="460" y1="208" x2="168" y2="230" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="460" y1="208" x2="460" y2="230" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="460" y1="208" x2="752" y2="230" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="168" y1="380" x2="460" y2="410" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="460" y1="380" x2="460" y2="410" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="752" y1="380" x2="752" y2="410" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+    </svg>
+    <p>Só existe dependência de cima para baixo. `shared/` é código puro (não importa nada do app), `@api/client` só existe dentro de `api/` e tudo isso é validado pelo script `check-arch` a cada `npm run validate`.</p>
+  </div>
+
+  <h2><span class="num">02</span>Fluxo de dados — boot, leitura, escrita e realtime</h2>
+  <div class="card">
+    <svg viewBox="0 0 920 400" width="920" role="img" aria-label="Fluxo de dados">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/>
+        </marker>
+      </defs>
+
+      <!-- columns -->
+      <rect x="30" y="20" width="200" height="360" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="130" y="44" fill="#e6edf3" font-size="12" text-anchor="middle" font-weight="bold">UI / components</text>
+      <rect x="250" y="20" width="200" height="360" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="350" y="44" fill="#e6edf3" font-size="12" text-anchor="middle" font-weight="bold">feature store</text>
+      <rect x="470" y="20" width="200" height="360" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="570" y="44" fill="#e6edf3" font-size="12" text-anchor="middle" font-weight="bold">api/</text>
+      <rect x="690" y="20" width="200" height="360" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="790" y="44" fill="#e6edf3" font-size="12" text-anchor="middle" font-weight="bold">infra</text>
+
+      <!-- boot row -->
+      <rect x="46" y="64" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="130" y="85" fill="#e6edf3" font-size="11" text-anchor="middle">renderiza estado</text>
+      <rect x="266" y="64" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="350" y="85" fill="#e6edf3" font-size="11" text-anchor="middle">useAuthGatedInit</text>
+      <rect x="486" y="64" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="570" y="85" fill="#e6edf3" font-size="11" text-anchor="middle">adapter.remote.fetch</text>
+      <rect x="706" y="64" width="168" height="34" rx="6" fill="#10151c"/>
+      <text x="790" y="85" fill="#8b949e" font-size="11" text-anchor="middle">Supabase / localStorage</text>
+
+      <line x1="214" y1="81" x2="266" y2="81" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="434" y1="81" x2="486" y2="81" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="654" y1="81" x2="706" y2="81" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+      <!-- realtime row -->
+      <rect x="706" y="128" width="168" height="34" rx="6" fill="#10151c"/>
+      <text x="790" y="149" fill="#8b949e" font-size="11" text-anchor="middle">Realtime (INSERT/UPDATE/DELETE)</text>
+      <rect x="486" y="128" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="570" y="149" fill="#e6edf3" font-size="11" text-anchor="middle">useRealtimeChannel (1 canal)</text>
+      <rect x="266" y="128" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="350" y="149" fill="#e6edf3" font-size="11" text-anchor="middle">reduceRealtimeEvent</text>
+      <rect x="46" y="128" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="130" y="149" fill="#e6edf3" font-size="11" text-anchor="middle">re-render</text>
+
+      <line x1="214" y1="145" x2="266" y2="145" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="434" y1="145" x2="486" y2="145" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="654" y1="145" x2="706" y2="145" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+      <!-- write row -->
+      <rect x="46" y="212" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="130" y="233" fill="#e6edf3" font-size="11" text-anchor="middle">ação (otimista)</text>
+      <rect x="266" y="212" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="350" y="233" fill="#e6edf3" font-size="11" text-anchor="middle">debounce 350–500ms</text>
+      <rect x="486" y="212" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="570" y="233" fill="#e6edf3" font-size="11" text-anchor="middle">upsert / updateById</text>
+      <rect x="706" y="212" width="168" height="34" rx="6" fill="#10151c"/>
+      <text x="790" y="233" fill="#8b949e" font-size="11" text-anchor="middle">Supabase</text>
+
+      <line x1="214" y1="229" x2="266" y2="229" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="434" y1="229" x2="486" y2="229" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="654" y1="229" x2="706" y2="229" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+      <!-- offline row -->
+      <rect x="266" y="286" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="350" y="307" fill="#e6edf3" font-size="11" text-anchor="middle">useLocalFallbackSync</text>
+      <rect x="486" y="286" width="168" height="34" rx="6" fill="#1a2333"/>
+      <text x="570" y="307" fill="#e6edf3" font-size="11" text-anchor="middle">adapter.local.save</text>
+      <rect x="706" y="286" width="168" height="34" rx="6" fill="#10151c"/>
+      <text x="790" y="307" fill="#8b949e" font-size="11" text-anchor="middle">localStorage (anônimo)</text>
+
+      <line x1="434" y1="303" x2="486" y2="303" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="654" y1="303" x2="706" y2="303" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+      <!-- login sync row -->
+      <rect x="486" y="348" width="168" height="26" rx="6" fill="#2a1a2e"/>
+      <text x="570" y="365" fill="#f472b6" font-size="10.5" text-anchor="middle">syncLocalDataToSupabase</text>
+      <rect x="706" y="348" width="168" height="26" rx="6" fill="#10151c"/>
+      <text x="790" y="365" fill="#8b949e" font-size="10.5" text-anchor="middle">migra anônimo → remoto</text>
+      <line x1="654" y1="361" x2="706" y2="361" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arr2)"/>
+    </svg>
+    <p>Toda escrita de texto passa por debounce (350–500ms) antes de ir ao Supabase; updates de UI são otimistas com rollback em caso de erro. Quem não loga grava só no localStorage e, ao logar, o sync migra tudo.</p>
+  </div>
+
+  <h2><span class="num">03</span>Anatomia de um feature store</h2>
+  <div class="card">
+    <svg viewBox="0 0 920 330" width="920" role="img" aria-label="Anatomia de um store">
+      <rect x="30" y="20" width="860" height="60" rx="8" fill="#1a2333" stroke="#22d3ee" stroke-opacity="0.5"/>
+      <text x="48" y="45" fill="#e6edf3" font-size="13" font-weight="bold">store/context.tsx — Provider</text>
+      <text x="48" y="64" fill="#8b949e" font-size="11">useReducer(reducer, state) + selectors · ref espelhado · init auth-gated · realtime · debounce · fallback local</text>
+
+      <rect x="30" y="110" width="200" height="54" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="130" y="134" fill="#e6edf3" font-size="11" text-anchor="middle" font-weight="bold">state.ts / actions.ts</text>
+      <text x="130" y="151" fill="#8b949e" font-size="10" text-anchor="middle">estado + criadores de ação</text>
+      <rect x="250" y="110" width="200" height="54" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="350" y="134" fill="#e6edf3" font-size="11" text-anchor="middle" font-weight="bold">reducer.ts / selectors.ts</text>
+      <text x="350" y="151" fill="#8b949e" font-size="10" text-anchor="middle">transições + seletores puros</text>
+      <rect x="470" y="110" width="200" height="54" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="570" y="134" fill="#e6edf3" font-size="11" text-anchor="middle" font-weight="bold">hooks/useX.ts</text>
+      <text x="570" y="151" fill="#8b949e" font-size="10" text-anchor="middle">API pública do domínio</text>
+      <rect x="690" y="110" width="200" height="54" rx="8" fill="#161b22" stroke="#2d333b"/>
+      <text x="790" y="134" fill="#e6edf3" font-size="11" text-anchor="middle" font-weight="bold">domain/ + services/</text>
+      <text x="790" y="151" fill="#8b949e" font-size="10" text-anchor="middle">regras puras (subtasks, sync…)</text>
+
+      <line x1="130" y1="164" x2="130" y2="186" stroke="#8b949e" stroke-width="1.5"/>
+      <line x1="350" y1="164" x2="350" y2="186" stroke="#8b949e" stroke-width="1.5"/>
+      <line x1="570" y1="164" x2="570" y2="186" stroke="#8b949e" stroke-width="1.5"/>
+      <line x1="790" y1="164" x2="790" y2="186" stroke="#8b949e" stroke-width="1.5"/>
+
+      <!-- shared infra -->
+      <rect x="30" y="186" width="860" height="108" rx="8" fill="#10151c" stroke="#2d333b"/>
+      <text x="48" y="208" fill="#8b949e" font-size="11" font-weight="bold">infra compartilhada (shared/hooks + shared/utils)</text>
+      <rect x="48" y="220" width="188" height="30" rx="5" fill="#161b22"/>
+      <text x="142" y="239" fill="#e6edf3" font-size="10" text-anchor="middle">useAuthGatedInit</text>
+      <rect x="246" y="220" width="188" height="30" rx="5" fill="#161b22"/>
+      <text x="340" y="239" fill="#e6edf3" font-size="10" text-anchor="middle">useRefMirroredSetter</text>
+      <rect x="444" y="220" width="188" height="30" rx="5" fill="#161b22"/>
+      <text x="538" y="239" fill="#e6edf3" font-size="10" text-anchor="middle">reduceRealtimeEvent</text>
+      <rect x="642" y="220" width="230" height="30" rx="5" fill="#161b22"/>
+      <text x="757" y="239" fill="#e6edf3" font-size="10" text-anchor="middle">useDebouncedUpdate / Callback</text>
+      <rect x="48" y="258" width="188" height="28" rx="5" fill="#161b22"/>
+      <text x="142" y="276" fill="#e6edf3" font-size="10" text-anchor="middle">useLocalFallbackSync</text>
+      <rect x="246" y="258" width="188" height="28" rx="5" fill="#161b22"/>
+      <text x="340" y="276" fill="#e6edf3" font-size="10" text-anchor="middle">useLocalMutationGuard</text>
+      <rect x="444" y="258" width="188" height="28" rx="5" fill="#161b22"/>
+      <text x="538" y="276" fill="#e6edf3" font-size="10" text-anchor="middle">useConfirmDialog</text>
+      <rect x="642" y="258" width="230" height="28" rx="5" fill="#161b22"/>
+      <text x="757" y="276" fill="#e6edf3" font-size="10" text-anchor="middle">useResizable (panel/height)</text>
+    </svg>
+    <p>Esse esqueleto (estado em reducer puro + contexto fino + hooks públicos) se repete em todos os domínios — foi exatamente o que permitiu extrair a infra compartilhada nas últimas refatorações.</p>
+  </div>
+
+  <h2><span class="num">04</span>Onde mora a complexidade</h2>
+  <div class="card">
+    <table>
+      <tr><th>módulo</th><th>linhas</th><th>papel</th><th>bandeira</th></tr>
+      <tr><td>features/notes/store/context.tsx</td><td class="num">789</td><td>store de notas do dia</td><td><span class="tag hot">god-store: welcome + rotinas + subtasks + debounce + realtime</span></td></tr>
+      <tr><td>components/CalendarView</td><td class="num">681</td><td>grade mensal/semanal</td><td><span class="tag warn">header duplicado mês/semana</span></td></tr>
+      <tr><td>routes/agenda/useAgendaController</td><td class="num">630</td><td>orquestração da tela</td><td><span class="tag warn">prop bags + factory de props</span></td></tr>
+      <tr><td>layouts/mobile/MobileShell</td><td class="num">490</td><td>shell mobile</td><td><span class="tag warn">lógica duplicada com controller</span></td></tr>
+      <tr><td>features/stats/domain/computeStats</td><td class="num">429</td><td>agregações de estatística</td><td><span class="tag ok">funções puras</span></td></tr>
+      <tr><td>components/PagesView</td><td class="num">415</td><td>editor de páginas</td><td><span class="tag warn">sanitizer 130 linhas (isomórfico)</span></td></tr>
+      <tr><td>api/persistence.ts</td><td class="num">358</td><td>adapter remoto+local</td><td><span class="tag ok">ponto forte</span></td></tr>
+      <tr><td>features/settings/store/uiContext</td><td class="num">327</td><td>preferências de UI/tema</td><td><span class="tag ok">limpo após factory de setters</span></td></tr>
+    </table>
+    <div class="flags">
+      <div class="flag"><b>🔗 Prop bags</b><span>A tela da agenda monta 30+ props manualmente (viewProps/workspaceProps) e repassa para shells e views — funciona, mas é difícil de rastrear mudanças.</span></div>
+      <div class="flag"><b>🗿 God-store</b><span>O contexto de notes concentra 5 responsabilidades porque recarrega por data e orquestra welcome/rotinas. É o próximo candidato a divisão.</span></div>
+      <div class="flag"><b>🛡️ Guardrails reais</b><span>check-arch + 197 testes de contrato + validate como gate tornam refatoração segura — dá pra mexer agressivo sem medo.</span></div>
+      <div class="flag"><b>📱 Dual surface</b><span>Desktop e mobile dividem features, mas ainda repetem handlers (ex.: addBacklogItem em MobileShell vs controller).</span></div>
+    </div>
+  </div>
+
+  <p class="sub" style="margin-top:36px">Fonte: código do repo em nov/2026 + docs/REFACTORING_MAP.md. Diagramas em SVG puro, sem dependências.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+import { useRef, useState } from "react";
+import { Link } from "react-router";
+import { useAuth } from "@core/auth";
+import { useMobileContext } from "@features/mobile/store";
+import { UserAvatar } from "~/components/UserAvatar";
+import { UserMenu } from "~/components/UserMenu";
+
+interface MobileDrawerProps {
+  onOpenRoutines: () => void;
+  onOpenMetas: () => void;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+}
+
+export function MobileDrawer({
+  onOpenRoutines,
+  onOpenMetas,
+  searchQuery,
+  onSearchChange,
+}: MobileDrawerProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { user, isAuthenticated, displayName } = useAuth();
+  const userLabel = displayName?.trim() || user?.email || "Usuário";
+
+  const {
+    isMobileMenuOpen: isOpen,
+    closeMobileMenu: onClose,
+  } = useMobileContext();
+
+  const touchStartRef = useRef<{ x: number; y: number; target: EventTarget | null } | null>(
+    null,
+  );
+
+  return (
+    <>
+      <div
+        className="mobile-menu-overlay"
+        aria-hidden={!isOpen}
+        onClick={onClose}
+      />
+
+      <aside
+        className="mobile-menu-drawer"
+        aria-label="Menu principal"
+        onTouchStart={(e) => {
+          if (!isOpen) return;
+          const touch = e.touches[0];
+          if (!touch) return;
+          touchStartRef.current = { x: touch.clientX, y: touch.clientY, target: e.target };
+        }}
+        onTouchEnd={(e) => {
+          if (!isOpen) return;
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          if (!start) return;
+          const startTarget = start.target as HTMLElement | null;
+          if (startTarget?.closest(".mobile-search-panel, .user-menu-panel")) {
+            return;
+          }
+          const touch = e.changedTouches[0];
+          if (!touch) return;
+          const deltaX = touch.clientX - start.x;
+          const deltaY = touch.clientY - start.y;
+          const absX = Math.abs(deltaX);
+          const absY = Math.abs(deltaY);
+          const isHorizontal = absX > absY * 1.2 && absX >= 64;
+          if (isHorizontal && deltaX < -40) {
+            onClose();
+          }
+        }}
+      >
+        <div className="mobile-menu-header">
+          {isAuthenticated && user ? (
+            <UserMenu
+              variant="mobile"
+              onAction={onClose}
+              onOpenMetas={onOpenMetas}
+              onOpenRoutines={onOpenRoutines}
+              forceClosed={!isOpen}
+            />
+          ) : (
+            <div className="mobile-user-card">
+              <div className="mobile-user-card-profile">
+                <UserAvatar user={user} size={48} className="mobile-user-avatar" />
+                <div>
+                  <div className="mobile-user-name">{userLabel}</div>
+                </div>
+              </div>
+              <Link className="mobile-menu-action" to="/auth/login" onClick={onClose}>
+                Entrar
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <div className="mobile-menu-section">
+          <div className="mobile-menu-actions-stack">
+            <div className="mobile-menu-search-accordion">
+              <button
+                className={`mobile-menu-item mobile-menu-item-search ${searchOpen ? "active" : ""}`}
+                type="button"
+                onClick={() => setSearchOpen((open) => !open)}
+                aria-expanded={searchOpen}
+                aria-controls="mobile-search-panel"
+              >
+                <div className="mobile-menu-icon" aria-hidden>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="16.65" y1="16.65" x2="21" y2="21" />
+                  </svg>
+                </div>
+                <div className="mobile-menu-item-copy">
+                  <strong>Pesquisar</strong>
+                  <span>Filtrar notas e pendências</span>
+                </div>
+                <span className={`mobile-menu-chevron ${searchOpen ? "open" : ""}`} aria-hidden>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              {searchOpen && (
+                <div id="mobile-search-panel" className="mobile-search-panel">
+                  <input
+                    type="text"
+                    className="mobile-search-input"
+                    placeholder="Pesquisar..."
+                    value={searchQuery}
+                    onChange={(e) => onSearchChange(e.target.value)}
+                    autoFocus
+                  />
+                  {searchQuery.length > 0 && (
+                    <button
+                      type="button"
+                      className="mobile-search-clear"
+                      onClick={() => onSearchChange("")}
+                      aria-label="Limpar pesquisa"
+                      title="Limpar pesquisa"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}

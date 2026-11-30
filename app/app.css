@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Core layers */
+@import "./styles/themes.css";
+@import "./styles/glass.css";
+@import "./styles/components.css";
+@import "./styles/statistics.css";
+@import "./styles/lunations.css";
+@import "./styles/metas.css";
+@import "./styles/time-blocking.css";
+
+/* Mobile-only layer */
+@import "./styles/mobile.css" screen and (max-width: 1024px);

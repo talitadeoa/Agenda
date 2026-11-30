@@ -1,0 +1,66 @@
+{
+  "name": "agenda",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "react-router build",
+    "dev": "react-router dev",
+    "start": "react-router-serve ./build/server/index.js",
+    "typecheck": "react-router typegen && tsc",
+    "lint": "npm run typecheck",
+    "css:lint": "stylelint --config config/styles/.stylelintrc.cjs \"app/**/*.css\"",
+    "css:audit": "node scripts/css-audit.mjs",
+    "css:check": "npm run css:lint && npm run css:audit",
+    "test": "NODE_ENV=test tsx --test \"tests/**/*.test.js\"",
+    "cap:sync": "npx cap sync",
+    "cap:open:ios": "npx cap open ios",
+    "cap:open:android": "npx cap open android",
+    "cap:add:ios": "npx cap add ios",
+    "cap:add:android": "npx cap add android",
+    "build:cap": "npm run build && npx cap sync",
+    "check:arch": "node scripts/check-arch.mjs",
+    "mcp": "node scripts/agenda-mcp.mjs",
+    "mcp:check": "node scripts/agenda-mcp.mjs --check",
+    "validate": "npm run check:arch && npm run typecheck && npm run css:check && npm run build && npm test"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1",
+    "@capacitor/ios": "^6.2.1",
+    "@fontsource-variable/fira-code": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@react-router/node": "7.12.0",
+    "@react-router/serve": "7.12.0",
+    "@supabase/supabase-js": "^2.93.3",
+    "astronomy-engine": "^2.1.19",
+    "dotenv": "^17.2.3",
+    "facehash": "^0.0.7",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-router": "7.12.0",
+    "isbot": "^5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@react-router/dev": "7.12.0",
+    "@tailwindcss/vite": "^4.1.13",
+    "@types/node": "^22",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vercel/react-router": "^1.2.5",
+    "stylelint": "^17.3.0",
+    "stylelint-config-standard": "^40.0.0",
+    "tailwindcss": "^4.1.13",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7",
+    "vite-tsconfig-paths": "^5.1.4"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "^7.5.7"
+    }
+  }
+}
