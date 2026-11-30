@@ -9,9 +9,7 @@ Documentos relacionados:
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — fronteiras de camadas
 - [ADR-004](./adrs/ADR-004-ui-foundation-strategy.md) — estrategia de UI base
-- [plans/2026-11-27-time-blocking-design.md](./plans/2026-11-27-time-blocking-design.md)
   — desenho da visualização Time Blocking
-- [plans/2026-02-26-css-tailwind-refactor-plan.md](./plans/2026-02-26-css-tailwind-refactor-plan.md)
   — plano de refatoracao CSS
 - [CSS_AUDIT_BASELINE.json](./CSS_AUDIT_BASELINE.json) — snapshot do auditor de CSS
 
@@ -282,7 +280,7 @@ semana alterna, e a escolha fica em `localStorage` (`Agenda_week_layout`).
   rotina (`routines.frequency_config.startTime/endTime`), então tem permanência
   nas próximas ocorrências. Dias futuros mostram blocos de prévia tracejados
   (`routine-preview:<routineId>`), que abrem o horário da rotina.
-- Detalhe da feature: [plans/2026-11-27-time-blocking-design.md](./plans/2026-11-27-time-blocking-design.md) §6.1.
+- Detalhe da feature: componente `app/components/TimeBlockingView/`.
 
 ### 6.3 Classes legadas
 
@@ -370,7 +368,7 @@ Como funciona (`.note-block` em `components.css`):
   blocking** (`TimeBlockingView variant="day"`, um dia por faixa empilhada). O
   icone ao lado do calendario, no cabecalho da folha, alterna para a **lista de
   dias** (visualizacao semanal anterior). Ver
-  [plans/2026-11-27-time-blocking-design.md](./plans/2026-11-27-time-blocking-design.md) §5.2.
+  `app/components/TimeBlockingView/TimeBlockingTaskDialog.tsx`.
 - Breakpoint de produto: **1024px** (mesmo valor de `MOBILE_BREAKPOINT` em
   `app/features/mobile/store/context.tsx` e da media query de `mobile.css`).
   Breakpoints de conteudo: 720px e 560px (lunacoes/estatisticas/metas) e 360px
@@ -531,4 +529,4 @@ Antes de abrir PR com mudanca visual, confirme:
 - [ ] `npm run css:check` e `npm test` passam;
 - [ ] se introduzi z-index fora da tabela, atualizei §7.3;
 - [ ] se a mudanca e de produto/feature, o design dela esta em
-      `docs/plans/YYYY-MM-DD-assunto-design.md` e referenciado aqui.
+      em `docs/DESIGN.md` (decisão + link para o componente).

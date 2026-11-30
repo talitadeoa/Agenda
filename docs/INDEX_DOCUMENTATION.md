@@ -40,10 +40,6 @@ Este indice lista somente documentos ativos na `main/master`.
 | Documento | Proposito |
 |---|---|
 | [MOBILE_PLAN.md](./MOBILE_PLAN.md) | Plano tecnico de melhorias mobile |
-| [plans/2026-02-26-css-tailwind-refactor-plan.md](./plans/2026-02-26-css-tailwind-refactor-plan.md) | Plano de refatoracao CSS + Tailwind |
-| [plans/2026-11-27-time-blocking-design.md](./plans/2026-11-27-time-blocking-design.md) | Time Blocking: segunda visualizacao da semana (dados, interacao e UI) |
-| [plans/2026-11-28-rotinas-duplicadas.md](./plans/2026-11-28-rotinas-duplicadas.md) | Rotinas duplicando tarefas no mesmo dia (corrigido) |
-| [plans/2026-11-30-rotinas-horario-por-dia.md](./plans/2026-11-30-rotinas-horario-por-dia.md) | Horário diferente por dia da semana na mesma rotina |
 
 ## Regra de manutencao
 
