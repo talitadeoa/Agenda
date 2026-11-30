@@ -18,7 +18,7 @@ Implementação: [`scripts/agenda-mcp.mjs`](../scripts/agenda-mcp.mjs) (stdio, s
 
 Regras: toda escrita exige `confirm: true`; o `user_id` é resolvido pelo servidor
 (ou vindo de `AGENDA_USER_ID`); "hoje" segue `America/Sao_Paulo`; escritas vão
-para `~/.local/share/zaya/agenda-mcp.log`.
+para `~/.local/share/agenda/agenda-mcp.log`.
 
 ## Setup em outra máquina
 
@@ -49,7 +49,7 @@ para `~/.local/share/zaya/agenda-mcp.log`.
    AGENDA_USER_ID=<uuid>     # quando a base tem mais de um usuário
    AGENDA_READ_ONLY=true     # bloqueia qualquer escrita
    AGENDA_TZ=America/Sao_Paulo
-   AGENDA_LOG_FILE=~/.local/share/zaya/agenda-mcp.log
+   AGENDA_LOG_FILE=~/.local/share/agenda/agenda-mcp.log
    ```
 
    O `.env` é gitignored. **Nunca** commite a `service_role` (ela bypassa RLS).

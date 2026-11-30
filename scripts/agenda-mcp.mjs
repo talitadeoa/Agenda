@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Servidor MCP "agenda" — ponte entre a Zaya/OpenCode e a base Supabase da Agenda.
+ * Servidor MCP "agenda" — ponte entre o cliente MCP e a API REST do Supabase.
  *
  * Leitura livre. Toda escrita exige `confirm: true` e é registrada em log local.
  * Autenticação: SUPABASE_SERVICE_ROLE_KEY (bypassa RLS). Nunca imprime segredos.
@@ -34,7 +34,7 @@ const READ_ONLY = String(process.env.AGENDA_READ_ONLY || "false").toLowerCase() 
 const ENV_USER_ID = process.env.AGENDA_USER_ID || "";
 const LOG_FILE =
   process.env.AGENDA_LOG_FILE ||
-  path.join(os.homedir(), ".local", "share", "zaya", "agenda-mcp.log");
+  path.join(os.homedir(), ".local", "share", "agenda", "agenda-mcp.log");
 
 export const TABLES = {
   notes: {
