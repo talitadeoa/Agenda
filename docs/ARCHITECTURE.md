@@ -214,8 +214,7 @@ npm run validate
 O codebase foi dividido em fatias com inventario de divida por parte
 (escopo, o que ja foi limpo e o que ainda da pra melhorar):
 
-- [docs/REFACTORING_MAP.md](./REFACTORING_MAP.md) — inventario por fatia
-- [docs/NEXT_STEPS.md](./NEXT_STEPS.md) — fila priorizada (bugs, testes, ordem
+- [docs/adrs/](./adrs/) — decisoes arquiteturais (camadas, API client, stores, UI)
   de ataque)
 
 Rodadas de refatoracao devem seguir o mapa parte a parte, com

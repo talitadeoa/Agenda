@@ -81,6 +81,15 @@ Setup completo em [docs/MCP.md](docs/MCP.md) (o `.mcp.json` é gitignored).
 Push em `main`/`master` roda CI (arquitetura, tipos, testes, build) e publica na
 Vercel via GitHub Actions. Um push em PR gera preview.
 
+## Identidade visual
+
+A capa de compartilhamento (`public/og-image.png`, 1200x630) é gerada a partir
+do tema do próprio app — sem banco de imagem:
+
+```bash
+node scripts/generate-og-image.mjs   # usa Chrome/Chromium/Brave headless
+```
+
 ## Licença
 
 [MIT](LICENSE).

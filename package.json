@@ -1,5 +1,6 @@
 {
   "name": "agenda",
+  "description": "Agenda pessoal: notas por dia, rotinas recorrentes, backlog, metas, páginas e time blocking.",
   "private": true,
   "license": "MIT",
   "type": "module",
