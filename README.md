@@ -1,42 +1,62 @@
+<div align="center">
+
 # Agenda
 
-Aplicação web + mobile (PWA/Capacitor) para organizar o dia: notas por dia,
-rotinas recorrentes, backlog, metas, páginas, time blocking e calendário lunar,
-com sincronização em Supabase e uso offline.
+**Um caderno que também é agenda.** Notas por dia, rotinas que voltam sozinhas, backlog de ideias, metas, páginas e time blocking — funcionando offline e sincronizando no Supabase.
 
-> Dados de exemplo e credenciais **não** ficam no repositório. Tudo o que é
-> local (`.env`, backups, dumps) está no `.gitignore`.
+React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 
-## Stack
+</div>
 
-| Camada | Tecnologia |
+![Visão do dia](docs/assets/screenshots/desktop-dia.jpg)
+
+## O que tem dentro
+
+| | |
 |---|---|
-| App | React 19 + React Router 7 (SSR), TypeScript |
-| Estilo | Tailwind CSS 4 + CSS modular por componente |
-| Dados/auth | Supabase (Postgres + RLS + Auth + Realtime) |
-| Mobile | Capacitor 6 (iOS/Android) |
-| Build/deploy | Vite, Vercel, GitHub Actions |
-| Qualidade | `tsc`, testes com `node:test` + `tsx`, Stylelint, checagem de fronteiras de arquitetura |
+| **Dia** | Notas e tarefas do dia, com checkboxes, subtarefas, horários e humor do dia. |
+| **Semana** | Duas leituras: lista por dia ou grade de **Time blocking** (blocos com início/fim, "Sem horário" e precisão de 15 min). |
+| **Rotinas** | Recorrência por dia útil, semanal, quinzenal, mensal ou por **fase da lua**, com horário próprio por dia da semana. |
+| **Backlog** | Ideias e pendências com subtarefas, arrastáveis e promovíveis para o dia. |
+| **Metas** | Objetivos por semana/mês com textura própria, aparecendo no cabeçalho. |
+| **Páginas** | Editor livre com tags, busca e fixação. |
+| **Estatísticas** | Heatmap de atividade, tarefas ao longo do tempo, humor e conclusão por dia da semana. |
+| **Lunações** | Calendário lunar com manifestações por lua cheia. |
+
+<table>
+  <tr>
+    <td><img src="docs/assets/screenshots/desktop-semana.jpg" alt="Semana em lista"></td>
+    <td><img src="docs/assets/screenshots/desktop-timeblocking.jpg" alt="Time blocking"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/desktop-estatisticas.jpg" alt="Estatísticas"></td>
+    <td><img src="docs/assets/screenshots/desktop-pagina.jpg" alt="Páginas"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/desktop-lunacoes.jpg" alt="Lunações"></td>
+    <td align="center"><img src="docs/assets/screenshots/mobile-dia.jpg" width="260" alt="Mobile"></td>
+  </tr>
+</table>
 
 ## Como rodar
 
 ```bash
-npm ci                      # o SDK do MCP é devDependency: não use --omit=dev
-cp config/env/.env.example .env   # preencha VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
-npm run dev                 # http://localhost:5173
+npm ci                              # o SDK do MCP é devDependency: não use --omit=dev
+cp config/env/.env.example .env      # preencha VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
+npm run dev                          # http://localhost:5173
 ```
 
-Scripts úteis:
+Sem credenciais o app roda em modo local (localStorage) — dá para explorar a interface toda antes de configurar o Supabase.
 
 ```bash
 npm run validate   # arquitetura + tipos + css + build + testes
-npm test           # 600+ testes de unidade e contrato
+npm test           # 600+ testes
 npm run check:arch # fronteiras entre camadas (ADRs)
 ```
 
 ## Arquitetura
 
-Organização por feature, com camadas explícitas e regras verificadas por CI
+Organização por feature, com camadas explícitas e regras verificadas no CI
 (`scripts/check-arch.mjs`):
 
 ```
