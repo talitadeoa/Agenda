@@ -21,7 +21,7 @@ React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 | **Metas** | Objetivos por semana/mês com textura própria, aparecendo no cabeçalho. |
 | **Páginas** | Editor livre com tags, busca e fixação. |
 | **Estatísticas** | Heatmap de atividade, tarefas ao longo do tempo, humor e conclusão por dia da semana. |
-| **Lunações** | Calendário lunar com manifestações por lua cheia. |
+| **Lunações** | Calendário lunar. |
 
 <table>
   <tr>
