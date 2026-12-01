@@ -34,19 +34,28 @@ function getImportMetaEnv(): ImportMetaEnvLike | undefined {
   return (import.meta as ImportMeta & { env?: ImportMetaEnvLike }).env;
 }
 
+/**
+ * `process` só existe no server/Node. No browser (dev sem `.env`, por exemplo)
+ * acessá-lo direto lança `ReferenceError: process is not defined`.
+ */
+function getNodeEnv(key: "NODE_ENV" | "VITE_SUPABASE_URL" | "VITE_SUPABASE_ANON_KEY"): string | undefined {
+  if (typeof process === "undefined" || !process.env) return undefined;
+  return process.env[key];
+}
+
 export function getEnv(): EnvConfig {
   if (_env) return _env;
 
   const viteEnv = getImportMetaEnv();
   const supabaseUrl =
-    viteEnv?.VITE_SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
+    viteEnv?.VITE_SUPABASE_URL ?? getNodeEnv("VITE_SUPABASE_URL");
   const supabaseAnonKey =
-    viteEnv?.VITE_SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY;
+    viteEnv?.VITE_SUPABASE_ANON_KEY ?? getNodeEnv("VITE_SUPABASE_ANON_KEY");
   const isBrowser = typeof window !== 'undefined';
   const isProd =
     typeof viteEnv?.PROD === "boolean"
       ? viteEnv.PROD
-      : process.env.NODE_ENV === "production";
+      : getNodeEnv("NODE_ENV") === "production";
 
   const hasSupabaseCredentials = Boolean(supabaseUrl && supabaseAnonKey);
   const hasAnySupabaseCredential = Boolean(supabaseUrl || supabaseAnonKey);
@@ -67,7 +76,7 @@ export function getEnv(): EnvConfig {
     );
   }
 
-  const isTestEnv = process.env.NODE_ENV === "test";
+  const isTestEnv = getNodeEnv("NODE_ENV") === "test";
 
   if (!hasSupabaseCredentials && !isProd && !isTestEnv) {
     console.warn("[env] Supabase URL or Key not found. Sync features will be disabled.");
