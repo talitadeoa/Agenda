@@ -80,7 +80,8 @@ Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 - Sessão e dados protegidos por Row Level Security (`auth.uid() = user_id`).
 - Headers de segurança (CSP, HSTS, X-Frame-Options) em `vercel.json`.
 - Nenhum segredo versionado; varredura automática de histórico com Gitleaks no CI.
-- Política e runbooks em [docs/SECURITY.md](docs/SECURITY.md) e
+- Política e runbooks em [docs/SECURITY.md](docs/SECURITY.md),
+  [docs/SECRETS.md](docs/SECRETS.md) e
   [docs/INCIDENT_RESPONSE.md](docs/INCIDENT_RESPONSE.md).
 
 ## MCP (opcional, para agentes)

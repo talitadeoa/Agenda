@@ -19,6 +19,9 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Sem os secrets da Vercel o job falha em qualquer PR de fork (e em forks
+    # do projeto). O deploy só roda quando eles existem.
+    if: ${{ vars.VERCEL_DEPLOY_ENABLED == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
