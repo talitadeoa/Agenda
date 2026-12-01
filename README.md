@@ -33,8 +33,8 @@ React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
     <td><img src="docs/assets/screenshots/desktop-pagina.jpg" alt="Páginas"></td>
   </tr>
   <tr>
-    <td><img src="docs/assets/screenshots/desktop-lunacoes.jpg" alt="Lunações"></td>
-    <td align="center"><img src="docs/assets/screenshots/mobile-dia.jpg" width="260" alt="Visão de dia no mobile (tema escuro)"></td>
+    <td align="center"><img src="docs/assets/screenshots/mobile-timeblocking.jpg" width="260" alt="Time blocking no mobile (tema claro Dracula)"></td>
+    <td align="center"><img src="docs/assets/screenshots/mobile-dia.jpg" width="260" alt="Visão de dia no mobile (tema claro Dracula)"></td>
   </tr>
 </table>
 
