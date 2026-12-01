@@ -2,7 +2,7 @@
 
 # Agenda
 
-**Um caderno que também é agenda.** Notas por dia, rotinas que voltam sozinhas, backlog de ideias, metas, páginas e time blocking — funcionando offline e sincronizando no Supabase.
+**Um caderno que também é agenda.** Notas por dia, rotinas que voltam sozinhas, pendências, metas, páginas e time blocking — funcionando offline e sincronizando no Supabase.
 
 React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 
