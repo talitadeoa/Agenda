@@ -8,6 +8,22 @@ import type { InteractionSurface } from "@features/interaction";
 import type { MobileWeekLayout } from "@features/mobile/store";
 import type { SurfaceHostProps } from "./SurfaceHost";
 
+/**
+ * Escala que o mobile deve mostrar no `CalendarView`.
+ *
+ * O `primaryView` é salvo em `Agenda_ui_settings` e é compartilhado entre
+ * desktop e celular. No desktop existe navegação para alternar entre notas e
+ * calendário; no mobile não existe — a tela do dia é o ponto de entrada e a
+ * semana/calendário são folhas. Herdar `"calendar"` travava o celular numa
+ * visão sem caminho de volta.
+ */
+export function resolveMobilePrimaryView(
+  storedPrimaryView: "notes" | "calendar" | undefined,
+): "notes" {
+  void storedPrimaryView;
+  return "notes";
+}
+
 interface ResolveActiveMobileSurfaceParams {
   isMobileMenuOpen: boolean;
   mobileWeekOpen: boolean;

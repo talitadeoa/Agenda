@@ -131,3 +131,65 @@ test("createAgendaDerivedCollections computes filtered lists and progress for se
   assert.equal(result.completedCount, 3);
   assert.equal(result.totalCheckboxes, 5);
 });
+
+test("createMobileWorkspaceProps abre o mobile na visao de dia, sem herdar a semana do desktop", () => {
+  // Bug: abrir o app no desktop na visão de SEMANA e depois reduzir a janela
+  // (ou abrir no celular com o mesmo perfil) fazia o mobile herdar
+  // `calendarRange: "week"`, renderizando a grade semanal espremida em 390px:
+  // cabeçalho quebrando em 3 linhas, botões sobrepostos e texto vertical.
+  const baseProps = {
+    selectedDate: new Date("2026-11-30T12:00:00.000Z"),
+    navigateDays: noop,
+    navigateToDate: noop,
+    goToToday: noop,
+    calendarMode: "classic",
+    setCalendarMode: noop,
+    dateHasNotes: noop,
+    lunarData: {},
+    onOpenRoutines: noop,
+    filteredBacklog: [],
+    handleUpdateBacklog: noop,
+    moveBacklogToNotes: noop,
+    addBacklogItem: noop,
+    removeBacklogItem: noop,
+    focusedBacklogId: null,
+    setFocusedBacklogId: noop,
+    handleBacklogAreaClick: noop,
+    addNote: noop,
+    activeTab: "calendar",
+    primaryView: "calendar",
+    notesContent: "notes",
+    backlogList: "backlog",
+    pagesViewProps: { id: "pages-mobile" },
+    onOpenNotesTab: noop,
+    onAddPage: noop,
+    onSelectPage: noop,
+    selectedPageTitle: null,
+  };
+
+  const props = createMobileWorkspaceProps({
+    ...baseProps,
+    calendarViewBaseProps: { id: "cal-base" },
+    // Estado vindo do desktop, que estava em "/2026-11-30" na visão de semana.
+    calendarWeekProps: {
+      calendarRange: "week",
+      onCalendarRangeChange: noop,
+      weekDates: ["2026-11-30"],
+      weekNotesByDate: {},
+    },
+  });
+
+  assert.equal(
+    props.calendarViewProps.calendarRange,
+    "month",
+    "o mobile deve começar no dia, não na semana herdada do desktop",
+  );
+  assert.equal(
+    props.calendarViewProps.onCalendarRangeChange,
+    undefined,
+    "sem callback de escala o CalendarView não liga alternância de semana/mês",
+  );
+  // `weekDates` pode continuar indo para a folha da semana; o que não pode é
+  // a escala (`calendarRange`) do desktop decidir a tela do celular.
+  assert.equal(props.calendarViewProps.includeRoutinePreviews, true);
+});

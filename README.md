@@ -42,7 +42,7 @@ React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 
 ```bash
 npm ci                              # o SDK do MCP é devDependency: não use --omit=dev
-cp config/env/.env.example .env      # preencha VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
+cp config/env/.env.example .env      # preencha SUPABASE_URL e SUPABASE_ANON_KEY
 npm run dev                          # http://localhost:5173
 ```
 

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   createMobileSurfaceHostProps,
   resolveActiveMobileSurface,
+  resolveMobilePrimaryView,
   toggleMobileWeekLayout,
 } from "../app/layouts/mobile/mobileSurfaceProps.ts";
 
@@ -253,4 +254,12 @@ test("createMobileSurfaceHostProps forwards the week layout and the grid notes",
   assert.equal(hostProps.week.layout, "list");
   assert.equal(hostProps.week.blockNotesByDate, blockNotesByDate);
   assert.equal(hostProps.week.onGoToToday !== undefined, true);
+});
+
+test("resolveMobilePrimaryView abre o app no dia mesmo com 'calendar' salvo pelo desktop", () => {
+  // O mobile não tem navegação para trocar `primaryView`. Se o desktop salvou
+  // `primaryView: "calendar"` (visão de calendário), o celular abria travado
+  // nela, sem caminho de volta para as notas do dia.
+  assert.equal(resolveMobilePrimaryView("calendar"), "notes");
+  assert.equal(resolveMobilePrimaryView("notes"), "notes");
 });

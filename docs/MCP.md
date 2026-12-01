@@ -39,7 +39,7 @@ para `~/.local/share/agenda/agenda-mcp.log`.
    Obrigatório para o MCP:
 
    ```
-   VITE_SUPABASE_URL=https://<projeto>.supabase.co
+   SUPABASE_URL=https://<projeto>.supabase.co
    SUPABASE_SERVICE_ROLE_KEY=<service_role>   # Supabase > Project Settings > API
    ```
 
