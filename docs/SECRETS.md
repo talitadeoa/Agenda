@@ -6,7 +6,7 @@ Este repositório é **público**: nenhum segredo entra no código.
 
 | Onde | O que vale |
 |---|---|
-| Local | `.env` (gitignored) com `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e, opcionalmente, `SUPABASE_SERVICE_ROLE_KEY` |
+| Local | `.env` (gitignored) com `SUPABASE_URL`, `SUPABASE_ANON_KEY` e, opcionalmente, `SUPABASE_SERVICE_ROLE_KEY` |
 | CI/CD | GitHub Actions Secrets (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`) |
 | Produção | Variáveis de ambiente da Vercel |
 

@@ -41,3 +41,21 @@ test("getEnv lê credenciais de import.meta.env quando disponíveis", async () =
   assert.equal(typeof env.hasSupabaseCredentials, "boolean");
   assert.equal(typeof env.isProd, "boolean");
 });
+
+test("getEnv prioriza SUPABASE_URL/SUPABASE_ANON_KEY (sem prefixo VITE_)", async () => {
+  const original = { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY };
+  process.env.SUPABASE_URL = "https://exemplo.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "chave-publica";
+
+  try {
+    const env = (await freshImport()).getEnv();
+    assert.equal(env.supabaseUrl, "https://exemplo.supabase.co");
+    assert.equal(env.supabaseAnonKey, "chave-publica");
+    assert.equal(env.hasSupabaseCredentials, true);
+  } finally {
+    if (original.url === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = original.url;
+    if (original.key === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = original.key;
+  }
+});

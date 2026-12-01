@@ -72,6 +72,7 @@ import {
   createDesktopWorkspaceProps,
   createMobileWorkspaceProps,
 } from "./workspaceProps";
+import { resolveMobilePrimaryView } from "~/layouts/mobile/mobileSurfaceProps";
 import { createAgendaControllerOutput } from "./agendaControllerOutput";
 
 interface UseAgendaControllerParams {
@@ -946,7 +947,10 @@ export function useAgendaController({
     setFocusedBacklogId,
     addNote: addNoteWithActiveTag,
     activeTab,
-    primaryView,
+    // O mobile não navega entre notas e calendário: a tela do dia é a porta de
+    // entrada e a semana/calendário são folhas. Herdar `primaryView` do desktop
+    // prendia o celular na visão de calendário sem caminho de volta.
+    primaryView: resolveMobilePrimaryView(primaryView),
     notesContent,
     backlogList,
     weekNotesByDate: mobileWeekNotesByDate,

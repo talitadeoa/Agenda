@@ -24,7 +24,7 @@ const PROJECT_ROOT = path.resolve(__dirname, "..");
 
 dotenv.config({ path: path.join(PROJECT_ROOT, ".env"), quiet: true });
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "";
 const SERVICE_ROLE =
   process.env.SUPABASE_SECRET_KEY ||
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -164,7 +164,7 @@ export function todayLocal() {
 function requireConfig() {
   if (!SUPABASE_URL || !SERVICE_ROLE) {
     throw new Error(
-      "Config ausente: defina VITE_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY em " +
+      "Config ausente: defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY em " +
         `${path.join(PROJECT_ROOT, ".env")} (Supabase > Project Settings > API > service_role).`,
     );
   }

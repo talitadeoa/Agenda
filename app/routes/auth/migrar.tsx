@@ -77,8 +77,8 @@ export default function Migrar() {
           Crie o arquivo <code>.env.local</code> na raiz do projeto com:
         </p>
         <pre className="bg-theme-bg-secondary p-3 rounded text-xs mt-2">
-          VITE_SUPABASE_URL=https://seu-projeto.supabase.co{"\n"}
-          VITE_SUPABASE_ANON_KEY=sua-chave-anon
+          SUPABASE_URL=https://seu-projeto.supabase.co{"\n"}
+          SUPABASE_ANON_KEY=sua-chave-anon
         </pre>
       </AuthLayout>
     );
