@@ -50,10 +50,3 @@ Thumbs.db
 # Ferramentas locais (instruções por máquina)
 /AGENTS.md
 /.mcp-call.mjs
-
-# Diário de trabalho (planos, notas de refactor e prompts internos).
-# Vivem no repositório privado `agenda-legacy`; aqui ficam só no disco local.
-/docs/plans/
-/docs/NEXT_STEPS.md
-/docs/REFACTORING_MAP.md
-/docs/PROMPT-*.md
