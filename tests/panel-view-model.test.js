@@ -13,7 +13,7 @@ import {
   selectPanelRecentPages,
   shiftPanelWeek,
 } from "../app/routes/painel/panelViewModel.ts";
-import { resolveDailyQuote } from "../app/routes/painel/dailyQuote.ts";
+import { resolvePanelQuote } from "../app/routes/painel/dailyQuote.ts";
 
 function note(overrides = {}) {
   return {
@@ -650,19 +650,11 @@ test("humor: emoji vazio não conta como humor registrado", () => {
   assert.equal(mood.todayNote, "Nota sem emoji");
 });
 
-test("citação diária: determinística por data e muda no dia seguinte", () => {
-  const first = resolveDailyQuote("2026-12-16");
-  assert.deepEqual(resolveDailyQuote("2026-12-16"), first);
-  assert.notDeepEqual(resolveDailyQuote("2026-12-17"), first);
+test("citação: travada por índice e só muda ao avançar", () => {
+  const first = resolvePanelQuote(0);
+  assert.deepEqual(resolvePanelQuote(0), first);
   assert.ok(first.text.length > 0);
   assert.ok(first.author.length > 0);
-
-  const invalid = resolveDailyQuote("data-invalida");
-  assert.ok(invalid.text.length > 0);
-
-  assert.notDeepEqual(resolveDailyQuote("2026-12-16", 1), first);
-  assert.equal(
-    resolveDailyQuote("2026-12-16", 1).text,
-    resolveDailyQuote("2026-12-17", 0).text,
-  );
+  assert.notDeepEqual(resolvePanelQuote(1), first);
+  assert.ok(resolvePanelQuote(-1).text.length > 0);
 });

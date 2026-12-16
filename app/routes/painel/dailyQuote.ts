@@ -4,9 +4,8 @@ export interface DailyQuote {
 }
 
 /**
- * Curadoria local (custo zero, sem rede): uma citação por dia, escolhida de
- * forma determinística pela data. Dias consecutivos pegam a próxima; o botão
- * de atualizar avança para a seguinte.
+ * Curadoria local (custo zero, sem rede): a citação fica travada até o usuário
+ * apertar o botão de atualizar, que avança para a próxima da lista.
  */
 const QUOTES: DailyQuote[] = [
   { text: "Liberdade é pouco. O que eu desejo ainda não tem nome.", author: "Clarice Lispector" },
@@ -51,32 +50,9 @@ const QUOTES: DailyQuote[] = [
   { text: "Hoje é um bom dia para fazer o próximo pequeno passo.", author: "Agenda" },
 ];
 
-function resolveDayNumber(dateStr: string): number | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const time = Date.UTC(year, month - 1, day);
-  if (!Number.isFinite(time)) return null;
-  const date = new Date(time);
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return Math.floor(time / 86_400_000);
-}
-
-export function resolveDailyQuote(
-  dateStr: string,
-  offset: number = 0,
-): DailyQuote {
-  const dayNumber = resolveDayNumber(dateStr) ?? 0;
-  const safeOffset = Number.isFinite(offset) ? Math.trunc(offset) : 0;
-  const index =
-    (((dayNumber + safeOffset) % QUOTES.length) + QUOTES.length) % QUOTES.length;
-  return QUOTES[index];
+export function resolvePanelQuote(index: number = 0): DailyQuote {
+  const safeIndex = Number.isFinite(index) ? Math.trunc(index) : 0;
+  const normalized =
+    ((safeIndex % QUOTES.length) + QUOTES.length) % QUOTES.length;
+  return QUOTES[normalized];
 }

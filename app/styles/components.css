@@ -648,12 +648,22 @@
 
   .emoji-picker-cell {
     @apply flex items-center justify-center rounded-lg border border-transparent bg-transparent text-xl;
-    width: 100%;
-    aspect-ratio: 1;
+    width: 36px;
+    height: 36px;
     min-height: 36px;
+    flex-shrink: 0;
     cursor: pointer;
     line-height: 1;
     transition: background-color 0.12s ease, transform 0.12s ease;
+  }
+
+  /* Na grade as células ocupam a coluna e permanecem quadradas; nos recentes
+     mantêm o tamanho fixo para não virar quadrados gigantes no flex-wrap. */
+  .emoji-picker-grid .emoji-picker-cell {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    min-height: 36px;
   }
 
   .emoji-picker-cell:hover {

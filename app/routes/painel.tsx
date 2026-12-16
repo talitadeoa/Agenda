@@ -4,6 +4,7 @@ import { RoutinesProvider } from "@features/routines";
 import { BacklogProvider } from "@features/backlog";
 import { PagesProvider } from "@features/pages";
 import { ProjectsProvider } from "@features/projects";
+import { CelebrationProvider } from "@features/celebration";
 import { NotesFeatureProvider } from "@features/providers/FeatureProviders";
 import {
   StandaloneFeatureProviders,
@@ -35,7 +36,9 @@ function PainelDataProviders({ children }: { children: React.ReactNode }) {
         <BacklogProvider>
           <PagesProvider>
             <ProjectsProvider>
-              <NotesFeatureProvider>{children}</NotesFeatureProvider>
+              <NotesFeatureProvider>
+                <CelebrationProvider>{children}</CelebrationProvider>
+              </NotesFeatureProvider>
             </ProjectsProvider>
           </PagesProvider>
         </BacklogProvider>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { formatDateForURL, formatDayTitle } from "@shared/utils/dateUtils";
-import { resolveDailyQuote } from "./dailyQuote";
+import { formatDayTitle } from "@shared/utils/dateUtils";
+import { resolvePanelQuote } from "./dailyQuote";
 import { resolvePanelGreeting } from "./panelViewModel";
 
 interface PanelGreetingProps {
@@ -8,14 +8,12 @@ interface PanelGreetingProps {
   date: Date;
 }
 
-const QUOTE_OFFSET_STORAGE_PREFIX = "Agenda_panel_quote_offset:";
+const QUOTE_INDEX_STORAGE_KEY = "Agenda_panel_quote_index";
 
-function readQuoteOffset(dateStr: string): number {
+function readQuoteIndex(): number {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = window.localStorage.getItem(
-      `${QUOTE_OFFSET_STORAGE_PREFIX}${dateStr}`,
-    );
+    const raw = window.localStorage.getItem(QUOTE_INDEX_STORAGE_KEY);
     const parsed = raw === null ? 0 : Number(raw);
     return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
   } catch {
@@ -23,22 +21,18 @@ function readQuoteOffset(dateStr: string): number {
   }
 }
 
-function storeQuoteOffset(dateStr: string, offset: number): void {
+function storeQuoteIndex(index: number): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(
-      `${QUOTE_OFFSET_STORAGE_PREFIX}${dateStr}`,
-      String(offset),
-    );
+    window.localStorage.setItem(QUOTE_INDEX_STORAGE_KEY, String(index));
   } catch {
     // ignore localStorage failures
   }
 }
 
 export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
-  const dateStr = formatDateForURL(date);
   const [hour, setHour] = useState(() => new Date().getHours());
-  const [quoteOffset, setQuoteOffset] = useState(() => readQuoteOffset(dateStr));
+  const [quoteIndex, setQuoteIndex] = useState(() => readQuoteIndex());
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -47,21 +41,17 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
     return () => window.clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    setQuoteOffset(readQuoteOffset(dateStr));
-  }, [dateStr]);
-
   const handleRefreshQuote = useCallback(() => {
-    setQuoteOffset((current) => {
+    setQuoteIndex((current) => {
       const next = current + 1;
-      storeQuoteOffset(dateStr, next);
+      storeQuoteIndex(next);
       return next;
     });
-  }, [dateStr]);
+  }, []);
 
   const greeting = resolvePanelGreeting(hour);
   const firstName = displayName?.trim().split(/\s+/)[0] ?? "";
-  const quote = resolveDailyQuote(dateStr, quoteOffset);
+  const quote = resolvePanelQuote(quoteIndex);
 
   return (
     <section className="panel-greeting" aria-label="Saudação">
@@ -72,7 +62,7 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
       <p className="panel-greeting-date">
         {formatDayTitle(date, { includeYear: false })}
       </p>
-      <figure className="panel-quote" key={`${dateStr}-${quoteOffset}`}>
+      <figure className="panel-quote" key={quoteIndex}>
         <div className="panel-quote-body">
           <blockquote className="panel-quote-text">
             “{quote.text}”
