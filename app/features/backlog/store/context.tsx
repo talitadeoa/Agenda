@@ -181,8 +181,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
             subtasks: raw.subtasks as BacklogSubtask[] | undefined,
             projectId: (raw.project_id as string | null | undefined) ?? undefined,
             section: (raw.section as string | null | undefined) ?? undefined,
-            scheduledDate:
-              (raw.scheduled_date as string | null | undefined) ?? undefined,
             order:
               typeof raw.order === "number" ? (raw.order as number) : undefined,
           }),
@@ -196,10 +194,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
 
   const updateBacklog = useCallback(
     async (id: string, updates: Partial<BacklogItem>) => {
-      const hasScheduledDateUpdate = Object.prototype.hasOwnProperty.call(
-        updates,
-        "scheduledDate",
-      );
       const safeUpdates: Partial<BacklogItem> = {
         ...(updates.text !== undefined ? { text: String(updates.text) } : {}),
         ...(updates.completed !== undefined
@@ -213,12 +207,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
           : {}),
         ...(updates.section !== undefined
           ? { section: updates.section.trim() || undefined }
-          : {}),
-        ...(hasScheduledDateUpdate
-          ? {
-              scheduledDate:
-                String(updates.scheduledDate ?? "").trim() || undefined,
-            }
           : {}),
         ...(updates.order !== undefined ? { order: updates.order } : {}),
       };
@@ -262,7 +250,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
           | "subtasks"
           | "projectId"
           | "section"
-          | "scheduledDate"
           | "order"
         >
       > = {};
@@ -278,9 +265,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
         dbUpdates.projectId = safeUpdates.projectId;
       }
       if (safeUpdates.section !== undefined) dbUpdates.section = safeUpdates.section;
-      if (hasScheduledDateUpdate) {
-        dbUpdates.scheduledDate = safeUpdates.scheduledDate;
-      }
       if (safeUpdates.order !== undefined) dbUpdates.order = safeUpdates.order;
 
       const { error } = await updateBacklogItem(user.id, id, {
@@ -299,9 +283,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
           : {}),
         ...(dbUpdates.section !== undefined
           ? { section: dbUpdates.section ?? null }
-          : {}),
-        ...(hasScheduledDateUpdate
-          ? { scheduled_date: dbUpdates.scheduledDate ?? null }
           : {}),
         ...(dbUpdates.order !== undefined ? { order: dbUpdates.order } : {}),
       });
@@ -326,7 +307,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
         subtasks: initial?.subtasks,
         projectId: initial?.projectId,
         section: initial?.section,
-        scheduledDate: initial?.scheduledDate,
         order: initial?.order,
       });
 
@@ -350,7 +330,6 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
             subtasks: newItem.subtasks,
             projectId: newItem.projectId,
             section: newItem.section,
-            scheduledDate: newItem.scheduledDate,
             order: newItem.order,
           });
 

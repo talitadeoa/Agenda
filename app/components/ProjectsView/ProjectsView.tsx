@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { BacklogItem, CheckboxStyle, Project, Routine } from "@shared/types";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
+import { useResizablePanel } from "@shared/hooks";
 import { ConfirmDialog, EditableCell } from "@shared/ui";
 import {
   groupProjectsByArea,
@@ -8,7 +9,10 @@ import {
   useProjectTasks,
 } from "@features/projects";
 import { useDragReorder } from "@features/interaction";
+import { useProjectTaskSchedule } from "@features/projects/hooks/useProjectTaskSchedule";
 import { ProjectProgressRing } from "~/components/ProjectProgressRing";
+import { ResizeDivider } from "../ResizeDivider";
+import { ProjectDatePicker } from "./ProjectDatePicker";
 
 interface ProjectsViewProps {
   projects: Project[];
@@ -69,6 +73,12 @@ export function ProjectsView({
   const { tasks, sections, completed, progress, routines } = useProjectTasks(
     selectedProject?.id ?? null,
   );
+  const {
+    scheduleByTaskId,
+    scheduleTaskOnDate,
+    clearTaskSchedule,
+    syncTaskCompletion,
+  } = useProjectTaskSchedule(selectedProject?.id ?? null);
   const [showCompleted, setShowCompleted] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [focusedTaskId, setFocusedTaskId] = useState<string | null>(null);
@@ -78,6 +88,13 @@ export function ProjectsView({
   const [newSectionName, setNewSectionName] = useState("");
   const deleteDialog = useConfirmDialog();
   const lastDragAtRef = useRef(0);
+  const projectsSidebar = useResizablePanel({
+    key: "projects-sidebar",
+    defaultWidth: 264,
+    minWidth: 200,
+    maxWidth: 520,
+    side: "left",
+  });
 
   // Trocar de projeto recolhe os concluídos (logbook começa fechado) e fecha edições.
   useEffect(() => {
@@ -173,10 +190,33 @@ export function ProjectsView({
     onSelectProject(null);
   };
 
+  const handleTaskUpdate = (
+    task: BacklogItem,
+    updates: Partial<BacklogItem>,
+  ) => {
+    onUpdateTask(task.id, updates);
+    syncTaskCompletion(task, updates);
+  };
+
+  const handleSelectTaskDate = (task: BacklogItem, dateStr: string | undefined) => {
+    if (dateStr) void scheduleTaskOnDate(task, dateStr);
+    else void clearTaskSchedule(task.id);
+  };
+
   return (
     <div className={`projects-view ${isMobile ? "mobile" : ""}`}>
       {showList && (
-        <div className="projects-sidebar">
+        <div
+          className="projects-sidebar"
+          style={
+            !isMobile
+              ? {
+                  width: `${projectsSidebar.width}px`,
+                  flexShrink: 0,
+                }
+              : undefined
+          }
+        >
           <div className="projects-sidebar-header">
             <span className="projects-sidebar-title">
               {showArchived ? "Arquivados" : "Projetos"}
@@ -295,6 +335,15 @@ export function ProjectsView({
             </div>
           )}
         </div>
+      )}
+
+      {!isMobile && showList && showDetail && (
+        <ResizeDivider
+          orientation="vertical"
+          onPointerDown={projectsSidebar.startResize}
+          isResizing={projectsSidebar.isResizing}
+          onDoubleClick={projectsSidebar.resetWidth}
+        />
       )}
 
       {showDetail && (
@@ -521,8 +570,12 @@ export function ProjectsView({
                                     onAddAfter={() => {
                                       void handleAddTask(section.section || undefined);
                                     }}
+                                    scheduledDate={scheduleByTaskId[task.id]?.date}
+                                    onSelectDate={(dateStr) =>
+                                      handleSelectTaskDate(task, dateStr)
+                                    }
                                     onUpdate={(updates) =>
-                                      onUpdateTask(task.id, updates)
+                                      handleTaskUpdate(task, updates)
                                     }
                                     onRemove={() => onRemoveTask(task.id)}
                                   />
@@ -670,7 +723,13 @@ export function ProjectsView({
                                 onAddAfter={() => {
                                   void handleAddTask();
                                 }}
-                                onUpdate={(updates) => onUpdateTask(task.id, updates)}
+                                scheduledDate={scheduleByTaskId[task.id]?.date}
+                                onSelectDate={(dateStr) =>
+                                  handleSelectTaskDate(task, dateStr)
+                                }
+                                onUpdate={(updates) =>
+                                  handleTaskUpdate(task, updates)
+                                }
                                 onRemove={() => onRemoveTask(task.id)}
                               />
                             ))}
@@ -772,6 +831,8 @@ function ProjectTaskRow({
   focusedTaskId,
   onFocused,
   onAddAfter,
+  scheduledDate,
+  onSelectDate,
   onUpdate,
   onRemove,
 }: {
@@ -781,6 +842,8 @@ function ProjectTaskRow({
   focusedTaskId: string | null;
   onFocused: () => void;
   onAddAfter: () => void;
+  scheduledDate?: string;
+  onSelectDate: (dateStr: string | undefined) => void;
   onUpdate: (updates: Partial<BacklogItem>) => void;
   onRemove: () => void;
 }) {
@@ -825,15 +888,10 @@ function ProjectTaskRow({
           ))}
         </select>
       )}
-      <input
-        type="date"
-        className="project-task-date"
-        value={task.scheduledDate ?? ""}
-        aria-label={`Data da tarefa ${task.text || ""}`.trim()}
-        title="Data em que a tarefa aparece no painel"
-        onChange={(event) =>
-          onUpdate({ scheduledDate: event.target.value || undefined })
-        }
+      <ProjectDatePicker
+        value={scheduledDate}
+        taskTitle={task.text}
+        onSelect={onSelectDate}
       />
     </div>
   );

@@ -403,24 +403,6 @@ Esperado: `notes.project_id` e `notes.source_id` (uuid) e
 
 ---
 
-## 12.1 Data da tarefa de projeto
-
-Define em qual dia a tarefa do projeto aparece no painel.
-
-```sql
-alter table public.backlog
-  add column if not exists scheduled_date date;
-
-create index if not exists idx_backlog_user_scheduled_date
-  on public.backlog (user_id, scheduled_date);
-
-notify pgrst, 'reload schema';
-```
-
-> O arquivo `data/project_task_date_migration.sql` traz o mesmo bloco.
-
----
-
 ## 13. Conferir se ficou tudo certo
 
 Rode esta consulta; ela deve retornar as colunas `pages.pinned`, `notes.order`,
@@ -513,7 +495,6 @@ created_at, updated_at`.
 10. Bloco 10 — `notes.start_time` / `notes.end_time` (time blocking).
 11. Bloco 11 — `projects` + `backlog.project_id` / `backlog.section` (projetos).
 12. Bloco 12 — `notes.project_id` / `notes.source_id` + `backlog."order"` (vínculo de nota e ordem das tarefas).
-13. Bloco 12.1 — `backlog.scheduled_date` (data da tarefa de projeto no painel).
-14. Bloco 13 — conferência.
+13. Bloco 13 — conferência.
 
 Depois disso, pode publicar/deployar a versão do app que tem o botão de fixar página.

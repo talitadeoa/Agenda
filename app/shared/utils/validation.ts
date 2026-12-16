@@ -201,7 +201,6 @@ export function sanitizeBacklogItem(input: Partial<BacklogItem>): BacklogItem {
   const completedAt = completed ? normalizeCompletedAt(input.completedAt) : undefined;
   const subtasks = sanitizeBacklogSubtasks(input.subtasks);
   const section = sanitizeProjectSection(input.section);
-  const scheduledDate = sanitizeIsoDate(input.scheduledDate);
   const order =
     typeof input.order === "number" &&
     Number.isFinite(input.order) &&
@@ -218,7 +217,6 @@ export function sanitizeBacklogItem(input: Partial<BacklogItem>): BacklogItem {
     ...(subtasks.length > 0 ? { subtasks } : {}),
     ...(isValidUuid(input.projectId) ? { projectId: input.projectId as string } : {}),
     ...(section ? { section } : {}),
-    ...(scheduledDate ? { scheduledDate } : {}),
     ...(order !== undefined ? { order } : {}),
   };
 }

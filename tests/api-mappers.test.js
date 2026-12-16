@@ -115,31 +115,8 @@ test("toDbBacklogRow maps and sanitizes backlog items", () => {
     subtasks: [],
     project_id: null,
     section: null,
-    scheduled_date: null,
     order: 0,
   });
-});
-
-test("backlog mapper preserva scheduledDate no round-trip", () => {
-  const db = toDbBacklogRow(
-    {
-      id: IDS.backlog,
-      text: "Tarefa",
-      completed: false,
-      scheduledDate: "2026-12-20",
-    },
-    IDS.user,
-  );
-  assert.equal(db.scheduled_date, "2026-12-20");
-
-  const mapped = mapDbBacklogRow(db);
-  assert.equal(mapped.scheduledDate, "2026-12-20");
-
-  const cleared = toDbBacklogRow(
-    { id: IDS.backlog, text: "Tarefa", completed: false, scheduledDate: "invalida" },
-    IDS.user,
-  );
-  assert.equal(cleared.scheduled_date, null);
 });
 
 test("toDbPageRow maps page timestamps and user id", () => {

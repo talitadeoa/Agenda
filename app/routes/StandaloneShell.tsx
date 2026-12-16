@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import type { AgendaTab } from "@shared/types";
 import { formatDateForURL } from "@shared/utils/dateUtils";
+import { isMobileViewport } from "@shared/utils/viewport";
+import { resolveHomePath } from "./agenda/navigation";
 import { AutoHideBar, Header, VerticalNav } from "~/components";
 import { useAutoHideBarPreference } from "@shared/hooks";
 import { MobileProvider, useMobileUI } from "@features/mobile";
@@ -108,7 +110,12 @@ export function useStandaloneBack() {
       navigate(-1);
       return;
     }
-    navigate(`/${formatDateForURL(new Date())}`);
+    navigate(
+      resolveHomePath({
+        isMobile: isMobileViewport(),
+        todayStr: formatDateForURL(new Date()),
+      }),
+    );
   }, [navigate]);
 }
 

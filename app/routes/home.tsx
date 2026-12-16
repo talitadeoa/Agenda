@@ -1,12 +1,16 @@
 import { redirect } from "react-router";
+import { formatDateForURL } from "@shared/utils/dateUtils";
+import { isMobileViewport } from "@shared/utils/viewport";
+import { resolveHomePath } from "./agenda/navigation";
 
-// Redirect to today's date (clientLoader for SPA mode)
+// Redirect to the panel on desktop or today's date on mobile (clientLoader for SPA mode)
 export function clientLoader() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return redirect(`/${year}-${month}-${day}`);
+  return redirect(
+    resolveHomePath({
+      isMobile: isMobileViewport(),
+      todayStr: formatDateForURL(new Date()),
+    }),
+  );
 }
 
 export default function Home() {

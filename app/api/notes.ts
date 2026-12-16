@@ -387,6 +387,206 @@ export async function fetchCalendarPreviewByDates(
   return grouped;
 }
 
+export interface ProjectScheduledNote extends NoteBlock {
+  date: string;
+}
+
+const PROJECT_NOTE_COLUMNS =
+  "id,date,text,is_checkbox,completed,completed_at,routine_id,parent_id,order,project_id,source_id";
+
+function mapProjectNoteRow(row: Partial<DbNoteRow>): ProjectScheduledNote {
+  return {
+    ...mapDbNoteToNoteBlock(row),
+    date: String(row.date ?? ""),
+  };
+}
+
+/** Notas agendadas de um projeto (pais com `sourceId` + subtarefas filhas). */
+export async function fetchProjectScheduledNotes(
+  userId: string,
+  projectId: string,
+): Promise<ProjectScheduledNote[]> {
+  const { data, error } = await notesPersistence.remote.query<DbNoteRow[]>(
+    async (tableRef) => {
+      const response = await tableRef
+        .select(PROJECT_NOTE_COLUMNS)
+        .eq("user_id", userId)
+        .eq("project_id", projectId);
+      return {
+        data: (response.data ?? null) as DbNoteRow[] | null,
+        error: response.error,
+      };
+    },
+  );
+
+  if (error || !data) {
+    logError("Error loading project notes:", error);
+    return [];
+  }
+
+  const notes = data
+    .map((row) => mapProjectNoteRow(row))
+    .filter((note) => note.date.length > 0);
+  const parentIds = notes
+    .filter((note) => note.sourceId && !note.parentId)
+    .map((note) => note.id);
+
+  if (parentIds.length === 0) return notes;
+
+  const { data: children, error: childrenError } =
+    await notesPersistence.remote.query<DbNoteRow[]>(async (tableRef) => {
+      const response = await tableRef
+        .select(PROJECT_NOTE_COLUMNS)
+        .eq("user_id", userId)
+        .in("parent_id", parentIds);
+      return {
+        data: (response.data ?? null) as DbNoteRow[] | null,
+        error: response.error,
+      };
+    });
+
+  if (!childrenError && children) {
+    const seen = new Set(notes.map((note) => note.id));
+    for (const row of children) {
+      const child = mapProjectNoteRow(row);
+      if (!child.date || seen.has(child.id)) continue;
+      notes.push(child);
+      seen.add(child.id);
+    }
+  }
+
+  return notes;
+}
+
+export function loadLocalProjectScheduledNotes(
+  projectId: string,
+): ProjectScheduledNote[] {
+  const all: ProjectScheduledNote[] = [];
+  forAllLocalNoteKeys((dateStr, key) => {
+    for (const note of notesPersistence.local.load(key)) {
+      all.push({ ...note, date: dateStr });
+    }
+  });
+
+  const parents = all.filter(
+    (note) =>
+      note.projectId === projectId && note.sourceId && !note.parentId,
+  );
+  const parentIds = new Set(parents.map((note) => note.id));
+  const children = all.filter(
+    (note) => note.parentId && parentIds.has(note.parentId),
+  );
+  return [...parents, ...children];
+}
+
+export async function insertScheduledProjectNote(
+  userId: string | null | undefined,
+  date: string,
+  note: NoteBlock,
+): Promise<boolean> {
+  const safe = sanitizeNoteBlock(note);
+
+  if (userId && notesPersistence.isRemoteAvailable()) {
+    const existing = await notesPersistence.remote.fetchByUser(userId, {
+      filters: { date },
+      orderBy: { column: "order", ascending: true },
+    });
+    const index = existing.data?.length ?? 0;
+    const { error } = await notesPersistence.remote.insertOne(
+      toDbRow(safe, index, userId, date),
+    );
+    if (error) {
+      logError("Error scheduling project note:", error);
+      return false;
+    }
+    return true;
+  }
+
+  localAdapter.save(date, [...localAdapter.load(date), safe]);
+  return true;
+}
+
+export async function moveScheduledProjectNote(
+  userId: string | null | undefined,
+  noteId: string,
+  fromDate: string,
+  toDate: string,
+): Promise<boolean> {
+  if (fromDate === toDate) return true;
+
+  if (userId && notesPersistence.isRemoteAvailable()) {
+    return runRemote("Error moving scheduled project note:", () =>
+      notesPersistence.remote.updateById(userId, noteId, { date: toDate }),
+    );
+  }
+
+  const from = localAdapter.load(fromDate);
+  const note = from.find((item) => item.id === noteId);
+  if (!note) return false;
+  localAdapter.save(
+    fromDate,
+    from.filter((item) => item.id !== noteId),
+  );
+  localAdapter.save(toDate, [...localAdapter.load(toDate), note]);
+  return true;
+}
+
+export async function deleteScheduledProjectNote(
+  userId: string | null | undefined,
+  date: string,
+  noteId: string,
+): Promise<boolean> {
+  if (userId && notesPersistence.isRemoteAvailable()) {
+    return remoteAdapter.deleteOne(noteId, userId);
+  }
+  localAdapter.save(
+    date,
+    localAdapter.load(date).filter((note) => note.id !== noteId),
+  );
+  return true;
+}
+
+export async function updateScheduledProjectNote(
+  userId: string | null | undefined,
+  date: string,
+  noteId: string,
+  updates: { text?: string; completed?: boolean; completedAt?: string },
+): Promise<boolean> {
+  if (userId && notesPersistence.isRemoteAvailable()) {
+    const fields: DbNoteUpdate = {};
+    if (updates.text !== undefined) fields.text = updates.text;
+    if (updates.completed !== undefined) {
+      fields.completed = updates.completed;
+      fields.completed_at = updates.completed
+        ? (updates.completedAt ?? new Date().toISOString())
+        : null;
+    }
+    return runRemote("Error updating scheduled project note:", () =>
+      notesPersistence.remote.updateById(userId, noteId, fields),
+    );
+  }
+
+  const notes = localAdapter.load(date);
+  let found = false;
+  const next = notes.map((note) => {
+    if (note.id !== noteId) return note;
+    found = true;
+    const { completedAt: previousCompletedAt, ...rest } = note;
+    const completed =
+      updates.completed !== undefined ? updates.completed : note.completed;
+    return sanitizeNoteBlock({
+      ...rest,
+      ...(updates.text !== undefined ? { text: updates.text } : {}),
+      completed,
+      ...(completed
+        ? { completedAt: updates.completedAt ?? previousCompletedAt }
+        : {}),
+    });
+  });
+  if (found) localAdapter.save(date, next);
+  return found;
+}
+
 export const localAdapter = {
   load(date: string): NoteBlock[] {
     return notesPersistence.local.load(storageKeyForDate(date));
