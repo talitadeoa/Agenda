@@ -11,6 +11,7 @@ const DEFAULT_FILES = [
   "app/styles/components.css",
   "app/styles/time-blocking.css",
   "app/styles/projects.css",
+  "app/styles/painel.css",
   "app/styles/mobile.css",
 ];
 

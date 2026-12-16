@@ -10,7 +10,7 @@
 > `docs/plans/2026-12-16-projetos-design.md` §6.
 
 > Cole o bloco abaixo como primeira mensagem de uma nova sessão do Claude Code
-> neste repositório (`/Users/talitaaraujo/GitHub/agenda`).
+> na raiz do repositório do Agenda.
 
 ---
 
