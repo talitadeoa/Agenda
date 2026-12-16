@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { CalendarProvider } from "@features/calendar";
 import { RoutinesProvider } from "@features/routines";
-import { MetasProvider } from "@features/metas";
 import { BacklogProvider } from "@features/backlog";
 import { PagesProvider } from "@features/pages";
 import { ProjectsProvider } from "@features/projects";
+import { TagsProvider } from "@features/tags";
 import { NotesFeatureProvider } from "@features/providers/FeatureProviders";
 import {
   StandaloneFeatureProviders,
@@ -18,7 +18,7 @@ export function meta() {
     { title: "Agenda - Painel" },
     {
       name: "description",
-      content: "Visão geral do dia, projetos, metas e humor",
+      content: "Central de organização do dia: rotinas, tarefas, pendências, projetos, humor e páginas fixadas",
     },
   ];
 }
@@ -33,15 +33,15 @@ function PainelDataProviders({ children }: { children: React.ReactNode }) {
   return (
     <CalendarProvider>
       <RoutinesProvider>
-        <MetasProvider>
-          <BacklogProvider>
-            <PagesProvider>
-              <ProjectsProvider>
-                <NotesFeatureProvider>{children}</NotesFeatureProvider>
-              </ProjectsProvider>
-            </PagesProvider>
-          </BacklogProvider>
-        </MetasProvider>
+        <BacklogProvider>
+          <PagesProvider>
+            <ProjectsProvider>
+              <NotesFeatureProvider>
+                <TagsProvider>{children}</TagsProvider>
+              </NotesFeatureProvider>
+            </ProjectsProvider>
+          </PagesProvider>
+        </BacklogProvider>
       </RoutinesProvider>
     </CalendarProvider>
   );

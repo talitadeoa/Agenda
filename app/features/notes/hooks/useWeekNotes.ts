@@ -6,7 +6,10 @@ import { sanitizeNoteBlock } from "@shared/utils/validation";
 import { resolveCompletedAt } from "@shared/utils/completionTimestamp";
 import { useDebouncedUpdate } from "@shared/hooks";
 import { useAuth } from "@core/auth";
-import { resolveChildInsertIndex } from "@features/notes/domain/subtasks";
+import {
+  collectDescendantIds,
+  resolveChildInsertIndex,
+} from "@features/notes/domain/subtasks";
 import {
   overlayLiveDayNotes,
   selectLiveDayNotes,
@@ -39,6 +42,7 @@ export function useWeekNotes({
   const [notesByDateRaw, setNotesByDateRaw] = useState<Record<string, NoteBlock[]>>({});
   const [loading, setLoading] = useState(false);
   const loadedDatesRef = useRef<Set<string>>(new Set());
+  const [loadedDates, setLoadedDates] = useState<string[]>([]);
 
   const notesByDateRawRef = useRef(notesByDateRaw);
   useEffect(() => {
@@ -48,6 +52,7 @@ export function useWeekNotes({
   // Reset the cache when the user changes (login/logout) or routine visibility changes.
   useEffect(() => {
     loadedDatesRef.current = new Set();
+    setLoadedDates([]);
     setNotesByDateRaw({});
   }, [user?.id, includeRoutines]);
 
@@ -66,9 +71,8 @@ export function useWeekNotes({
 
     (async () => {
       setLoading(true);
+      let result: Record<string, NoteBlock[]> = {};
       try {
-        let result: Record<string, NoteBlock[]> = {};
-
         if (user?.id && remoteAdapter.isAvailable()) {
           result = await fetchLunarNotesByRange(
             user.id,
@@ -88,13 +92,19 @@ export function useWeekNotes({
             if (filtered.length > 0) result[dateStr] = filtered;
           }
         }
-
+      } catch (error) {
+        console.error("Error loading week notes:", error);
+        result = {};
+      } finally {
         if (active) {
           setNotesByDateRaw((prev) => ({ ...prev, ...result }));
+          // Só marca as datas como carregadas depois do fetch confirmado (e
+          // ainda ativo): navegação rápida entre semanas não pode deixar uma
+          // semana marcada sem dados.
+          for (const date of pending) loadedDatesRef.current.add(date);
+          setLoadedDates([...loadedDatesRef.current]);
+          setLoading(false);
         }
-        for (const date of pending) loadedDatesRef.current.add(date);
-      } finally {
-        if (active) setLoading(false);
       }
     })();
 
@@ -140,6 +150,8 @@ export function useWeekNotes({
         parentId?: string;
         startTime?: string;
         endTime?: string;
+        projectId?: string;
+        sourceId?: string;
       },
     ): Promise<string | null> => {
       const current = notesByDateRawRef.current[dateStr] ?? [];
@@ -156,6 +168,8 @@ export function useWeekNotes({
           ? new Date().toISOString()
           : undefined),
         parentId,
+        projectId: initial?.projectId,
+        sourceId: initial?.sourceId,
         startTime: initial?.startTime,
         endTime: initial?.endTime,
       });
@@ -176,13 +190,37 @@ export function useWeekNotes({
         ...current.slice(insertIndex),
       ];
 
+      const previous = current;
       setNotesByDateRaw((prev) => ({ ...prev, [dateStr]: next }));
 
       if (user?.id && remoteAdapter.isAvailable()) {
-        await remoteAdapter.insertOne(newNote, insertIndex, user.id, dateStr);
+        const ok = await remoteAdapter.insertOne(
+          newNote,
+          insertIndex,
+          user.id,
+          dateStr,
+        );
+        if (!ok) {
+          setNotesByDateRaw((prev) => ({ ...prev, [dateStr]: previous }));
+          return null;
+        }
+        // Reindexa as demais notas do dia como o NotesProvider faz ao inserir:
+        // o insert grava `order = insertIndex`, então as seguintes precisam
+        // acompanhar para a posição sobreviver ao reload.
+        void remoteAdapter.upsertMany(next, user.id, dateStr);
       } else {
-        const stored = localAdapter.load(dateStr).filter((note) => note.id !== newNote.id);
-        localAdapter.save(dateStr, [...stored, newNote]);
+        const stored = localAdapter.load(dateStr);
+        if (current.length === 0 && stored.length > 0) {
+          const fallbackNext = [
+            ...stored.slice(0, insertIndex),
+            newNote,
+            ...stored.slice(insertIndex),
+          ];
+          setNotesByDateRaw((prev) => ({ ...prev, [dateStr]: fallbackNext }));
+          localAdapter.save(dateStr, fallbackNext);
+        } else {
+          localAdapter.save(dateStr, next);
+        }
       }
       return newNote.id;
     },
@@ -392,16 +430,36 @@ export function useWeekNotes({
 
   const removeNoteOnDate = useCallback(
     async (dateStr: string, id: string) => {
+      const current = notesByDateRawRef.current[dateStr] ?? [];
+      const descendantIds = collectDescendantIds(current, id);
+      const idsToRemove = new Set([id, ...descendantIds]);
+      const next = current.filter((note) => !idsToRemove.has(note.id));
+
       setNotesByDateRaw((prev) => ({
         ...prev,
-        [dateStr]: (prev[dateStr] || []).filter((note) => note.id !== id),
+        [dateStr]: (prev[dateStr] || []).filter(
+          (note) => !idsToRemove.has(note.id),
+        ),
       }));
 
       if (user?.id && remoteAdapter.isAvailable()) {
-        await remoteAdapter.deleteOne(id, user.id);
+        for (const childId of descendantIds) {
+          await remoteAdapter.deleteOne(childId, user.id);
+        }
+        const ok = await remoteAdapter.deleteOne(id, user.id);
+        if (!ok) {
+          setNotesByDateRaw((prev) => ({ ...prev, [dateStr]: current }));
+          return;
+        }
+        void remoteAdapter.upsertMany(next, user.id, dateStr);
       } else {
         const parsed = localAdapter.load(dateStr);
-        localAdapter.save(dateStr, parsed.filter((note) => note.id !== id));
+        const parsedDescendants = collectDescendantIds(parsed, id);
+        const storedIdsToRemove = new Set([id, ...parsedDescendants]);
+        localAdapter.save(
+          dateStr,
+          parsed.filter((note) => !storedIdsToRemove.has(note.id)),
+        );
       }
     },
     [user?.id],
@@ -431,6 +489,7 @@ export function useWeekNotes({
   return {
     notesByDate,
     loading,
+    loadedDates,
     addNoteOnDate,
     updateNoteOnDate,
     updateNoteScheduleOnDate,

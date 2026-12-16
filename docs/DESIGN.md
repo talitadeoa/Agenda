@@ -406,6 +406,35 @@ Como funciona (`.note-block` em `components.css`):
    esta em edicao o card do swipe troca para `overflow: visible` para nao cortar
    o crescimento (o raio da linha volta a ser o do card).
 
+### 6.9 Painel (central diária)
+
+Rota `/painel` (fora do `agenda-shell`): central de organização diária em duas
+colunas no desktop e empilhada em telas menores (breakpoint 1024px).
+
+- **Coluna esquerda**: Rotinas compactas no topo; Tarefas do dia como área
+  principal (checkbox, edição inline por `TaggedEditableCell`, subtarefas,
+  concluir, adicionar e link para o dia); botão **Pendências** no rodapé.
+- **Pendências**: ao expandir, a área de tarefas ganha uma segunda coluna ao
+  lado (`grid-template-columns` animado, 280ms; estado em
+  `data-pending-open`). A área mostra o backlog em duas colunas equilibradas,
+  incluindo itens soltos e de projeto (chip com cor + nome), e reutiliza
+  `BacklogItemComponent`. No fechado o painel fica `inert` e `aria-hidden`.
+- **Coluna direita**: Saudação dinâmica por horário (leve, destaque moderado),
+  Calendário semanal de 7 dias (semana anterior/próxima, Hoje; dia atual com
+  borda/ponto de acento e dia selecionado preenchido com acento), Projetos
+  ativos da data selecionada (nome/cor/área + prévia das tarefas abertas) e
+  Humor compacto (emoji/nota de hoje + top em 30 dias).
+- **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
+- **Dados**: a data selecionada é estado local; hoje usa `useNotes` (notas
+  vivas) e os demais dias usam `useWeekNotes`; trocar de dia sincroniza
+  tarefas, rotinas e projetos sem reload. Regras puras em
+  `app/routes/painel/panelViewModel.ts`, testadas em
+  `tests/panel-view-model.test.js`.
+- **Estilo**: `app/styles/painel.css`; apenas tokens `--color-theme-*` e
+  `color-mix` para estados suaves. Movimento 150–280ms;
+  `prefers-reduced-motion` desliga transições; no mobile alvos ≥44px. Detalhes
+  de produto em [plans/2026-12-16-painel-design.md](./plans/2026-12-16-painel-design.md).
+
 ## 7. Layout e responsividade
 
 - **Desktop** (`app/layouts/desktop/DesktopShell.tsx`): barra vertical de
