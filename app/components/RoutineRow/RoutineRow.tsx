@@ -193,8 +193,12 @@ export function RoutineRow({
           </button>
         )}
 
-        {showTitle && (
-          <div className="routine-row-body">
+        {/* Um único corpo em coluna: o título fica em cima e o editor embaixo.
+            Antes eram dois `.routine-row-body` irmãos dentro de uma linha flex
+            sem quebra, então título e editor dividiam a largura ao meio e cada
+            um ficava comprimido (no mobile, o editor vazava para fora da tela). */}
+        <div className="routine-row-body">
+          {showTitle && (
             <div className="routine-row-top">
               <span className="routine-cadence-chip">{describeRoutineChip(routine)}</span>
               {describeRoutineTimeChip(routine) && (
@@ -215,10 +219,8 @@ export function RoutineRow({
                 className="routine-title flex-1 outline-none min-h-[1.5em]"
               />
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="routine-row-body">
           {(expanded || !showTitle) && (
             <div className="routine-row-expanded">
               <RoutineEditor
