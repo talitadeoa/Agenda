@@ -13,6 +13,7 @@ interface BacklogItemProps {
   item: BacklogItem;
   onUpdate: (updates: Partial<BacklogItem>) => void;
   onMoveToNotes: () => void;
+  moveToNotesTitle?: string;
   onAddAfter: () => void;
   onRemove: () => void;
   checkboxStyle: CheckboxStyle;
@@ -24,6 +25,7 @@ export function BacklogItemComponent({
   item,
   onUpdate,
   onMoveToNotes,
+  moveToNotesTitle = "Mover para Anotações",
   onAddAfter,
   onRemove,
   checkboxStyle,
@@ -103,6 +105,11 @@ export function BacklogItemComponent({
             type="checkbox"
             className={`backlog-checkbox checkbox-input checkbox-${checkboxStyle}`}
             checked={item.completed}
+            aria-label={
+              item.completed
+                ? `Marcar ${item.text || "pendência"} como não concluída`
+                : `Concluir ${item.text || "pendência"}`
+            }
             onChange={(e) => onUpdate({ completed: e.target.checked })}
             onMouseDown={(e) => e.stopPropagation()}
           />
@@ -150,7 +157,8 @@ export function BacklogItemComponent({
           <button
             type="button"
             className="note-action-btn note-action-btn--to-notes"
-            title="Mover para Anotações"
+            title={moveToNotesTitle}
+            aria-label={moveToNotesTitle}
             onTouchEnd={(e) => { e.preventDefault(); onMoveToNotes(); }}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); onMoveToNotes(); }}
           >
@@ -169,6 +177,11 @@ export function BacklogItemComponent({
                 type="checkbox"
                 className={`backlog-checkbox checkbox-input checkbox-${checkboxStyle}`}
                 checked={subtask.completed}
+                aria-label={
+                  subtask.completed
+                    ? `Marcar ${subtask.text || "subtarefa"} como não concluída`
+                    : `Concluir ${subtask.text || "subtarefa"}`
+                }
                 onChange={(e) =>
                   handleSubtaskUpdate(subtask.id, { completed: e.target.checked })
                 }

@@ -2,14 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  buildPanelMetas,
+  buildPanelActiveProjects,
+  buildPanelDayTasks,
   buildPanelMood,
-  buildPanelTaskGroup,
-  buildPanelToday,
-  createPanelProjects,
+  buildPanelPendingColumns,
+  buildPanelRoutines,
+  buildPanelWeekDays,
+  resolvePanelGreeting,
+  selectPanelPinnedPages,
+  shiftPanelWeek,
 } from "../app/routes/painel/panelViewModel.ts";
 
-function note(overrides) {
+function note(overrides = {}) {
   return {
     id: overrides.id ?? "n",
     text: "x",
@@ -19,78 +23,282 @@ function note(overrides) {
   };
 }
 
-function meta(overrides) {
+function routine(overrides = {}) {
   return {
-    id: overrides.id ?? "m",
-    text: "Meta",
-    period: "forever",
-    texture: "aurora",
-    active: true,
+    id: overrides.id ?? "r",
+    text: "Rotina",
+    type: "daily",
+    days: [0, 1, 2, 3, 4, 5, 6],
     ...overrides,
   };
 }
 
-test("hoje: dia, rotinas e pendências usam a mesma regra do dia", () => {
-  const today = buildPanelToday({
-    date: "2026-12-16",
-    notes: [
-      note({ id: "a", text: "A", completed: true }),
-      note({ id: "b", text: "B" }),
-      note({ id: "a-child", parentId: "a", text: "A1" }),
-      note({ id: "r", routineId: "r1", text: "Meditar", completed: true }),
-      note({ id: "r-sub", routineId: "r1", parentId: "r", text: "Respirar" }),
-    ],
-    backlog: [
-      { id: "1", text: "Pendência", completed: false },
-      { id: "2", text: "Feita", completed: true },
-    ],
-  });
+function project(overrides = {}) {
+  return {
+    id: overrides.id ?? "p",
+    name: "Projeto",
+    description: "",
+    area: "Casa",
+    color: 0,
+    archived: false,
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
 
-  assert.equal(today.date, "2026-12-16");
-  assert.equal(today.day.completedCount, 1);
-  assert.equal(today.day.totalCheckboxes, 2);
-  assert.equal(today.routines.completedCount, 1);
-  assert.equal(today.routines.totalCheckboxes, 1);
-  assert.equal(today.backlogOpen, 1);
-  assert.equal(today.backlogTotal, 2);
+test("semana: 7 dias começando no domingo, isToday e isSelected", () => {
+  const days = buildPanelWeekDays("2026-12-16", "2026-12-16");
+
+  assert.equal(days.length, 7);
+  assert.deepEqual(
+    days.map((day) => day.date),
+    [
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+    ],
+  );
+  assert.equal(days[0].weekdayShort, "Dom");
+  assert.equal(days[6].weekdayShort, "Sáb");
+  assert.equal(days[3].dayNumber, 16);
+  assert.equal(days[3].weekdayShort, "Qua");
+  assert.deepEqual(
+    days.map((day) => day.isToday),
+    [false, false, false, true, false, false, false],
+  );
+  assert.deepEqual(
+    days.map((day) => day.isSelected),
+    [false, false, false, true, false, false, false],
+  );
+
+  const otherWeek = buildPanelWeekDays("2026-12-16", "2026-12-10");
+  assert.equal(otherWeek.every((day) => !day.isToday), true);
+  assert.equal(otherWeek[3].isSelected, true);
+  assert.equal(otherWeek[3].isToday, false);
 });
 
-test("hoje: pendências contam só itens soltos (tarefa de projeto fica no projeto)", () => {
-  const today = buildPanelToday({
-    date: "2026-12-16",
-    notes: [],
-    backlog: [
-      { id: "1", text: "Solta", completed: false },
-      { id: "2", text: "Do projeto", completed: false, projectId: "p1" },
-      { id: "3", text: "Concluída solta", completed: true },
-    ],
-  });
-
-  assert.equal(today.backlogOpen, 1);
-  assert.equal(today.backlogTotal, 2);
+test("semana: shiftPanelWeek soma e subtrai preservando o dia da semana", () => {
+  assert.equal(shiftPanelWeek("2026-12-16", 1), "2026-12-23");
+  assert.equal(shiftPanelWeek("2026-12-16", -1), "2026-12-09");
+  assert.equal(shiftPanelWeek("2026-12-16", 0), "2026-12-16");
 });
 
-test("hoje: pendência de projeto não aparece nem quando o projeto está aberto", () => {
-  const today = buildPanelToday({
-    date: "2026-12-16",
-    notes: [],
-    backlog: [{ id: "1", text: "Do projeto", completed: false, projectId: "p1" }],
+test("saudação: faixas de horário e normalização de horas fora de 0..23", () => {
+  assert.equal(resolvePanelGreeting(5), "Bom dia");
+  assert.equal(resolvePanelGreeting(11), "Bom dia");
+  assert.equal(resolvePanelGreeting(12), "Boa tarde");
+  assert.equal(resolvePanelGreeting(17), "Boa tarde");
+  assert.equal(resolvePanelGreeting(18), "Boa noite");
+  assert.equal(resolvePanelGreeting(4), "Boa noite");
+  assert.equal(resolvePanelGreeting(24), "Boa noite");
+  assert.equal(resolvePanelGreeting(25), "Boa noite");
+  assert.equal(resolvePanelGreeting(29), "Bom dia");
+});
+
+test("rotinas: ocorrência materializada vs previsão, filtro, ordem e horários", () => {
+  const routines = [
+    routine({ id: "later", text: "Alongar", order: 2, startTime: "18:00" }),
+    routine({
+      id: "materialized",
+      text: "Rotina original",
+      order: 1,
+      startTime: "06:00",
+      endTime: "06:30",
+      subtasks: [
+        { id: "s1", text: "Passo 1" },
+        { id: "s2", text: "   " },
+      ],
+    }),
+    routine({
+      id: "hidden",
+      text: "Oculta",
+      order: 0,
+      days: [1],
+    }),
+    routine({ id: "blank", text: "   ", order: 0 }),
+  ];
+
+  const notes = [
+    note({
+      id: "occ",
+      routineId: "materialized",
+      text: "  Rotina do dia  ",
+      completed: true,
+      startTime: "09:00",
+      endTime: "10:00",
+    }),
+    note({
+      id: "occ-child-1",
+      routineId: "materialized",
+      parentId: "occ",
+      text: "Feita",
+      completed: true,
+    }),
+    note({
+      id: "occ-child-2",
+      routineId: "materialized",
+      parentId: "occ",
+      text: "Aberta",
+      completed: false,
+    }),
+    note({
+      id: "occ-child-blank",
+      routineId: "materialized",
+      parentId: "occ",
+      text: "  ",
+      completed: false,
+    }),
+  ];
+
+  const items = buildPanelRoutines({
+    routines,
+    notes,
+    dateStr: "2026-12-16",
+    isVisible: (item, date) =>
+      date.getDay() === 3 && (item.days?.includes(date.getDay()) ?? true),
   });
 
   assert.deepEqual(
-    { open: today.backlogOpen, total: today.backlogTotal },
-    { open: 0, total: 0 },
+    items.map((item) => item.id),
+    ["materialized", "later"],
   );
+
+  assert.deepEqual(items[0], {
+    id: "materialized",
+    noteId: "occ",
+    text: "Rotina do dia",
+    completed: true,
+    interactive: true,
+    timeLabel: "09:00–10:00",
+    subtaskCompleted: 1,
+    subtaskTotal: 2,
+  });
+
+  assert.deepEqual(items[1], {
+    id: "later",
+    noteId: null,
+    text: "Alongar",
+    completed: false,
+    interactive: false,
+    timeLabel: "18:00–18:30",
+    subtaskCompleted: 0,
+    subtaskTotal: 0,
+  });
 });
 
-test("tarefas: abertas antes das concluídas, #importante primeiro, subtarefa como contagem", () => {
-  const group = buildPanelTaskGroup([
-    note({ id: "a", text: "Comprar pão" }),
+test("rotinas: previsão usa subtarefas da rotina e horário só com início", () => {
+  const items = buildPanelRoutines({
+    routines: [
+      routine({
+        id: "forecast",
+        text: "Leitura",
+        startTime: "07:00",
+        subtasks: [
+          { id: "a", text: "Capítulo 1" },
+          { id: "b", text: "Capítulo 2" },
+          { id: "blank", text: "  " },
+        ],
+      }),
+    ],
+    notes: [
+      note({
+        id: "occ-no-start",
+        routineId: "forecast",
+        text: "Ocorrência sem horário",
+      }),
+    ],
+    dateStr: "2026-12-16",
+    isVisible: () => true,
+  });
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].interactive, true);
+  assert.equal(items[0].noteId, "occ-no-start");
+  assert.equal(items[0].text, "Ocorrência sem horário");
+  // Ocorrência sem startTime cai no horário da rotina.
+  assert.equal(items[0].timeLabel, "07:00–07:30");
+  assert.equal(items[0].subtaskTotal, 0);
+
+  const forecastOnly = buildPanelRoutines({
+    routines: [
+      routine({
+        id: "forecast2",
+        text: "Leitura",
+        startTime: "07:00",
+        subtasks: [
+          { id: "a", text: "Capítulo 1" },
+          { id: "blank", text: "  " },
+        ],
+      }),
+    ],
+    notes: [],
+    dateStr: "2026-12-16",
+    isVisible: () => true,
+  });
+
+  assert.equal(forecastOnly[0].interactive, false);
+  assert.equal(forecastOnly[0].noteId, null);
+  assert.equal(forecastOnly[0].subtaskCompleted, 0);
+  assert.equal(forecastOnly[0].subtaskTotal, 1);
+  assert.equal(forecastOnly[0].timeLabel, "07:00–07:30");
+
+  const noEnd = buildPanelRoutines({
+    routines: [
+      routine({
+        id: "no-end",
+        text: "Sem fim",
+        startTime: "08:00",
+        weekdayTimes: { 3: { startTime: "08:00" } },
+      }),
+    ],
+    notes: [],
+    dateStr: "2026-12-16",
+    isVisible: () => true,
+  });
+  // routineSchedule completa o fim padrão; ocorrência com só início mostra só início.
+  assert.equal(noEnd[0].timeLabel, "08:00–08:30");
+
+  const occurrenceOnlyStart = buildPanelRoutines({
+    routines: [routine({ id: "occ-only-start", text: "Rotina" })],
+    notes: [
+      note({
+        id: "occ",
+        routineId: "occ-only-start",
+        text: "Rotina",
+        startTime: "08:15",
+      }),
+    ],
+    dateStr: "2026-12-16",
+    isVisible: () => true,
+  });
+  assert.equal(occurrenceOnlyStart[0].timeLabel, "08:15");
+});
+
+test("tarefas: abertas antes das concluídas, #importante primeiro, campos e subtarefas", () => {
+  const group = buildPanelDayTasks([
+    note({
+      id: "a",
+      text: "  Comprar pão  ",
+      startTime: "10:00",
+      endTime: "11:00",
+      projectId: "p1",
+      sourceId: "s1",
+    }),
     note({ id: "b", text: "Enviar proposta #importante" }),
-    note({ id: "c", text: "Feita", completed: true }),
+    note({ id: "c", text: "Feita #importante", completed: true }),
+    note({ id: "d", text: "Outra feita", completed: true }),
     note({ id: "a1", parentId: "a", text: "Pão integral", completed: true }),
-    note({ id: "a2", parentId: "a", text: "Manteiga" }),
+    note({ id: "a2", parentId: "a", text: "Manteiga", completed: false }),
+    note({ id: "a3", parentId: "a", text: "  ", completed: false }),
     note({ id: "blank", text: "  " }),
+    note({ id: "note", text: "Nota", isCheckbox: false }),
+    note({ id: "routine", text: "Rotina", routineId: "r" }),
+    note({ id: "child-task", parentId: "x", text: "Filha solta" }),
   ]);
 
   assert.deepEqual(
@@ -99,123 +307,237 @@ test("tarefas: abertas antes das concluídas, #importante primeiro, subtarefa co
   );
   assert.deepEqual(
     group.completed.map((task) => task.id),
-    ["c"],
+    ["c", "d"],
   );
-  assert.deepEqual(group.open[1], {
-    id: "a",
-    text: "Comprar pão",
-    subtaskCompleted: 1,
-    subtaskTotal: 2,
-  });
+
+  const taskA = group.open[1];
+  assert.equal(taskA.text, "Comprar pão");
+  assert.equal(taskA.completed, false);
+  assert.equal(taskA.isImportant, false);
+  assert.equal(taskA.startTime, "10:00");
+  assert.equal(taskA.endTime, "11:00");
+  assert.equal(taskA.projectId, "p1");
+  assert.equal(taskA.sourceId, "s1");
+  assert.deepEqual(taskA.subtasks, [
+    { id: "a1", text: "Pão integral", completed: true },
+    { id: "a2", text: "Manteiga", completed: false },
+  ]);
+  assert.equal(taskA.subtaskCompleted, 1);
+  assert.equal(taskA.subtaskTotal, 2);
+
+  assert.equal(group.open[0].isImportant, true);
+  assert.equal(group.completed[0].isImportant, true);
+  assert.equal(group.completed[1].isImportant, false);
+  assert.equal(group.open[0].startTime, undefined);
 });
 
-test("tarefas: nota sem checkbox e ocorrência de rotina ficam de fora", () => {
-  const group = buildPanelTaskGroup([
-    note({ id: "note", text: "Nota", isCheckbox: false }),
-    note({ id: "routine", text: "Rotina", routineId: "r" }),
-    note({ id: "task", text: "Tarefa" }),
-  ]);
+test("tarefas: nota vazia em foco continua visível para receber edição", () => {
+  const group = buildPanelDayTasks(
+    [
+      note({ id: "new-task", text: "" }),
+      note({ id: "parent", text: "Comprar pão" }),
+      note({ id: "new-sub", parentId: "parent", text: "" }),
+      note({ id: "other-empty", text: "" }),
+    ],
+    "new-task",
+  );
 
   assert.deepEqual(
     group.open.map((task) => task.id),
-    ["task"],
+    ["new-task", "parent"],
   );
-});
+  assert.equal(group.open[0].text, "");
+  assert.deepEqual(group.open[1].subtasks, []);
 
-test("metas: só ativas e não expiradas, na ordem do usuário", () => {
-  const today = "2026-12-16";
-  const metas = buildPanelMetas(
+  const groupWithFocusedSubtask = buildPanelDayTasks(
     [
-      meta({ id: "later", order: 2 }),
-      meta({ id: "first", order: 1 }),
-      meta({ id: "inactive", active: false }),
-      meta({
-        id: "expired",
-        period: "custom",
-        startDate: "2026-01-01",
-        endDate: "2026-02-01",
-      }),
+      note({ id: "parent", text: "Comprar pão" }),
+      note({ id: "new-sub", parentId: "parent", text: "" }),
     ],
-    today,
+    "new-sub",
   );
-
-  assert.deepEqual(
-    metas.map((item) => item.id),
-    ["first", "later"],
-  );
-  assert.match(metas[0].status, /Infinito/);
-});
-
-test("projetos: adaptador achata o resumo, tira arquivados e ordena", () => {
-  const panelProjects = createPanelProjects([
-    {
-      project: {
-        id: "later",
-        name: "Zeladoria",
-        color: 1,
-        area: "",
-        archived: false,
-        order: 2,
-      },
-      completed: 0,
-      total: 1,
-      ratio: 0,
-    },
-    {
-      project: {
-        id: "p1",
-        name: "Reforma",
-        color: 2,
-        area: "Casa",
-        archived: false,
-        order: 1,
-      },
-      completed: 3,
-      total: 5,
-      ratio: 0.6,
-    },
-    {
-      project: {
-        id: "old",
-        name: "Arquivado",
-        color: 0,
-        area: "",
-        archived: true,
-      },
-      completed: 1,
-      total: 1,
-      ratio: 1,
-    },
-    {
-      project: {
-        id: "p2",
-        name: "Sem tarefas",
-        color: 0,
-        area: "",
-        archived: false,
-        order: 3,
-      },
-      completed: 0,
-      total: 0,
-      ratio: null,
-    },
+  assert.deepEqual(groupWithFocusedSubtask.open[0].subtasks, [
+    { id: "new-sub", text: "", completed: false },
   ]);
 
-  assert.deepEqual(
-    panelProjects.map((project) => project.id),
-    ["p1", "later", "p2"],
+  const groupWithDrafts = buildPanelDayTasks(
+    [
+      note({ id: "draft-task", text: "" }),
+      note({ id: "parent", text: "Tarefa mãe" }),
+      note({ id: "draft-sub", parentId: "parent", text: "" }),
+    ],
+    null,
+    new Set(["draft-task", "draft-sub"]),
   );
-  assert.deepEqual(panelProjects[0], {
+  assert.deepEqual(
+    groupWithDrafts.open.map((task) => task.id),
+    ["draft-task", "parent"],
+  );
+  assert.deepEqual(groupWithDrafts.open[1].subtasks, [
+    { id: "draft-sub", text: "", completed: false },
+  ]);
+});
+
+test("projetos ativos: só não arquivados com tarefa aberta, limit e totalTasks", () => {
+  const projects = [
+    project({ id: "later", name: "Zeladoria", order: 2, color: 3, area: "Casa" }),
+    project({ id: "p1", name: "Reforma", order: 1, color: 2, area: "Casa" }),
+    project({ id: "empty", name: "Sem abertas", order: 0 }),
+    project({ id: "old", name: "Arquivado", order: 0, archived: true }),
+  ];
+
+  const notes = [
+    note({ id: "t1", text: " Tarefa 1 ", projectId: "p1" }),
+    note({ id: "t2", text: "Tarefa 2 #importante", projectId: "p1" }),
+    note({ id: "t3", text: "Tarefa 3", projectId: "p1" }),
+    note({ id: "t4", text: "Tarefa 4", projectId: "p1", completed: true }),
+    note({ id: "t5", text: "Rotina", projectId: "p1", routineId: "r" }),
+    note({ id: "t6", text: "Sub", projectId: "p1", parentId: "t1" }),
+    note({ id: "t7", text: "   ", projectId: "p1" }),
+    note({ id: "t8", text: "Nota", projectId: "p1", isCheckbox: false }),
+    note({ id: "t9", text: "Concluída", projectId: "empty", completed: true }),
+    note({ id: "t10", text: "Arquivado tarefa", projectId: "old" }),
+    note({ id: "t11", text: "Zeladoria 1", projectId: "later" }),
+  ];
+
+  const active = buildPanelActiveProjects({ projects, notes });
+
+  assert.deepEqual(
+    active.map((item) => item.id),
+    ["p1", "later"],
+  );
+
+  assert.deepEqual(active[0], {
     id: "p1",
     name: "Reforma",
     color: 2,
     area: "Casa",
-    completedTasks: 3,
-    totalTasks: 5,
-    ratio: 0.6,
+    tasks: [
+      { id: "t1", text: "Tarefa 1", completed: false },
+      { id: "t2", text: "Tarefa 2 #importante", completed: false },
+      { id: "t3", text: "Tarefa 3", completed: false },
+    ],
+    totalTasks: 3,
   });
-  assert.equal(panelProjects[2].ratio, null);
-  assert.equal(panelProjects[2].totalTasks, 0);
+
+  const limited = buildPanelActiveProjects({ projects, notes, limit: 1 });
+  assert.equal(limited[0].tasks.length, 1);
+  assert.equal(limited[0].totalTasks, 3);
+  assert.equal(limited[0].tasks[0].id, "t1");
+  assert.equal(limited[1].tasks.length, 1);
+  assert.equal(limited[1].totalTasks, 1);
+});
+
+test("pendências: soltas e de projeto, enriquece, ordena, divide em 2 colunas", () => {
+  const projects = [
+    project({ id: "p1", name: "Reforma", color: 2 }),
+    project({ id: "p2", name: "Viagem", color: 4 }),
+  ];
+  const backlog = [
+    { id: "done-plain", text: "Feita", completed: true },
+    { id: "open-plain", text: "Solta aberta", completed: false },
+    { id: "open-imp", text: "Importante #importante", completed: false },
+    {
+      id: "open-proj",
+      text: "Do projeto",
+      completed: false,
+      projectId: "p1",
+    },
+    {
+      id: "done-imp",
+      text: "Feita importante #importante",
+      completed: true,
+      projectId: "p2",
+    },
+    {
+      id: "missing-proj",
+      text: "Projeto sumiu",
+      completed: false,
+      projectId: "nope",
+    },
+    { id: "blank", text: "   ", completed: false, projectId: "p1" },
+  ];
+
+  const state = buildPanelPendingColumns({ backlog, projects });
+
+  assert.equal(state.totalCount, 6);
+  assert.equal(state.openCount, 4);
+  assert.equal(state.columns[0].length, 3);
+  assert.equal(state.columns[1].length, 3);
+
+  const all = [...state.columns[0], ...state.columns[1]];
+  assert.deepEqual(
+    all.map((item) => item.id),
+    [
+      "open-imp",
+      "open-plain",
+      "open-proj",
+      "missing-proj",
+      "done-imp",
+      "done-plain",
+    ],
+  );
+
+  assert.equal(all[0].projectName, null);
+  assert.equal(all[0].projectColor, null);
+  assert.equal(all[2].projectName, "Reforma");
+  assert.equal(all[2].projectColor, 2);
+  assert.equal(all[3].projectName, null);
+  assert.equal(all[3].projectColor, null);
+  assert.equal(all[4].projectName, "Viagem");
+  assert.equal(all[4].projectColor, 4);
+  assert.equal(all[5].projectName, null);
+});
+
+test("pendências: lista vazia devolve colunas vazias e contadores zerados", () => {
+  const state = buildPanelPendingColumns({ backlog: [], projects: [] });
+  assert.deepEqual(state, {
+    columns: [[], []],
+    openCount: 0,
+    totalCount: 0,
+  });
+});
+
+test("pendências: rascunho vazio em foco continua visível e importância em subtarefa ordena", () => {
+  const state = buildPanelPendingColumns({
+    backlog: [
+      { id: "draft", text: "", completed: false },
+      {
+        id: "sub-important",
+        text: "Sem tag no título",
+        completed: false,
+        subtasks: [{ id: "s1", text: "#importante", completed: false }],
+      },
+      { id: "plain", text: "Comum", completed: false },
+    ],
+    projects: [],
+    draftItemIds: new Set(["draft"]),
+  });
+
+  assert.deepEqual(
+    state.columns[0].map((item) => item.id),
+    ["sub-important", "draft"],
+  );
+  assert.deepEqual(
+    state.columns[1].map((item) => item.id),
+    ["plain"],
+  );
+  assert.equal(state.openCount, 3);
+  assert.equal(state.totalCount, 3);
+});
+
+test("páginas fixadas: só pinned, ordem preservada", () => {
+  const pages = [
+    { id: "a", title: "A", content: "", pinned: true },
+    { id: "b", title: "B", content: "", pinned: false },
+    { id: "c", title: "C", content: "", pinned: true },
+  ];
+
+  assert.deepEqual(
+    selectPanelPinnedPages(pages).map((page) => page.id),
+    ["a", "c"],
+  );
+  assert.deepEqual(selectPanelPinnedPages([]), []);
 });
 
 test("humor: usa o emoji mais frequente e a nota mais recente com texto", () => {

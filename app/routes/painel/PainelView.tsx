@@ -1,78 +1,400 @@
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
+import type { BacklogItem, NoteBlock } from "@shared/types";
 import {
   formatDateForURL,
+  parseDateFromURL,
   shiftDateString,
 } from "@shared/utils/dateUtils";
-import { useNotes } from "@features/notes";
+import { useAuth } from "@core/auth";
+import { useLunarData } from "@features/calendar";
+import { useNotes, useWeekNotes } from "@features/notes";
 import { useBacklog } from "@features/backlog";
+import { useRoutines } from "@features/routines";
+import { useProjects } from "@features/projects";
+import { usePages } from "@features/pages";
 import { useDayMood } from "@features/dayMood";
-import { useMetas } from "@features/metas";
-import { useProjectSummaries } from "@features/projects";
-import { useMoonPhase } from "@features/calendar";
 import { useDayMoodStats } from "@features/stats";
 import { useTheme } from "@features/settings";
+import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
 import {
-  buildPanelMetas,
+  buildBacklogToNoteMove,
+  buildProjectTaskToNoteDraft,
+  findScheduledNoteForTask,
+} from "../agenda/application/use-cases/taskTransferUseCases";
+import { buildCalendarPath } from "../agenda/navigation";
+import { PanelActiveProjects } from "./PanelActiveProjects";
+import { PanelDayTasks } from "./PanelDayTasks";
+import { PanelGreeting } from "./PanelGreeting";
+import { PanelMood } from "./PanelMood";
+import { PanelPending } from "./PanelPending";
+import { PanelPinnedPages } from "./PanelPinnedPages";
+import { PanelRoutines } from "./PanelRoutines";
+import { PanelWeekCalendar } from "./PanelWeekCalendar";
+import {
+  buildPanelActiveProjects,
+  buildPanelDayTasks,
   buildPanelMood,
-  buildPanelTaskGroup,
-  buildPanelToday,
-  createPanelProjects,
-  type PanelProject,
-  type PanelTaskGroup,
+  buildPanelPendingColumns,
+  buildPanelRoutines,
+  buildPanelWeekDays,
+  selectPanelPinnedPages,
+  shiftPanelWeek,
 } from "./panelViewModel";
-import { PanelSection } from "./PanelSection";
-import { PanelStatTiles } from "./PanelStatTiles";
-import { PanelTaskList } from "./PanelTaskList";
 
 interface PainelViewProps {
   today: Date;
   onBack: () => void;
 }
 
-const PROJECTS_LIMIT = 5;
-const TASKS_PREVIEW_LIMIT = 5;
 const MOOD_WINDOW_DAYS = 30;
+const PROJECT_TASK_PREVIEW_LIMIT = 3;
 
-/** Rota de retorno do painel: o dia de hoje. */
-export function buildTodayPath(now: Date = new Date()): string {
-  return `/${formatDateForURL(now)}`;
+type NewNoteInitial = {
+  text?: string;
+  completed?: boolean;
+  completedAt?: string;
+  parentId?: string;
+  startTime?: string;
+  endTime?: string;
+  projectId?: string;
+  sourceId?: string;
+};
+
+function addToIdSet(ids: Set<string>, id: string): Set<string> {
+  if (ids.has(id)) return ids;
+  const next = new Set(ids);
+  next.add(id);
+  return next;
+}
+
+function removeFromIdSet(ids: Set<string>, id: string): Set<string> {
+  if (!ids.has(id)) return ids;
+  const next = new Set(ids);
+  next.delete(id);
+  return next;
 }
 
 export function PainelView({ today, onBack }: PainelViewProps) {
-  const { showMoonPhase } = useTheme();
-  const { notes, isLoaded: notesLoaded } = useNotes();
-  const { backlog, isLoaded: backlogLoaded } = useBacklog();
-  const { metas } = useMetas();
-  const { byDate, isLoaded: dayMoodLoaded } = useDayMood();
-  const { summaries, loading: projectsLoading } = useProjectSummaries();
+  const { displayName } = useAuth();
+  const { checkboxStyle } = useTheme();
+  const { notifyFeedback } = useFeatureRuntime();
+  const { ensureDates } = useLunarData();
+
+  const {
+    notes: todayNotes,
+    isLoaded: todayNotesLoaded,
+    addNote,
+    updateNote,
+    removeNote,
+  } = useNotes();
+  const {
+    backlog,
+    isLoaded: backlogLoaded,
+    focusedBacklogId,
+    setFocusedBacklogId,
+    updateBacklog,
+    addBacklogItem,
+    removeBacklogItem,
+  } = useBacklog();
+  const { routines, isLoaded: routinesLoaded, shouldShowRoutine } =
+    useRoutines();
+  const { projects, isLoaded: projectsLoaded } = useProjects();
+  const { pages, loading: pagesLoading } = usePages();
+  const { byDate: moodByDate, isLoaded: dayMoodLoaded } = useDayMood();
 
   const todayStr = formatDateForURL(today);
-  const moonPhase = useMoonPhase(today, showMoonPhase);
-  const dayMood = byDate[todayStr] ?? null;
+  const [selectedDateStr, setSelectedDateStr] = useState(todayStr);
+  const [pendingOpen, setPendingOpen] = useState(false);
+  const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
+  const [draftNoteIds, setDraftNoteIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [draftBacklogIds, setDraftBacklogIds] = useState<Set<string>>(
+    () => new Set(),
+  );
 
+  useEffect(() => {
+    setSelectedDateStr(todayStr);
+    setPendingOpen(false);
+    setFocusedNoteId(null);
+    setDraftNoteIds(new Set());
+    setDraftBacklogIds(new Set());
+  }, [todayStr]);
+
+  const weekDays = useMemo(
+    () => buildPanelWeekDays(selectedDateStr, todayStr),
+    [selectedDateStr, todayStr],
+  );
+  const weekDates = useMemo(
+    () => weekDays.map((day) => day.date),
+    [weekDays],
+  );
+  const weekDatesKey = weekDates.join(",");
+  const selectedDate = useMemo(
+    () => parseDateFromURL(selectedDateStr),
+    [selectedDateStr],
+  );
+
+  // Rotinas lunares (inclusive as previstas nos outros dias da semana) usam o
+  // dado lunar do dia; o CalendarProvider sobe vazio nas rotas standalone.
+  useEffect(() => {
+    ensureDates([todayStr, ...weekDatesKey.split(",").filter(Boolean)]);
+  }, [todayStr, weekDatesKey, ensureDates]);
+
+  const {
+    notesByDate: weekNotesByDate,
+    loadedDates,
+    addNoteOnDate,
+    updateNoteOnDate,
+    removeNoteOnDate,
+  } = useWeekNotes({
+    dates: weekDates,
+    enabled: true,
+    currentDayNotes: todayNotes,
+    currentDateStr: todayStr,
+    currentDayNotesLoaded: todayNotesLoaded,
+    focusedNoteId,
+    includeRoutines: true,
+  });
+
+  const isTodaySelected = selectedDateStr === todayStr;
+  const selectedNotes = useMemo(
+    () => weekNotesByDate[selectedDateStr] ?? [],
+    [weekNotesByDate, selectedDateStr],
+  );
+  const selectedDayLoaded = isTodaySelected
+    ? todayNotesLoaded
+    : loadedDates.includes(selectedDateStr);
+
+  const createNoteOnSelectedDate = useCallback(
+    async (
+      afterId: string | undefined,
+      isCheckbox: boolean,
+      initial?: NewNoteInitial,
+    ): Promise<string | null> => {
+      if (isTodaySelected) {
+        return addNote(afterId, isCheckbox, initial);
+      }
+      return addNoteOnDate(selectedDateStr, afterId, isCheckbox, initial);
+    },
+    [isTodaySelected, selectedDateStr, addNote, addNoteOnDate],
+  );
+
+  const handleUpdateNote = useCallback(
+    (id: string, updates: Partial<NoteBlock>) => {
+      if (updates.text !== undefined) {
+        const isEmpty = updates.text.trim().length === 0;
+        setDraftNoteIds((previous) =>
+          isEmpty
+            ? addToIdSet(previous, id)
+            : removeFromIdSet(previous, id),
+        );
+      }
+      if (isTodaySelected) {
+        void updateNote(id, updates);
+        return;
+      }
+      void updateNoteOnDate(selectedDateStr, id, updates);
+    },
+    [isTodaySelected, selectedDateStr, updateNote, updateNoteOnDate],
+  );
+
+  const handleRemoveNote = useCallback(
+    (id: string) => {
+      setDraftNoteIds((previous) => removeFromIdSet(previous, id));
+      if (isTodaySelected) {
+        void removeNote(id);
+        return;
+      }
+      void removeNoteOnDate(selectedDateStr, id);
+    },
+    [isTodaySelected, selectedDateStr, removeNote, removeNoteOnDate],
+  );
+
+  const handleAddTask = useCallback(
+    (afterId?: string) => {
+      void (async () => {
+        const id = await createNoteOnSelectedDate(afterId, true);
+        if (!id) return;
+        setDraftNoteIds((previous) => addToIdSet(previous, id));
+        setFocusedNoteId(id);
+      })();
+    },
+    [createNoteOnSelectedDate],
+  );
+
+  const handleAddSubtask = useCallback(
+    (parentId: string) => {
+      void (async () => {
+        const id = await createNoteOnSelectedDate(parentId, true, {
+          parentId,
+        });
+        if (!id) return;
+        setDraftNoteIds((previous) => addToIdSet(previous, id));
+        setFocusedNoteId(id);
+      })();
+    },
+    [createNoteOnSelectedDate],
+  );
+
+  const handleUpdateBacklog = useCallback(
+    (id: string, updates: Partial<BacklogItem>) => {
+      if (updates.text !== undefined) {
+        const isEmpty = updates.text.trim().length === 0;
+        setDraftBacklogIds((previous) =>
+          isEmpty
+            ? addToIdSet(previous, id)
+            : removeFromIdSet(previous, id),
+        );
+      }
+      void updateBacklog(id, updates);
+    },
+    [updateBacklog],
+  );
+
+  const handleAddBacklog = useCallback(
+    (afterId?: string) => {
+      const id = addBacklogItem(afterId);
+      setDraftBacklogIds((previous) => addToIdSet(previous, id));
+      setFocusedBacklogId(id);
+    },
+    [addBacklogItem, setFocusedBacklogId],
+  );
+
+  const handleRemoveBacklog = useCallback(
+    (id: string) => {
+      setDraftBacklogIds((previous) => removeFromIdSet(previous, id));
+      void removeBacklogItem(id);
+    },
+    [removeBacklogItem],
+  );
+
+  const handleMoveBacklogToSelectedDate = useCallback(
+    (id: string) => {
+      const item = backlog.find((entry) => entry.id === id);
+      if (!item) return;
+
+      void (async () => {
+        if (item.projectId) {
+          if (findScheduledNoteForTask(selectedNotes, item.id)) {
+            notifyFeedback({
+              level: "info",
+              message: "Esta tarefa já está agendada para este dia.",
+            });
+            return;
+          }
+
+          const draft = buildProjectTaskToNoteDraft(backlog, item.id);
+          if (!draft) return;
+
+          const createdId = await createNoteOnSelectedDate(undefined, true, {
+            text: draft.text,
+            completed: draft.completed,
+            completedAt: draft.completedAt,
+            projectId: draft.projectId,
+            sourceId: draft.sourceId,
+          });
+          if (!createdId) {
+            notifyFeedback({
+              level: "error",
+              message: "Não foi possível agendar a tarefa para este dia.",
+            });
+            return;
+          }
+
+          for (const subtask of draft.subtasks) {
+            await createNoteOnSelectedDate(undefined, true, {
+              text: subtask.text,
+              completed: subtask.completed,
+              completedAt: subtask.completedAt,
+              parentId: createdId,
+            });
+          }
+          return;
+        }
+
+        const draft = buildBacklogToNoteMove(backlog, id);
+        if (!draft) return;
+
+        const createdId = await createNoteOnSelectedDate(undefined, true, {
+          text: draft.text,
+          completed: draft.completed,
+          completedAt: draft.completedAt,
+        });
+        if (!createdId) {
+          notifyFeedback({
+            level: "error",
+            message: "Não foi possível mover a pendência para este dia.",
+          });
+          return;
+        }
+
+        for (const subtask of draft.subtasks) {
+          await createNoteOnSelectedDate(undefined, true, {
+            text: subtask.text,
+            completed: subtask.completed,
+            completedAt: subtask.completedAt,
+            parentId: createdId,
+          });
+        }
+
+        setDraftBacklogIds((previous) => removeFromIdSet(previous, id));
+        await removeBacklogItem(id);
+      })();
+    },
+    [
+      backlog,
+      selectedNotes,
+      createNoteOnSelectedDate,
+      notifyFeedback,
+      removeBacklogItem,
+    ],
+  );
+
+  const routineItems = useMemo(
+    () =>
+      buildPanelRoutines({
+        routines,
+        notes: selectedNotes,
+        dateStr: selectedDateStr,
+        isVisible: shouldShowRoutine,
+      }),
+    [routines, selectedNotes, selectedDateStr, shouldShowRoutine],
+  );
+
+  const taskGroup = useMemo(
+    () => buildPanelDayTasks(selectedNotes, focusedNoteId, draftNoteIds),
+    [selectedNotes, focusedNoteId, draftNoteIds],
+  );
+
+  const activeProjects = useMemo(
+    () =>
+      buildPanelActiveProjects({
+        projects,
+        notes: selectedNotes,
+        limit: PROJECT_TASK_PREVIEW_LIMIT,
+      }),
+    [projects, selectedNotes],
+  );
+
+  const pending = useMemo(
+    () =>
+      buildPanelPendingColumns({
+        backlog,
+        projects,
+        draftItemIds: draftBacklogIds,
+      }),
+    [backlog, projects, draftBacklogIds],
+  );
+
+  const pinnedPages = useMemo(() => selectPanelPinnedPages(pages), [pages]);
+
+  const dayMood = moodByDate[todayStr] ?? null;
   const moodStats = useDayMoodStats({
     startDate: shiftDateString(todayStr, -(MOOD_WINDOW_DAYS - 1)),
     endDate: todayStr,
   });
-
-  const todayPanel = useMemo(
-    () => buildPanelToday({ date: todayStr, notes, backlog }),
-    [todayStr, notes, backlog],
-  );
-
-  const taskGroup = useMemo(() => buildPanelTaskGroup(notes), [notes]);
-
-  const projects = useMemo(
-    () => createPanelProjects(summaries),
-    [summaries],
-  );
-
-  const panelMetas = useMemo(
-    () => buildPanelMetas(metas, todayStr),
-    [metas, todayStr],
-  );
-
   const mood = useMemo(
     () =>
       buildPanelMood({
@@ -83,30 +405,45 @@ export function PainelView({ today, onBack }: PainelViewProps) {
       }),
     [dayMood, moodStats.frequency, moodStats.notes],
   );
-
   const moodLoaded = dayMoodLoaded && !moodStats.loading;
-
-  const dateLabel = today.toLocaleDateString("pt-BR", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-  });
-
-  const projectsReady = !projectsLoading && backlogLoaded;
-  const visibleProjects = projects.slice(0, PROJECTS_LIMIT);
-  const hiddenProjects = projects.length - visibleProjects.length;
-
-  const visibleTasks: PanelTaskGroup = {
-    open: taskGroup.open.slice(0, TASKS_PREVIEW_LIMIT),
-    completed: taskGroup.completed,
-  };
-  const hiddenTasks = taskGroup.open.length - visibleTasks.open.length;
-
-  const moodLabel = !moodLoaded
+  const moodMeta = !moodLoaded
     ? "Carregando humor…"
     : mood.topEmoji
-      ? `${mood.topEmoji.emoji} ${mood.topEmoji.count}× nos últimos ${MOOD_WINDOW_DAYS} dias`
-      : `Sem humor nos últimos ${MOOD_WINDOW_DAYS} dias`;
+      ? `${mood.topEmoji.emoji} ${mood.topEmoji.count}× em ${MOOD_WINDOW_DAYS} dias`
+      : `Sem humor em ${MOOD_WINDOW_DAYS} dias`;
+
+  const clearDayTransientState = useCallback(() => {
+    setFocusedNoteId(null);
+    setDraftNoteIds(new Set());
+    setDraftBacklogIds(new Set());
+  }, []);
+
+  const handleSelectDate = useCallback(
+    (dateStr: string) => {
+      setSelectedDateStr(dateStr);
+      clearDayTransientState();
+    },
+    [clearDayTransientState],
+  );
+
+  const handleShiftWeek = useCallback(
+    (weeks: number) => {
+      setSelectedDateStr((current) => shiftPanelWeek(current, weeks));
+      clearDayTransientState();
+    },
+    [clearDayTransientState],
+  );
+
+  const handleGoToday = useCallback(() => {
+    setSelectedDateStr(todayStr);
+    clearDayTransientState();
+  }, [todayStr, clearDayTransientState]);
+
+  const projectsReady = projectsLoaded && selectedDayLoaded;
+  const moveTargetLabel = selectedDate.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+  });
 
   return (
     <div className="panel-page">
@@ -115,179 +452,146 @@ export function PainelView({ today, onBack }: PainelViewProps) {
           type="button"
           className="panel-back"
           onClick={onBack}
-          aria-label="Voltar para hoje"
-          title="Voltar para hoje"
+          aria-label="Voltar"
+          title="Voltar"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
         <div className="panel-heading">
           <h1 className="panel-title">Painel</h1>
-          <span className="panel-subtitle">
-            {dateLabel}
-            {showMoonPhase && moonPhase ? ` · ${moonPhase.emoji} ${moonPhase.label}` : ""}
-          </span>
         </div>
-        <Link className="btn btn-secondary panel-header-action" to="/estatisticas">
-          Ver estatísticas
+        <Link
+          className="panel-section-link panel-header-action"
+          to="/estatisticas"
+        >
+          Estatísticas
         </Link>
       </header>
 
       <div className="panel-body">
-        <PanelSection title="Hoje">
-          <PanelStatTiles
-            today={todayPanel}
-            notesLoaded={notesLoaded}
-            backlogLoaded={backlogLoaded}
-          />
-          <div className="panel-chip-row">
-            <span className="panel-chip">
-              <span aria-hidden>{mood.todayEmoji ?? "🫥"}</span>
-              {!moodLoaded
-                ? "Carregando humor…"
-                : mood.todayEmoji
-                  ? "Humor registrado"
-                  : "Sem humor hoje"}
-            </span>
-            {showMoonPhase && moonPhase && (
-              <span className="panel-chip">
-                <span aria-hidden>{moonPhase.emoji}</span>
-                {moonPhase.label}
-                {moonPhase.signSymbol ? ` · ${moonPhase.signSymbol}` : ""}
-              </span>
-            )}
-          </div>
-        </PanelSection>
-
-        <PanelSection
-          title="Projetos em andamento"
-          meta={
-            projectsReady
-              ? `${projects.length} ativo${projects.length === 1 ? "" : "s"}`
-              : undefined
-          }
-          action={
-            <Link className="panel-section-link" to="/projetos">
-              Ver projetos
-            </Link>
-          }
+        <div
+          className="panel-layout"
+          data-pending-open={pendingOpen ? "true" : "false"}
         >
-          {!projectsReady ? (
-            <p className="panel-loading">Carregando projetos…</p>
-          ) : visibleProjects.length === 0 ? (
-            <p className="panel-empty">Ainda sem projetos.</p>
-          ) : (
-            <>
-              <div className="panel-projects">
-                {visibleProjects.map((project) => (
-                  <PanelProjectRow key={project.id} project={project} />
-                ))}
+          <div className="panel-main-column">
+            <PanelRoutines
+              routines={routineItems}
+              loaded={routinesLoaded && selectedDayLoaded}
+              checkboxStyle={checkboxStyle}
+              onToggle={(noteId, completed) =>
+                handleUpdateNote(noteId, { completed })
+              }
+            />
+
+            <div
+              className="panel-day-area"
+              data-pending-open={pendingOpen ? "true" : "false"}
+            >
+              <div className="panel-day-left">
+                <PanelDayTasks
+                  selectedDate={selectedDate}
+                  group={taskGroup}
+                  loaded={selectedDayLoaded}
+                  openDayPath={buildCalendarPath(selectedDateStr)}
+                  checkboxStyle={checkboxStyle}
+                  focusedNoteId={focusedNoteId}
+                  onFocused={setFocusedNoteId}
+                  onUpdateNote={handleUpdateNote}
+                  onRemoveNote={handleRemoveNote}
+                  onAddTask={handleAddTask}
+                  onAddSubtask={handleAddSubtask}
+                />
+
+                <div className="panel-day-footer">
+                  <button
+                    type="button"
+                    className="panel-pending-toggle"
+                    aria-expanded={pendingOpen}
+                    aria-controls="panel-pending-panel"
+                    onClick={() => setPendingOpen((value) => !value)}
+                  >
+                    <span className="panel-pending-toggle-main">
+                      <span className="panel-pending-toggle-label">
+                        Pendências
+                      </span>
+                      <span className="panel-pending-toggle-count">
+                        {backlogLoaded ? pending.openCount : "…"}
+                      </span>
+                    </span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`panel-pending-toggle-chevron${
+                        pendingOpen ? " is-expanded" : ""
+                      }`}
+                    >
+                      <polyline points="9 6 15 12 9 18" />
+                    </svg>
+                  </button>
+                </div>
               </div>
-              {hiddenProjects > 0 && (
-                <p className="panel-empty">+{hiddenProjects} projeto(s)</p>
-              )}
-            </>
-          )}
-        </PanelSection>
 
-        <PanelSection
-          title="Tarefas de hoje"
-          meta={
-            todayPanel.day.totalCheckboxes > 0
-              ? `${todayPanel.day.completedCount}/${todayPanel.day.totalCheckboxes} concluídas`
-              : undefined
-          }
-          action={
-            <Link className="panel-section-link" to={buildTodayPath(today)}>
-              Abrir o dia
-            </Link>
-          }
-        >
-          <PanelTaskList group={visibleTasks} notesLoaded={notesLoaded} />
-          {hiddenTasks > 0 && (
-            <p className="panel-empty">+{hiddenTasks} tarefa(s) em aberto</p>
-          )}
-        </PanelSection>
-
-        {panelMetas.length > 0 && (
-          <PanelSection title="Metas ativas">
-            <ul className="panel-list">
-              {panelMetas.map((meta) => (
-                <li key={meta.id} className="panel-list-item">
-                  <span className="panel-list-marker" aria-hidden />
-                  <span className="panel-list-text">
-                    {meta.text}
-                    <span className="panel-meta-status">{meta.status}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </PanelSection>
-        )}
-
-        <PanelSection title="Humor" meta={moodLabel}>
-          <div className="panel-card panel-mood">
-            <span className="panel-mood-emoji" aria-hidden>
-              {mood.todayEmoji ?? "🫥"}
-            </span>
-            <div className="panel-mood-copy">
-              <span className="panel-mood-note">
-                {!moodLoaded
-                  ? "Carregando humor…"
-                  : mood.todayNote || "Sem nota no humor de hoje."}
-              </span>
-              {moodLoaded && mood.recentNote && mood.recentNote !== mood.todayNote && (
-                <span className="panel-empty">Última nota: {mood.recentNote}</span>
-              )}
+              <PanelPending
+                pending={pending}
+                loaded={backlogLoaded}
+                checkboxStyle={checkboxStyle}
+                isOpen={pendingOpen}
+                moveTargetLabel={moveTargetLabel}
+                focusedBacklogId={focusedBacklogId}
+                onFocusedBacklog={setFocusedBacklogId}
+                onUpdateBacklog={handleUpdateBacklog}
+                onMoveToSelectedDate={handleMoveBacklogToSelectedDate}
+                onAddBacklog={handleAddBacklog}
+                onRemoveBacklog={handleRemoveBacklog}
+              />
             </div>
           </div>
-        </PanelSection>
+
+          <aside
+            className="panel-context-column"
+            aria-label="Contexto e planejamento"
+          >
+            <PanelGreeting displayName={displayName} date={today} />
+
+            <PanelWeekCalendar
+              days={weekDays}
+              selectedDateStr={selectedDateStr}
+              todayStr={todayStr}
+              onSelectDate={handleSelectDate}
+              onShiftWeek={handleShiftWeek}
+              onGoToday={handleGoToday}
+            />
+
+            <PanelActiveProjects
+              projects={activeProjects}
+              loaded={projectsReady}
+            />
+
+            <PanelMood mood={mood} loaded={moodLoaded} meta={moodMeta} />
+          </aside>
+        </div>
+
+        <PanelPinnedPages pages={pinnedPages} loading={pagesLoading} />
       </div>
     </div>
   );
 }
-
-function PanelProjectRow({ project }: { project: PanelProject }) {
-  const percentage =
-    project.ratio === null ? null : Math.round(project.ratio * 100);
-  const hasTasks = project.totalTasks > 0;
-
-  return (
-    <Link
-      className="panel-project"
-      to={`/projetos/${encodeURIComponent(project.id)}`}
-      // `data-project-color` é a paleta canônica dos projetos (projects.css).
-      data-project-color={project.color}
-    >
-      <span className="panel-project-head">
-        <span className="panel-project-dot" aria-hidden />
-        <span className="panel-project-name">{project.name}</span>
-        {project.area && <span className="panel-project-area">{project.area}</span>}
-      </span>
-      <span className="panel-project-progress">
-        {hasTasks ? (
-          <span
-            className="panel-project-track"
-            role="progressbar"
-            aria-label={`${project.name}: ${project.completedTasks} de ${project.totalTasks} tarefas`}
-            aria-valuemin={0}
-            aria-valuemax={project.totalTasks}
-            aria-valuenow={project.completedTasks}
-          >
-            <span
-              className="panel-project-fill"
-              style={{ width: `${percentage ?? 0}%` }}
-            />
-          </span>
-        ) : (
-          <span className="panel-project-track" aria-hidden />
-        )}
-        <span className="panel-project-count">
-          {hasTasks ? `${project.completedTasks}/${project.totalTasks}` : "Sem tarefas"}
-        </span>
-      </span>
-    </Link>
-  );
-}
-

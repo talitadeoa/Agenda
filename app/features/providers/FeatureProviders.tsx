@@ -1,9 +1,13 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { formatDateForURL } from "@shared/utils/dateUtils";
 import { BacklogProvider } from "@features/backlog";
 import { NotesProvider } from "@features/notes";
 import { buildRoutineTemplatesForDate } from "@features/notes/domain/routineGeneration";
-import { useDateNavigation, CalendarProvider } from "@features/calendar";
+import {
+  useDateNavigation,
+  useLunarData,
+  CalendarProvider,
+} from "@features/calendar";
 import { useRoutines, RoutinesProvider } from "@features/routines";
 import { MetasProvider } from "@features/metas";
 import { PagesProvider } from "@features/pages";
@@ -41,6 +45,14 @@ export function NotesFeatureProvider({ children }: NotesFeatureProviderProps) {
   const { dateParam } = useDateNavigation();
   const { routines, shouldShowRoutine } = useRoutines();
   const { isMobile } = useMobileUI();
+  const { lunarData, ensureDates } = useLunarData();
+  const lunarEmoji = lunarData[dateParam]?.emoji ?? "";
+
+  // Rotinas lunares dependem do dado lunar do dia; garante que ele exista
+  // também fora das telas que pré-carregam o mês inteiro (ex.: Painel).
+  useEffect(() => {
+    ensureDates([dateParam]);
+  }, [dateParam, ensureDates]);
 
   /**
    * Templates de rotina do dia. Os ids são determinísticos (rotina + dia), então
@@ -81,8 +93,8 @@ export function NotesFeatureProvider({ children }: NotesFeatureProviderProps) {
               .join("|"),
           ].join("~"),
         )
-        .join("::"),
-    [routines],
+        .join("::") + `::lunar=${lunarEmoji}`,
+    [routines, lunarEmoji],
   );
 
   return (

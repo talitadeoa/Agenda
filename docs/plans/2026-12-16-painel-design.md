@@ -1,89 +1,91 @@
-# Painel — visão geral do agora
+# Painel — central de organização diária
 
-Status: fase 1 implementada (rota, casca, seções de leitura e integração com
-Projetos). Complementa [DESIGN.md](../DESIGN.md) (tokens) e
+Status: v2 implementada (central diária interativa: rotinas, tarefas do dia,
+pendências em duas colunas, calendário semanal, projetos ativos, saudação,
+humor e páginas fixadas). Complementa [DESIGN.md](../DESIGN.md) (tokens) e
 [ARCHITECTURE.md](../ARCHITECTURE.md) (camadas).
 
 ## 1. Problema
 
 A agenda responde "o que fazer agora" por dia e Estatísticas responde "como
-venho andando" no retroativo. Faltava a tela do **meio**: um retrato curto de
-hoje + o que está em andamento nos projetos + as metas que valem agora + como
-venho me sentindo. O pedido veio junto da criação de **projetos**, então o
-painel precisa mostrar progresso de projeto sem inventar um segundo jeito de
-contar.
+venho andando" no retroativo. Faltava a tela do **meio**: um espaço de trabalho
+organizado para planejar e executar o dia sem sair do painel — com as rotinas,
+as tarefas da data escolhida, as pendências e o contexto de projetos, humor e
+páginas fixadas.
 
 ## 2. Decisões
 
 | Decisão | Por quê |
 |---|---|
 | Rota top-level `/painel`, irmã de `/estatisticas` | Não é uma aba da agenda nem um modo de visualização. Destino de navegação, como Estatísticas. |
-| Fora do `agenda-shell` (pilha de providers própria) | Evita acoplar o painel ao `AgendaContent`/controller. A pilha é a mesma ordem do `FeatureProviders`, incluindo `NotesFeatureProvider` com a data resolvida para hoje. |
-| Consome **stores vivos**, não queries de banco | Os números de hoje batem com a visão do dia por construção (mesmo `NotesProvider`, mesmo `getProgress`). |
-| Somente leitura na v1 | Marcar, criar e reordenar continuam na agenda. O painel linka para lá. |
-| Progresso de projeto **derivado**, nunca persistido | `useProjectSummaries()` calcula a partir do backlog. `ratio` é `null` sem tarefas — a tela mostra "—"/"Sem tarefas", nunca 100%. |
-| Um único adaptador para o contrato de projetos | `createPanelProjects` em `panelViewModel.ts` é o único ponto que conhece o formato de `ProjectProgressSummary`. Se o contrato mudar, muda uma função. |
-| Casca compartilhada com Estatísticas/Lunações | As três rotas eram cópias idênticas de shell + providers. Extraídas para `routes/StandaloneShell.tsx` no mesmo PR. |
+| Fora do `agenda-shell` (pilha de providers própria) | Evita acoplar o painel ao `AgendaContent`/controller. A pilha é a mesma ordem do `FeatureProviders`, incluindo `NotesFeatureProvider` com a data resolvida para hoje e `TagsProvider` para reutilizar edição com tags/backlog. |
+| Consome **stores vivos**, não queries de banco | Tarefas, rotinas, pendências e projetos refletem os mesmos stores da agenda. |
+| Data selecionada em estado local | O calendário semanal navega entre semanas e troca o dia sem recarregar a página. |
+| Hoje usa `useNotes`; outros dias usam `useWeekNotes` | O overlay das notas vivas de hoje sobrescreveria escritas feitas só no cache semanal. Mutações de hoje vão para o store do dia; as das outras datas vão para o cache semanal (`addNoteOnDate`/`updateNoteOnDate`/`removeNoteOnDate`). |
+| Tarefas editáveis inline | `TaggedEditableCell` + checkbox do tema preservam conclusão, edição, subtarefas e criação (Enter/adicionar) sem duplicar o editor. |
+| Pendências incluem itens de projeto | O botão expande a área de tarefas horizontalmente; a nova coluna mostra o backlog em duas colunas, com chip do projeto (cor + nome). Itens de projeto são agendados no dia sem sair do projeto; itens soltos são movidos para o dia. |
+| Projetos ativos derivados das notas do dia | Só projetos não arquivados com tarefas abertas agendadas para a data selecionada, com prévia das tarefas. |
+| Humor preservado | Card compacto na coluna de contexto, mantendo `buildPanelMood` e os dados de 30 dias. |
+| Progresso de projeto **derivado**, nunca persistido | Continua no domínio de projetos; o painel não cria segunda lista de tarefas. |
+| Casca compartilhada com Estatísticas/Lunações | `StandaloneShell.tsx` unifica shell + providers das rotas top-level. |
 
-## 3. Seções (v1)
+## 3. Seções (v2)
 
-| Seção | Mostra | Fonte |
+| Área | Mostra | Fonte |
 |---|---|---|
-| **Hoje** | tarefas `1/3`, rotinas `1/1`, pendências abertas; chips de humor e fase da lua | `useNotes`, `useBacklog`, `useDayMood`, `useMoonPhase` |
-| **Projetos em andamento** | até 5 cards com área, barra e `n/m`; "+N" para o resto | `useProjectSummaries` via `createPanelProjects` |
-| **Tarefas de hoje** | abertas (#importante primeiro), subtarefa como `1/2`, concluídas recolhidas | `useNotes` + `buildPanelTaskGroup` |
-| **Metas ativas** | só `active && !isMetaExpired`, com prazo textual | `useMetas` + domínio de metas |
-| **Humor** | emoji e nota de hoje; emoji mais frequente em 30 dias; última nota | `useDayMood` + `useDayMoodStats` |
+| **Rotinas** (topo da coluna esquerda) | rotinas previstas no dia selecionado, horário, subtarefas e conclusão rápida; dias sem ocorrência materializada aparecem como previsão | `useRoutines` + `useNotes`/`useWeekNotes` + `buildPanelRoutines` |
+| **Tarefas do dia** (centro) | tarefas da data selecionada, abertas (#importante primeiro), concluídas recolhidas, subtarefas, edição inline, concluir, adicionar e link para abrir o dia | `useWeekNotes`/`useNotes` + `buildPanelDayTasks` |
+| **Pendências** (botão no rodapé da coluna esquerda) | expansão horizontal com duas colunas de pendências (soltas e de projeto), concluir/editar/subtarefas/mover ou agendar para o dia selecionado | `useBacklog` + `useProjects` + `buildPanelPendingColumns` |
+| **Saudação** (coluna direita) | bom dia/boa tarde/boa noite + nome + data de hoje | `useAuth` + `resolvePanelGreeting` |
+| **Calendário semanal** | 7 dias, semana anterior/próxima, Hoje, destaque de hoje e do selecionado | `buildPanelWeekDays` + `shiftPanelWeek` |
+| **Projetos ativos** | projetos não arquivados com tarefas abertas na data, nome/cor/área e prévia | `useProjects` + notas do dia + `buildPanelActiveProjects` |
+| **Humor** | emoji/nota de hoje e emoji mais frequente em 30 dias | `useDayMood` + `useDayMoodStats` + `buildPanelMood` |
+| **Páginas fixadas** | links discretos no rodapé para páginas `pinned` | `usePages` + `selectPanelPinnedPages` |
 
-Fora da v1: escrita, seletor de período, streak/score, gráfico novo, e tudo que
-já vive em Estatísticas (nuvem de palavras, fases da lua, rotinas por dia).
-
-## 4. Regra única de progresso (`shared/utils/dayProgress.ts`)
-
-O dia tinha três recortes divergentes: `useNotes().getProgress`,
-`selectNoteProgress` e o `isUserTask` das estatísticas. O painel seria a quarta
-divergência. A regra foi extraída para um módulo puro:
-
-- tarefa do dia = checkbox, de topo (sem `parentId`), sem `routineId`, com texto;
-- subtarefa não soma com o pai;
-- ocorrência de rotina nunca entra no progresso do dia;
-- `ratio` é `null` quando não há tarefas.
-
-Testes: `tests/day-progress.test.js` e `tests/panel-view-model.test.js`.
-
-## 5. Arquivos
+## 4. Arquivos
 
 ```
-app/routes/painel.tsx              rota + pilha de providers do painel
-app/routes/StandaloneShell.tsx     casca e providers das rotas top-level
-app/routes/painel/PainelView.tsx   página e seções
-app/routes/painel/PanelSection.tsx
-app/routes/painel/PanelStatTiles.tsx
-app/routes/painel/PanelTaskList.tsx
-app/routes/painel/panelViewModel.ts  funções puras (testadas)
-app/shared/utils/dayProgress.ts      regra única do progresso
-app/styles/painel.css                estilos (tokens de tema)
+app/routes/painel.tsx                  rota + pilha de providers do painel
+app/routes/StandaloneShell.tsx         casca e providers das rotas top-level
+app/routes/painel/PainelView.tsx       página, estado de data e orquestração
+app/routes/painel/panelViewModel.ts    funções puras (testadas)
+app/routes/painel/PanelSection.tsx     cabeçalho de seção reutilizável
+app/routes/painel/PanelRoutines.tsx    lista compacta de rotinas
+app/routes/painel/PanelDayTasks.tsx    seção de tarefas do dia
+app/routes/painel/PanelTaskRow.tsx     linha de tarefa/subtarefa editável
+app/routes/painel/PanelPending.tsx     Pendências em duas colunas
+app/routes/painel/PanelGreeting.tsx    saudação dinâmica
+app/routes/painel/PanelWeekCalendar.tsx calendário semanal
+app/routes/painel/PanelActiveProjects.tsx projetos ativos da data
+app/routes/painel/PanelMood.tsx        humor compacto
+app/routes/painel/PanelPinnedPages.tsx links de páginas fixadas
+app/shared/utils/dayProgress.ts        regra única do progresso
+app/styles/painel.css                  estilos (tokens de tema)
 ```
 
 Navegação: ícone na `VerticalNav`, aba no `Header`, item no `UserMenu`
 (aparece no drawer mobile). Nenhum deles é `AgendaTab` — o painel é link.
 
-## 6. Riscos e cuidados
+## 5. Riscos e cuidados
 
-1. **Abrir o painel materializa ocorrências de rotina de hoje** (o
-   `NotesProvider` roda o mesmo efeito do dia). Ids determinísticos tornam a
-   operação idempotente; é o preço da paridade com a visão do dia.
-2. **Carregamento parcial**: antes do primeiro fetch, tiles mostram `—`, não
-   `0/0`. Nenhum total é somado entre cartões.
-3. **Contrato de projetos**: o painel não sabe onde as tarefas de projeto
-   moram (`backlog.projectId` hoje, tabela própria talvez). Isso fica em
-   `useProjectSummaries`.
-4. **Rotina histórica**: "Rotinas" do painel usa as ocorrências materializadas
-   no dia, não o recálculo retroativo das estatísticas.
+1. **Hoje × outros dias**: mutações de hoje precisam passar pelo `useNotes`;
+   gravar apenas no cache semanal não sobreviveria ao overlay das notas vivas.
+2. **Nota vazia em foco**: adicionar tarefa/subtarefa cria uma nota vazia; o
+   view-model mantém a nota do `focusedNoteId` visível para o editor receber
+   foco.
+3. **Carregamento parcial**: antes do primeiro fetch, listas mostram loading,
+   não "0/0".
+4. **Contrato de projetos**: o painel não sabe onde as tarefas de projeto
+   moram; usa `notes.projectId`/`sourceId` e `useProjects` como contrato.
+5. **Rotina histórica**: rotinas do dia usam ocorrências materializadas quando
+   existem; em datas sem ocorrência, mostram a previsão sem permitir concluir.
+6. **Expansão de Pendências**: usa grid animado com `data-pending-open` e
+   `inert`/`aria-hidden` no fechado; respeita `prefers-reduced-motion`.
 
-## 7. Faseamento
+## 6. Faseamento
 
-1. **Feito**: regra do dia + rota + casca + seções + testes + casca compartilhada.
-2. **Planejado**: tendência de 7 dias (sparkline) com o mesmo predicado.
-3. **Depende de projetos**: "tarefas de hoje por projeto" quando a feature
-   expuser essa leitura.
+1. **Feito (v1)**: regra do dia + rota + casca + seções de leitura + testes.
+2. **Feito (v2)**: central diária interativa com calendário semanal, tarefas
+   editáveis, pendências em duas colunas, projetos ativos por dia, saudação,
+   humor preservado e páginas fixadas.
+3. **Planejado**: tendência de 7 dias (sparkline) com o mesmo predicado.

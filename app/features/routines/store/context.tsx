@@ -42,6 +42,7 @@ export interface RoutinesProviderProps {
 
 export interface RoutinesContextValue {
   routines: Routine[];
+  isLoaded: boolean;
   addRoutine: (
     text: string,
     type: Routine["type"],
@@ -74,6 +75,7 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
   const { notifyFeedback } = useFeatureRuntime();
   const lunarData = useLunarData();
   const [routines, setRoutines] = useState<Routine[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
   const routinesRef = useRef(routines);
   const isLoadedRef = useRef(false);
 
@@ -82,6 +84,7 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
   useIdentityReset(user?.id, () => {
     routinesRef.current = [];
     isLoadedRef.current = false;
+    setIsLoaded(false);
     setRoutines([]);
   });
 
@@ -94,6 +97,7 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
     authReady,
     useCallback((userId: string | null) => {
       isLoadedRef.current = false;
+      setIsLoaded(false);
 
       if (userId) {
         const fetchRoutines = async () => {
@@ -109,6 +113,7 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
             setRoutines(mapped);
           }
           isLoadedRef.current = true;
+          setIsLoaded(true);
         };
 
         fetchRoutines();
@@ -118,6 +123,7 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
       const localRoutines = loadLocalRoutines();
       setRoutines(localRoutines.map((routine) => sanitizeRoutine(routine)));
       isLoadedRef.current = true;
+      setIsLoaded(true);
     }, []),
   );
 
@@ -304,13 +310,22 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
   const value = useMemo<RoutinesContextValue>(
     () => ({
       routines,
+      isLoaded,
       addRoutine,
       removeRoutine,
       updateRoutine,
       reorderRoutines,
       shouldShowRoutine,
     }),
-    [routines, addRoutine, removeRoutine, updateRoutine, reorderRoutines, shouldShowRoutine],
+    [
+      routines,
+      isLoaded,
+      addRoutine,
+      removeRoutine,
+      updateRoutine,
+      reorderRoutines,
+      shouldShowRoutine,
+    ],
   );
 
   return (
