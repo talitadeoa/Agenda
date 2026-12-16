@@ -9,7 +9,9 @@ Documentos relacionados:
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — fronteiras de camadas
 - [ADR-004](./adrs/ADR-004-ui-foundation-strategy.md) — estrategia de UI base
+- [plans/2026-11-27-time-blocking-design.md](./plans/2026-11-27-time-blocking-design.md)
   — desenho da visualização Time Blocking
+- [plans/2026-02-26-css-tailwind-refactor-plan.md](./plans/2026-02-26-css-tailwind-refactor-plan.md)
   — plano de refatoracao CSS
 - [CSS_AUDIT_BASELINE.json](./CSS_AUDIT_BASELINE.json) — snapshot do auditor de CSS
 
@@ -35,10 +37,10 @@ Documentos relacionados:
 | Arquivo | Papel |
 |---|---|
 | `app/styles/themes.css` | `@theme` (tokens), tokens de vidro, os 8 temas em `[data-theme]` e os ajustes de vidro por tom |
-| `app/styles/glass.css` | Camada de vidro: ~93 regras, todas escopadas em `[data-surface="glass"]` (fora isso, so um `:root` com as texturas `--glass-button-texture` / `--glass-nav-texture`) |
+| `app/styles/glass.css` | Camada de vidro: ~97 regras, todas escopadas em `[data-surface="glass"]` (fora isso, so um `:root` com as texturas `--glass-button-texture` / `--glass-nav-texture`) |
 | `app/styles/components.css` | Classes de componente legadas (`btn`, `input`, `modal`, `icon-btn`, `tab`, `note-block`, ...) — o maior arquivo, dividir ao mexer |
 | `app/styles/mobile.css` | Uma unica media query de 1024px com todo o layer mobile |
-| `app/styles/statistics.css`, `lunations.css`, `metas.css`, `time-blocking.css` | CSS por feature, carregado ao final |
+| `app/styles/statistics.css`, `lunations.css`, `metas.css`, `time-blocking.css`, `projects.css`, `painel.css` | CSS por feature, carregado ao final |
 | `app/shared/ui/` | Primitives reutilizaveis (`UIButton`, `UIInput`, `UITextarea`, `UIDialog`, `ConfirmDialog`, `SwipeToDeleteRow`, `EditableCell`) |
 | `app/shared/ui/tokens.ts` | Nomes de classe que as primitives aplicam (`btn`, `btn-primary`, `input`, `modal`) |
 | `config/styles/tailwind.config.ts` | Config JS historica: **nao entra no build** (ver §9) |
@@ -55,6 +57,8 @@ Ordem de import em `app/app.css` (a ordem e a cascata — nao reordene):
 @import "./styles/lunations.css";
 @import "./styles/metas.css";
 @import "./styles/time-blocking.css";
+@import "./styles/projects.css";
+@import "./styles/painel.css";
 @import "./styles/mobile.css" screen and (max-width: 1024px);
 ```
 
@@ -282,7 +286,53 @@ semana alterna, e a escolha fica em `localStorage` (`Agenda_week_layout`).
   (`routine-preview:<routineId>`), que abrem o horário da rotina.
 - Detalhe da feature: componente `app/components/TimeBlockingView/`.
 
-### 6.3 Classes legadas
+### 6.3 Projetos
+
+Aba `projects` (rotas `/projetos` e `/projetos/:projectId`, dentro do
+`agenda-shell`). Um projeto é uma coleção de tarefas com um objetivo: as
+tarefas continuam sendo itens do `backlog` (`backlog.projectId`), então o
+projeto organiza e o backlog carrega o estado — não existe segunda lista de
+tarefas e o progresso é **derivado**, nunca persistido.
+
+Direção visual (inspirada no vocabulário do Things, não na marca): o conteúdo
+é uma folha contínua — linhas sem card, sem sombra, divisória só sob títulos de
+seção; a hierarquia vem da tipografia (título 30px/600, tarefa 16px/400,
+apoio 13px `text-secondary`, seção 15px/600 em `accent-strong`). Cor é estado,
+não ambientação: o anel de progresso usa `accent-primary` sobre trilha `border`.
+
+- Componente: `app/components/ProjectsView/` (lista por área + detalhe) e
+  `app/components/ProjectProgressRing/` (anel 16/24px, `ratio: null` em
+  projeto sem tarefas — nunca anel cheio de graça).
+- Regras puras: `app/features/projects/domain/projectProgress.ts`
+  (`computeProjectProgress`, `groupProjectsByArea`, `groupTasksBySection`,
+  `filterProjects`, `splitProjectTasks`).
+- Hook público: `useProjects()` (store) e `useProjectSummaries()` /
+  `useProjectTasks()` (derivados do backlog). `useProjectSummaries` é o
+  contrato para painéis: devolve `{ project, completed, total, ratio }` por
+  projeto, com `ratio: null` quando não há tarefas.
+- Estilo: `app/styles/projects.css` (importado antes do layer mobile).
+  Mobile: lista → detalhe com topbar própria (`MobileProjectsTopbar`), sem FAB
+  e com alvos ≥44px.
+- Cores de área (`ProjectColorIndex` 0..5): reaproveitam as seis cores
+  derivadas dos tokens de acento do Time blocking, via `--project-color` e
+  `[data-project-color]`. Sem hex por tema.
+- Vínculo com o dia: "Agendar para hoje" numa tarefa do projeto cria a nota do
+  dia **sem** remover o item do backlog (diferente de `moveBacklogToNotes`). A
+  nota guarda `notes.projectId` e `notes.sourceId` (id da tarefa) — a mesma
+  tarefa não é agendada duas vezes no mesmo dia. Migração:
+  `data/notes_project_link_migration.sql` (item 12 em `MIGRATIONS_SUPABASE.md`).
+- Arquivar: ação no detalhe (`Arquivar`/`Restaurar`); a lista lateral alterna
+  entre ativos e `Arquivados (N)`. Arquivado sai das listas ativas, do painel e
+  do seletor de rotinas, mas continua abrível e restaurável.
+- Reordenar: arrastar com `useDragReorder` (mesmo gesto de Metas/Rotinas/Notas)
+  reordena projetos (`reorderProjects`) e tarefas dentro do projeto
+  (`backlog.order`, renumerado 0..n-1). O arraste é desabilitado na lista de
+  arquivados.
+- Seções: título da seção renomeia (clique), `×` desvincula as tarefas (elas
+  voltam para o topo); `+ Nova seção` cria e abre uma tarefa já na seção; cada
+  tarefa tem um seletor de seção.
+
+### 6.4 Classes legadas
 
 `components.css` define os blocos de UI por area: layout e shell
 (`.layout`, `.sidebar-left`, `.header`, `.vertical-nav`), navegacao (`.tab`,
@@ -295,7 +345,7 @@ Ao editar uma classe legada: verifique os dois shells (desktop e mobile) e os do
 tons (claro/escuro) — quase todo bug visual nasce de uma dessas quatro
 combinacoes faltando.
 
-### 6.4 Estados obrigatorios
+### 6.5 Estados obrigatorios
 
 Todo controle interativo entrega:
 
@@ -309,7 +359,7 @@ Todo controle interativo entrega:
 - estado selecionado usa `.active` (ou `aria-current`/`aria-selected`) e, no
   vidro, preenchimento `--glass-active-fill`.
 
-### 6.5 Alvos de toque
+### 6.6 Alvos de toque
 
 - Mobile: minimo **44x44px** para qualquer alvo real (`.mobile-date-pill`,
   `.mobile-calendar-today`, tabs, botoes de sheet). Icones da topbar tem 48x48px.
@@ -318,14 +368,14 @@ Todo controle interativo entrega:
 - Desktop: `.icon-btn` tem 36x36px e cresce com padding `md:`.
 - Checkboxes visuais tem 20x20px, mas a linha/subtarefa inteira e tocavel.
 
-### 6.6 Checkbox
+### 6.7 Checkbox
 
 Tres estilos selecionaveis pelo usuario (`CheckboxStyle`):
 `minimal` (quadrado arredondado 40%, contorno), `rounded` (circulo, preenchido com
 gradiente) e `bold` (circulo de borda grossa com halo). Aplicados como
 `checkbox-${style}` junto de `checkbox-input`; o raio vem de `--checkbox-radius`.
 
-### 6.7 Linha em edicao (cartao sutil)
+### 6.8 Linha em edicao (cartao sutil)
 
 Tarefa/nota, pendencia e meta crescem de leve quando entram em edicao. O gatilho
 e sempre `:focus-within` — no `EditableCell`, o modo texto (`tagged-text-view`)
@@ -449,7 +499,7 @@ documente aqui no mesmo PR.
 
 ## 8. Acessibilidade
 
-- Foco sempre visivel (anel duplo descrito em §6.4), inclusive em
+- Foco sempre visivel (anel duplo descrito em §6.5), inclusive em
   `[data-surface="glass"]`.
 - `prefers-reduced-motion: reduce` desliga as transicoes de paineis, auto-hide,
   celebracao, lunacoes e estatisticas. Animacao nova precisa desse bloco.
@@ -476,9 +526,9 @@ todo token ali mapeia para `var(--color-theme-*)`. Portanto:
 
 ## 10. Divida conhecida
 
-1. `components.css` com ~3.9k linhas e 417 classes unicas no total do projeto.
+1. `components.css` com ~4.4k linhas e 593 classes unicas no total do projeto.
    Dividir por feature **ao mexer**, sem big bang.
-2. `z-index` magico (23 valores distintos, sem token) — ver tabela em §7.3.
+2. `z-index` magico (28 valores distintos nas variacoes de `app/styles/*.css`, sem token) — ver tabela em §7.3.
 3. Tokens de duracao/easing definidos e nao usados (§3.4).
 4. Config JS do Tailwind fora do build (§9) e tokens por tema duplicados em
    `@theme` (`--color-dark-*`, `--color-golden-hour-*`, ...) que ninguem consome;
@@ -488,8 +538,8 @@ todo token ali mapeia para `var(--color-theme-*)`. Portanto:
    legados, mas nao existem em `ThemeName`; `paper`, `midnight` e `dracula-night`
    nao tem espelho em `@theme`. Consolidar quando algum deles for tocado.
 6. `docs/CSS_AUDIT_BASELINE.json` esta antigo (4.620 linhas) frente ao atual
-   (6.654 linhas): regenere com
-   `node scripts/css-audit.mjs --output-json docs/CSS_AUDIT_BASELINE.json`
+   (9.088 linhas): regenere com
+   `node scripts/css-audit.mjs --json docs/CSS_AUDIT_BASELINE.json`
    quando o diff for aceitavel.
 
 ## 11. Guardrails e checklist de PR de UI
@@ -501,7 +551,7 @@ npm run css:lint    # stylelint (at-rules do Tailwind, hex invalido, duplicatas)
 npm run css:audit   # relatorio: tamanho, !important, leaks de escopo de vidro e de .open
 npm run css:check   # os dois acima
 npm run check:arch  # fronteiras de camada + regras de gesture/mobile — falha o CI
-npm run validate    # arch + typecheck + css + build + testes
+npm run validate    # arch + docs + typecheck + css + build + testes
 ```
 
 `css:audit` e **diagnostico** (nao retorna erro); quem barra leak e o
@@ -529,4 +579,4 @@ Antes de abrir PR com mudanca visual, confirme:
 - [ ] `npm run css:check` e `npm test` passam;
 - [ ] se introduzi z-index fora da tabela, atualizei §7.3;
 - [ ] se a mudanca e de produto/feature, o design dela esta em
-      em `docs/DESIGN.md` (decisão + link para o componente).
+      `docs/DESIGN.md` (decisão + link para o componente).

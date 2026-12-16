@@ -1,35 +1,35 @@
-# 📁 Configuration Files
+# Configuração
 
-Arquivos de configuração organizados por categoria.
+## Fonte da verdade: a raiz do repo
 
-## Estrutura
+O Vite, o React Router, o Capacitor e a Vercel leem os configs **na raiz**.
+Uma cópia em `config/` não tem efeito nenhum e engana quem (pessoa ou agente)
+for editar o arquivo errado.
 
-### `build/`
-Configurações de build e bundler:
-- `vite.config.ts` - Configuração do Vite (bundler)
-- `capacitor.config.ts` - Configuração do Capacitor (mobile)
-- `react-router.config.ts` - Configuração do React Router
+| Arquivo canônico (raiz) | Quem lê |
+|---|---|
+| `vite.config.ts` | Vite dev/build |
+| `react-router.config.ts` | React Router build (`ssr: false`) |
+| `vercel.json` | Vercel (headers, build) |
+| `capacitor.config.ts` | `npx cap sync/open` |
 
-### `styles/`
-Configurações de CSS e estilos:
-- `tailwind.config.ts` - Configuração do Tailwind CSS
-- `.stylelintrc.cjs` - Regras de linting para CSS
+## O que ainda mora aqui
 
-### `env/`
-Arquivos de ambiente:
-- `.env.example` - Variáveis de ambiente de exemplo
-- `.env.example.full` - Exemplo completo com todas as variáveis
+| Pasta | Conteúdo |
+|---|---|
+| `build/`, `deploy/` | **Cópias históricas.** Não são lidas por nada; a fonte é a raiz. |
+| `styles/` | Config que é usada de fato: `.stylelintrc.cjs` (`npm run css:lint`) e `tailwind.config.ts` (histórico — Tailwind 4 é configurado via CSS, ver `docs/DESIGN.md` §9) |
+| `env/` | `.env.example`, o modelo para copiar (veja abaixo) |
 
-> ⚠️ `.env` local é gitignored por segurança
+## Ambiente
 
-### `deploy/`
-Configurações de deployment:
-- `vercel.json` - Configuração do Vercel
+O app e o MCP leem **`.env` na raiz** (gitignored):
 
-## Arquivos na raiz
+```bash
+cp config/env/.env.example .env
+```
 
-Mantêm-se na raiz por serem essenciais ao Node.js:
-- `package.json` - Dependências e scripts npm
-- `tsconfig.json` - Configuração do TypeScript
-- `Makefile` - Comandos de automação
-- `.gitignore` - Arquivos ignorados pelo Git
+Variáveis do app (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) são lidas por
+`app/core/config/env.ts`; sem elas o app roda em modo local (localStorage).
+A `SUPABASE_SERVICE_ROLE_KEY` é lida só por `scripts/agenda-mcp.mjs` (Node).
+Instruções completas em `docs/MCP.md` e `docs/SECRETS.md`.

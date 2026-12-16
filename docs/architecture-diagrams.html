@@ -267,24 +267,24 @@
   <div class="card">
     <table>
       <tr><th>módulo</th><th>linhas</th><th>papel</th><th>bandeira</th></tr>
-      <tr><td>features/notes/store/context.tsx</td><td class="num">789</td><td>store de notas do dia</td><td><span class="tag hot">god-store: welcome + rotinas + subtasks + debounce + realtime</span></td></tr>
-      <tr><td>components/CalendarView</td><td class="num">681</td><td>grade mensal/semanal</td><td><span class="tag warn">header duplicado mês/semana</span></td></tr>
-      <tr><td>routes/agenda/useAgendaController</td><td class="num">630</td><td>orquestração da tela</td><td><span class="tag warn">prop bags + factory de props</span></td></tr>
-      <tr><td>layouts/mobile/MobileShell</td><td class="num">490</td><td>shell mobile</td><td><span class="tag warn">lógica duplicada com controller</span></td></tr>
-      <tr><td>features/stats/domain/computeStats</td><td class="num">429</td><td>agregações de estatística</td><td><span class="tag ok">funções puras</span></td></tr>
-      <tr><td>components/PagesView</td><td class="num">415</td><td>editor de páginas</td><td><span class="tag warn">sanitizer 130 linhas (isomórfico)</span></td></tr>
-      <tr><td>api/persistence.ts</td><td class="num">358</td><td>adapter remoto+local</td><td><span class="tag ok">ponto forte</span></td></tr>
-      <tr><td>features/settings/store/uiContext</td><td class="num">327</td><td>preferências de UI/tema</td><td><span class="tag ok">limpo após factory de setters</span></td></tr>
+      <tr><td>features/notes/store/context.tsx</td><td class="num">1160</td><td>store de notas do dia</td><td><span class="tag hot">god-store: welcome + rotinas + subtasks + debounce + realtime</span></td></tr>
+      <tr><td>components/CalendarView</td><td class="num">1021</td><td>grade mensal/semanal</td><td><span class="tag warn">header duplicado mês/semana</span></td></tr>
+      <tr><td>routes/agenda/useAgendaController</td><td class="num">1083</td><td>orquestração da tela</td><td><span class="tag warn">prop bags + factory de props</span></td></tr>
+      <tr><td>layouts/mobile/MobileShell</td><td class="num">686</td><td>shell mobile</td><td><span class="tag warn">lógica duplicada com controller</span></td></tr>
+      <tr><td>features/stats/domain/computeStats</td><td class="num">754</td><td>agregações de estatística</td><td><span class="tag ok">funções puras</span></td></tr>
+      <tr><td>components/PagesView</td><td class="num">434</td><td>editor de páginas</td><td><span class="tag warn">sanitizer ~90 linhas (isomórfico)</span></td></tr>
+      <tr><td>api/persistence.ts</td><td class="num">386</td><td>adapter remoto+local</td><td><span class="tag ok">ponto forte</span></td></tr>
+      <tr><td>features/settings/store/uiContext</td><td class="num">372</td><td>preferências de UI/tema</td><td><span class="tag ok">limpo após factory de setters</span></td></tr>
     </table>
     <div class="flags">
       <div class="flag"><b>🔗 Prop bags</b><span>A tela da agenda monta 30+ props manualmente (viewProps/workspaceProps) e repassa para shells e views — funciona, mas é difícil de rastrear mudanças.</span></div>
       <div class="flag"><b>🗿 God-store</b><span>O contexto de notes concentra 5 responsabilidades porque recarrega por data e orquestra welcome/rotinas. É o próximo candidato a divisão.</span></div>
-      <div class="flag"><b>🛡️ Guardrails reais</b><span>check-arch + 197 testes de contrato + validate como gate tornam refatoração segura — dá pra mexer agressivo sem medo.</span></div>
+      <div class="flag"><b>🛡️ Guardrails reais</b><span>check-arch + npm test + validate como gate tornam refatoração segura — dá pra mexer agressivo sem medo.</span></div>
       <div class="flag"><b>📱 Dual surface</b><span>Desktop e mobile dividem features, mas ainda repetem handlers (ex.: addBacklogItem em MobileShell vs controller).</span></div>
     </div>
   </div>
 
-  <p class="sub" style="margin-top:36px">Fonte: código do repo em nov/2026. Diagramas em SVG puro, sem dependências.</p>
+  <p class="sub" style="margin-top:36px">Fonte: código do repo em dez/2026. Diagramas em SVG puro, sem dependências.</p>
 </div>
 </body>
 </html>

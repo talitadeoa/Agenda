@@ -130,7 +130,24 @@ update public.backlog set subtasks = '[]'::jsonb where subtasks is null;
 
 ---
 
-## 6. Uma ocorrência de rotina por dia
+## 6. Subtarefas nas notas do dia
+
+Necessário para subtarefas e para as ocorrências de rotina (que apontam para a nota
+pai via `parent_id`). **Sem esta coluna o §7 falha** (`column parent_id does not
+exist`).
+
+```sql
+-- Hierarquia das notas: subtarefas e ocorrências de rotina apontam para a nota pai
+alter table public.notes
+  add column if not exists parent_id uuid references public.notes(id) on delete cascade;
+
+create index if not exists idx_notes_parent_id
+  on public.notes (parent_id);
+```
+
+---
+
+## 7. Uma ocorrência de rotina por dia
 
 O app gera ids determinísticos (rotina + dia) para as ocorrências, mas o banco é a
 última linha de defesa: um cliente antigo (aba aberta, app desatualizado, MCP)
@@ -186,7 +203,7 @@ create unique index if not exists uq_notes_routine_occurrence
 
 ---
 
-## 7. Humor do dia + histórico
+## 8. Humor do dia + histórico
 
 Necessário para o seletor de humor do dia no menu do usuário (registro do dia
 com emoji + nota opcional e histórico de cada humor registrado).
@@ -235,7 +252,7 @@ create index if not exists idx_day_mood_history_user_date
 
 ---
 
-## 8. Onboarding de boas-vindas
+## 9. Onboarding de boas-vindas
 
 **Necessário** para as boas-vindas serem inseridas uma única vez por device. Sem
 esta tabela o app não consegue marcar `welcome_inserted_at`, e cada abertura do
@@ -284,7 +301,7 @@ on conflict (user_id, device_type) do update
 
 ---
 
-## 9. Horário dos blocos (Time Blocking)
+## 10. Horário dos blocos (Time Blocking)
 
 Necessário para a visualização Time Blocking: cada tarefa guarda o início e o
 término do bloco no próprio registro de `notes` (não há segunda estrutura de
@@ -310,7 +327,83 @@ create index if not exists idx_notes_user_date_start_time
 
 ---
 
-## 10. Conferir se ficou tudo certo
+## 11. Projetos
+
+Necessário para a aba **Projetos**. As tarefas do projeto continuam sendo itens
+do backlog (`backlog.project_id`), então o progresso é derivado e nada duplica
+a lista de pendências.
+
+```sql
+create table if not exists public.projects (
+  id uuid default uuid_generate_v4() primary key,
+  user_id uuid references auth.users not null,
+  name text not null default 'Novo projeto',
+  description text not null default '',
+  area text not null default '',
+  color integer not null default 0,
+  archived boolean not null default false,
+  "order" integer not null default 0,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create index if not exists idx_projects_user_order
+  on public.projects (user_id, "order");
+
+alter table public.projects enable row level security;
+
+drop policy if exists "Users can CRUD own projects" on public.projects;
+create policy "Users can CRUD own projects" on public.projects
+  for all using (auth.uid() = user_id);
+
+alter table public.backlog add column if not exists project_id uuid;
+create index if not exists idx_backlog_project_id on public.backlog (project_id);
+
+alter table public.backlog add column if not exists section text;
+```
+
+> O arquivo `data/projects_migration.sql` traz o mesmo bloco já idempotente,
+> incluindo a publicação no realtime.
+
+---
+
+## 12. Vínculo de nota com projeto e ordem das tarefas
+
+Necessário para os follow-ups da feature **Projetos**: a nota do dia pode
+apontar o projeto dono (`notes.project_id`) e o item do backlog que a originou
+(`notes.source_id`); as tarefas de um projeto guardam a ordem manual em
+`backlog."order"`.
+
+```sql
+alter table public.notes add column if not exists project_id uuid;
+alter table public.notes add column if not exists source_id uuid;
+
+create index if not exists idx_notes_project_id on public.notes (project_id);
+create index if not exists idx_notes_source_id on public.notes (source_id);
+
+alter table public.backlog add column if not exists "order" integer not null default 0;
+```
+
+> O arquivo `data/notes_project_link_migration.sql` traz o mesmo bloco já
+> idempotente, com a consulta de conferência.
+
+Verificação:
+
+```sql
+select table_name, column_name, data_type, column_default
+from information_schema.columns
+where table_schema = 'public'
+  and table_name in ('notes', 'backlog')
+  and column_name in ('project_id', 'source_id', 'order')
+order by table_name, column_name;
+```
+
+Esperado: `notes.project_id` e `notes.source_id` (uuid) e
+`backlog."order"` (integer, default `0`).
+
+---
+
+## 13. Conferir se ficou tudo certo
 
 Rode esta consulta; ela deve retornar as colunas `pages.pinned`, `notes.order`,
 `routines.order`, `notes.completed_at`, `backlog.completed_at` e
@@ -370,8 +463,21 @@ where table_schema = 'public'
 order by ordinal_position;
 ```
 
-Esperado: `user_id, device_type, first_seen_date, first_seen_at,
-welcome_inserted_at, welcome_version, created_at, updated_at`.
+Esperado: `welcome_onboarding` com `user_id, device_type, first_seen_date,
+first_seen_at, welcome_inserted_at, welcome_version, created_at, updated_at`.
+
+A tabela de projetos:
+
+```sql
+select column_name, data_type
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'projects'
+order by ordinal_position;
+```
+
+Esperado: `id, user_id, name, description, area, color, archived, order,
+created_at, updated_at`.
 
 ---
 
@@ -382,10 +488,13 @@ welcome_inserted_at, welcome_version, created_at, updated_at`.
 3. Bloco 3 — `routines."order"` (ordenar rotinas, se usar).
 4. Bloco 4 — `completed_at` em `notes` e `backlog`.
 5. Bloco 5 — `backlog.subtasks` (subtarefas das pendências).
-6. Bloco 6 — ocorrência única de rotina por dia (limpeza + índice único).
-7. Bloco 7 — `day_moods` e `day_mood_history` (humor do dia + histórico).
-8. Bloco 8 — `welcome_onboarding` (boas-vindas uma única vez por device).
-9. Bloco 9 — `notes.start_time` / `notes.end_time` (time blocking).
-10. Bloco 10 — conferência.
+6. Bloco 6 — `notes.parent_id` (subtarefas e ocorrências de rotina).
+7. Bloco 7 — ocorrência única de rotina por dia (limpeza + índice único).
+8. Bloco 8 — `day_moods` e `day_mood_history` (humor do dia + histórico).
+9. Bloco 9 — `welcome_onboarding` (boas-vindas uma única vez por device).
+10. Bloco 10 — `notes.start_time` / `notes.end_time` (time blocking).
+11. Bloco 11 — `projects` + `backlog.project_id` / `backlog.section` (projetos).
+12. Bloco 12 — `notes.project_id` / `notes.source_id` + `backlog."order"` (vínculo de nota e ordem das tarefas).
+13. Bloco 13 — conferência.
 
 Depois disso, pode publicar/deployar a versão do app que tem o botão de fixar página.

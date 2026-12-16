@@ -1,4 +1,5 @@
 import type { NotesState } from "./state";
+import { computeDayProgress } from "@shared/utils/dayProgress";
 
 export function selectNotes(state: NotesState) {
   return state.notes;
@@ -21,18 +22,9 @@ export function selectIsNotesLoaded(state: NotesState) {
 }
 
 export function selectNoteProgress(state: NotesState) {
-  let completed = 0;
-  let total = 0;
-
-  for (const note of state.notes) {
-    if (!note.isCheckbox) continue;
-    if (note.parentId) continue;
-    total++;
-    if (note.completed) completed++;
-  }
-
+  const progress = computeDayProgress(state.notes);
   return {
-    completed,
-    total,
+    completed: progress.completedCount,
+    total: progress.totalCheckboxes,
   };
 }

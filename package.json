@@ -9,11 +9,14 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
+    "typecheck:fast": "react-router typegen && tsc --incremental --tsBuildInfoFile node_modules/.cache/tsconfig.tsbuildinfo",
     "lint": "npm run typecheck",
     "css:lint": "stylelint --config config/styles/.stylelintrc.cjs \"app/**/*.css\"",
     "css:audit": "node scripts/css-audit.mjs",
     "css:check": "npm run css:lint && npm run css:audit",
     "test": "NODE_ENV=test tsx --test \"tests/**/*.test.js\"",
+    "test:file": "NODE_ENV=test tsx",
+    "test:parallel": "NODE_TEST_CONCURRENCY=8 NODE_ENV=test tsx --test \"tests/**/*.test.js\"",
     "cap:sync": "npx cap sync",
     "cap:open:ios": "npx cap open ios",
     "cap:open:android": "npx cap open android",
@@ -23,7 +26,9 @@
     "check:arch": "node scripts/check-arch.mjs",
     "mcp": "node scripts/agenda-mcp.mjs",
     "mcp:check": "node scripts/agenda-mcp.mjs --check",
-    "validate": "npm run check:arch && npm run typecheck && npm run css:check && npm run build && npm test"
+    "mcp:install": "node scripts/mcp-install.mjs",
+    "docs:lint": "node scripts/docs-lint.mjs",
+    "validate": "npm run check:arch && npm run docs:lint && npm run typecheck && npm run css:check && npm run build && npm test"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",

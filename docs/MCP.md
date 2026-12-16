@@ -63,47 +63,51 @@ para `~/.local/share/agenda/agenda-mcp.log`.
    Saída esperada: JSON com `"configurado": true`, a data de hoje e a contagem
    das tabelas. Se aparecer `Config ausente`, o `.env` está incompleto.
 
-4. Registre o servidor no cliente de sua preferência. O `.mcp.json` da raiz
-   não é versionado (fica no `.gitignore`), mas o formato da entrada é este —
-   ele só funciona quando o cliente abre o processo com o cwd nesta raiz (é o
-   que o Claude Code faz com config de **projeto**). Para config de **usuário**
-   (global), use `cwd` ou o caminho absoluto do script:
+4. Gere o `.mcp.json` local com caminho absoluto:
+
+   ```bash
+   npm run mcp:install          # cria/atualiza a entrada "agenda"
+   npm run mcp:install -- --force   # reescreve se já existir
+   ```
+
+   O `.mcp.json` não é versionado (é por máquina), mas `.mcp.json.example` é:
+   use-o como referência. O instalador preserva outros servidores que já estejam
+   no arquivo e grava o caminho absoluto do script, então funciona tanto como
+   config de **projeto** quanto de **usuário**. O formato gerado é idêntico a:
 
    ```json
    {
      "mcpServers": {
        "agenda": {
          "command": "node",
-         "args": ["scripts/agenda-mcp.mjs"]
+         "args": ["/caminho/absoluto/para/agenda/scripts/agenda-mcp.mjs"]
        }
      }
    }
    ```
 
-   - **Claude Code**: copie a entrada acima para o `.mcp.json` da raiz (projeto)
-     ou para o config de usuário (com `cwd` absoluto — veja abaixo).
+   - **Claude Code**: o `.mcp.json` gerado na raiz já é lido como config de
+     projeto (sem reabrir o app: `/mcp` recarrega).
    - **pi**: `pi mcp add agenda --cwd '~/agenda' -- node scripts/agenda-mcp.mjs`
      (o `--cwd` do `pi mcp add` grava o diretório de trabalho no `mcp.json`;
      adicione `-l` para gravar em `.pi/mcp.json` do projeto).
    - **OpenCode**: `"type": "local"`, `"command": ["node", "scripts/agenda-mcp.mjs"]`.
 
-   O caminho em `args` é relativo: sem `cwd` (ou com o caminho absoluto do
-   script) o cliente falha logo no `node`, antes de ler o `.env`.
+   Se o seu cliente não aceitar caminho absoluto, use o formato relativo com
+   `cwd` — o `.env` é achado pelo caminho do script (o `PROJECT_ROOT` do
+   `dotenv`), então o `cwd` não influencia a leitura das chaves:
 
    ```json
    {
      "mcpServers": {
        "agenda": {
          "command": "node",
-         "args": ["~/agenda/scripts/agenda-mcp.mjs"],
-         "cwd": "~/agenda"
+         "args": ["scripts/agenda-mcp.mjs"],
+         "cwd": "/caminho/absoluto/para/agenda"
        }
      }
    }
    ```
-
-   O `.env` em si é achado pelo caminho do script (`dotenv` com
-   `PROJECT_ROOT`), então cwd não influencia a leitura das chaves.
 
 ## Migração
 

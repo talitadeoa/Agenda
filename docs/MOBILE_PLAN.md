@@ -1,6 +1,7 @@
 # Plano Mobile Consolidado (Fonte Unica)
 
-Atualizado em: 24 de fevereiro de 2026  
+Atualizado em: 16 de dezembro de 2026
+
 Status: ativo
 
 Este documento consolida:
@@ -25,12 +26,12 @@ Estabilizar interacoes mobile e reduzir regressao por acoplamento entre estado, 
 
 ### Ainda pendente
 
-1. `app/features/interaction` foi criado, mas a migracao de gestos/transicoes ainda esta parcial.
-2. `app/features/mobile/store/context.tsx` ainda concentra parte relevante de estado + transicoes + gestos.
-3. Gestos ainda estao distribuidos entre `context.tsx`, `MobileShell.tsx` e `PagesSheet.tsx` (em migracao).
-4. Overlays continuam descentralizados (sem `SurfaceHost`).
+1. `app/features/interaction` existe e ja concentra a superficie ativa; a migracao de transicoes ainda esta parcial.
+2. `app/features/mobile/store/context.tsx` (338 linhas) ainda concentra parte do estado de UI e das transicoes.
+3. A logica de gesto saiu dos componentes de layout; falta cobrir os fluxos com e2e mobile.
+4. Overlays ja renderizam via `SurfaceHost` (`app/layouts/mobile/SurfaceHost.tsx`).
 5. `z-index` e `pointer-events` seguem espalhados em `app/styles/mobile.css`.
-6. `scripts/check-arch.mjs` ainda nao protege regras especificas de interaction.
+6. `scripts/check-arch.mjs` ja bloqueia gesto inline em `context.tsx`, `MobileShell.tsx` e `PagesSheet.tsx` e acesso a internals de store; faltam regras para o restante de interaction.
 7. Nao existem e2e mobile dos fluxos criticos.
 
 ### Semana mobile (time blocking)
@@ -43,7 +44,7 @@ Estabilizar interacoes mobile e reduzir regressao por acoplamento entre estado, 
    fechar; calendário aberto pela folha volta para a grade no dia escolhido.
 4. [ ] Cobrir o fluxo (grade ⇄ lista, arrastar bloco entre dias) em e2e mobile.
 
-### Progresso recente (PR 2 em andamento)
+### Progresso recente (PR 2, concluido)
 
 1. Swipe do shell de paginas foi extraido para hook de interaction.
 2. Swipe do overlay do `PagesSheet` foi extraido para hook de interaction.
@@ -55,10 +56,10 @@ Estabilizar interacoes mobile e reduzir regressao por acoplamento entre estado, 
 
 ## Diagnostico atual (sintese)
 
-1. O ponto critico de estado duplicado foi resolvido, mas a decisao de transicao ainda esta acoplada ao provider mobile.
-2. Heuristicas de gesto estao espalhadas, com precedencia implicita e maior risco de efeito colateral.
-3. A camada visual de overlays ainda depende de ordem/local de renderizacao e de `z-index` hardcoded.
-4. A cobertura atual de testes mobile nao cobre os fluxos de interacao criticos (swipe/navigation/overlay).
+1. O ponto critico de estado duplicado foi resolvido; a superficie ativa vive em `features/interaction`, mas a decisao de transicao ainda passa pelo provider mobile.
+2. As heuristicas de gesto estao centralizadas em `features/interaction/hooks` (`gestureUtils.ts`), com testes de contrato.
+3. A camada visual de overlays ja usa `SurfaceHost`; o que resta e o `z-index` hardcoded distribuido.
+4. A cobertura atual de testes mobile nao cobre os fluxos de interacao criticos (swipe/navigation/overlay) em e2e.
 
 ## Corte objetivo: mobile vs interaction
 
@@ -97,7 +98,7 @@ Estabilizar interacoes mobile e reduzir regressao por acoplamento entre estado, 
 
 ### Fase 2
 
-1. Extrair `SurfaceHost` para centralizar overlays/sheets mobile.
+1. [x] Extrair `SurfaceHost` para centralizar overlays/sheets mobile.
 2. Introduzir tokens de camada e remover `z-index` hardcoded distribuido.
 3. Modularizar CSS mobile por superficie e remover regras mortas/duplicadas.
 

@@ -49,8 +49,9 @@ npm run dev                          # http://localhost:5173
 Sem credenciais o app roda em modo local (localStorage) — dá para explorar a interface toda antes de configurar o Supabase.
 
 ```bash
-npm run validate   # arquitetura + tipos + css + build + testes
-npm test           # 600+ testes
+npm run validate   # arquitetura + docs + tipos + css + build + testes
+npm test           # unidade e contrato (node:test + tsx)
+npm run docs:lint  # links e caminhos citados na documentação
 npm run check:arch # fronteiras entre camadas (ADRs)
 ```
 
@@ -99,8 +100,8 @@ Setup completo em [docs/MCP.md](docs/MCP.md) (o `.mcp.json` é gitignored).
 
 ## Deploy
 
-Push em `main`/`master` roda CI (arquitetura, tipos, testes, build) e publica na
-Vercel via GitHub Actions. Um push em PR gera preview.
+Push em `main`/`master` roda CI (arquitetura, docs, tipos, testes, build) e
+publica na Vercel via GitHub Actions. Um push em PR gera preview.
 
 ## Identidade visual
 

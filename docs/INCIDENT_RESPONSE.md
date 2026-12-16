@@ -25,7 +25,8 @@ npm test
 curl -I https://SEU_PROJETO.supabase.co
 
 # 3) Confirmar variaveis de ambiente
-cat .env.local.example
+cat .env
+# modelo canonico: config/env/.env.example
 ```
 
 ## 2. Checklist pos-incidente

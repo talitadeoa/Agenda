@@ -56,6 +56,7 @@ async function fetchAll(table, pageSize = 1000, order = "created_at.asc") {
 }
 
 const TABLES = [
+  { name: "projects", order: "order.asc" },
   { name: "notes", order: "date.asc" },
   { name: "routines", order: "created_at.asc" },
   { name: "metas", order: "created_at.asc" },

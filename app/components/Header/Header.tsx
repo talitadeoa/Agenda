@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
+import { Link } from "react-router";
 import { formatDateTime } from "@shared/utils/dateUtils";
 import { useTheme, useUiSettings } from "@features/settings";
 import { useMoonPhase } from "@features/calendar";
@@ -83,6 +84,9 @@ export function Header({
         >
           Projetos
         </button>
+        <Link className="tab" to="/painel" title="Painel">
+          Painel
+        </Link>
       </div>
       <span className="header-date">
         {formatDateTime(currentTime)}

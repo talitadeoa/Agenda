@@ -10,6 +10,7 @@ const DEFAULT_FILES = [
   "app/styles/glass.css",
   "app/styles/components.css",
   "app/styles/time-blocking.css",
+  "app/styles/projects.css",
   "app/styles/mobile.css",
 ];
 

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "agenda": {
+      "command": "node",
+      "args": ["scripts/agenda-mcp.mjs"],
+      "description": "Dados da Agenda pessoal (notes, routines, metas, backlog, pages) via Supabase."
+    }
+  }
+}

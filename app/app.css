@@ -9,6 +9,7 @@
 @import "./styles/metas.css";
 @import "./styles/time-blocking.css";
 @import "./styles/projects.css";
+@import "./styles/painel.css";
 
 /* Mobile-only layer */
 @import "./styles/mobile.css" screen and (max-width: 1024px);
