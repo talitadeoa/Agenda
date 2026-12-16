@@ -10,9 +10,10 @@ function read(relativePath) {
 const userMenu = read("app/components/UserMenu/UserMenu.tsx");
 const controller = read("app/routes/agenda/useAgendaController.ts");
 
-test("menu do usuário mantém a ordem temas, rotinas, estatísticas, metas e lunações", () => {
+test("menu do usuário mantém a ordem temas, rotinas, painel, estatísticas, metas e lunações", () => {
   const themes = userMenu.indexOf("<span>Temas</span>");
   const routines = userMenu.indexOf("<span>Rotinas</span>");
+  const panel = userMenu.indexOf("<span>Painel</span>");
   const stats = userMenu.indexOf("<span>Estatísticas</span>");
   const metas = userMenu.indexOf("<span>Metas</span>");
   const lunations = userMenu.indexOf("<span>Lunações</span>");
@@ -20,6 +21,7 @@ test("menu do usuário mantém a ordem temas, rotinas, estatísticas, metas e lu
   for (const [label, index] of [
     ["Temas", themes],
     ["Rotinas", routines],
+    ["Painel", panel],
     ["Estatísticas", stats],
     ["Metas", metas],
     ["Lunações", lunations],
@@ -28,9 +30,18 @@ test("menu do usuário mantém a ordem temas, rotinas, estatísticas, metas e lu
   }
 
   assert.ok(
-    themes < routines && routines < stats && stats < metas && metas < lunations,
+    themes < routines &&
+      routines < panel &&
+      panel < stats &&
+      stats < metas &&
+      metas < lunations,
     "ordem do menu do usuário mudou",
   );
+});
+
+test("painel é destino de navegação e não uma aba da agenda", () => {
+  assert.match(userMenu, /navigate\("\/painel"\)/);
+  assert.doesNotMatch(userMenu, /onTabChange\("painel"\)/);
 });
 
 test("rotinas nunca somem do menu: fora da agenda caem na rota com state", () => {

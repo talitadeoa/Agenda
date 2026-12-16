@@ -24,6 +24,7 @@ import {
   type WelcomeDeviceType,
 } from "@shared/utils/welcomeOnboarding";
 import { sanitizeNoteBlock } from "@shared/utils/validation";
+import { computeDayProgress } from "@shared/utils/dayProgress";
 import { devLog } from "@shared/utils/logger";
 import { resolveCompletedAt } from "@shared/utils/completionTimestamp";
 import { STORAGE_KEYS } from "@shared/utils/localStorageSync";
@@ -1127,16 +1128,11 @@ export function NotesProvider({
         sortImportantFirst(filterByText(notes, searchQuery)),
       reorderNotes,
       getProgress: () => {
-        let completedCount = 0;
-        let totalCheckboxes = 0;
-        for (const note of notes) {
-          if (!note.isCheckbox) continue;
-          if (note.routineId) continue;
-          if (note.parentId) continue;
-          totalCheckboxes++;
-          if (note.completed) completedCount++;
-        }
-        return { completedCount, totalCheckboxes };
+        const progress = computeDayProgress(notes);
+        return {
+          completedCount: progress.completedCount,
+          totalCheckboxes: progress.totalCheckboxes,
+        };
       },
       updateNote,
       addNote,

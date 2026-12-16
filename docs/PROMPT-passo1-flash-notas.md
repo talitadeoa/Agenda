@@ -1,5 +1,10 @@
 # Passo 1 — matar o piscar restante na troca de dia (desktop)
 
+> **Status: concluído** (registro histórico). O cache por data existe em
+> `app/features/notes/store/context.tsx` (`notesCacheRef`) e o card mostra
+> "Carregando…" em `app/components/CalendarView/CalendarSidebarCards.tsx`.
+> Mantido como referência do raciocínio original; não é mais uma tarefa.
+
 ## Contexto
 Já corrigimos (commits `41d6d93`, `56209d6`, `c396079`):
 - onboarding de boas-vindas é 1 fetch por sessão (não mais por dia);

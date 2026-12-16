@@ -6,7 +6,7 @@ ordem é por **prioridade de risco/impacto**, com mecanismo, correção sugerida
 verificação para cada item.
 
 **Gate obrigatório em todo item:** `npm run validate`
-(arquitetura + typecheck + css + build + 197 testes).
+(arquitetura + docs + typecheck + css + build + `npm test`).
 
 **Como usar:** escolha UM item, leia os arquivos citados, aplique, rode o gate,
 marque o checkbox e escreva no commit o que mudou. Não misture itens na mesma
@@ -18,7 +18,7 @@ mudança.
 
 - [ ] Corrigir a corrida no `updatePage` do store de pages
 
-**Arquivo:** `app/features/pages/store/context.tsx` (~linha 228–272)
+**Arquivo:** `app/features/pages/store/context.tsx` (`updatePage`, ~linha 239–307)
 
 **Mecanismo (confirmado lendo o código):**
 1. `updatePage(id, { title })` cai em `isTextOnlyUpdate` e chama
@@ -100,20 +100,20 @@ Passos sugeridos:
 ## P3 — Estrutural (mais linhas, mais risco)
 
 - [ ] Dividir o god-store de notes
-  - `app/features/notes/store/context.tsx` (789 linhas) concentra welcome
+  - `app/features/notes/store/context.tsx` (1160 linhas) concentra welcome
     onboarding + geração de rotinas + subtasks + debounce + realtime.
   - Direção: extrair welcome-onboarding e a geração de rotinas para hooks
     próprios (`useWelcomeOnboarding`, `useRoutineNoteGeneration`) mantendo o
     contrato público de `useNotes` intacto. Não mexer no realtime por data.
 - [ ] Aposentar as prop-bags da agenda
-  - `app/routes/agenda/useAgendaController.ts` (630 linhas) monta 30+ props à
+  - `app/routes/agenda/useAgendaController.ts` (1083 linhas) monta 30+ props à
     mão via `viewProps.ts`/`workspaceProps.ts`.
   - Direção: agrupar por superfície e/ou passar seletores direto para as views;
     medir antes de cortar (há testes de `*Props` que pinam o formato atual —
     atualizar junto).
 - [ ] `MobileShell` reimplementa `handleAddBacklogItem` (`app/layouts/mobile/MobileShell.tsx`)
   - O controller já expõe `addBacklogItemAndFocus`; repassar em vez de duplicar.
-- [ ] `MobileShell.createMobileSurfaceHostProps`: memo com 35 inputs / 39 deps
+- [ ] `MobileShell.createMobileSurfaceHostProps`: memo com 53 inputs / 55 deps
   - O memo nunca evita re-render (todas as deps estão no objeto). Remover ou
     quebrar por superfície (~30 linhas).
 - [ ] Header duplicado mês/semana no `CalendarView.tsx`

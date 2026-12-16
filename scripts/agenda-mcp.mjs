@@ -46,11 +46,14 @@ export const TABLES = {
       "text",
       "is_checkbox",
       "completed",
+      "completed_at",
       "routine_id",
       "parent_id",
       "order",
       "start_time",
       "end_time",
+      "project_id",
+      "source_id",
       "created_at",
     ],
     writable: [
@@ -58,17 +61,19 @@ export const TABLES = {
       "text",
       "is_checkbox",
       "completed",
+      "completed_at",
       "routine_id",
       "parent_id",
       "order",
       "start_time",
       "end_time",
+      "project_id",
+      "source_id",
     ],
     searchable: ["text"],
   },
   routines: {
     userScoped: true,
-    // A base de produção não tem a coluna "order" em routines (migração pendente).
     columns: [
       "id",
       "user_id",
@@ -77,9 +82,10 @@ export const TABLES = {
       "frequency_config",
       "subtasks",
       "start_date",
+      "order",
       "created_at",
     ],
-    writable: ["text", "type", "frequency_config", "subtasks", "start_date"],
+    writable: ["text", "type", "frequency_config", "subtasks", "start_date", "order"],
     searchable: ["text", "type"],
   },
   metas: {
@@ -109,14 +115,58 @@ export const TABLES = {
   },
   backlog: {
     userScoped: true,
-    columns: ["id", "user_id", "text", "completed", "created_at"],
-    writable: ["text", "completed"],
-    searchable: ["text"],
+    columns: [
+      "id",
+      "user_id",
+      "text",
+      "completed",
+      "completed_at",
+      "subtasks",
+      "project_id",
+      "section",
+      "order",
+      "created_at",
+    ],
+    writable: [
+      "text",
+      "completed",
+      "completed_at",
+      "subtasks",
+      "project_id",
+      "section",
+      "order",
+    ],
+    searchable: ["text", "section"],
+  },
+  projects: {
+    userScoped: true,
+    columns: [
+      "id",
+      "user_id",
+      "name",
+      "description",
+      "area",
+      "color",
+      "archived",
+      "order",
+      "created_at",
+      "updated_at",
+    ],
+    writable: [
+      "name",
+      "description",
+      "area",
+      "color",
+      "archived",
+      "order",
+      "updated_at",
+    ],
+    searchable: ["name", "description", "area"],
   },
   pages: {
     userScoped: true,
-    columns: ["id", "user_id", "title", "content", "created_at", "updated_at"],
-    writable: ["title", "content"],
+    columns: ["id", "user_id", "title", "content", "pinned", "created_at", "updated_at"],
+    writable: ["title", "content", "pinned"],
     searchable: ["title", "content"],
   },
   profiles: {
@@ -282,7 +332,15 @@ async function resolveUserId() {
   if (cachedUserId) return cachedUserId;
 
   const candidates = new Set();
-  for (const table of ["profiles", "notes", "routines", "metas", "backlog", "pages"]) {
+  for (const table of [
+    "profiles",
+    "notes",
+    "routines",
+    "metas",
+    "backlog",
+    "pages",
+    "projects",
+  ]) {
     const select = table === "profiles" ? "id" : "user_id";
     const rows = await rest(table, {
       method: "GET",

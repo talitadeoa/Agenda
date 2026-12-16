@@ -35,6 +35,17 @@ function StatsIcon() {
   );
 }
 
+function PanelIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="9" rx="1.5" />
+      <rect x="14" y="3" width="7" height="5" rx="1.5" />
+      <rect x="14" y="12" width="7" height="9" rx="1.5" />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" />
+    </svg>
+  );
+}
+
 function TargetIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -222,6 +233,11 @@ export function UserMenu({
     navigate("/estatisticas");
   };
 
+  const handlePanel = () => {
+    closeMenu();
+    navigate("/painel");
+  };
+
   const handleMood = () => {
     closeMenu();
     setMoodModalOpen(true);
@@ -345,6 +361,10 @@ export function UserMenu({
           >
             <RoutineIcon size={16} />
             <span>Rotinas</span>
+          </button>
+          <button type="button" role="menuitem" className="user-menu-item" onClick={handlePanel}>
+            <PanelIcon />
+            <span>Painel</span>
           </button>
           <button type="button" role="menuitem" className="user-menu-item" onClick={handleStats}>
             <StatsIcon />

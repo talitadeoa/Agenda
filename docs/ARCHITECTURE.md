@@ -19,13 +19,22 @@ app/
 │   ├── backlog.ts
 │   ├── client.ts
 │   ├── database.types.ts
+│   ├── dayMood.ts
 │   ├── lunar.ts
+│   ├── lunations.ts
+│   ├── metas.ts
 │   ├── notes.ts
 │   ├── pages.ts
 │   ├── persistence.ts
+│   ├── projects.ts
 │   ├── realtime.ts
 │   ├── routines.ts
-│   └── sync.ts
+│   ├── seasons.ts
+│   ├── stats.ts
+│   ├── sync.ts
+│   ├── tags.ts
+│   ├── themePrefs.ts
+│   └── welcomeOnboarding.ts
 ├── core/
 │   ├── auth/
 │   │   └── AuthContext.tsx
@@ -42,10 +51,18 @@ app/
 │   ├── backlog/
 │   ├── calendar/
 │   ├── celebration/
+│   ├── dayMood/
+│   ├── interaction/
+│   ├── lunations/
+│   ├── metas/
 │   ├── mobile/
 │   ├── notes/
+│   ├── notifications/
 │   ├── pages/
+│   ├── projects/
 │   ├── routines/
+│   ├── stats/
+│   ├── tags/
 │   └── settings/
 │       ├── hooks/useTheme.ts
 │       ├── hooks/useUiSettings.ts
@@ -57,9 +74,10 @@ app/
 │   ├── desktop/
 │   │   └── DesktopShell.tsx
 │   └── mobile/
-│       └── MobileShell.tsx (+ sheets/drawer)
+│       └── MobileShell.tsx (+ SurfaceHost, sheets/drawer)
 ├── routes/
 │   ├── Agenda.tsx
+│   ├── agenda-shell.tsx
 │   ├── agenda/
 │   │   ├── AgendaContent.tsx
 │   │   ├── useAgendaEffects.ts
@@ -78,13 +96,13 @@ app/
 ## Fluxo Principal da Agenda
 
 1. `app/routes/Agenda.tsx` atua como rota fina.
-2. A rota compoe providers e delega para `app/routes/agenda/AgendaContent.tsx`.
-3. `FeatureProviders` monta runtime e stores por responsabilidades:
+2. O layout `app/routes/agenda-shell.tsx` compoe `FeatureProviders`; a rota delega para `app/routes/agenda/AgendaContent.tsx`.
+3. `FeatureProviders` monta runtime e stores por responsabilidades (ordem em `composition.ts`):
    - `FeatureRuntimeProvider` (feedback + `refreshToken`)
-   - `UiSettingsProvider` + `MobileProvider`
+   - `UiSettingsProvider` + `DayMoodProvider` + `MobileProvider`
    - `CalendarProvider`
-   - subtree de dados refreshable (`RoutinesProvider` -> `BacklogProvider` -> `PagesProvider` -> `DataMaintenanceProvider`)
-   - `NotesProvider` + `CelebrationProvider`
+   - subtree de dados refreshable (`RoutinesProvider` -> `MetasProvider` -> `BacklogProvider` -> `PagesProvider` -> `ProjectsProvider` -> `DataMaintenanceProvider`)
+   - `NotesFeatureProvider` + `TagsProvider` + `CelebrationProvider`
 4. `AgendaContent` conecta hooks publicos das features, monta props de visualizacao e escolhe shell desktop/mobile.
 5. `app/layouts/desktop/DesktopShell.tsx` e `app/layouts/mobile/MobileShell.tsx` organizam a composicao visual de alto nivel.
 6. Persistencia, auth e sync passam por `app/api/*`.
@@ -98,6 +116,24 @@ app/
   - `UiSettingsProvider`: tema (slots claro/escuro, sincronizados em `profiles.theme_prefs`)/checkbox/menu/barOrientation/primaryView (a superficie e sempre Cristal)
   - `DataMaintenanceProvider`: export/import/clear + feedback + refresh
 - `SettingsProvider` permanece como facade de compatibilidade para composicao, sem contexto agregado adicional.
+
+## Projetos
+
+- As tarefas de um projeto sao itens do `backlog` (`backlog.projectId`); o
+  projeto (`projects`) organiza, o backlog carrega o estado e o dia recebe a
+  tarefa pelo fluxo ja existente de "mover para notas".
+- O progresso e **derivado** (`app/features/projects/domain/projectProgress.ts`)
+  e nunca persistido. `useProjectSummaries()` devolve o resumo pronto por
+  projeto (`ratio: null` quando nao ha tarefas) — contrato consumido pelo
+  painel e por qualquer badge.
+- `backlog.projectId`/`backlog.section` sao opcionais: pendencia solta continua
+  identica.
+- Agendar para hoje: a nota do dia leva `projectId` + `sourceId` (id da tarefa
+  no backlog) via `scheduleProjectTaskForToday` em `useTaskInteractions.ts`; a
+  tarefa permanece no projeto (nao sai do backlog) e nao duplica no mesmo dia.
+- Ordem manual das tarefas em `backlog.order` (0..n-1 reatribuido por
+  `buildProjectTaskReorder`); o arraste usa `useDragReorder` da feature
+  `interaction`. Projetos usam `reorderProjects` do store.
 
 ## Camadas e Responsabilidades
 
@@ -207,19 +243,31 @@ npm test
 npm run validate
 ```
 
-`npm run validate` e o gate padrao local (arquitetura + tipos + build + testes).
+`npm run validate` e o gate padrao local (arquitetura + docs + tipos + css +
+build + testes).
 
 ## Refatoracao por Partes
 
 O codebase foi dividido em fatias com inventario de divida por parte
 (escopo, o que ja foi limpo e o que ainda da pra melhorar):
 
-- [docs/adrs/](./adrs/) — decisoes arquiteturais (camadas, API client, stores, UI)
+- [docs/REFACTORING_MAP.md](./REFACTORING_MAP.md) — inventario por fatia: escopo,
+  o que ja foi limpo e o que ainda da pra melhorar
+- [docs/NEXT_STEPS.md](./NEXT_STEPS.md) — fila priorizada (bugs, testes, ordem
   de ataque)
+- [docs/adrs/](./adrs/) — decisoes arquiteturais (camadas, API client, stores, UI)
 
 Rodadas de refatoracao devem seguir o mapa parte a parte, com
 `npm run validate` como gate.
 
 ## Relacao com o Plano V3
 
-- Contexto operacional e fluxo de engenharia: `docs/COMMANDS.md`
+O "plano V3" foi o plano interno de migracao que originou a arquitetura atual
+(rota fina, stores por feature, API como fronteira unica). Ele nao vive mais
+como documento separado: o resultado praticado esta nas secoes acima e o
+inventario de divida remanescente esta em
+[REFACTORING_MAP.md](./REFACTORING_MAP.md), com a fila priorizada em
+[NEXT_STEPS.md](./NEXT_STEPS.md).
+
+- Contexto operacional e fluxo de engenharia: [docs/COMMANDS.md](./COMMANDS.md)
+- Decisoes que restringem a evolucao: [docs/adrs/](./adrs/)

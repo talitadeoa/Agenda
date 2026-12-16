@@ -57,7 +57,7 @@ arquitetural: não pode importar de `api`, `core`, `features` nem `layouts`
   chamador usava).
 
 **Ainda dá pra melhorar:**
-- `sanitizePageContent` (~130 linhas de máquina de tokens) — **manter**: o
+- `sanitizePageContent` (~90 linhas de máquina de tokens) — **manter**: o
   código roda em Node (testes) e no servidor; trocar por `DOMParser` exigiria
   jsdom e quebraria o ambiente isomórfico. Aceito como débito consciente.
 - `validation.ts` vs `api/*`: mapeadores snake→camel continuam 1 por entidade
@@ -104,7 +104,7 @@ realtime, sync e lunar.
 ## 3. `app/core/`
 
 **Escopo:** infra transversal — `auth/AuthContext.tsx`, `realtime/useRealtimeChannel.ts`,
-`config/env.ts`.
+`app/core/config/env.ts`.
 
 **Limpo nesta rodada:** nada estrutural (a parte já era enxuta).
 
@@ -175,7 +175,7 @@ reducer,selectors,context}` + hook público.
 - `PagesView`: props mortos removidos da interface.
 
 **Ainda dá pra melhorar:**
-- `useAgendaController.ts` (~630 linhas): o maior arquivo de orquestração.
+- `useAgendaController.ts` (1083 linhas): o maior arquivo de orquestração.
   Candidatos a extração: montagem dos props por superfície, efeitos
   (`useAgendaEffects`) e `addBacklogItemAndFocus` (async artificial — o
   `AgendaBacklogList` espera Promise; dá pra tornar síncrono ajustando o tipo
@@ -196,9 +196,9 @@ PagesSheet, mobileSurfaceProps).
   edge-case com array vazio).
 
 **Ainda dá pra melhorar:**
-- `MobileShell.tsx:319-401`: `createMobileSurfaceHostProps` com 35 inputs e
-  39 deps de `useMemo` — o memo nunca evita re-render. Remover o memo ou
-  quebrar por superfície (~30 linhas).
+- `MobileShell.tsx:466-577`: `createMobileSurfaceHostProps` com 53 inputs e
+  55 deps de `useMemo` (54 únicas) — o memo nunca evita re-render. Remover o
+  memo ou quebrar por superfície (~30 linhas).
 - `mobileSurfaceProps.ts`: `resolveActiveMobileSurface` com if-chain de 5
   booleanos (tabela de prioridade ficaria menor e igual).
 - `WeekSheet.renderDay` reparseia datas em cada label — pré-computar nos
@@ -256,8 +256,8 @@ FABMenu, UserMenu, RoutinesModal, Header).
    uso também em `tests/` antes de declarar código morto).
 3. Aplicar as mudanças mantendo contrato público dos hooks e sem mudar texto
    visível/UX.
-4. Gate local: `npm run validate` (arquitetura + typecheck + css + build +
-   197 testes).
+4. Gate local: `npm run validate` (arquitetura + docs + typecheck + css +
+   build + `npm test`).
 5. Atualizar esta tabela: mover item de "Ainda dá pra melhorar" para
    "Limpo" com o que mudou.
 

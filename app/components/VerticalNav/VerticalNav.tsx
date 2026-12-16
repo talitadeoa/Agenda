@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { formatDateTime } from "@shared/utils/dateUtils";
 import { useTheme, useUiSettings } from "@features/settings";
 import { useMoonPhase } from "@features/calendar";
@@ -70,6 +71,23 @@ export function VerticalNav({
                     onOpenMetas={onOpenMetas}
                     onOpenRoutines={onOpenRoutines}
                 />
+            </div>
+
+            {/* Visão geral do agora; destino de navegação, não uma aba da agenda. */}
+            <div className="vertical-nav-panel-link">
+                <Link
+                    className="vertical-nav-btn"
+                    to="/painel"
+                    title="Painel"
+                    aria-label="Painel"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                        <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                        <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                    </svg>
+                </Link>
             </div>
 
             <div className="vertical-nav-search relative mb-2" ref={searchMenuRef}>

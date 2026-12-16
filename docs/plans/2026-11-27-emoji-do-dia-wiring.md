@@ -1,4 +1,5 @@
 # Prompt: religar o "emoji do dia" (wiring) em outra sessão
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
 
 Contexto: o recurso do seletor de emoji do dia foi implementado, mas **só os
 arquivos novos** foram commitados. As edições em arquivos existentes (o

@@ -5,7 +5,7 @@
 # Lista de comandos: make help
 # ============================================================================
 
-.PHONY: help install dev build test lint typecheck check-arch validate clean update-deps
+.PHONY: help install dev build test lint typecheck check-arch docs-lint validate clean update-deps
 
 GREEN  := \033[0;32m
 YELLOW := \033[0;33m
@@ -41,7 +41,10 @@ typecheck: ## Executa typecheck
 check-arch: ## Verifica fronteiras de arquitetura
 	npm run check:arch
 
-validate: ## Validacao completa (arquitetura, tipos, css, build e testes)
+docs-lint: ## Verifica links e caminhos citados na documentacao
+	npm run docs:lint
+
+validate: ## Validacao completa (arquitetura, docs, tipos, css, build e testes)
 	npm run validate
 
 update-deps: ## Atualiza dependencias npm

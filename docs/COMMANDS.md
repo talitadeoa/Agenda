@@ -6,6 +6,9 @@
 # Instalar dependencias (exato do lock; nao use --omit=dev por causa do MCP)
 npm ci
 
+# Configurar ambiente (o app e o MCP leem .env na raiz)
+cp config/env/.env.example .env
+
 # Rodar app local
 npm run dev
 
@@ -15,48 +18,51 @@ npm run build
 # Rodar testes
 npm test
 
-# Typecheck / lint
+# Loop rapido: um arquivo (~5 s) e tipos com cache (~12 s)
+npm run test:file -- --test tests/<arquivo>.test.js
+npm run typecheck:fast
+
+# Typecheck completo
 npm run typecheck
 npm run lint
 
-# Verificar arquitetura
+# Verificar arquitetura (fronteiras entre camadas)
 npm run check:arch
 
-# Validacao completa
+# Verificar links e caminhos citados na documentacao
+npm run docs:lint
+
+# Validacao completa (gate)
 npm run validate
 ```
 
 ## Mobile (Capacitor)
 
+O config canonico e `capacitor.config.ts` **na raiz** (o CLI nao procura em
+`config/`). Veja `config/README.md`.
+
 ```bash
-npm run cap:sync
+npm run cap:sync          # build + copia os assets para android/ios
 npm run cap:open:ios
 npm run cap:open:android
-npm run build:cap
+npm run build:cap         # = npm run build && npx cap sync
 ```
 
 ## Banco / seguranca
 
-```bash
-# Aplicar SQL de hardening manualmente no ambiente alvo
-# (usar console SQL do Supabase)
-# security_hardening_rls.sql
+Nao existe `.env.example` na raiz: o modelo e `config/env/.env.example`.
+O roteiro de migracoes esta em `docs/MIGRATIONS_SUPABASE.md`; a politica de RLS
+em `docs/SECURITY_RLS_SETUP.md`. Aplique SQL manualmente no SQL Editor do
+Supabase — nao ha runner de migracao no repo.
 
-# Conferir variaveis necessarias
-cat .env.example
-cat .env.local.example
-```
+`data/security_hardening_rls.sql` nao se aplica a projetos Supabase Auth (ver
+`docs/SECURITY_RLS_SETUP.md`).
 
 ## Git
 
 ```bash
-# Status
 git status
-
-# Branch atual
 git branch --show-current
-
-# Historico recente
 git log --oneline -20
 ```
 

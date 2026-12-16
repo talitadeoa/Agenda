@@ -14,5 +14,6 @@ export default [
   ]),
   route("estatisticas", "routes/estatisticas.tsx"),
   route("lunacoes", "routes/lunacoes.tsx"),
+  route("painel", "routes/painel.tsx"),
   route("*", "routes/404.tsx"),
 ] satisfies RouteConfig;
