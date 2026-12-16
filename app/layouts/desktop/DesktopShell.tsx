@@ -9,11 +9,13 @@ import { Header } from "~/components/Header";
 import { ResizeDivider } from "~/components/ResizeDivider";
 import { CalendarView } from "~/components/CalendarView";
 import { PagesView } from "~/components/PagesView";
+import { ProjectsView } from "~/components/ProjectsView";
 import { BacklogSidebar } from "~/components/BacklogSidebar";
 
 type HeaderProps = ComponentProps<typeof Header>;
 type CalendarViewProps = ComponentProps<typeof CalendarView>;
 type PagesViewProps = ComponentProps<typeof PagesView>;
+type ProjectsViewProps = ComponentProps<typeof ProjectsView>;
 type BacklogSidebarProps = Omit<ComponentProps<typeof BacklogSidebar>, "isOpen">;
 
 interface ResizablePanelState {
@@ -29,6 +31,7 @@ export interface DesktopShellProps {
   autoHideHeader: boolean;
   headerProps: HeaderProps;
   isPagesMode: boolean;
+  isProjectsMode: boolean;
   activeTab: AgendaTab;
   primaryView: string;
   calendarMode: "classic" | "lunar";
@@ -39,6 +42,7 @@ export interface DesktopShellProps {
   notesContent: ReactNode;
   calendarViewProps: CalendarViewProps;
   pagesViewProps: PagesViewProps;
+  projectsViewProps: ProjectsViewProps;
   backlogList: ReactNode;
   backlogSidebarProps: BacklogSidebarProps;
 }
@@ -48,6 +52,7 @@ export function DesktopShell({
   autoHideHeader,
   headerProps,
   isPagesMode,
+  isProjectsMode,
   activeTab,
   primaryView,
   calendarMode,
@@ -58,6 +63,7 @@ export function DesktopShell({
   notesContent,
   calendarViewProps,
   pagesViewProps,
+  projectsViewProps,
   backlogList,
   backlogSidebarProps,
 }: DesktopShellProps) {
@@ -69,7 +75,7 @@ export function DesktopShell({
         </AutoHideBar>
       )}
 
-      <div className={`flex flex-1 overflow-hidden ${isPagesMode ? "pages-body" : ""}`}>
+      <div className={`flex flex-1 overflow-hidden ${isPagesMode || isProjectsMode ? "pages-body" : ""}`}>
         {activeTab === "calendar" && primaryView === "notes" && (
           <aside
             className={`sidebar-left ${calendarMode === "lunar" ? "lunar-mode" : ""}`}
@@ -87,7 +93,7 @@ export function DesktopShell({
           />
         )}
 
-        <main className={`main-content ${isPagesMode ? "pages-main" : ""}`}>
+        <main className={`main-content ${isPagesMode || isProjectsMode ? "pages-main" : ""}`}>
           {activeTab === "calendar" && primaryView === "notes" && (
             <div className="Agenda-notes-shell">
               {notesContent}
@@ -101,6 +107,31 @@ export function DesktopShell({
           {activeTab === "pages" && (
             <div className="pages-shell">
               <PagesView {...pagesViewProps} />
+              <aside className="pages-backlog">
+                <div className="pages-backlog-header">
+                  <h2 className="pages-backlog-title">Pendências</h2>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title="Adicionar pendência"
+                    aria-label="Adicionar pendência"
+                    onClick={() => { void backlogSidebarProps.onAddBacklogItem(); }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="pages-backlog-list">
+                  {backlogList}
+                </div>
+              </aside>
+            </div>
+          )}
+          {activeTab === "projects" && (
+            <div className="pages-shell">
+              <ProjectsView {...projectsViewProps} />
               <aside className="pages-backlog">
                 <div className="pages-backlog-header">
                   <h2 className="pages-backlog-title">Pendências</h2>

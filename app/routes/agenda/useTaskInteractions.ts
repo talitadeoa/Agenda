@@ -8,6 +8,8 @@ import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
 import {
   buildBacklogToNoteMove,
   buildNoteToBacklogMove,
+  buildProjectTaskToNoteDraft,
+  findScheduledNoteForTask,
   shouldTrackCompletionTransition,
 } from "./application/use-cases/taskTransferUseCases";
 import {
@@ -33,6 +35,8 @@ interface UseTaskInteractionsParams {
       completed?: boolean;
       completedAt?: string;
       parentId?: string;
+      projectId?: string;
+      sourceId?: string;
     },
   ) => Promise<string | null>;
   removeNote: (id: string) => Promise<boolean>;
@@ -146,6 +150,51 @@ export function useTaskInteractions({
     [backlog, addNote, removeBacklogItem, notifyFeedback],
   );
 
+  /**
+   * Agenda uma tarefa de projeto para hoje sem removê-la do projeto: a nota do
+   * dia fica ligada ao item do backlog por `sourceId` (e ao projeto por
+   * `projectId`). Se a tarefa já tem nota agendada hoje, não duplica.
+   */
+  const scheduleProjectTaskForToday = useCallback(
+    async (taskId: string) => {
+      const draft = buildProjectTaskToNoteDraft(backlog, taskId);
+      if (!draft) return;
+
+      if (findScheduledNoteForTask(notes, taskId)) {
+        notifyFeedback({
+          level: "info",
+          message: "Esta tarefa já está agendada para hoje.",
+        });
+        return;
+      }
+
+      const createdNoteId = await addNote(undefined, true, {
+        text: draft.text,
+        completed: draft.completed,
+        completedAt: draft.completedAt,
+        projectId: draft.projectId,
+        sourceId: draft.sourceId,
+      });
+      if (!createdNoteId) {
+        notifyFeedback({
+          level: "error",
+          message: "Não foi possível agendar a tarefa para hoje.",
+        });
+        return;
+      }
+
+      for (const subtask of draft.subtasks) {
+        await addNote(undefined, true, {
+          text: subtask.text,
+          completed: subtask.completed,
+          completedAt: subtask.completedAt,
+          parentId: createdNoteId,
+        });
+      }
+    },
+    [backlog, notes, addNote, notifyFeedback],
+  );
+
   const moveNoteToBacklog = useCallback(
     (id: string) => {
       const movePlan = buildNoteToBacklogMove(notes, id, {
@@ -198,6 +247,7 @@ export function useTaskInteractions({
     handleRemoveRoutine,
     handleUpdateRoutine,
     moveBacklogToNotes,
+    scheduleProjectTaskForToday,
     moveNoteToBacklog,
     handleUpdateNote,
     handleUpdateBacklog,

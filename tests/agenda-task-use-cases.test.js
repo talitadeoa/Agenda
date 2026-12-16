@@ -5,6 +5,8 @@ import {
   buildBacklogToNoteMove,
   buildNoteToBacklogMove,
   buildPageToBacklogDrafts,
+  buildProjectTaskToNoteDraft,
+  findScheduledNoteForTask,
   shouldTrackCompletionTransition,
 } from "../app/routes/agenda/application/use-cases/taskTransferUseCases.ts";
 import {
@@ -247,4 +249,47 @@ test("buildBacklogToNoteMove devolve as subtarefas da pendência", () => {
   assert.deepEqual(plan.subtasks, [
     { id: "s1", text: "Balões", completed: true },
   ]);
+});
+
+test("buildProjectTaskToNoteDraft cria rascunho vinculado ao projeto e à tarefa", () => {
+  const draft = buildProjectTaskToNoteDraft(
+    [
+      {
+        id: "b1",
+        text: "Comprar tinta",
+        completed: false,
+        projectId: "11111111-1111-4111-8111-111111111111",
+        subtasks: [{ id: "s1", text: "Escolher cor", completed: false }],
+      },
+    ],
+    "b1",
+  );
+
+  assert.deepEqual(draft, {
+    text: "Comprar tinta",
+    completed: false,
+    subtasks: [{ id: "s1", text: "Escolher cor", completed: false }],
+    projectId: "11111111-1111-4111-8111-111111111111",
+    sourceId: "b1",
+  });
+});
+
+test("buildProjectTaskToNoteDraft ignora pendência solta e id inexistente", () => {
+  assert.equal(
+    buildProjectTaskToNoteDraft(
+      [{ id: "b1", text: "Solta", completed: false }],
+      "b1",
+    ),
+    null,
+  );
+  assert.equal(buildProjectTaskToNoteDraft([], "missing"), null);
+});
+
+test("findScheduledNoteForTask acha a nota já agendada pelo sourceId", () => {
+  const notes = [
+    { id: "n1", text: "Outra", isCheckbox: true, completed: false },
+    { id: "n2", text: "Tarefa", isCheckbox: true, completed: false, sourceId: "b1" },
+  ];
+  assert.equal(findScheduledNoteForTask(notes, "b1")?.id, "n2");
+  assert.equal(findScheduledNoteForTask(notes, "b2"), null);
 });

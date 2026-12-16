@@ -179,6 +179,10 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
             completed: raw.completed as boolean | undefined,
             completedAt: (raw.completed_at as string | null | undefined) ?? undefined,
             subtasks: raw.subtasks as BacklogSubtask[] | undefined,
+            projectId: (raw.project_id as string | null | undefined) ?? undefined,
+            section: (raw.section as string | null | undefined) ?? undefined,
+            order:
+              typeof raw.order === "number" ? (raw.order as number) : undefined,
           }),
         { dedupeOnInsert: true },
       );
@@ -198,6 +202,13 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
         ...(updates.subtasks !== undefined
           ? { subtasks: sanitizeBacklogSubtasks(updates.subtasks) }
           : {}),
+        ...(updates.projectId !== undefined
+          ? { projectId: updates.projectId.trim() || undefined }
+          : {}),
+        ...(updates.section !== undefined
+          ? { section: updates.section.trim() || undefined }
+          : {}),
+        ...(updates.order !== undefined ? { order: updates.order } : {}),
       };
 
       const previousItem = backlogRef.current.find((item) => item.id === id);
@@ -231,7 +242,10 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
       debounced.clear(id);
 
       const dbUpdates: Partial<
-        Pick<BacklogItem, "text" | "completed" | "completedAt" | "subtasks">
+        Pick<
+          BacklogItem,
+          "text" | "completed" | "completedAt" | "subtasks" | "projectId" | "section" | "order"
+        >
       > = {};
       if (safeUpdates.text !== undefined) dbUpdates.text = safeUpdates.text;
       if (safeUpdates.completed !== undefined) {
@@ -241,6 +255,11 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
       if (safeUpdates.subtasks !== undefined) {
         dbUpdates.subtasks = safeUpdates.subtasks;
       }
+      if (safeUpdates.projectId !== undefined) {
+        dbUpdates.projectId = safeUpdates.projectId;
+      }
+      if (safeUpdates.section !== undefined) dbUpdates.section = safeUpdates.section;
+      if (safeUpdates.order !== undefined) dbUpdates.order = safeUpdates.order;
 
       const { error } = await updateBacklogItem(user.id, id, {
         ...(dbUpdates.text !== undefined ? { text: dbUpdates.text } : {}),
@@ -253,6 +272,13 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
         ...(dbUpdates.subtasks !== undefined
           ? { subtasks: dbUpdates.subtasks as unknown as Json }
           : {}),
+        ...(dbUpdates.projectId !== undefined
+          ? { project_id: dbUpdates.projectId ?? null }
+          : {}),
+        ...(dbUpdates.section !== undefined
+          ? { section: dbUpdates.section ?? null }
+          : {}),
+        ...(dbUpdates.order !== undefined ? { order: dbUpdates.order } : {}),
       });
       if (error) {
         console.error("Error updating backlog item:", error);
@@ -273,6 +299,9 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
         completed: initial?.completed,
         completedAt: initial?.completed ? new Date().toISOString() : undefined,
         subtasks: initial?.subtasks,
+        projectId: initial?.projectId,
+        section: initial?.section,
+        order: initial?.order,
       });
 
       setBacklogState((prev) => {
@@ -293,6 +322,9 @@ export function BacklogProvider({ children }: BacklogProviderProps) {
             completed: newItem.completed,
             completedAt: newItem.completedAt,
             subtasks: newItem.subtasks,
+            projectId: newItem.projectId,
+            section: newItem.section,
+            order: newItem.order,
           });
 
           if (error) {

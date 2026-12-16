@@ -174,3 +174,51 @@ export function MobilePagesTopbar({
     </div>
   );
 }
+
+interface MobileProjectsTopbarProps {
+  selectedProjectName: string | null;
+  /** De um projeto aberto, volta para a lista de projetos. */
+  onBackToProjects: () => void;
+  /** Da lista de projetos, volta para o dia. */
+  onBackToNotes: () => void;
+  onAddProject: () => void;
+}
+
+export function MobileProjectsTopbar({
+  selectedProjectName,
+  onBackToProjects,
+  onBackToNotes,
+  onAddProject,
+}: MobileProjectsTopbarProps) {
+  const hasSelectedProject = Boolean(selectedProjectName);
+
+  return (
+    <div className="mobile-topbar mobile-pages-topbar">
+      <button
+        className="mobile-topbar-icon"
+        onClick={hasSelectedProject ? onBackToProjects : onBackToNotes}
+        aria-label={hasSelectedProject ? "Voltar para projetos" : "Voltar para notas"}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <div className="mobile-date-controls">
+        <span className="mobile-projects-topbar-title">
+          {selectedProjectName ?? "Projetos"}
+        </span>
+      </div>
+      <button
+        className="mobile-topbar-icon"
+        onClick={onAddProject}
+        aria-label="Novo projeto"
+        title="Novo projeto"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+    </div>
+  );
+}

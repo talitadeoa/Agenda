@@ -2,6 +2,7 @@ import type { AgendaTab, PrimaryView } from "@shared/types";
 
 interface LayoutClassesParams {
   isPagesMode: boolean;
+  isProjectsMode?: boolean;
   isVerticalLayout: boolean;
   isMobile: boolean;
 }
@@ -14,11 +15,13 @@ interface SurfaceVisibilityParams {
 
 export function buildAgendaLayoutClasses({
   isPagesMode,
+  isProjectsMode = false,
   isVerticalLayout,
   isMobile,
 }: LayoutClassesParams): string {
   const classes = ["layout"];
   if (isPagesMode) classes.push("pages-mode");
+  if (isProjectsMode) classes.push("projects-mode");
   if (isVerticalLayout) classes.push("layout-vertical");
   classes.push(isMobile ? "layout-mobile" : "layout-desktop");
   return classes.join(" ");

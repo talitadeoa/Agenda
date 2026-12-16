@@ -120,6 +120,17 @@ export function VerticalNav({
                         <polyline points="10 9 9 9 8 9" />
                     </svg>
                 </button>
+                <button
+                    className={`vertical-nav-tab ${activeTab === "projects" ? "active" : ""}`}
+                    onClick={() => onTabChange("projects")}
+                    title="Projetos"
+                    aria-pressed={activeTab === "projects"}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none" opacity="0.35" />
+                    </svg>
+                </button>
             </div>
 
             {/* Spacer */}

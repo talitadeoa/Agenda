@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { mapDbNoteToNoteBlock, toDbRow } from "../app/api/notes.ts";
-import { toDbBacklogRow } from "../app/api/backlog.ts";
+import { mapDbBacklogRow, toDbBacklogRow } from "../app/api/backlog.ts";
 import { toDbPageRow } from "../app/api/pages.ts";
 import { toDbRoutineRow, toRoutineFrequencyConfig } from "../app/api/routines.ts";
 
@@ -60,6 +60,8 @@ test("notes mapper converts db row to domain and domain to db row", () => {
     parent_id: IDS.parent,
     start_time: null,
     end_time: null,
+    project_id: null,
+    source_id: null,
   });
 });
 
@@ -111,6 +113,9 @@ test("toDbBacklogRow maps and sanitizes backlog items", () => {
     completed: true,
     completed_at: null,
     subtasks: [],
+    project_id: null,
+    section: null,
+    order: 0,
   });
 });
 
@@ -161,4 +166,65 @@ test("routine mappers generate frequency config and db row", () => {
   assert.equal(db.type, "monthly");
   assert.equal(db.start_date, "2026-02-01");
   assert.deepEqual(db.frequency_config, { monthDays: [15], lastDayOfMonth: false });
+});
+
+test("notes mapper preserva projectId e sourceId no round-trip", () => {
+  const projectId = IDS.parent;
+  const sourceId = IDS.backlog;
+
+  const domain = mapDbNoteToNoteBlock({
+    id: IDS.note,
+    text: "Vinda do backlog",
+    is_checkbox: false,
+    completed: false,
+    project_id: projectId,
+    source_id: sourceId,
+  });
+
+  assert.equal(domain.projectId, projectId);
+  assert.equal(domain.sourceId, sourceId);
+
+  const db = toDbRow(domain, 0, IDS.user, "2026-12-16");
+  assert.equal(db.project_id, projectId);
+  assert.equal(db.source_id, sourceId);
+
+  const roundTrip = mapDbNoteToNoteBlock(db);
+  assert.equal(roundTrip.projectId, projectId);
+  assert.equal(roundTrip.sourceId, sourceId);
+
+  const semVinculo = mapDbNoteToNoteBlock({
+    id: IDS.note,
+    text: "Solta",
+    is_checkbox: false,
+    completed: false,
+    project_id: null,
+    source_id: null,
+  });
+  assert.equal(semVinculo.projectId, undefined);
+  assert.equal(semVinculo.sourceId, undefined);
+});
+
+test("backlog mapper lê e grava order manual", () => {
+  const mapped = mapDbBacklogRow({
+    id: IDS.backlog,
+    text: "Tarefa",
+    completed: false,
+    project_id: IDS.parent,
+    section: "Esta semana",
+    order: 3,
+  });
+  assert.equal(mapped.order, 3);
+
+  const semOrder = mapDbBacklogRow({
+    id: IDS.backlog,
+    text: "Tarefa",
+    completed: false,
+  });
+  assert.equal(semOrder.order, undefined);
+
+  const db = toDbBacklogRow(
+    { id: IDS.backlog, text: "Tarefa", completed: false, order: 2 },
+    IDS.user,
+  );
+  assert.equal(db.order, 2);
 });

@@ -9,12 +9,21 @@ import { AgendaWorkspace } from "./AgendaWorkspace";
 import { useAgendaController } from "./useAgendaController";
 
 interface AgendaContentProps {
-  activeTab: "calendar" | "pages";
+  activeTab: "calendar" | "pages" | "projects";
   routePageId?: string | null;
+  routeProjectId?: string | null;
 }
 
-export function AgendaContent({ activeTab, routePageId = null }: AgendaContentProps) {
-  const controller = useAgendaController({ activeTab, routePageId });
+export function AgendaContent({
+  activeTab,
+  routePageId = null,
+  routeProjectId = null,
+}: AgendaContentProps) {
+  const controller = useAgendaController({
+    activeTab,
+    routePageId,
+    routeProjectId,
+  });
 
   return (
     <div className={controller.layoutClasses}>

@@ -9,6 +9,8 @@ export default [
     route(":date", "routes/Agenda.tsx"),
     route("paginas", "routes/pages.tsx"),
     route("paginas/:pageId", "routes/page-detail.tsx"),
+    route("projetos", "routes/projects.tsx"),
+    route("projetos/:projectId", "routes/project-detail.tsx"),
   ]),
   route("estatisticas", "routes/estatisticas.tsx"),
   route("lunacoes", "routes/lunacoes.tsx"),

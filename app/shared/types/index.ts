@@ -46,6 +46,10 @@ export interface NoteBlock {
   startTime?: string;
   /** Horário de término do bloco ("HH:MM", 24h). */
   endTime?: string;
+  /** Projeto dono da nota. Ausente = nota solta. */
+  projectId?: string;
+  /** Id do item do backlog que originou a nota. */
+  sourceId?: string;
 }
 
 export interface BacklogSubtask {
@@ -61,6 +65,12 @@ export interface BacklogItem {
   completed: boolean;
   completedAt?: string;
   subtasks?: BacklogSubtask[];
+  /** Projeto dono da tarefa. Ausente = pendência solta. */
+  projectId?: string;
+  /** Seção do projeto onde a tarefa aparece ("Em breve", "Esta semana"...). */
+  section?: string;
+  /** Ordem manual dentro do projeto; ausente = ordem de chegada. */
+  order?: number;
 }
 
 export interface TagSuggestion {
@@ -138,6 +148,11 @@ export interface Routine {
    */
   weekdayTimes?: Record<number, RoutineWeekdayTime>;
   subtasks?: RoutineSubtask[];
+  /**
+   * Projeto dono da rotina. A rotina continua recorrente e nasce no dia
+   * normalmente; o projeto apenas a organiza (não entra no progresso).
+   */
+  projectId?: string;
   order?: number;
 }
 
@@ -168,6 +183,32 @@ export interface Page {
   title: string;
   content: string;
   pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  user_id?: string;
+}
+
+// Project Types
+/** Índice de cor de área do projeto (0..5), derivado dos tokens de acento. */
+export type ProjectColorIndex = 0 | 1 | 2 | 3 | 4 | 5;
+
+/**
+ * Um projeto é uma coleção de tarefas com um objetivo. As tarefas são itens do
+ * backlog (`backlog.projectId`): nascem no projeto e entram no dia pelo fluxo
+ * existente de "mover para notas", então não existe segunda lista de tarefas.
+ */
+export interface Project {
+  id: string;
+  name: string;
+  /** Nota livre do projeto (objetivo, contexto). */
+  description: string;
+  /** Área do projeto (agrupamento da lista lateral). Vazio = "Projetos". */
+  area: string;
+  /** Cor de apoio da área, usada no anel de progresso e no cabeçalho. */
+  color: ProjectColorIndex;
+  /** Arquivado: sai das listas ativas sem apagar as tarefas. */
+  archived: boolean;
+  order?: number;
   createdAt: string;
   updatedAt: string;
   user_id?: string;
@@ -232,4 +273,4 @@ export interface LunationEvent {
 export type BarOrientation = "vertical" | "horizontal";
 export type PrimaryView = "notes" | "calendar";
 export type CalendarViewRange = "month" | "week";
-export type AgendaTab = "calendar" | "pages";
+export type AgendaTab = "calendar" | "pages" | "projects";

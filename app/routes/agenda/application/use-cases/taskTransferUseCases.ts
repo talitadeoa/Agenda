@@ -120,6 +120,47 @@ export function buildNoteToBacklogMove(
   };
 }
 
+export interface ProjectTaskToNoteDraft {
+  text: string;
+  completed: boolean;
+  completedAt?: string;
+  subtasks: BacklogSubtask[];
+  /** Projeto dono da tarefa, gravado em `notes.projectId`. */
+  projectId: string;
+  /** Item do backlog de origem, gravado em `notes.sourceId`. */
+  sourceId: string;
+}
+
+/**
+ * "Agendar para hoje" uma tarefa de projeto: a tarefa continua no projeto
+ * (diferente de `moveBacklogToNotes`, que remove o item do backlog) e ganha uma
+ * ocorrência no dia ligada a ela por `sourceId`.
+ */
+export function buildProjectTaskToNoteDraft(
+  backlog: BacklogItem[],
+  taskId: string,
+): ProjectTaskToNoteDraft | null {
+  const item = backlog.find((backlogItem) => backlogItem.id === taskId);
+  if (!item || !item.projectId) return null;
+
+  return {
+    text: item.text,
+    completed: item.completed,
+    ...(item.completedAt ? { completedAt: item.completedAt } : {}),
+    subtasks: (item.subtasks ?? []).map((subtask) => ({ ...subtask })),
+    projectId: item.projectId,
+    sourceId: item.id,
+  };
+}
+
+/** Nota do dia que já representa a tarefa do projeto (evita agendar duas vezes). */
+export function findScheduledNoteForTask(
+  notes: NoteBlock[],
+  taskId: string,
+): NoteBlock | null {
+  return notes.find((note) => note.sourceId === taskId) ?? null;
+}
+
 export function shouldTrackCompletionTransition(
   previousCompleted: boolean | undefined,
   nextCompleted: boolean | undefined,

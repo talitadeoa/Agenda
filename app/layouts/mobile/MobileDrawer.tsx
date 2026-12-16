@@ -147,6 +147,23 @@ export function MobileDrawer({
                 </div>
               )}
             </div>
+
+            <Link
+              className="mobile-menu-item"
+              to="/projetos"
+              onClick={onClose}
+            >
+              <div className="mobile-menu-icon" aria-hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none" opacity="0.35" />
+                </svg>
+              </div>
+              <div className="mobile-menu-item-copy">
+                <strong>Projetos</strong>
+                <span>Coleções de tarefas com objetivo</span>
+              </div>
+            </Link>
           </div>
         </div>
       </aside>

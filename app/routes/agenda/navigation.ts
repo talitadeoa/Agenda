@@ -8,6 +8,12 @@ export function buildPagesPath(pageId?: string | null): string {
   return `/paginas/${encodeURIComponent(normalized)}`;
 }
 
+export function buildProjectsPath(projectId?: string | null): string {
+  const normalized = normalizePageSelection(projectId);
+  if (!normalized) return "/projetos";
+  return `/projetos/${encodeURIComponent(normalized)}`;
+}
+
 export function normalizePageSelection(pageId?: string | null): string | null {
   if (typeof pageId !== "string") return null;
   const trimmed = pageId.trim();
@@ -15,17 +21,18 @@ export function normalizePageSelection(pageId?: string | null): string | null {
 }
 
 export function getPathForTab(
-  tab: "calendar" | "pages",
+  tab: "calendar" | "pages" | "projects",
   selectedDateStr: string,
   selectedPageId?: string | null,
+  selectedProjectId?: string | null,
 ): string {
-  return tab === "calendar"
-    ? buildCalendarPath(selectedDateStr)
-    : buildPagesPath(selectedPageId);
+  if (tab === "calendar") return buildCalendarPath(selectedDateStr);
+  if (tab === "projects") return buildProjectsPath(selectedProjectId);
+  return buildPagesPath(selectedPageId);
 }
 
 export function shouldSyncPageSelectionFromRoute(
-  activeTab: "calendar" | "pages",
+  activeTab: "calendar" | "pages" | "projects",
   selectedPageId?: string | null,
   routePageId?: string | null,
 ): boolean {
@@ -33,8 +40,20 @@ export function shouldSyncPageSelectionFromRoute(
   return normalizePageSelection(selectedPageId) !== normalizePageSelection(routePageId);
 }
 
+export function shouldSyncProjectSelectionFromRoute(
+  activeTab: "calendar" | "pages" | "projects",
+  selectedProjectId?: string | null,
+  routeProjectId?: string | null,
+): boolean {
+  if (activeTab !== "projects") return false;
+  return (
+    normalizePageSelection(selectedProjectId) !==
+    normalizePageSelection(routeProjectId)
+  );
+}
+
 export function shouldReturnToPagesIndexAfterDelete(
-  activeTab: "calendar" | "pages",
+  activeTab: "calendar" | "pages" | "projects",
   routePageId: string | null,
   deletedPageId: string,
 ): boolean {
@@ -42,4 +61,15 @@ export function shouldReturnToPagesIndexAfterDelete(
   const normalizedRoutePageId = normalizePageSelection(routePageId);
   if (!normalizedRoutePageId) return false;
   return normalizedRoutePageId === normalizePageSelection(deletedPageId);
+}
+
+export function shouldReturnToProjectsIndexAfterDelete(
+  activeTab: "calendar" | "pages" | "projects",
+  routeProjectId: string | null,
+  deletedProjectId: string,
+): boolean {
+  if (activeTab !== "projects") return false;
+  const normalizedRouteProjectId = normalizePageSelection(routeProjectId);
+  if (!normalizedRouteProjectId) return false;
+  return normalizedRouteProjectId === normalizePageSelection(deletedProjectId);
 }

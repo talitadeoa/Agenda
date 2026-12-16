@@ -4,6 +4,7 @@ import type {
   DayMoodHistoryEntry,
   Meta,
   NoteBlock,
+  Project,
   Routine,
 } from "@shared/types";
 
@@ -39,6 +40,14 @@ export const CSV_COLUMNS = [
   "routineStartTime",
   "routineEndTime",
   "routineWeekdayTimes",
+  "projectId",
+  "projectSection",
+  "projectName",
+  "projectDescription",
+  "projectArea",
+  "projectColor",
+  "projectArchived",
+  "sourceId",
 ] as const;
 
 type CsvColumn = (typeof CSV_COLUMNS)[number];
@@ -50,6 +59,7 @@ export interface DatabaseExportInput {
   metas?: Meta[];
   dayMoods?: DayMood[];
   dayMoodHistory?: DayMoodHistoryEntry[];
+  projects?: Project[];
 }
 
 export interface DatabaseImportResult {
@@ -59,11 +69,14 @@ export interface DatabaseImportResult {
   metas: Meta[];
   dayMoods: DayMood[];
   dayMoodHistory: DayMoodHistoryEntry[];
+  projects: Project[];
   /**
    * `false` em backups antigos (sem as colunas de emoji): nesse caso a
    * importação não toca nos emojis locais.
    */
   hasDayMoodColumns?: boolean;
+  /** `false` em backups antigos (sem a entidade projects). */
+  hasProjectColumns?: boolean;
 }
 
 function escapeCsv(value: string) {
@@ -165,6 +178,7 @@ export function buildDatabaseExportCsv({
   metas = [],
   dayMoods = [],
   dayMoodHistory = [],
+  projects = [],
 }: DatabaseExportInput): string {
   const rows: string[] = [CSV_COLUMNS.join(",")];
 
@@ -199,24 +213,29 @@ export function buildDatabaseExportCsv({
 
   backlog.forEach((item) => {
     rows.push(
-      buildCsvRow([
-        "backlog",
-        item.id,
-        item.text,
-        item.completed ? "true" : "false",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-      ]),
+      buildCsvRowFromRecord({
+        type: "backlog",
+        id: item.id,
+        text: item.text,
+        completed: item.completed ? "true" : "false",
+        projectId: item.projectId ?? "",
+        projectSection: item.section ?? "",
+      }),
+    );
+  });
+
+  projects.forEach((project) => {
+    rows.push(
+      buildCsvRowFromRecord({
+        type: "project",
+        id: project.id,
+        text: project.name,
+        projectName: project.name,
+        projectDescription: project.description,
+        projectArea: project.area,
+        projectColor: String(project.color ?? 0),
+        projectArchived: project.archived ? "true" : "false",
+      }),
     );
   });
 
@@ -262,6 +281,8 @@ export function buildDatabaseExportCsv({
           parentId: note.parentId || "",
           startTime: note.startTime ?? "",
           endTime: note.endTime ?? "",
+          projectId: note.projectId ?? "",
+          sourceId: note.sourceId ?? "",
         }),
       );
     });
@@ -360,7 +381,9 @@ function emptyImportResult(): DatabaseImportResult {
     metas: [],
     dayMoods: [],
     dayMoodHistory: [],
+    projects: [],
     hasDayMoodColumns: false,
+    hasProjectColumns: false,
   };
 }
 
@@ -374,6 +397,7 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
   const header = rows[0].map((cell) => cell.trim());
   const headerMap = new Map(header.map((name, index) => [name, index]));
   const hasDayMoodColumns = headerMap.has("dayMoodDate");
+  const hasProjectColumns = headerMap.has("projectName");
   const getCell = (row: string[], name: string) => {
     const index = headerMap.get(name);
     return index === undefined ? "" : (row[index] ?? "");
@@ -385,6 +409,7 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
   const metas: Meta[] = [];
   const dayMoods: DayMood[] = [];
   const dayMoodHistory: DayMoodHistoryEntry[] = [];
+  const projects: Project[] = [];
 
   rows.slice(1).forEach((row) => {
     const type = getCell(row, "type").trim().toLowerCase();
@@ -437,15 +462,39 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
     }
 
     if (type === "backlog") {
+      const projectId = getCell(row, "projectId").trim();
+      const section = getCell(row, "projectSection").trim();
+
       backlog.push({
         id,
         text: textValue,
         completed: parseBoolean(getCell(row, "completed")),
+        // Só quando o backup tem as colunas: projeto e seção são opcionais.
+        ...(projectId ? { projectId } : {}),
+        ...(section ? { section } : {}),
       });
 
       return;
     }
 
+    if (type === "project") {
+      const color = Number(getCell(row, "projectColor"));
+
+      projects.push({
+        id,
+        name: getCell(row, "projectName") || textValue,
+        description: getCell(row, "projectDescription"),
+        area: getCell(row, "projectArea"),
+        color: (Number.isInteger(color) && color >= 0 && color < 6
+          ? color
+          : 0) as Project["color"],
+        archived: parseBoolean(getCell(row, "projectArchived")),
+        createdAt: "",
+        updatedAt: "",
+      });
+
+      return;
+    }
     if (type === "meta") {
       metas.push({
         id,
@@ -467,6 +516,8 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
 
       const startTime = getCell(row, "startTime").trim();
       const endTime = getCell(row, "endTime").trim();
+      const projectId = getCell(row, "projectId").trim();
+      const sourceId = getCell(row, "sourceId").trim();
 
       const note: NoteBlock = {
         id,
@@ -480,6 +531,8 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
       // Só adiciona as chaves quando existem: backups antigos não mudam de forma.
       if (startTime) note.startTime = startTime;
       if (endTime) note.endTime = endTime;
+      if (projectId) note.projectId = projectId;
+      if (sourceId) note.sourceId = sourceId;
 
       if (!notesByDate[noteDate]) notesByDate[noteDate] = [];
       notesByDate[noteDate].push(note);
@@ -523,6 +576,8 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
     metas,
     dayMoods,
     dayMoodHistory,
+    projects,
     hasDayMoodColumns,
+    hasProjectColumns,
   };
 }

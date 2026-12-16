@@ -77,6 +77,12 @@ export function Header({
         >
           Páginas
         </button>
+        <button
+          className={`tab ${activeTab === "projects" ? "active" : ""}`}
+          onClick={() => onTabChange("projects")}
+        >
+          Projetos
+        </button>
       </div>
       <span className="header-date">
         {formatDateTime(currentTime)}

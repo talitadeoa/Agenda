@@ -138,7 +138,9 @@ test("parseDatabaseImportCsv ignores malformed rows and handles empty input", ()
     metas: [],
     dayMoods: [],
     dayMoodHistory: [],
+    projects: [],
     hasDayMoodColumns: false,
+    hasProjectColumns: false,
   });
 
   const csv = [
@@ -156,8 +158,10 @@ test("parseDatabaseImportCsv ignores malformed rows and handles empty input", ()
     metas: [],
     dayMoods: [],
     dayMoodHistory: [],
-    // O cabeçalho do CSV atual já traz as colunas de emoji.
+    projects: [],
+    // O cabeçalho do CSV atual já traz as colunas de emoji e de projetos.
     hasDayMoodColumns: true,
+    hasProjectColumns: true,
   });
 });
 

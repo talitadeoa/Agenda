@@ -17,6 +17,7 @@ import {
   filterNotesByTag,
 } from "@features/tags";
 import { sortNotesByDateImportantFirst } from "@features/notes";
+import { buildProjectTaskReorder, detachProjectTasks } from "@features/projects";
 import { useAutoHideBarPreference, useResizablePanel } from "@shared/hooks";
 import {
   buildUpcomingWindow,
@@ -66,6 +67,7 @@ import {
   createDesktopCalendarViewProps,
   createMobilePagesViewProps,
   createPagesViewBaseProps,
+  createProjectsViewBaseProps,
   createSharedNavProps,
 } from "./viewProps";
 import {
@@ -76,13 +78,15 @@ import { resolveMobilePrimaryView } from "~/layouts/mobile/mobileSurfaceProps";
 import { createAgendaControllerOutput } from "./agendaControllerOutput";
 
 interface UseAgendaControllerParams {
-  activeTab: "calendar" | "pages";
+  activeTab: "calendar" | "pages" | "projects";
   routePageId?: string | null;
+  routeProjectId?: string | null;
 }
 
 export function useAgendaController({
   activeTab,
   routePageId = null,
+  routeProjectId = null,
 }: UseAgendaControllerParams) {
   const {
     selectedDate,
@@ -118,6 +122,14 @@ export function useAgendaController({
     updatePage,
     deletePage,
     selectPage,
+    projects,
+    selectedProject,
+    selectedProjectId,
+    addProject,
+    updateProject,
+    deleteProject,
+    reorderProjects,
+    selectProject,
     user,
     isAuthenticated,
     displayName,
@@ -188,6 +200,8 @@ export function useAgendaController({
         parentId?: string;
         startTime?: string;
         endTime?: string;
+        projectId?: string;
+        sourceId?: string;
       },
     ) => {
       const newId = await addNote(afterId, isCheckbox, initial);
@@ -327,16 +341,23 @@ export function useAgendaController({
     handleAddPage,
     handleDeletePage,
     handleSelectPage,
+    handleAddProject,
+    handleSelectProject,
   } = useAgendaRouting({
     activeTab,
     routePageId,
+    routeProjectId,
     selectedDateStr,
     selectedPageId,
+    selectedProjectId,
     navigateDays,
     setPrimaryView,
     addPage,
     deletePage,
     selectPage,
+    addProject,
+    deleteProject,
+    selectProject,
   });
 
   useAgendaClock(setCurrentTime);
@@ -349,6 +370,7 @@ export function useAgendaController({
     handleRemoveRoutine,
     handleUpdateRoutine,
     moveBacklogToNotes,
+    scheduleProjectTaskForToday,
     moveNoteToBacklog,
     handleUpdateNote,
     handleUpdateBacklog,
@@ -651,6 +673,16 @@ export function useAgendaController({
     [searchQuery, filterNotesForView, filterBacklogForView, getProgress],
   );
 
+  /**
+   * Tarefas que têm projeto ficam no projeto, não na lista de Pendências: o
+   * mesmo item em dois lugares quebra a leitura do dia. Para o dia, só as
+   * pendências soltas; o projeto continua dono das suas tarefas.
+   */
+  const looseBacklog = useMemo(
+    () => filteredBacklog.filter((item) => !item.projectId),
+    [filteredBacklog],
+  );
+
   const isToday = isSameCalendarDay(selectedDate, new Date());
   const [routineSectionOpen, setRoutineSectionOpen] = useState(isToday);
   const allRoutineTasksCompleted = areAllRoutineTasksCompleted(filteredNotes);
@@ -685,6 +717,7 @@ export function useAgendaController({
 
   const {
     isPagesMode,
+    isProjectsMode,
     isVerticalLayout,
     showMobileAgendaShell,
     showResizeDividers,
@@ -766,7 +799,7 @@ export function useAgendaController({
     selectedDate,
     onSelectDate: navigateToDate,
     notes: filteredNotes,
-    backlog: filteredBacklog,
+    backlog: looseBacklog,
     onUpdateNote: handleUpdateNote,
     onAddNote: addNoteWithActiveTag,
     onRemoveNote: removeNote,
@@ -802,6 +835,106 @@ export function useAgendaController({
 
   const mobilePagesViewProps = createMobilePagesViewProps(pagesViewBaseProps, {
     onMobilePageSheetOpen: mobile.openMobilePageSheet,
+  });
+
+  const addProjectTask = useCallback(
+    async (projectId: string, text = "", section?: string) => {
+      // Tarefa nova vai para o fim da ordem manual do projeto.
+      const nextOrder =
+        backlog.reduce(
+          (max, item) =>
+            item.projectId === projectId
+              ? Math.max(max, item.order ?? 0)
+              : max,
+          -1,
+        ) + 1;
+      const newId = await Promise.resolve(
+        addBacklogItemWithActiveTag(undefined, {
+          projectId,
+          text,
+          section,
+          order: nextOrder,
+        }),
+      );
+      return newId || "";
+    },
+    [addBacklogItemWithActiveTag, backlog],
+  );
+
+  /**
+   * Ordena as tarefas do projeto movendo `fromId` para a posição de `toId`.
+   * Atualiza só o `order` das tarefas que mudaram de posição.
+   */
+  const reorderProjectTask = useCallback(
+    (fromId: string, toId: string) => {
+      const fromTask = backlog.find((item) => item.id === fromId);
+      const toTask = backlog.find((item) => item.id === toId);
+      if (!fromTask?.projectId || fromTask.projectId !== toTask?.projectId) return;
+
+      const projectTasks = backlog.filter(
+        (item) => item.projectId === fromTask.projectId,
+      );
+      const reordered = buildProjectTaskReorder(projectTasks, fromId, toId);
+      for (const { id, order } of reordered) {
+        const current = projectTasks.find((item) => item.id === id);
+        if (current && (current.order ?? 0) !== order) {
+          void handleUpdateBacklog(id, { order });
+        }
+      }
+    },
+    [backlog, handleUpdateBacklog],
+  );
+
+  /**
+   * Excluir o projeto desvincula as tarefas antes: sem isso elas sobrevivem no
+   * backlog apontando para um projeto inexistente — e somem da UI, porque a
+   * lista de Pendências esconde itens com `projectId`.
+   */
+  const removeProjectAndDetachTasks = useCallback(
+    async (projectId: string) => {
+      const linked = detachProjectTasks(backlog, projectId);
+      for (const task of linked) {
+        await handleUpdateBacklog(task.id, {
+          projectId: undefined,
+          section: undefined,
+        });
+      }
+      await deleteProject(projectId);
+    },
+    [backlog, handleUpdateBacklog, deleteProject],
+  );
+
+  const projectsViewBaseProps = createProjectsViewBaseProps({
+    projects,
+    selectedProject,
+    checkboxStyle,
+    onSelectProject: handleSelectProject,
+    onAddProject: handleAddProject,
+    onDeleteProject: removeProjectAndDetachTasks,
+    onUpdateProject: updateProject,
+    onAddProjectTask: addProjectTask,
+    onUpdateProjectTask: handleUpdateBacklog,
+    onRemoveProjectTask: removeBacklogItem,
+    onReorderProject: (fromId: string, toId: string) => {
+      void reorderProjects(fromId, toId);
+    },
+    onReorderProjectTask: reorderProjectTask,
+    onScheduleProjectTask: (taskId: string) => {
+      void scheduleProjectTaskForToday(taskId);
+    },
+    onAddProjectRoutine: (projectId: string) => {
+      addRoutine("Nova rotina", "weekly", {
+        days: [1, 2, 3, 4, 5],
+        projectId,
+      });
+    },
+    onUpdateProjectRoutine: (id: string, updates: Partial<Routine>) => {
+      void handleUpdateRoutine(id, updates);
+    },
+    onRemoveProjectRoutine: (id: string) => {
+      void handleUpdateRoutine(id, { projectId: undefined });
+    },
+    searchQuery,
   });
 
   const { calendarContent, notesContent, backlogList } = buildAgendaPanels({
@@ -856,7 +989,7 @@ export function useAgendaController({
       onRoutineSectionOpenChange: setRoutineSectionOpen,
     },
     backlogProps: {
-      backlog: filteredBacklog,
+      backlog: looseBacklog,
       checkboxStyle,
       focusedBacklogId,
       setFocusedBacklogId,
@@ -881,6 +1014,7 @@ export function useAgendaController({
     autoHideHeader: autoHideBar,
     headerProps: sharedNavProps,
     isPagesMode,
+    isProjectsMode,
     activeTab,
     primaryView,
     calendarMode,
@@ -910,9 +1044,10 @@ export function useAgendaController({
       onAddRoutine: handleAddRoutineFromSlot,
     }),
     pagesViewProps: pagesViewBaseProps,
+    projectsViewProps: projectsViewBaseProps,
     backlogList,
     backlogSidebarProps: {
-      backlog: filteredBacklog,
+      backlog: looseBacklog,
       onUpdateBacklog: handleUpdateBacklog,
       onMoveToNotes: moveBacklogToNotes,
       onAddBacklogItem: async (afterId?: string) => {
@@ -938,7 +1073,7 @@ export function useAgendaController({
     lunarData,
     onOpenRoutines: openRoutinesModal,
     onOpenMetas: openMetasModal,
-    filteredBacklog,
+    filteredBacklog: looseBacklog,
     handleUpdateBacklog,
     moveBacklogToNotes,
     addBacklogItem: addBacklogItemWithActiveTag,
@@ -993,6 +1128,7 @@ export function useAgendaController({
       onAddRoutine: handleAddRoutineFromSlot,
     },
     pagesViewProps: mobilePagesViewProps,
+    projectsViewProps: projectsViewBaseProps,
     searchQuery,
     onSearchChange: setSearchQuery,
     onOpenNotesTab: openNotesTab,

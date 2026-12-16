@@ -71,6 +71,13 @@ export function routineFieldsFromFrequencyConfig(
   const weekdayTimes = normalizeRoutineWeekdayTimes(raw.weekdayTimes ?? raw.weekday_times);
   if (weekdayTimes) fields.weekdayTimes = weekdayTimes;
 
+  // Projeto da rotina: também vive no frequency_config para não exigir coluna
+  // nova. Rotina sem projeto continua igual.
+  const projectId = raw.projectId ?? raw.project_id;
+  if (typeof projectId === "string" && projectId.trim()) {
+    fields.projectId = projectId.trim();
+  }
+
   return fields;
 }
 
@@ -188,6 +195,7 @@ function routineTimeConfig(routine: Routine): Record<string, Json> {
     ...(routine.startTime ? { startTime: routine.startTime } : {}),
     ...(routine.startTime && routine.endTime ? { endTime: routine.endTime } : {}),
     ...(Object.keys(weekdayConfig).length > 0 ? { weekdayTimes: weekdayConfig } : {}),
+    ...(routine.projectId ? { projectId: routine.projectId } : {}),
   };
 }
 
