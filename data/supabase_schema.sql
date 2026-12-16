@@ -119,6 +119,8 @@ create table backlog (
   completed boolean default false,
   completed_at timestamp with time zone, -- When it was marked as done (null if never done)
   subtasks jsonb default '[]'::jsonb, -- Nested subtasks of this pending item
+  project_id uuid, -- Projeto dono da tarefa (opcional)
+  section text, -- Seção da tarefa dentro do projeto
   "order" integer not null default 0, -- Ordem manual dentro do projeto
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
@@ -127,6 +129,27 @@ alter table backlog enable row level security;
 
 create policy "Users can CRUD own backlog" on backlog
   for all using (auth.uid() = user_id);
+
+-- PROJECTS (coleções de tarefas com objetivo; tarefas vivem no backlog)
+create table projects (
+  id uuid default uuid_generate_v4() primary key,
+  user_id uuid references auth.users not null,
+  name text not null default 'Novo projeto',
+  description text not null default '',
+  area text not null default '',
+  color integer not null default 0,
+  archived boolean not null default false,
+  "order" integer not null default 0,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table projects enable row level security;
+
+create policy "Users can CRUD own projects" on projects
+  for all using (auth.uid() = user_id);
+
+create index idx_projects_user_order on projects (user_id, "order");
 
 -- WELCOME ONBOARDING (First access tracking per device)
 create table welcome_onboarding (
