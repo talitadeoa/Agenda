@@ -12,12 +12,8 @@ interface PanelActiveProjectsProps {
   projects: PanelActiveProject[];
   loaded: boolean;
   checkboxStyle: CheckboxStyle;
-  onToggleTask: (taskId: string, completed: boolean) => void;
-  onToggleSubtask: (
-    taskId: string,
-    subtaskId: string,
-    completed: boolean,
-  ) => void;
+  onToggleTask: (noteId: string, completed: boolean) => void;
+  onToggleSubtask: (noteId: string, completed: boolean) => void;
 }
 
 export function PanelActiveProjects({
@@ -99,12 +95,8 @@ function PanelProjectTaskRow({
 }: {
   task: PanelProjectTaskPreview;
   checkboxStyle: CheckboxStyle;
-  onToggleTask: (taskId: string, completed: boolean) => void;
-  onToggleSubtask: (
-    taskId: string,
-    subtaskId: string,
-    completed: boolean,
-  ) => void;
+  onToggleTask: (noteId: string, completed: boolean) => void;
+  onToggleSubtask: (noteId: string, completed: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const hasSubtasks = task.subtasks.length > 0;
@@ -171,7 +163,7 @@ function PanelProjectTaskRow({
                     : `Concluir ${subtask.text}`
                 }
                 onChange={(event) =>
-                  onToggleSubtask(task.id, subtask.id, event.target.checked)
+                  onToggleSubtask(subtask.id, event.target.checked)
                 }
               />
               <span className="panel-subtask-text">{subtask.text}</span>

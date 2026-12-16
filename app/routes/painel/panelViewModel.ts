@@ -183,6 +183,7 @@ export function buildPanelDayTasks(
       note.isCheckbox &&
       !note.routineId &&
       !note.parentId &&
+      !note.projectId &&
       isVisibleNote(note),
   );
 
@@ -237,29 +238,31 @@ export interface PanelActiveProject {
 }
 
 /**
- * Projetos com tarefas marcadas para o dia selecionado. A data vem de
- * `backlog.scheduledDate`; o check no painel grava direto no item do projeto.
+ * Projetos com tarefas agendadas para o dia selecionado. A data é a data da
+ * própria nota do dia (estrutura existente); o check no painel atualiza a nota
+ * e o item do backlog ligado por `sourceId`.
  */
 export function buildPanelActiveProjects(params: {
   projects: Project[];
-  backlog: BacklogItem[];
-  dateStr: string;
+  notes: NoteBlock[];
   limit?: number;
 }): PanelActiveProject[] {
-  const { projects, backlog, dateStr, limit } = params;
+  const { projects, notes, limit } = params;
 
-  const tasksByProject = new Map<string, BacklogItem[]>();
-  for (const item of backlog) {
+  const tasksByProject = new Map<string, NoteBlock[]>();
+  for (const note of notes) {
     if (
-      !item.projectId ||
-      item.scheduledDate !== dateStr ||
-      item.text.trim().length === 0
+      !note.projectId ||
+      !note.isCheckbox ||
+      note.parentId ||
+      note.routineId ||
+      note.text.trim().length === 0
     ) {
       continue;
     }
-    const list = tasksByProject.get(item.projectId);
-    if (list) list.push(item);
-    else tasksByProject.set(item.projectId, [item]);
+    const list = tasksByProject.get(note.projectId);
+    if (list) list.push(note);
+    else tasksByProject.set(note.projectId, [note]);
   }
 
   return projects
@@ -270,9 +273,7 @@ export function buildPanelActiveProjects(params: {
         a.name.localeCompare(b.name, "pt-BR"),
     )
     .flatMap((project): PanelActiveProject[] => {
-      const projectTasks = [...(tasksByProject.get(project.id) ?? [])].sort(
-        (a, b) => (a.order ?? 0) - (b.order ?? 0),
-      );
+      const projectTasks = tasksByProject.get(project.id) ?? [];
       if (projectTasks.length === 0) return [];
       const visible =
         typeof limit === "number" ? projectTasks.slice(0, limit) : projectTasks;
@@ -282,18 +283,21 @@ export function buildPanelActiveProjects(params: {
           name: project.name,
           color: project.color,
           area: project.area,
-          tasks: visible.map((item) => {
-            const subtasks: PanelSubtask[] = (item.subtasks ?? [])
-              .filter((subtask) => subtask.text.trim().length > 0)
-              .map((subtask) => ({
-                id: subtask.id,
-                text: subtask.text.trim(),
-                completed: subtask.completed,
+          tasks: visible.map((note) => {
+            const subtasks: PanelSubtask[] = notes
+              .filter(
+                (child) =>
+                  child.parentId === note.id && child.text.trim().length > 0,
+              )
+              .map((child) => ({
+                id: child.id,
+                text: child.text.trim(),
+                completed: child.completed,
               }));
             return {
-              id: item.id,
-              text: item.text.trim(),
-              completed: item.completed,
+              id: note.id,
+              text: note.text.trim(),
+              completed: note.completed,
               subtasks,
               subtaskCompleted: subtasks.filter((subtask) => subtask.completed)
                 .length,
@@ -362,6 +366,32 @@ export function buildPanelPendingColumns(params: {
 
 export function selectPanelPinnedPages(pages: Page[]): Page[] {
   return pages.filter((page) => page.pinned);
+}
+
+function pageTimestamp(page: Page): number {
+  const updated = Date.parse(page.updatedAt ?? "");
+  if (Number.isFinite(updated)) return updated;
+  const created = Date.parse(page.createdAt ?? "");
+  return Number.isFinite(created) ? created : 0;
+}
+
+/**
+ * Páginas recentes para o rodapé do painel: mais editadas primeiro, sem repetir
+ * as fixadas que já aparecem logo acima.
+ */
+export function selectPanelRecentPages(
+  pages: Page[],
+  limit = 5,
+): Page[] {
+  const safeLimit = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 5;
+  return [...pages]
+    .filter((page) => !page.pinned)
+    .sort((a, b) => {
+      const timeDiff = pageTimestamp(b) - pageTimestamp(a);
+      if (timeDiff !== 0) return timeDiff;
+      return (a.title || "").localeCompare(b.title || "", "pt-BR");
+    })
+    .slice(0, safeLimit);
 }
 
 export interface PanelMoodEmoji {

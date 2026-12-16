@@ -1,5 +1,18 @@
+export const PANEL_PATH = "/painel";
+
 export function buildCalendarPath(dateStr: string): string {
   return `/${dateStr}`;
+}
+
+/**
+ * Tela inicial: no desktop o painel é a home; no mobile continua sendo o dia
+ * de hoje da agenda.
+ */
+export function resolveHomePath(options: {
+  isMobile: boolean;
+  todayStr: string;
+}): string {
+  return options.isMobile ? buildCalendarPath(options.todayStr) : PANEL_PATH;
 }
 
 export function buildPagesPath(pageId?: string | null): string {

@@ -3081,6 +3081,32 @@
     @apply flex flex-row;
   }
 
+  /* O fundo do desktop acompanha o gradiente da barra vertical para não
+     criar uma linha divisória entre a navegação e o conteúdo. */
+  .layout-desktop.layout-vertical {
+    background-color: var(--color-theme-bg-primary);
+    background-image:
+      radial-gradient(
+        120% 80% at 12% 0%,
+        var(--theme-crystal-glow-2),
+        transparent 58%
+      ),
+      radial-gradient(
+        120% 90% at 12% 100%,
+        var(--theme-crystal-glow-1),
+        transparent 62%
+      ),
+      linear-gradient(
+        180deg,
+        var(--color-theme-bg-secondary) 0%,
+        var(--color-theme-bg-tertiary) 100%
+      );
+  }
+
+  .layout-desktop.layout-vertical .layout-content {
+    background: transparent;
+  }
+
   .layout-vertical .login-text,
   .layout-vertical .header-date {
     @apply hidden;

@@ -42,7 +42,6 @@ export const CSV_COLUMNS = [
   "routineWeekdayTimes",
   "projectId",
   "projectSection",
-  "projectScheduledDate",
   "projectName",
   "projectDescription",
   "projectArea",
@@ -221,7 +220,6 @@ export function buildDatabaseExportCsv({
         completed: item.completed ? "true" : "false",
         projectId: item.projectId ?? "",
         projectSection: item.section ?? "",
-        projectScheduledDate: item.scheduledDate ?? "",
       }),
     );
   });
@@ -466,7 +464,6 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
     if (type === "backlog") {
       const projectId = getCell(row, "projectId").trim();
       const section = getCell(row, "projectSection").trim();
-      const scheduledDate = getCell(row, "projectScheduledDate").trim();
 
       backlog.push({
         id,
@@ -475,7 +472,6 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
         // Só quando o backup tem as colunas: projeto e seção são opcionais.
         ...(projectId ? { projectId } : {}),
         ...(section ? { section } : {}),
-        ...(scheduledDate ? { scheduledDate } : {}),
       });
 
       return;

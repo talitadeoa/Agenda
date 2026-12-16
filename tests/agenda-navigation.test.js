@@ -6,12 +6,24 @@ import {
   buildPagesPath,
   getPathForTab,
   normalizePageSelection,
+  resolveHomePath,
   shouldReturnToPagesIndexAfterDelete,
   shouldSyncPageSelectionFromRoute,
 } from "../app/routes/agenda/navigation.ts";
 
 test("buildCalendarPath prefixes date with slash", () => {
   assert.equal(buildCalendarPath("2026-02-25"), "/2026-02-25");
+});
+
+test("resolveHomePath usa o painel no desktop e o dia de hoje no mobile", () => {
+  assert.equal(
+    resolveHomePath({ isMobile: false, todayStr: "2026-02-25" }),
+    "/painel",
+  );
+  assert.equal(
+    resolveHomePath({ isMobile: true, todayStr: "2026-02-25" }),
+    "/2026-02-25",
+  );
 });
 
 test("buildPagesPath returns index route when no page id", () => {

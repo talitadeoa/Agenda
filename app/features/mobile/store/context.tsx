@@ -19,6 +19,10 @@ import {
   initialInteractionState,
   type InteractionSurface,
 } from "@features/interaction";
+import {
+  MOBILE_VIEWPORT_BREAKPOINT,
+  MOBILE_VIEWPORT_MEDIA_QUERY as MOBILE_MEDIA_QUERY,
+} from "@shared/utils/viewport";
 import { mobileReducer } from "./reducer";
 import { mobileActions } from "./actions";
 import { initialMobileState } from "./state";
@@ -26,15 +30,13 @@ import type { MobileSheet, MobileWeekLayout } from "./state";
 
 const MOBILE_BACKLOG_MIN_RATIO = 0.28;
 const MOBILE_BACKLOG_MAX_RATIO = 0.78;
-const MOBILE_BREAKPOINT = 1024;
-const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT}px)`;
 
 const getIsMobileSnapshot = () => {
   if (typeof window === "undefined") return false;
   if (typeof window.matchMedia === "function") {
     return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
   }
-  return window.innerWidth <= MOBILE_BREAKPOINT;
+  return window.innerWidth <= MOBILE_VIEWPORT_BREAKPOINT;
 };
 
 const subscribeIsMobile = (onStoreChange: () => void) => {

@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
+import { Link, useNavigate } from "react-router";
 import type { BacklogItem, NoteBlock } from "@shared/types";
+import { useResizablePanel } from "@shared/hooks";
+import { ResizeDivider } from "~/components";
 import {
   formatDateForURL,
   parseDateFromURL,
@@ -18,14 +26,13 @@ import { useDayMoodStats } from "@features/stats";
 import { useTheme } from "@features/settings";
 import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
 import { useMobileUI } from "@features/mobile";
-import { updateSubtask } from "@features/backlog/domain/subtasks";
 import {
   buildBacklogToNoteMove,
   buildNoteToBacklogMove,
   buildProjectTaskToNoteDraft,
   findScheduledNoteForTask,
 } from "../agenda/application/use-cases/taskTransferUseCases";
-import { buildCalendarPath } from "../agenda/navigation";
+import { buildCalendarPath, buildPagesPath } from "../agenda/navigation";
 import { PanelActiveProjects } from "./PanelActiveProjects";
 import { PanelDayTasks } from "./PanelDayTasks";
 import { PanelGreeting } from "./PanelGreeting";
@@ -42,6 +49,7 @@ import {
   buildPanelRoutines,
   buildPanelWeekDays,
   selectPanelPinnedPages,
+  selectPanelRecentPages,
   shiftPanelWeek,
 } from "./panelViewModel";
 
@@ -78,6 +86,7 @@ function removeFromIdSet(ids: Set<string>, id: string): Set<string> {
 }
 
 export function PainelView({ today, onBack }: PainelViewProps) {
+  const navigate = useNavigate();
   const { displayName } = useAuth();
   const { checkboxStyle } = useTheme();
   const { notifyFeedback } = useFeatureRuntime();
@@ -104,10 +113,22 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   const { routines, isLoaded: routinesLoaded, shouldShowRoutine } =
     useRoutines();
   const { projects, isLoaded: projectsLoaded } = useProjects();
-  const { pages, loading: pagesLoading } = usePages();
+  const {
+    pages,
+    loading: pagesLoading,
+    addPage,
+  } = usePages();
+  const [addingPage, setAddingPage] = useState(false);
   const { byDate: moodByDate, isLoaded: dayMoodLoaded } = useDayMood();
 
   const todayStr = formatDateForURL(today);
+  const contextPanel = useResizablePanel({
+    key: "panel-context",
+    defaultWidth: 340,
+    minWidth: 240,
+    maxWidth: 720,
+    side: "right",
+  });
   const [selectedDateStr, setSelectedDateStr] = useState(todayStr);
   const [pendingOpen, setPendingOpen] = useState(false);
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
@@ -382,21 +403,21 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   );
 
   const handleToggleProjectTask = useCallback(
-    (taskId: string, completed: boolean) => {
-      void updateBacklog(taskId, { completed });
+    (noteId: string, completed: boolean) => {
+      const note = selectedNotes.find((entry) => entry.id === noteId);
+      handleUpdateNote(noteId, { completed });
+      if (note?.sourceId) {
+        void updateBacklog(note.sourceId, { completed });
+      }
     },
-    [updateBacklog],
+    [selectedNotes, handleUpdateNote, updateBacklog],
   );
 
   const handleToggleProjectSubtask = useCallback(
-    (taskId: string, subtaskId: string, completed: boolean) => {
-      const task = backlog.find((item) => item.id === taskId);
-      if (!task) return;
-      void updateBacklog(taskId, {
-        subtasks: updateSubtask(task.subtasks, subtaskId, { completed }),
-      });
+    (noteId: string, completed: boolean) => {
+      handleUpdateNote(noteId, { completed });
     },
-    [backlog, updateBacklog],
+    [handleUpdateNote],
   );
 
   const routineItems = useMemo(
@@ -419,10 +440,9 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     () =>
       buildPanelActiveProjects({
         projects,
-        backlog,
-        dateStr: selectedDateStr,
+        notes: selectedNotes,
       }),
-    [projects, backlog, selectedDateStr],
+    [projects, selectedNotes],
   );
 
   const pending = useMemo(
@@ -436,6 +456,23 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   );
 
   const pinnedPages = useMemo(() => selectPanelPinnedPages(pages), [pages]);
+  const recentPages = useMemo(
+    () => selectPanelRecentPages(pages),
+    [pages],
+  );
+
+  const handleAddPage = useCallback(() => {
+    if (addingPage) return;
+    setAddingPage(true);
+    void (async () => {
+      try {
+        const page = await addPage();
+        if (page?.id) navigate(buildPagesPath(page.id));
+      } finally {
+        setAddingPage(false);
+      }
+    })();
+  }, [addingPage, addPage, navigate]);
 
   const dayMood = moodByDate[todayStr] ?? null;
   const moodStats = useDayMoodStats({
@@ -533,6 +570,12 @@ export function PainelView({ today, onBack }: PainelViewProps) {
         <div
           className="panel-layout"
           data-pending-open={pendingOpen ? "true" : "false"}
+          data-resizing={contextPanel.isResizing ? "true" : "false"}
+          style={
+            {
+              "--panel-context-width": `${contextPanel.width}px`,
+            } as CSSProperties
+          }
         >
           <div className="panel-main-column">
             <PanelRoutines
@@ -616,6 +659,15 @@ export function PainelView({ today, onBack }: PainelViewProps) {
             </div>
           </div>
 
+          <div className="panel-column-divider">
+            <ResizeDivider
+              orientation="vertical"
+              onPointerDown={contextPanel.startResize}
+              isResizing={contextPanel.isResizing}
+              onDoubleClick={contextPanel.resetWidth}
+            />
+          </div>
+
           <aside
             className="panel-context-column"
             aria-label="Contexto e planejamento"
@@ -648,7 +700,13 @@ export function PainelView({ today, onBack }: PainelViewProps) {
           </aside>
         </div>
 
-        <PanelPinnedPages pages={pinnedPages} loading={pagesLoading} />
+        <PanelPinnedPages
+          pages={pinnedPages}
+          recentPages={recentPages}
+          loading={pagesLoading}
+          addingPage={addingPage}
+          onAddPage={handleAddPage}
+        />
       </div>
     </div>
   );

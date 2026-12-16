@@ -4,40 +4,50 @@ export interface DailyQuote {
 }
 
 /**
- * Lista local e curta (custo zero, sem rede): uma citação por dia, escolhida
- * de forma determinística pela data. Dias consecutivos pegam a próxima.
+ * Curadoria local (custo zero, sem rede): uma citação por dia, escolhida de
+ * forma determinística pela data. Dias consecutivos pegam a próxima; o botão
+ * de atualizar avança para a seguinte.
  */
 const QUOTES: DailyQuote[] = [
-  { text: "A jornada de mil milhas começa com um único passo.", author: "Lao Tsé" },
-  { text: "O que você faz hoje importa mais do que o que você planeja fazer amanhã.", author: "Provérbio" },
-  { text: "Pouco a pouco se vai longe.", author: "Provérbio português" },
-  { text: "A constância vence o talento quando o talento não é constante.", author: "Provérbio" },
-  { text: "Quem tem um porquê suporta quase qualquer como.", author: "Friedrich Nietzsche" },
+  { text: "Liberdade é pouco. O que eu desejo ainda não tem nome.", author: "Clarice Lispector" },
+  { text: "O que a vida quer da gente é coragem.", author: "Guimarães Rosa" },
+  { text: "O que é bom para o lixo é ruim para a poesia.", author: "Manoel de Barros" },
+  { text: "Se podes olhar, vê. Se podes ver, repara.", author: "José Saramago" },
+  { text: "Eu sempre imaginei que o Paraíso fosse uma espécie de biblioteca.", author: "Jorge Luis Borges" },
+  { text: "O caminho se faz ao caminhar.", author: "Antonio Machado" },
+  { text: "O essencial é invisível aos olhos.", author: "Antoine de Saint-Exupéry" },
+  { text: "Conhecer os outros é sabedoria; conhecer a si mesmo é iluminação.", author: "Lao Tsé" },
+  { text: "Ninguém entra duas vezes no mesmo rio, porque já não será o mesmo rio, nem ele o mesmo homem.", author: "Heráclito" },
   { text: "A atenção é a forma mais rara de generosidade.", author: "Simone Weil" },
   { text: "Não é que tenhamos pouco tempo, é que perdemos muito dele.", author: "Sêneca" },
-  { text: "Faça o que pode, com o que tem, onde está.", author: "Theodore Roosevelt" },
-  { text: "A simplicidade é o último grau de sofisticação.", author: "Leonardo da Vinci" },
-  { text: "Um dia de cada vez, um passo de cada vez.", author: "Provérbio" },
-  { text: "O hábito é uma segunda natureza.", author: "Cícero" },
-  { text: "Comece onde você está. Use o que você tem. Faça o que você pode.", author: "Arthur Ashe" },
-  { text: "A pressa é inimiga da perfeição.", author: "Provérbio" },
-  { text: "Quem descansa também está trabalhando para o que quer.", author: "Provérbio" },
+  { text: "Você tem poder sobre a sua mente, não sobre os acontecimentos. Perceba isso e encontrará força.", author: "Marco Aurélio" },
+  { text: "Não estragues o que tens desejando o que não tens; lembra que o que tens hoje foi um dia aquilo que desejavas.", author: "Epicuro" },
+  { text: "Quem tem um porquê suporta quase qualquer como.", author: "Friedrich Nietzsche" },
+  { text: "A vida só pode ser compreendida olhando para trás, mas só pode ser vivida olhando para frente.", author: "Søren Kierkegaard" },
+  { text: "No meio do inverno, aprendi enfim que havia em mim um verão invencível.", author: "Albert Camus" },
+  { text: "Que nada nos defina. Que nada nos sujeite. Que a liberdade seja a nossa própria substância.", author: "Simone de Beauvoir" },
+  { text: "A vida encolhe ou se expande na proporção da própria coragem.", author: "Anaïs Nin" },
+  { text: "A partir de certo ponto, não há mais retorno. Esse é o ponto que precisa ser alcançado.", author: "Franz Kafka" },
+  { text: "Viva as perguntas agora. Talvez você então viva até chegar, sem perceber, a resposta.", author: "Rainer Maria Rilke" },
+  { text: "Fui para os bosques porque queria viver deliberadamente.", author: "Henry David Thoreau" },
+  { text: "A esperança é a coisa com penas que pousa na alma.", author: "Emily Dickinson" },
+  { text: "Se há um livro que você quer ler e ele ainda não foi escrito, então você deve escrevê-lo.", author: "Toni Morrison" },
+  { text: "Eu escrevo inteiramente para descobrir o que estou pensando.", author: "Joan Didion" },
+  { text: "Como você gasta seus dias é como você gasta sua vida.", author: "Annie Dillard" },
+  { text: "É bom ter um fim para o qual se viaja. Mas é o viajar que importa.", author: "Ursula K. Le Guin" },
+  { text: "Não tudo o que é enfrentado pode ser mudado, mas nada pode ser mudado até ser enfrentado.", author: "James Baldwin" },
+  { text: "Podemos cortar todas as flores, mas não podemos impedir que a primavera chegue.", author: "Pablo Neruda" },
+  { text: "Diga-me, o que você planeja fazer com a sua única e selvagem e preciosa vida?", author: "Mary Oliver" },
+  { text: "Você não pode esgotar a criatividade; quanto mais usa, mais tem.", author: "Maya Angelou" },
+  { text: "O que vale na vida não é o ponto de partida e sim a caminhada.", author: "Cora Coralina" },
+  { text: "Distraídos venceremos.", author: "Paulo Leminski" },
+  { text: "A vida é a arte do encontro, embora haja tanto desencontro pela vida.", author: "Vinicius de Moraes" },
+  { text: "A poesia é o espanto de as coisas serem o que são.", author: "Adélia Prado" },
+  { text: "Escrever é uma forma de sangrar.", author: "Conceição Evaristo" },
+  { text: "A educação não transforma o mundo. A educação muda as pessoas. As pessoas transformam o mundo.", author: "Paulo Freire" },
+  { text: "A vida é uma ópera e uma grande ópera.", author: "Machado de Assis" },
+  { text: "Navegar é preciso; viver não é preciso.", author: "Fernando Pessoa" },
   { text: "A melhor hora para plantar uma árvore era há vinte anos. A segunda melhor é agora.", author: "Provérbio chinês" },
-  { text: "Não deixe para amanhã o que pode fazer hoje.", author: "Provérbio" },
-  { text: "O essencial é invisível aos olhos.", author: "Antoine de Saint-Exupéry" },
-  { text: "A disciplina é a ponte entre metas e realizações.", author: "Jim Rohn" },
-  { text: "Cada coisa no seu tempo.", author: "Provérbio" },
-  { text: "Devagar se vai ao longe.", author: "Provérbio português" },
-  { text: "A dúvida é o princípio da sabedoria.", author: "Aristóteles" },
-  { text: "Nada é tão nosso quanto o nosso tempo.", author: "Sêneca" },
-  { text: "Fazer bem feito é melhor do que fazer muito.", author: "Provérbio" },
-  { text: "A calma é uma forma de força.", author: "Provérbio" },
-  { text: "Semeie um hábito e colha um caráter.", author: "Provérbio" },
-  { text: "O caminho se faz ao caminhar.", author: "Antonio Machado" },
-  { text: "A gratidão transforma o que temos em suficiente.", author: "Provérbio" },
-  { text: "Quem quer, dá um jeito; quem não quer, dá uma desculpa.", author: "Provérbio" },
-  { text: "A mente que se abre a uma nova ideia jamais volta ao seu tamanho original.", author: "Albert Einstein" },
-  { text: "Termine o que começou antes de começar outra coisa.", author: "Provérbio" },
   { text: "Hoje é um bom dia para fazer o próximo pequeno passo.", author: "Agenda" },
 ];
 
@@ -60,8 +70,13 @@ function resolveDayNumber(dateStr: string): number | null {
   return Math.floor(time / 86_400_000);
 }
 
-export function resolveDailyQuote(dateStr: string): DailyQuote {
+export function resolveDailyQuote(
+  dateStr: string,
+  offset: number = 0,
+): DailyQuote {
   const dayNumber = resolveDayNumber(dateStr) ?? 0;
-  const index = ((dayNumber % QUOTES.length) + QUOTES.length) % QUOTES.length;
+  const safeOffset = Number.isFinite(offset) ? Math.trunc(offset) : 0;
+  const index =
+    (((dayNumber + safeOffset) % QUOTES.length) + QUOTES.length) % QUOTES.length;
   return QUOTES[index];
 }

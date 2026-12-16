@@ -69,8 +69,6 @@ export interface BacklogItem {
   projectId?: string;
   /** Seção do projeto onde a tarefa aparece ("Em breve", "Esta semana"...). */
   section?: string;
-  /** Data (YYYY-MM-DD) em que a tarefa aparece no painel; ausente = sem dia. */
-  scheduledDate?: string;
   /** Ordem manual dentro do projeto; ausente = ordem de chegada. */
   order?: number;
 }

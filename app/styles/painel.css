@@ -16,6 +16,10 @@
   color: var(--color-theme-text-primary);
 }
 
+.layout-desktop.layout-vertical .panel-page {
+  background-color: transparent;
+}
+
 .panel-header {
   position: sticky;
   top: 0;
@@ -82,18 +86,40 @@
 /* ------------------------------------------------------------------ layout */
 
 .panel-layout {
+  --panel-column-gap: 24px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
+  grid-template-columns:
+    minmax(0, 1fr)
+    var(--panel-column-gap)
+    var(--panel-context-width, 340px);
+  column-gap: 0;
   align-items: start;
-  transition:
-    grid-template-columns 260ms var(--ease-out),
-    gap 260ms var(--ease-out);
+  transition: grid-template-columns 260ms var(--ease-out);
 }
 
 .panel-layout[data-pending-open="true"] {
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 20px;
+  --panel-column-gap: 20px;
+}
+
+.panel-layout[data-resizing="true"] {
+  transition: none;
+}
+
+.panel-column-divider {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 100%;
+}
+
+.panel-column-divider .resize-divider {
+  width: 100%;
+  margin: 0;
+}
+
+.panel-column-divider .resize-divider-vertical {
+  width: 100%;
 }
 
 .panel-main-column {
@@ -333,9 +359,8 @@
 
 .panel-routine {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 0;
   padding: 4px 0;
 }
 
@@ -384,6 +409,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+  width: 100%;
   min-width: 0;
 }
 
@@ -939,11 +965,20 @@
 
 .panel-quote {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   margin: 10px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--color-theme-border);
+  animation: panel-quote-in 220ms var(--ease-out);
+}
+
+.panel-quote-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .panel-quote-text {
@@ -958,6 +993,49 @@
 .panel-quote-author {
   font-size: 0.74rem;
   color: var(--color-theme-text-muted);
+}
+
+.panel-quote-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin-top: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-theme-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.panel-quote-refresh:hover {
+  background-color: var(--color-theme-surface-muted);
+  color: var(--color-theme-accent-strong);
+}
+
+.panel-quote-refresh svg {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.panel-quote-refresh:active svg {
+  transform: rotate(90deg);
+}
+
+@keyframes panel-quote-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---------------------------------------------------------------- calendar */
@@ -1207,75 +1285,216 @@
 
 /* -------------------------------------------------------------------- mood */
 
+.panel-mood-section {
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-theme-accent-primary) 14%, var(--color-theme-bg-secondary)),
+    var(--color-theme-bg-secondary) 64%
+  );
+}
+
+.panel-mood-section::after {
+  content: "";
+  position: absolute;
+  top: -58px;
+  right: -42px;
+  width: 130px;
+  height: 130px;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--color-theme-accent-primary) 10%, transparent);
+  pointer-events: none;
+}
+
+.panel-mood-section .panel-section-head {
+  position: relative;
+  z-index: 1;
+}
+
 .panel-mood {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel-mood-main {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel-mood-emoji-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-theme-accent-primary) 30%, var(--color-theme-border));
+  border-radius: 20px;
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-theme-accent-primary) 18%, var(--color-theme-bg-secondary)),
+    color-mix(in srgb, var(--color-theme-accent-primary) 6%, var(--color-theme-bg-secondary))
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-theme-bg-primary) 55%, transparent),
+    0 6px 16px color-mix(in srgb, var(--color-theme-bg-primary) 18%, transparent);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.panel-mood-emoji-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--color-theme-accent-primary);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-theme-bg-primary) 55%, transparent),
+    0 8px 20px color-mix(in srgb, var(--color-theme-accent-primary) 18%, transparent);
+}
+
+.panel-mood-emoji-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.panel-mood-emoji-button[data-empty="true"] {
+  border-style: dashed;
+  background-image: none;
+  background-color: color-mix(in srgb, var(--color-theme-surface-muted) 70%, transparent);
+  box-shadow: none;
+}
+
+.panel-mood-emoji-button[data-empty="true"] .panel-mood-emoji {
+  opacity: 0.65;
+}
+
+.panel-mood-emoji-button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .panel-mood-emoji {
-  font-size: 1.8rem;
+  font-size: 2.35rem;
   line-height: 1;
 }
 
 .panel-mood-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  flex: 1;
   min-width: 0;
 }
 
 .panel-mood-note {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
   color: var(--color-theme-text-primary);
   overflow-wrap: anywhere;
 }
 
+.panel-mood-note-button {
+  display: block;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--color-theme-text-primary);
+  cursor: text;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.panel-mood-note-button:hover {
+  color: var(--color-theme-accent-strong);
+}
+
+.panel-mood-note-button[data-empty="true"] {
+  color: var(--color-theme-text-secondary);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.panel-mood-note-input {
+  width: 100%;
+  min-height: 58px;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb, var(--color-theme-accent-primary) 24%, var(--color-theme-border));
+  border-radius: 10px;
+  background-color: var(--color-theme-bg-primary);
+  color: var(--color-theme-text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.panel-mood-note-input::placeholder {
+  color: var(--color-theme-text-muted);
+}
+
+.panel-mood-note-input:focus {
+  outline: none;
+  border-color: var(--color-theme-accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-theme-accent-primary) 18%, transparent);
+}
+
 .panel-mood-extra {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
+  line-height: 1.35;
   color: var(--color-theme-text-secondary);
   overflow-wrap: anywhere;
 }
 
-.panel-mood-editor {
+.panel-mood-picker {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 0;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-theme-accent-primary) 22%, var(--color-theme-border));
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--color-theme-bg-primary) 78%, var(--color-theme-bg-secondary));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-theme-bg-primary) 22%, transparent);
 }
 
-.panel-mood-editor-preview {
+.panel-mood-picker-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.panel-mood-editor-hint {
-  font-size: 0.8rem;
+.panel-mood-picker-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--color-theme-text-secondary);
 }
 
-.panel-mood-editor-picker {
+.panel-mood-picker-body {
   max-height: 260px;
   overflow-y: auto;
-  border: 1px solid var(--color-theme-border);
-  border-radius: 10px;
-  background-color: var(--color-theme-bg-primary);
-}
-
-.panel-mood-editor-note {
-  width: 100%;
-  min-height: 56px;
-  box-sizing: border-box;
-  font-size: 0.86rem;
-}
-
-.panel-mood-editor-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
+  padding-right: 2px;
+  overscroll-behavior: contain;
 }
 
 /* ------------------------------------------------------------ pinned pages */
@@ -1293,6 +1512,34 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panel-pages-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panel-pages-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.panel-pages-subtitle {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-theme-text-muted);
+}
+
+.panel-recent-list .panel-pinned-link svg {
+  color: var(--color-theme-text-muted);
 }
 
 .panel-pinned-title {
@@ -1346,6 +1593,9 @@
 .panel-section-link:focus-visible,
 .panel-add-btn:focus-visible,
 .panel-text-btn:focus-visible,
+.panel-quote-refresh:focus-visible,
+.panel-mood-emoji-button:focus-visible,
+.panel-mood-note-button:focus-visible,
 .panel-week-nav-btn:focus-visible,
 .panel-week-day:focus-visible,
 .panel-task-subtoggle:focus-visible,
@@ -1379,6 +1629,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     transition: none;
+  }
+
+  .panel-column-divider {
+    display: none;
   }
 
   .panel-context-column {
@@ -1415,6 +1669,21 @@
   .panel-back {
     width: 44px;
     height: 44px;
+  }
+
+  .panel-quote-refresh {
+    width: 44px;
+    height: 44px;
+    margin-top: -10px;
+    margin-right: -8px;
+  }
+
+  .panel-mood-note-button {
+    font-size: 1rem;
+  }
+
+  .panel-mood-note-input {
+    font-size: 1rem;
   }
 
   .panel-add-btn {
@@ -1558,10 +1827,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .panel-layout,
+  .panel-column-divider .resize-divider,
   .panel-day-area,
   .panel-pending-panel,
   .panel-progress-fill,
   .panel-task,
+  .panel-quote,
+  .panel-quote-refresh svg,
+  .panel-mood-emoji-button,
+  .panel-mood-note-button,
   .panel-task-chevron,
   .panel-task-to-backlog,
   .panel-task-add-subtask,

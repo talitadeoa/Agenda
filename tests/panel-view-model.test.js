@@ -10,6 +10,7 @@ import {
   buildPanelWeekDays,
   resolvePanelGreeting,
   selectPanelPinnedPages,
+  selectPanelRecentPages,
   shiftPanelWeek,
 } from "../app/routes/painel/panelViewModel.ts";
 import { resolveDailyQuote } from "../app/routes/painel/dailyQuote.ts";
@@ -295,7 +296,6 @@ test("tarefas: abertas antes das concluídas, campos e subtarefas", () => {
       text: "  Comprar pão  ",
       startTime: "10:00",
       endTime: "11:00",
-      projectId: "p1",
       sourceId: "s1",
     }),
     note({ id: "b", text: "Enviar proposta" }),
@@ -304,6 +304,7 @@ test("tarefas: abertas antes das concluídas, campos e subtarefas", () => {
     note({ id: "a1", parentId: "a", text: "Pão integral", completed: true }),
     note({ id: "a2", parentId: "a", text: "Manteiga", completed: false }),
     note({ id: "a3", parentId: "a", text: "  ", completed: false }),
+    note({ id: "project-task", text: "Do projeto", projectId: "p1" }),
     note({ id: "blank", text: "  " }),
     note({ id: "note", text: "Nota", isCheckbox: false }),
     note({ id: "routine", text: "Rotina", routineId: "r" }),
@@ -324,7 +325,6 @@ test("tarefas: abertas antes das concluídas, campos e subtarefas", () => {
   assert.equal(taskA.completed, false);
   assert.equal(taskA.startTime, "10:00");
   assert.equal(taskA.endTime, "11:00");
-  assert.equal(taskA.projectId, "p1");
   assert.equal(taskA.sourceId, "s1");
   assert.deepEqual(taskA.subtasks, [
     { id: "a1", text: "Pão integral", completed: true },
@@ -383,7 +383,7 @@ test("tarefas: nota vazia em foco continua visível para receber edição", () =
   ]);
 });
 
-test("projetos no painel: tarefas do dia via scheduledDate, check e subtarefas", () => {
+test("projetos no painel: tarefas de projeto das notas do dia, check e subtarefas", () => {
   const projects = [
     project({ id: "later", name: "Zeladoria", order: 2, color: 3, area: "Casa" }),
     project({ id: "p1", name: "Reforma", order: 1, color: 2, area: "Casa" }),
@@ -391,64 +391,32 @@ test("projetos no painel: tarefas do dia via scheduledDate, check e subtarefas",
     project({ id: "old", name: "Arquivado", order: 0, archived: true }),
   ];
 
-  const backlog = [
-    {
+  const notes = [
+    note({
       id: "t1",
       text: " Tarefa 1 ",
-      completed: false,
       projectId: "p1",
-      scheduledDate: "2026-12-16",
-      order: 1,
-      subtasks: [
-        { id: "s1", text: " Sub 1 ", completed: true },
-        { id: "s2", text: "Sub 2", completed: false },
-        { id: "s3", text: "   ", completed: false },
-      ],
-    },
-    {
+      sourceId: "s1",
+    }),
+    note({
       id: "t2",
       text: "Tarefa 2",
       completed: true,
       projectId: "p1",
-      scheduledDate: "2026-12-16",
-      order: 2,
-    },
-    {
-      id: "t3",
-      text: "Outro dia",
-      completed: false,
-      projectId: "p1",
-      scheduledDate: "2026-12-17",
-    },
-    { id: "t4", text: "Sem data", completed: false, projectId: "p1" },
-    { id: "t5", text: "   ", completed: false, projectId: "p1", scheduledDate: "2026-12-16" },
-    {
-      id: "t6",
-      text: "Arquivado tarefa",
-      completed: false,
-      projectId: "old",
-      scheduledDate: "2026-12-16",
-    },
-    {
-      id: "t7",
-      text: "Zeladoria 1",
-      completed: false,
-      projectId: "later",
-      scheduledDate: "2026-12-16",
-    },
-    {
-      id: "loose",
-      text: "Pendência solta",
-      completed: false,
-      scheduledDate: "2026-12-16",
-    },
+      sourceId: "s2",
+    }),
+    note({ id: "t3", text: "Sub 1", parentId: "t1", completed: true }),
+    note({ id: "t4", text: "Sub 2", parentId: "t1", completed: false }),
+    note({ id: "t5", text: "   ", parentId: "t1" }),
+    note({ id: "t6", text: "   ", projectId: "p1" }),
+    note({ id: "t7", text: "Rotina", projectId: "p1", routineId: "r" }),
+    note({ id: "t8", text: "Nota", projectId: "p1", isCheckbox: false }),
+    note({ id: "t9", text: "Arquivado tarefa", projectId: "old" }),
+    note({ id: "t10", text: "Zeladoria 1", projectId: "later" }),
+    note({ id: "loose", text: "Tarefa solta" }),
   ];
 
-  const active = buildPanelActiveProjects({
-    projects,
-    backlog,
-    dateStr: "2026-12-16",
-  });
+  const active = buildPanelActiveProjects({ projects, notes });
 
   assert.deepEqual(
     active.map((item) => item.id),
@@ -466,8 +434,8 @@ test("projetos no painel: tarefas do dia via scheduledDate, check e subtarefas",
         text: "Tarefa 1",
         completed: false,
         subtasks: [
-          { id: "s1", text: "Sub 1", completed: true },
-          { id: "s2", text: "Sub 2", completed: false },
+          { id: "t3", text: "Sub 1", completed: true },
+          { id: "t4", text: "Sub 2", completed: false },
         ],
         subtaskCompleted: 1,
         subtaskTotal: 2,
@@ -484,12 +452,7 @@ test("projetos no painel: tarefas do dia via scheduledDate, check e subtarefas",
     totalTasks: 2,
   });
 
-  const limited = buildPanelActiveProjects({
-    projects,
-    backlog,
-    dateStr: "2026-12-16",
-    limit: 1,
-  });
+  const limited = buildPanelActiveProjects({ projects, notes, limit: 1 });
   assert.equal(limited[0].tasks.length, 1);
   assert.equal(limited[0].totalTasks, 2);
   assert.equal(limited[0].tasks[0].id, "t1");
@@ -595,6 +558,53 @@ test("páginas fixadas: só pinned, ordem preservada", () => {
   assert.deepEqual(selectPanelPinnedPages([]), []);
 });
 
+test("páginas recentes: mais editadas primeiro, sem fixadas, com limite", () => {
+  const pages = [
+    {
+      id: "old",
+      title: "Antiga",
+      content: "",
+      pinned: false,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-02T10:00:00.000Z",
+    },
+    {
+      id: "new",
+      title: "Nova",
+      content: "",
+      pinned: false,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-05T10:00:00.000Z",
+    },
+    {
+      id: "pinned",
+      title: "Fixada",
+      content: "",
+      pinned: true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-06T10:00:00.000Z",
+    },
+    {
+      id: "mid",
+      title: "Meio",
+      content: "",
+      pinned: false,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-03T10:00:00.000Z",
+    },
+  ];
+
+  assert.deepEqual(
+    selectPanelRecentPages(pages).map((page) => page.id),
+    ["new", "mid", "old"],
+  );
+  assert.deepEqual(
+    selectPanelRecentPages(pages, 2).map((page) => page.id),
+    ["new", "mid"],
+  );
+  assert.deepEqual(selectPanelRecentPages([], 5), []);
+});
+
 test("humor: usa o emoji mais frequente e a nota mais recente com texto", () => {
   const mood = buildPanelMood({
     todayEmoji: "🙂",
@@ -649,4 +659,10 @@ test("citação diária: determinística por data e muda no dia seguinte", () =>
 
   const invalid = resolveDailyQuote("data-invalida");
   assert.ok(invalid.text.length > 0);
+
+  assert.notDeepEqual(resolveDailyQuote("2026-12-16", 1), first);
+  assert.equal(
+    resolveDailyQuote("2026-12-16", 1).text,
+    resolveDailyQuote("2026-12-17", 0).text,
+  );
 });
