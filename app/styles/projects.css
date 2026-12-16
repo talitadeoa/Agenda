@@ -582,6 +582,42 @@
       color var(--duration-fast, 150ms) var(--ease-out, ease);
   }
 
+  .project-task-date {
+    flex-shrink: 0;
+    min-height: 28px;
+    max-width: 132px;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-theme-text-secondary);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+    opacity: 0.75;
+    transition:
+      opacity var(--duration-fast, 150ms) var(--ease-out, ease),
+      background-color var(--duration-fast, 150ms) var(--ease-out, ease),
+      color var(--duration-fast, 150ms) var(--ease-out, ease);
+  }
+
+  .project-task-row:hover .project-task-date,
+  .project-task-row:focus-within .project-task-date,
+  .project-task-date:focus-visible {
+    opacity: 1;
+  }
+
+  .project-task-date:hover {
+    background: var(--color-theme-surface-muted);
+    color: var(--color-theme-text-primary);
+  }
+
+  .project-task-date:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-theme-accent-primary);
+  }
+
   .project-task-row:hover .project-task-action,
   .project-task-row:focus-within .project-task-action,
   .project-task-action:focus-visible {
@@ -911,6 +947,12 @@
     height: 44px;
   }
 
+  .project-task-date {
+    min-height: 44px;
+    max-width: none;
+    font-size: 16px;
+  }
+
   .project-task-section-select {
     opacity: 1;
     min-height: 44px;
@@ -975,6 +1017,7 @@
   .project-section-remove,
   .project-task-section-select,
   .project-task-action,
+  .project-task-date,
   .project-detail-description,
   .project-color-dot,
   .project-task-row,

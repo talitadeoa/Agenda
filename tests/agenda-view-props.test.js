@@ -79,7 +79,6 @@ test("createCalendarViewBaseProps maps calendar view dependencies", () => {
     getDatePreviewItems,
     lunarData: {},
     searchQuery: "busca",
-    activeTag: "casa",
   });
 
   assert.equal(props.selectedDate, selectedDate);
@@ -101,7 +100,6 @@ test("createCalendarViewBaseProps maps calendar view dependencies", () => {
   assert.equal(props.setFocusedBacklogId, setFocusedBacklogId);
   assert.equal(props.getDatePreviewItems, getDatePreviewItems);
   assert.equal(props.searchQuery, "busca");
-  assert.equal(props.activeTag, "casa");
 });
 
 test("createDesktopCalendarViewProps merges week props over the base props", () => {

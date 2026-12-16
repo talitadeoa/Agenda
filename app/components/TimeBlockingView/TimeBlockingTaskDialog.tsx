@@ -8,13 +8,10 @@ import { RoutineRow } from "~/components/RoutineRow";
 import {
   DEFAULT_BLOCK_MINUTES,
   MIN_BLOCK_MINUTES,
-  applyCategoryToText,
-  categoryKeyOfText,
   formatMinutesToTime,
   isRoutinePreviewId,
   parseTimeToMinutes,
   resolveNoteTimes,
-  type WeekCategory,
 } from "@shared/utils/timeBlocking";
 
 export interface TimeBlockingTaskDraft {
@@ -67,7 +64,6 @@ interface TimeBlockingTaskDialogProps {
   dayNotes?: NoteBlock[];
   defaultStartTime?: string;
   defaultEndTime?: string;
-  categories?: WeekCategory[];
   /**
    * Criação: "task" cria uma tarefa no dia; "routine" cria uma rotina que
    * repete no dia da semana do slot (o draft leva `routine` com a recorrência).
@@ -150,7 +146,6 @@ export function TimeBlockingTaskDialog({
   dayNotes = [],
   defaultStartTime,
   defaultEndTime,
-  categories = [],
   createMode = "task",
   canCreateRoutine = false,
   onClose,
@@ -175,7 +170,6 @@ export function TimeBlockingTaskDialog({
   const [dateValue, setDateValue] = useState(date);
   const [startTime, setStartTime] = useState(initialRange.startTime);
   const [endTime, setEndTime] = useState(toTimeInputValue(initialRange.endTime));
-  const [category, setCategory] = useState("");
   const [completed, setCompleted] = useState(false);
   const [kind, setKind] = useState<TimeBlockingCreateMode>(createMode);
   const [routineState, setRoutineState] = useState<Partial<Routine>>({});
@@ -251,10 +245,6 @@ export function TimeBlockingTaskDialog({
     );
     setConfirmDelete(false);
     setError(null);
-    // Edição parte da tag atual da tarefa; criação começa sem categoria.
-    setCategory(
-      routine ? categoryKeyOfText(routine.text) : note ? categoryKeyOfText(note.text) : "",
-    );
     // O reset só deve acontecer quando o diálogo abre com outro alvo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -299,7 +289,7 @@ export function TimeBlockingTaskDialog({
 
   const saveRoutine = () => {
     if (!routine) return;
-    const nextText = applyCategoryToText(text.trim(), category) || routine.text;
+    const nextText = text.trim() || routine.text;
     const routineStart = routineDraft.startTime ?? initialRange.startTime;
     const routineEnd = routineDraft.endTime ?? toTimeInputValue(initialRange.endTime);
 
@@ -377,7 +367,7 @@ export function TimeBlockingTaskDialog({
       date: dateValue || date,
       startTime: formatMinutesToTime(startMin),
       endTime: formatMinutesToTime(endMin),
-      text: applyCategoryToText(trimmed, category),
+      text: trimmed,
       completed,
     };
 
@@ -701,26 +691,6 @@ export function TimeBlockingTaskDialog({
               de hoje, no dia de hoje da semana escolhida.
             </p>
           ) : null}
-
-          <label className="time-blocking-field">
-            <span className="time-blocking-field-label">Categoria (primeira #tag)</span>
-            <input
-              className="input time-blocking-category-input"
-              value={category}
-              placeholder="sem categoria"
-              list="time-blocking-categories"
-              onChange={(event) => setCategory(event.target.value)}
-            />
-            <datalist id="time-blocking-categories">
-              {categories
-                .filter((item) => item.key)
-                .map((item) => (
-                  <option key={item.key} value={item.key}>
-                    {item.label}
-                  </option>
-                ))}
-            </datalist>
-          </label>
 
           {note?.isCheckbox &&
             (isEditingRoutine

@@ -15,17 +15,17 @@ const DESKTOP_WELCOME_NOTES: Omit<NoteBlock, "id">[] = [
     completed: false,
   },
   {
-    text: "Dá pra organizar as anotações com #tags #desse #jeito. E então você pode usar a caixa de pesquisa pra encontrar rapidamente notas relacionadas a tag. Algumas que uso são #nome-de-algum-projeto e #ideia-de-presente-pra-namorada.",
+    text: "Use a caixa de pesquisa para encontrar rapidamente notas e tarefas pelo texto.",
     isCheckbox: false,
     completed: false,
   },
   {
-    text: "Você pode ir apagando todo este texto aos poucos e a nota será apagada automaticamente se ficar vazia. Funciona basicamente como um editor de texto. #dica",
+    text: "Você pode ir apagando todo este texto aos poucos e a nota será apagada automaticamente se ficar vazia. Funciona basicamente como um editor de texto.",
     isCheckbox: false,
     completed: false,
   },
   {
-    text: "Em vez de clicar em botões, você pode segurar a tecla meta (Command ou Windows) + Enter para criar uma tarefa, e meta + Shift + Enter para criar uma nota. #dica",
+    text: "Em vez de clicar em botões, você pode segurar a tecla meta (Command ou Windows) + Enter para criar uma tarefa, e meta + Shift + Enter para criar uma nota. Dentro de uma tarefa, Ctrl/Cmd + Enter quebra a linha e uma linha começando com \"- \" vira item de lista.",
     isCheckbox: false,
     completed: false,
   },
@@ -68,7 +68,7 @@ const MOBILE_WELCOME_NOTES: Omit<NoteBlock, "id">[] = [
     completed: false,
   },
   {
-    text: "🏷️ Organize suas anotações com #tags #assim.\nDepois é só usar a busca para encontrar tudo relacionado àquela tag.\nAlgumas que uso são #nome-de-projeto, #ideia-de-presente-pra-namorada e #consulta-importante.",
+    text: "✍️ Dentro de uma tarefa, use Ctrl/Cmd + Enter para quebrar a linha.\nUma linha começando com \"- \" vira item de lista e Enter nela cria um novo item.",
     isCheckbox: false,
     completed: false,
   },

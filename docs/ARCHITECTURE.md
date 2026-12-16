@@ -32,7 +32,6 @@ app/
 │   ├── seasons.ts
 │   ├── stats.ts
 │   ├── sync.ts
-│   ├── tags.ts
 │   ├── themePrefs.ts
 │   └── welcomeOnboarding.ts
 ├── core/
@@ -62,7 +61,6 @@ app/
 │   ├── projects/
 │   ├── routines/
 │   ├── stats/
-│   ├── tags/
 │   └── settings/
 │       ├── hooks/useTheme.ts
 │       ├── hooks/useUiSettings.ts

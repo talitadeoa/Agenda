@@ -19,6 +19,7 @@ export interface Database {
           subtasks: Json;
           project_id: string | null;
           section: string | null;
+          scheduled_date: string | null;
           order: number;
           created_at: string;
         };
@@ -31,6 +32,7 @@ export interface Database {
           subtasks?: Json;
           project_id?: string | null;
           section?: string | null;
+          scheduled_date?: string | null;
           order?: number;
           created_at?: string;
         };
@@ -43,6 +45,7 @@ export interface Database {
           subtasks?: Json;
           project_id?: string | null;
           section?: string | null;
+          scheduled_date?: string | null;
           order?: number;
           created_at?: string;
         };

@@ -5,7 +5,6 @@ import {
   getLocalVisibleNotesByDate,
 } from "@api/notes";
 import { formatDateForURL } from "@shared/utils/dateUtils";
-import { textHasTag } from "@shared/utils/tags";
 import { sortPreviewNotesImportantFirst } from "@features/notes/domain/noteSorting";
 import { useAuth } from "@core/auth";
 
@@ -14,7 +13,6 @@ interface UseNoteIndicatorsOptions {
   selectedDateStr: string;
   notes: NoteBlock[];
   searchQuery: string;
-  activeTag?: string | null;
   includeRoutines?: boolean;
   /**
    * `false` enquanto as notas do dia selecionado ainda carregam: nesse intervalo
@@ -28,7 +26,6 @@ export function useNoteIndicators({
   selectedDateStr,
   notes,
   searchQuery,
-  activeTag = null,
   includeRoutines = false,
   notesLoaded = true,
 }: UseNoteIndicatorsOptions) {
@@ -84,7 +81,6 @@ export function useNoteIndicators({
       const hasMatch = (text: string) => {
         const normalized = text.trim().toLowerCase();
         if (!normalized) return false;
-        if (activeTag && !textHasTag(text, activeTag)) return false;
         return normalizedSearchQuery
           ? normalized.includes(normalizedSearchQuery)
           : true;
@@ -103,7 +99,6 @@ export function useNoteIndicators({
     },
     [
       normalizedSearchQuery,
-      activeTag,
       selectedDateStr,
       notes,
       notesLoaded,
@@ -127,7 +122,6 @@ export function useNoteIndicators({
           if (text.length === 0) return false;
           if (note.parentId) return false;
           if (!includeRoutines && note.routineId) return false;
-          if (activeTag && !textHasTag(text, activeTag)) return false;
           return normalizedSearchQuery
             ? text.toLowerCase().includes(normalizedSearchQuery)
             : true;
@@ -148,7 +142,6 @@ export function useNoteIndicators({
       notesLoaded,
       selectedDateStr,
       normalizedSearchQuery,
-      activeTag,
       includeRoutines,
     ],
   );

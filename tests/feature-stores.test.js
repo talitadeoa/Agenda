@@ -181,6 +181,10 @@ test("calendar reducer merges only missing lunar dates", () => {
   });
 });
 
+test("settings começam com a barra vertical como padrão", () => {
+  assert.equal(initialSettingsState.barOrientation, "vertical");
+});
+
 test("settings reducer updates theme and selector reflects it", () => {
   const state = settingsReducer(
     initialSettingsState,

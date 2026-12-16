@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { formatDayTitle } from "@shared/utils/dateUtils";
+import { formatDateForURL, formatDayTitle } from "@shared/utils/dateUtils";
+import { resolveDailyQuote } from "./dailyQuote";
 import { resolvePanelGreeting } from "./panelViewModel";
 
 interface PanelGreetingProps {
@@ -19,6 +20,7 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
 
   const greeting = resolvePanelGreeting(hour);
   const firstName = displayName?.trim().split(/\s+/)[0] ?? "";
+  const quote = resolveDailyQuote(formatDateForURL(date));
 
   return (
     <section className="panel-greeting" aria-label="Saudação">
@@ -29,6 +31,14 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
       <p className="panel-greeting-date">
         {formatDayTitle(date, { includeYear: false })}
       </p>
+      <figure className="panel-quote">
+        <blockquote className="panel-quote-text">
+          “{quote.text}”
+        </blockquote>
+        <figcaption className="panel-quote-author">
+          — {quote.author}
+        </figcaption>
+      </figure>
     </section>
   );
 }

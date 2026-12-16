@@ -25,9 +25,18 @@ function isValidUuid(value: string | undefined | null): boolean {
   return UUID_REGEX.test(value);
 }
 
-function stripHtml(text: string): string {
-  if (!text.includes("<") && !text.includes("&")) return text;
-  return text
+function stripHtml(text: string, preserveLines = false): string {
+  const hasMarkup = text.includes("<") || text.includes("&");
+  if (!hasMarkup) {
+    if (!preserveLines) return text;
+    return text
+      .replace(/\r\n?/g, "\n")
+      .split("\n")
+      .map((line) => line.replace(/[ \t]+/g, " ").trim())
+      .join("\n")
+      .trim();
+  }
+  const cleaned = text
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(?:div|p|h[1-6]|li|tr)[^>]*>/gi, "\n")
     .replace(/<[^>]*>/g, "")
@@ -36,9 +45,18 @@ function stripHtml(text: string): string {
     .replace(/&gt;/gi, ">")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/\s*\n\s*/g, " ")
-    .replace(/  +/g, " ")
+    .replace(/&#39;/gi, "'");
+  if (!preserveLines) {
+    return cleaned
+      .replace(/\s*\n\s*/g, " ")
+      .replace(/  +/g, " ")
+      .trim();
+  }
+  return cleaned
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
     .trim();
 }
 
@@ -171,7 +189,7 @@ export function sanitizeBacklogSubtasks(input: unknown): BacklogSubtask[] {
 
     return {
       id: isValidUuid(subtask?.id) ? (subtask.id as string) : generateId(),
-      text: typeof subtask?.text === "string" ? stripHtml(subtask.text) : "",
+      text: typeof subtask?.text === "string" ? stripHtml(subtask.text, true) : "",
       completed,
       ...(completedAt ? { completedAt } : {}),
     };
@@ -183,6 +201,7 @@ export function sanitizeBacklogItem(input: Partial<BacklogItem>): BacklogItem {
   const completedAt = completed ? normalizeCompletedAt(input.completedAt) : undefined;
   const subtasks = sanitizeBacklogSubtasks(input.subtasks);
   const section = sanitizeProjectSection(input.section);
+  const scheduledDate = sanitizeIsoDate(input.scheduledDate);
   const order =
     typeof input.order === "number" &&
     Number.isFinite(input.order) &&
@@ -193,12 +212,13 @@ export function sanitizeBacklogItem(input: Partial<BacklogItem>): BacklogItem {
 
   return {
     id: isValidUuid(input.id) ? (input.id as string) : generateId(),
-    text: typeof input.text === "string" ? stripHtml(input.text) : "",
+    text: typeof input.text === "string" ? stripHtml(input.text, true) : "",
     completed,
     ...(completedAt ? { completedAt } : {}),
     ...(subtasks.length > 0 ? { subtasks } : {}),
     ...(isValidUuid(input.projectId) ? { projectId: input.projectId as string } : {}),
     ...(section ? { section } : {}),
+    ...(scheduledDate ? { scheduledDate } : {}),
     ...(order !== undefined ? { order } : {}),
   };
 }
@@ -217,7 +237,7 @@ export function sanitizeNoteBlock(input: Partial<NoteBlock>): NoteBlock {
 
   return {
     id: isValidUuid(input.id) ? (input.id as string) : generateId(),
-    text: typeof input.text === "string" ? stripHtml(input.text) : "",
+    text: typeof input.text === "string" ? stripHtml(input.text, true) : "",
     isCheckbox: !!input.isCheckbox,
     completed,
     ...(completedAt ? { completedAt } : {}),

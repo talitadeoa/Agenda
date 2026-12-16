@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { BacklogItem, CheckboxStyle, Project, Routine } from "@shared/types";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
-import { ConfirmDialog } from "@shared/ui";
+import { ConfirmDialog, EditableCell } from "@shared/ui";
 import {
   groupProjectsByArea,
   sortProjectsByOrder,
   useProjectTasks,
 } from "@features/projects";
 import { useDragReorder } from "@features/interaction";
-import { TaggedEditableCell } from "~/components/TaggedEditableCell";
 import { ProjectProgressRing } from "~/components/ProjectProgressRing";
 
 interface ProjectsViewProps {
@@ -526,7 +525,6 @@ export function ProjectsView({
                                       onUpdateTask(task.id, updates)
                                     }
                                     onRemove={() => onRemoveTask(task.id)}
-                                    onSchedule={() => onScheduleTask(task.id)}
                                   />
                                 </div>
                               );
@@ -776,7 +774,6 @@ function ProjectTaskRow({
   onAddAfter,
   onUpdate,
   onRemove,
-  onSchedule,
 }: {
   task: BacklogItem;
   checkboxStyle: CheckboxStyle;
@@ -786,7 +783,6 @@ function ProjectTaskRow({
   onAddAfter: () => void;
   onUpdate: (updates: Partial<BacklogItem>) => void;
   onRemove: () => void;
-  onSchedule?: () => void;
 }) {
   const currentSection = task.section?.trim() ?? "";
   const hasSectionOptions = sectionOptions.length > 0;
@@ -800,8 +796,7 @@ function ProjectTaskRow({
         aria-label={task.text || "Tarefa"}
         onChange={(event) => onUpdate({ completed: event.target.checked })}
       />
-      <TaggedEditableCell
-        commitKey={task.id}
+      <EditableCell
         text={task.text}
         onTextChange={(text) => onUpdate({ text })}
         onEnter={onAddAfter}
@@ -830,22 +825,16 @@ function ProjectTaskRow({
           ))}
         </select>
       )}
-      {onSchedule && !task.completed && (
-        <button
-          type="button"
-          className="project-task-action"
-          title="Agendar para hoje"
-          aria-label={`Agendar "${task.text || "tarefa"}" para hoje`}
-          onClick={onSchedule}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <rect x="3" y="5" width="18" height="16" rx="2" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-            <line x1="8" y1="3" x2="8" y2="7" />
-            <line x1="16" y1="3" x2="16" y2="7" />
-          </svg>
-        </button>
-      )}
+      <input
+        type="date"
+        className="project-task-date"
+        value={task.scheduledDate ?? ""}
+        aria-label={`Data da tarefa ${task.text || ""}`.trim()}
+        title="Data em que a tarefa aparece no painel"
+        onChange={(event) =>
+          onUpdate({ scheduledDate: event.target.value || undefined })
+        }
+      />
     </div>
   );
 }

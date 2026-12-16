@@ -9,9 +9,6 @@ import {
   parseDateFromURL,
   shiftDateString,
 } from "@shared/utils/dateUtils";
-import { sortPreviewNotesImportantFirst } from "@shared/utils/importance";
-import { hasImportantTag } from "@shared/utils/tags";
-import { backlogImportantFirstComparator } from "@features/backlog";
 import { routineScheduleOnDate } from "@features/routines/domain/routineSchedule";
 
 export interface PanelWeekDay {
@@ -57,6 +54,13 @@ export function resolvePanelGreeting(hour: number): string {
   return "Boa noite";
 }
 
+export interface PanelRoutineSubtask {
+  id: string;
+  text: string;
+  completed: boolean;
+  interactive: boolean;
+}
+
 export interface PanelRoutineItem {
   id: string;
   noteId: string | null;
@@ -64,6 +68,7 @@ export interface PanelRoutineItem {
   completed: boolean;
   interactive: boolean;
   timeLabel: string | null;
+  subtasks: PanelRoutineSubtask[];
   subtaskCompleted: number;
   subtaskTotal: number;
 }
@@ -98,6 +103,20 @@ export function buildPanelRoutines(params: {
         ? []
         : (routine.subtasks ?? []).filter((sub) => sub.text.trim().length > 0);
 
+      const subtasks: PanelRoutineSubtask[] = occurrence
+        ? children.map((child) => ({
+            id: child.id,
+            text: child.text.trim(),
+            completed: child.completed,
+            interactive: true,
+          }))
+        : fallbackSubtasks.map((sub) => ({
+            id: sub.id,
+            text: sub.text.trim(),
+            completed: false,
+            interactive: false,
+          }));
+
       const schedule = occurrence?.startTime
         ? {
             startTime: occurrence.startTime,
@@ -118,8 +137,9 @@ export function buildPanelRoutines(params: {
         completed: occurrence?.completed ?? false,
         interactive: Boolean(occurrence),
         timeLabel,
-        subtaskCompleted: children.filter((child) => child.completed).length,
-        subtaskTotal: occurrence ? children.length : fallbackSubtasks.length,
+        subtasks,
+        subtaskCompleted: subtasks.filter((subtask) => subtask.completed).length,
+        subtaskTotal: subtasks.length,
       };
     });
 }
@@ -138,7 +158,6 @@ export interface PanelTaskItem {
   endTime?: string;
   projectId?: string;
   sourceId?: string;
-  isImportant: boolean;
   subtasks: PanelSubtask[];
   subtaskCompleted: number;
   subtaskTotal: number;
@@ -184,7 +203,6 @@ export function buildPanelDayTasks(
       ...(note.endTime !== undefined ? { endTime: note.endTime } : {}),
       ...(note.projectId !== undefined ? { projectId: note.projectId } : {}),
       ...(note.sourceId !== undefined ? { sourceId: note.sourceId } : {}),
-      isImportant: hasImportantTag(note.text),
       subtasks,
       subtaskCompleted: subtasks.filter((sub) => sub.completed).length,
       subtaskTotal: subtasks.length,
@@ -195,7 +213,7 @@ export function buildPanelDayTasks(
   const completed = topLevel.filter((note) => note.completed);
 
   return {
-    open: sortPreviewNotesImportantFirst(open).map(toTask),
+    open: open.map(toTask),
     completed: completed.map(toTask),
   };
 }
@@ -204,6 +222,9 @@ export interface PanelProjectTaskPreview {
   id: string;
   text: string;
   completed: boolean;
+  subtasks: PanelSubtask[];
+  subtaskCompleted: number;
+  subtaskTotal: number;
 }
 
 export interface PanelActiveProject {
@@ -215,28 +236,30 @@ export interface PanelActiveProject {
   totalTasks: number;
 }
 
+/**
+ * Projetos com tarefas marcadas para o dia selecionado. A data vem de
+ * `backlog.scheduledDate`; o check no painel grava direto no item do projeto.
+ */
 export function buildPanelActiveProjects(params: {
   projects: Project[];
-  notes: NoteBlock[];
+  backlog: BacklogItem[];
+  dateStr: string;
   limit?: number;
 }): PanelActiveProject[] {
-  const { projects, notes, limit = 3 } = params;
+  const { projects, backlog, dateStr, limit } = params;
 
-  const activeTasksByProject = new Map<string, NoteBlock[]>();
-  for (const note of notes) {
+  const tasksByProject = new Map<string, BacklogItem[]>();
+  for (const item of backlog) {
     if (
-      !note.projectId ||
-      !note.isCheckbox ||
-      note.parentId ||
-      note.routineId ||
-      note.completed ||
-      note.text.trim().length === 0
+      !item.projectId ||
+      item.scheduledDate !== dateStr ||
+      item.text.trim().length === 0
     ) {
       continue;
     }
-    const list = activeTasksByProject.get(note.projectId);
-    if (list) list.push(note);
-    else activeTasksByProject.set(note.projectId, [note]);
+    const list = tasksByProject.get(item.projectId);
+    if (list) list.push(item);
+    else tasksByProject.set(item.projectId, [item]);
   }
 
   return projects
@@ -247,20 +270,37 @@ export function buildPanelActiveProjects(params: {
         a.name.localeCompare(b.name, "pt-BR"),
     )
     .flatMap((project): PanelActiveProject[] => {
-      const activeTasks = activeTasksByProject.get(project.id) ?? [];
-      if (activeTasks.length === 0) return [];
+      const projectTasks = [...(tasksByProject.get(project.id) ?? [])].sort(
+        (a, b) => (a.order ?? 0) - (b.order ?? 0),
+      );
+      if (projectTasks.length === 0) return [];
+      const visible =
+        typeof limit === "number" ? projectTasks.slice(0, limit) : projectTasks;
       return [
         {
           id: project.id,
           name: project.name,
           color: project.color,
           area: project.area,
-          tasks: activeTasks.slice(0, limit).map((note) => ({
-            id: note.id,
-            text: note.text.trim(),
-            completed: note.completed,
-          })),
-          totalTasks: activeTasks.length,
+          tasks: visible.map((item) => {
+            const subtasks: PanelSubtask[] = (item.subtasks ?? [])
+              .filter((subtask) => subtask.text.trim().length > 0)
+              .map((subtask) => ({
+                id: subtask.id,
+                text: subtask.text.trim(),
+                completed: subtask.completed,
+              }));
+            return {
+              id: item.id,
+              text: item.text.trim(),
+              completed: item.completed,
+              subtasks,
+              subtaskCompleted: subtasks.filter((subtask) => subtask.completed)
+                .length,
+              subtaskTotal: subtasks.length,
+            };
+          }),
+          totalTasks: projectTasks.length,
         },
       ];
     });
@@ -289,7 +329,9 @@ export function buildPanelPendingColumns(params: {
     .map((item, index) => ({ item, index }))
     .filter(
       ({ item }) =>
-        item.text.trim().length > 0 || draftItemIds.has(item.id),
+        // Tarefas de projeto vivem no painel de Projetos, não em Pendências.
+        !item.projectId &&
+        (item.text.trim().length > 0 || draftItemIds.has(item.id)),
     );
 
   const ordered = filtered
@@ -297,8 +339,6 @@ export function buildPanelPendingColumns(params: {
       if (a.item.completed !== b.item.completed) {
         return a.item.completed ? 1 : -1;
       }
-      const important = backlogImportantFirstComparator(a.item, b.item);
-      if (important !== 0) return important;
       return a.index - b.index;
     })
     .map(({ item }) => {

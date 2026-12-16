@@ -9,13 +9,7 @@ import {
   useRoutineTimeBlocks,
   useWeekNotes,
   useTheme,
-  useTags,
 } from "@features/index";
-import {
-  filterBacklogByTag,
-  filterNotesByDateByTag,
-  filterNotesByTag,
-} from "@features/tags";
 import { sortNotesByDateImportantFirst } from "@features/notes";
 import { buildProjectTaskReorder, detachProjectTasks } from "@features/projects";
 import { useAutoHideBarPreference, useResizablePanel } from "@shared/hooks";
@@ -157,7 +151,6 @@ export function useAgendaController({
     isNotesLoaded,
   } = useAgendaDataSources();
 
-  const { activeTag, markPendingTag } = useTags();
   const { showMoonPhase } = useTheme();
   const { calendarRange, setCalendarRange } = useUiSettings();
   const { notifyFeedback } = useFeatureRuntime();
@@ -205,29 +198,21 @@ export function useAgendaController({
         sourceId?: string;
       },
     ) => {
-      const newId = await addNote(afterId, isCheckbox, initial);
-      if (newId && activeTag) markPendingTag(newId, activeTag);
-      return newId;
+      return addNote(afterId, isCheckbox, initial);
     },
-    [addNote, activeTag, markPendingTag],
+    [addNote],
   );
 
   const addBacklogItemWithActiveTag = useCallback(
     (afterId?: string, initial?: Partial<BacklogItem>) => {
-      const newId = addBacklogItem(afterId, initial);
-      if (newId && activeTag) markPendingTag(newId, activeTag);
-      return newId;
+      return addBacklogItem(afterId, initial);
     },
-    [addBacklogItem, activeTag, markPendingTag],
+    [addBacklogItem],
   );
 
   const addChildNoteWithActiveTag = useCallback(
-    async (parentId: string) => {
-      const newId = await addChildNote(parentId);
-      if (newId && activeTag) markPendingTag(newId, activeTag);
-      return newId;
-    },
-    [addChildNote, activeTag, markPendingTag],
+    async (parentId: string) => addChildNote(parentId),
+    [addChildNote],
   );
 
   const {
@@ -243,11 +228,8 @@ export function useAgendaController({
   });
 
   const lunarNotesByDate = useMemo(
-    () =>
-      sortNotesByDateImportantFirst(
-        filterNotesByDateByTag(lunarNotesByDateRaw, activeTag),
-      ),
-    [lunarNotesByDateRaw, activeTag],
+    () => sortNotesByDateImportantFirst(lunarNotesByDateRaw),
+    [lunarNotesByDateRaw],
   );
 
   const { celebrationTrigger, celebrationLabel, trackCompletion } = useCelebration();
@@ -257,7 +239,6 @@ export function useAgendaController({
     selectedDateStr,
     notes,
     searchQuery,
-    activeTag,
     includeRoutines: !mobile.isMobile,
     notesLoaded: isNotesLoaded,
   });
@@ -311,27 +292,15 @@ export function useAgendaController({
   const mobileWeekRoutineNotes = useRoutineTimeBlocks(
     weekDates,
     weekNotesByDateRaw,
-    { activeTag },
   );
 
   const mobileWeekRoutineNotesByDate = useMemo(
-    () =>
-      sortNotesByDateImportantFirst(
-        filterNotesByDateByTag(mobileWeekRoutineNotes, activeTag),
-      ),
-    [mobileWeekRoutineNotes, activeTag],
+    () => sortNotesByDateImportantFirst(mobileWeekRoutineNotes),
+    [mobileWeekRoutineNotes],
   );
 
   const weekNotesByDate = useMemo(
-    () =>
-      sortNotesByDateImportantFirst(
-        filterNotesByDateByTag(weekNotesByDateRaw, activeTag),
-      ),
-    [weekNotesByDateRaw, activeTag],
-  );
-
-  const weekTagFilterTexts = useMemo(
-    () => Object.values(weekNotesByDateRaw).flat().map((note) => note.text),
+    () => sortNotesByDateImportantFirst(weekNotesByDateRaw),
     [weekNotesByDateRaw],
   );
 
@@ -422,11 +391,10 @@ export function useAgendaController({
           : await addWeekNoteOnDate(dateStr, afterId, isCheckbox, initial);
       if (newId) {
         setWeekFocusedNoteId(newId);
-        if (activeTag) markPendingTag(newId, activeTag);
       }
       return newId;
     },
-    [selectedDateStr, addNote, addWeekNoteOnDate, activeTag, markPendingTag],
+    [selectedDateStr, addNote, addWeekNoteOnDate],
   );
 
   const handleWeekUpdateNote = useCallback(
@@ -654,13 +622,13 @@ export function useAgendaController({
   );
 
   const filterNotesForView = useCallback(
-    (query: string) => filterNotesByTag(filterNotes(query), activeTag),
-    [filterNotes, activeTag],
+    (query: string) => filterNotes(query),
+    [filterNotes],
   );
 
   const filterBacklogForView = useCallback(
-    (query: string) => filterBacklogByTag(filterBacklog(query), activeTag),
-    [filterBacklog, activeTag],
+    (query: string) => filterBacklog(query),
+    [filterBacklog],
   );
 
   const { filteredNotes, filteredBacklog, completedCount, totalCheckboxes } = useMemo(
@@ -846,8 +814,6 @@ export function useAgendaController({
     lunarData,
     searchQuery,
     onOpenMetas: openMetasModal,
-    activeTag,
-    weekTagFilterTexts,
   });
 
   const pagesViewBaseProps = createPagesViewBaseProps({

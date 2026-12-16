@@ -1,29 +1,16 @@
 import type { BacklogItem } from "@shared/types";
-import { hasImportantTag } from "@shared/utils/tags";
 
-function backlogItemIsImportant(item: BacklogItem): boolean {
-  if (hasImportantTag(item.text)) return true;
-  return (item.subtasks ?? []).some((subtask) => hasImportantTag(subtask.text));
-}
-
-/**
- * Sort comparator that places backlog items tagged with #importante first
- * (either on the item text or on one of its subtasks), keeping the original
- * relative order otherwise (stable sort).
- */
+/** Mantido por compatibilidade: sem tags, preserva a ordem original. */
 export function backlogImportantFirstComparator(
-  a: BacklogItem,
-  b: BacklogItem,
+  _a: BacklogItem,
+  _b: BacklogItem,
 ): number {
-  const aImportant = backlogItemIsImportant(a);
-  const bImportant = backlogItemIsImportant(b);
-  if (aImportant === bImportant) return 0;
-  return aImportant ? -1 : 1;
+  return 0;
 }
 
-/** Copy of `items` with #importante ones first (never mutates the input). */
+/** Cópia da lista sem reordenar (a prioridade por tag foi removida). */
 export function sortBacklogImportantFirst(
   items: BacklogItem[],
 ): BacklogItem[] {
-  return [...items].sort(backlogImportantFirstComparator);
+  return [...items];
 }

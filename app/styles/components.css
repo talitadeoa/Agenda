@@ -900,13 +900,6 @@
     cursor: help;
   }
 
-  .important-task-badge {
-    @apply inline-flex items-center justify-center shrink-0 text-xs md:text-sm;
-    align-self: center;
-    line-height: 1;
-    cursor: help;
-  }
-
   .note-action-btn {
     @apply inline-flex items-center justify-center w-7 h-7 bg-transparent border border-theme-border text-theme-text-secondary rounded cursor-pointer transition-all hover:text-theme-accent-primary hover:border-theme-accent-primary text-xs md:text-sm;
   }
@@ -1658,7 +1651,7 @@
      o texto aparecia cortado — no mobile, sobrando só "Be". Com base em rem,
      quando os chips não cabem com ele o título desce para a própria linha
      (o `.routine-row-top` já quebra linha) em vez de ser esmagado. */
-  .routine-row-top .tag-editor-wrapper {
+  .routine-row-top .editable-cell-wrapper {
     flex: 1 1 12rem;
   }
 
@@ -2569,11 +2562,6 @@
     margin-top: 1px;
   }
 
-  .calendar-day-preview-important {
-    @apply text-[9px] md:text-[10px] leading-none shrink-0;
-    margin-top: 1px;
-  }
-
   .calendar-day-preview-text.done {
     @apply line-through opacity-70;
   }
@@ -2665,8 +2653,7 @@
     --row-inset: 0.375rem;
   }
 
-  .calendar-week-column .note-block [contenteditable],
-  .calendar-week-column .note-block .tagged-text-view {
+  .calendar-week-column .note-block [contenteditable] {
     line-height: 1.55;
     text-wrap: pretty;
     overflow-wrap: anywhere;
@@ -4012,186 +3999,14 @@
     color: var(--color-theme-text-muted);
   }
 
-  .tag-editor-wrapper {
+  .editable-cell-wrapper {
     flex: 1;
     min-width: 0;
   }
 
-  .tagged-text-view {
-    width: 100%;
+  .editable-cell {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    cursor: text;
-  }
-
-  .tagged-text-view:focus-visible {
-    outline: 2px solid var(--color-theme-accent-primary);
-    outline-offset: 2px;
-  }
-
-  .tagged-text-view .tagged-text-chip {
-    vertical-align: middle;
-    margin: 0 1px;
-    cursor: text;
-  }
-
-  .tag-filter-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 0.125rem 0.75rem 0.5rem;
-    min-height: 1.75rem;
-  }
-
-  .tag-filter-bar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tag-filter-bar--notes {
-    padding: 0 0 0.75rem;
-  }
-
-  /* No card de notas/tarefas a barra de tags acompanha o fundo do card:
-     sem cor própria e sem a linha divisória. */
-  .tag-filter-bar--calendar-card {
-    padding: 0.5rem 0.75rem;
-    background: transparent;
-  }
-
-  .tag-filter-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.05rem;
-    flex: none;
-    max-width: 12rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--color-theme-accent-primary) 28%, var(--color-theme-border));
-    background: color-mix(in srgb, var(--color-theme-accent-primary) 9%, var(--color-theme-bg-secondary));
-    color: var(--color-theme-text-secondary);
-    font-size: 0.7rem;
-    font-weight: 600;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    cursor: pointer;
-    transition:
-      background 0.15s,
-      border-color 0.15s,
-      color 0.15s;
-  }
-
-  .tag-filter-chip:hover {
-    border-color: var(--color-theme-accent-primary);
-    color: var(--color-theme-text-primary);
-  }
-
-  .tag-filter-chip.active {
-    background: var(--color-theme-accent-primary);
-    border-color: var(--color-theme-accent-primary);
-    color: var(--color-theme-bg-primary);
-  }
-
-  .tag-filter-hash {
-    opacity: 0.65;
-    font-weight: 700;
-  }
-
-  .tag-suggestions {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px;
-    border-radius: 10px;
-    border: 1px solid var(--color-theme-border);
-    background: var(--color-theme-bg-secondary);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-    max-height: 240px;
-    overflow-y: auto;
-  }
-
-  .tag-suggestion {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    padding: 7px 9px;
-    border: none;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--color-theme-text-primary);
-    font-size: 0.82rem;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .tag-suggestion:hover,
-  .tag-suggestion.is-highlighted {
-    background: var(--color-theme-hover);
-  }
-
-  .tag-suggestion-select {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .tag-suggestion-remove {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 22px;
-    height: 22px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--color-theme-text-muted);
-    font-size: 1rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .tag-suggestion-remove:hover {
-    background: var(--color-theme-surface-muted);
-    color: var(--color-theme-text-primary);
-  }
-
-  .tag-suggestion-label {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 1px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .tag-suggestion-hash {
-    color: var(--color-theme-accent-primary);
-    font-weight: 700;
-  }
-
-  .tag-suggestion-count {
-    flex: none;
-    padding: 1px 6px;
-    border-radius: 9999px;
-    background: var(--color-theme-surface-muted);
-    color: var(--color-theme-text-muted);
-    font-size: 0.65rem;
   }
 }
 
@@ -4365,7 +4180,6 @@
     .vertical-nav-btn.active,
     .layout-toggle-btn.active,
     .routine-segment-btn.active,
-    .tag-filter-chip.active,
     .btn-primary,
     .lunar-day.today,
     .calendar-day-cell.today,

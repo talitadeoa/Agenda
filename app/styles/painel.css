@@ -379,12 +379,79 @@
   color: var(--color-theme-text-secondary);
 }
 
+.panel-routine-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
 .panel-routine-meta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
   padding-top: 2px;
+}
+
+.panel-routine-subtoggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-theme-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.panel-routine-subtoggle:hover {
+  background-color: var(--color-theme-surface-muted);
+  color: var(--color-theme-accent-strong);
+}
+
+.panel-routine-subtasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 2px 22px;
+  padding: 0 0 0 10px;
+  border-left: 2px solid var(--color-theme-border);
+  list-style: none;
+}
+
+.panel-routine-subtask {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 2px 0;
+  min-width: 0;
+}
+
+.panel-routine-subtask .checkbox-input {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.panel-routine-subtask-text {
+  min-width: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-theme-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.panel-routine-subtask[data-completed="true"] .panel-routine-subtask-text {
+  color: var(--color-theme-text-muted);
+  text-decoration: line-through;
+}
+
+.panel-routine-subtask .checkbox-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .panel-routine-time {
@@ -583,7 +650,7 @@
   transform: rotate(90deg);
 }
 
-.panel-task-open-day,
+.panel-task-to-backlog,
 .panel-task-add-subtask {
   display: inline-flex;
   align-items: center;
@@ -605,14 +672,14 @@
     color var(--duration-fast) var(--ease-out);
 }
 
-.panel-task:hover .panel-task-open-day,
+.panel-task:hover .panel-task-to-backlog,
 .panel-task:hover .panel-task-add-subtask,
-.panel-task-open-day:focus-visible,
+.panel-task-to-backlog:focus-visible,
 .panel-task-add-subtask:focus-visible {
   opacity: 1;
 }
 
-.panel-task-open-day:hover,
+.panel-task-to-backlog:hover,
 .panel-task-add-subtask:hover {
   background-color: var(--color-theme-surface-muted);
   color: var(--color-theme-accent-strong);
@@ -870,6 +937,29 @@
   color: var(--color-theme-text-secondary);
 }
 
+.panel-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-theme-border);
+}
+
+.panel-quote-text {
+  margin: 0;
+  font-size: 0.84rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--color-theme-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.panel-quote-author {
+  font-size: 0.74rem;
+  color: var(--color-theme-text-muted);
+}
+
 /* ---------------------------------------------------------------- calendar */
 
 .panel-week-nav {
@@ -1069,21 +1159,44 @@
 
 .panel-active-project-task {
   display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.panel-active-project-task-row {
+  display: flex;
   align-items: flex-start;
   gap: 6px;
+  min-width: 0;
+}
+
+.panel-active-project-task-text {
+  flex: 1;
+  min-width: 0;
   font-size: 0.8rem;
   line-height: 1.35;
-  color: var(--color-theme-text-secondary);
+  color: var(--color-theme-text-primary);
   overflow-wrap: anywhere;
 }
 
-.panel-active-project-task-dot {
+.panel-active-project-task[data-completed="true"] .panel-active-project-task-text {
+  color: var(--color-theme-text-muted);
+  text-decoration: line-through;
+}
+
+.panel-project-task-checkbox {
   flex-shrink: 0;
-  width: 4px;
-  height: 4px;
-  margin-top: 5px;
-  border-radius: 9999px;
-  background-color: var(--project-color, var(--color-theme-accent-primary));
+  margin-top: 1px;
+}
+
+.panel-project-subtasks {
+  margin: 3px 0 0 14px;
+}
+
+.panel-project-subtasks .panel-subtask[data-completed="true"] .panel-subtask-text {
+  color: var(--color-theme-text-muted);
+  text-decoration: line-through;
 }
 
 .panel-active-project-more {
@@ -1122,6 +1235,47 @@
   font-size: 0.75rem;
   color: var(--color-theme-text-secondary);
   overflow-wrap: anywhere;
+}
+
+.panel-mood-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.panel-mood-editor-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-mood-editor-hint {
+  font-size: 0.8rem;
+  color: var(--color-theme-text-secondary);
+}
+
+.panel-mood-editor-picker {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--color-theme-border);
+  border-radius: 10px;
+  background-color: var(--color-theme-bg-primary);
+}
+
+.panel-mood-editor-note {
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  font-size: 0.86rem;
+}
+
+.panel-mood-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* ------------------------------------------------------------ pinned pages */
@@ -1195,7 +1349,7 @@
 .panel-week-nav-btn:focus-visible,
 .panel-week-day:focus-visible,
 .panel-task-subtoggle:focus-visible,
-.panel-task-open-day:focus-visible,
+.panel-task-to-backlog:focus-visible,
 .panel-task-add-subtask:focus-visible,
 .panel-inline-add:focus-visible,
 .panel-pending-toggle:focus-visible,
@@ -1283,7 +1437,7 @@
     line-height: 1.45;
   }
 
-  .panel-task-open-day,
+  .panel-task-to-backlog,
   .panel-task-add-subtask {
     width: 44px;
     height: 44px;
@@ -1389,7 +1543,7 @@
     row-gap: 4px;
   }
 
-  .panel-task-row > .tag-editor-wrapper {
+  .panel-task-row > .editable-cell-wrapper {
     flex: 1 1 calc(100% - 56px);
   }
 }
@@ -1409,7 +1563,7 @@
   .panel-progress-fill,
   .panel-task,
   .panel-task-chevron,
-  .panel-task-open-day,
+  .panel-task-to-backlog,
   .panel-task-add-subtask,
   .panel-task-subtoggle,
   .panel-add-btn,

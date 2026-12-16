@@ -31,10 +31,6 @@ export * from "./LunarNotesAccordion";
 export * from "./CollapsibleSection";
 export * from "./CollapsibleNoteList";
 
-export * from "./TaggedEditableCell";
-
-export * from "./TagFilterBar";
-
 export * from "./RoutineIcon";
 
 export * from "./EmojiPicker";

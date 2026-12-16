@@ -30,6 +30,7 @@ export function mapDbBacklogRow(row: Partial<DbBacklogRow>): BacklogItem {
       : undefined,
     projectId: row.project_id ?? undefined,
     section: row.section ?? undefined,
+    scheduledDate: row.scheduled_date ?? undefined,
     order: typeof row.order === "number" ? row.order : undefined,
   });
 }
@@ -48,6 +49,7 @@ export function toDbBacklogRow(
     subtasks: (safe.subtasks ?? []) as unknown as Json,
     project_id: safe.projectId ?? null,
     section: safe.section ?? null,
+    scheduled_date: safe.scheduledDate ?? null,
     order: safe.order ?? 0,
   };
 }
@@ -80,6 +82,7 @@ export async function insertBacklogItem(row: {
   subtasks?: BacklogSubtask[];
   projectId?: string;
   section?: string;
+  scheduledDate?: string;
   order?: number;
 }) {
   const safe = toDbBacklogRow(
@@ -91,6 +94,7 @@ export async function insertBacklogItem(row: {
       subtasks: row.subtasks,
       projectId: row.projectId,
       section: row.section,
+      scheduledDate: row.scheduledDate,
       order: row.order,
     },
     row.user_id,
@@ -104,12 +108,12 @@ export async function updateBacklogItem(
   itemId: string,
   updates: Pick<
     DbBacklogUpdate,
-    "text" | "completed" | "completed_at" | "subtasks" | "project_id" | "section" | "order"
+    "text" | "completed" | "completed_at" | "subtasks" | "project_id" | "section" | "scheduled_date" | "order"
   >,
 ) {
   const safeUpdates: Pick<
     DbBacklogUpdate,
-    "text" | "completed" | "completed_at" | "subtasks" | "project_id" | "section" | "order"
+    "text" | "completed" | "completed_at" | "subtasks" | "project_id" | "section" | "scheduled_date" | "order"
   > = {};
   if (updates.text !== undefined) safeUpdates.text = String(updates.text);
   if (updates.completed !== undefined) safeUpdates.completed = !!updates.completed;
@@ -123,6 +127,9 @@ export async function updateBacklogItem(
     safeUpdates.project_id = updates.project_id;
   }
   if (updates.section !== undefined) safeUpdates.section = updates.section;
+  if (updates.scheduled_date !== undefined) {
+    safeUpdates.scheduled_date = updates.scheduled_date;
+  }
   if (updates.order !== undefined) safeUpdates.order = Number(updates.order);
 
   return backlogPersistence.remote.updateById(userId, itemId, safeUpdates);

@@ -17,6 +17,7 @@ interface PanelDayTasksProps {
   onRemoveNote: (id: string) => void;
   onAddTask: (afterId?: string) => void;
   onAddSubtask: (parentId: string) => void;
+  onMoveToBacklog: (id: string) => void;
 }
 
 export function PanelDayTasks({
@@ -31,6 +32,7 @@ export function PanelDayTasks({
   onRemoveNote,
   onAddTask,
   onAddSubtask,
+  onMoveToBacklog,
 }: PanelDayTasksProps) {
   const progressTasks = [...group.open, ...group.completed].filter(
     (task) => task.text.trim().length > 0,
@@ -111,12 +113,12 @@ export function PanelDayTasks({
                   key={task.id}
                   task={task}
                   checkboxStyle={checkboxStyle}
-                  openDayPath={openDayPath}
                   focusedNoteId={focusedNoteId}
                   onUpdateNote={onUpdateNote}
                   onRemoveNote={onRemoveNote}
                   onAddTask={onAddTask}
                   onAddSubtask={onAddSubtask}
+                  onMoveToBacklog={onMoveToBacklog}
                   onFocused={onFocused}
                 />
               ))}
@@ -136,12 +138,12 @@ export function PanelDayTasks({
                     key={task.id}
                     task={task}
                     checkboxStyle={checkboxStyle}
-                    openDayPath={openDayPath}
                     focusedNoteId={focusedNoteId}
                     onUpdateNote={onUpdateNote}
                     onRemoveNote={onRemoveNote}
                     onAddTask={onAddTask}
                     onAddSubtask={onAddSubtask}
+                    onMoveToBacklog={onMoveToBacklog}
                     onFocused={onFocused}
                   />
                 ))}

@@ -16,7 +16,6 @@ import { DayMoodProvider } from "@features/dayMood";
 import { DataMaintenanceProvider, UiSettingsProvider } from "@features/settings";
 import { MobileProvider, useMobileUI } from "@features/mobile";
 import { CelebrationProvider } from "@features/celebration";
-import { TagsProvider } from "@features/tags";
 import { FeatureRuntimeProvider, useFeatureRuntime } from "./FeatureRuntime";
 import {
   FEATURE_PROVIDER_DEPENDENCIES,
@@ -144,9 +143,7 @@ function UiFeatureProviders({ children }: { children: ReactNode }) {
 function AgendaFeatureProviders({ children }: { children: ReactNode }) {
   return (
     <NotesFeatureProvider>
-      <TagsProvider>
-        <CelebrationProvider>{children}</CelebrationProvider>
-      </TagsProvider>
+      <CelebrationProvider>{children}</CelebrationProvider>
     </NotesFeatureProvider>
   );
 }

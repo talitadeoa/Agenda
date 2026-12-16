@@ -6,42 +6,41 @@ Regras globais (`scripts/check-arch.mjs:27-97`): `@api/client` só em `app/api/*
 
 ## 1. Feature slice
 
-Caso real: `tags`.
+Caso real: `dayMood`.
 
 **Criar, nesta ordem** (todos sob `app/features/<nova>/`):
 
-1. `app/features/<nova>/domain/<regra>.ts` puro — modelo `app/features/tags/domain/tagCatalog.ts`.
-2. `store/state.ts` — modelo `app/features/tags/store/state.ts:3-13`.
-3. `store/actions.ts` — modelo `app/features/tags/store/actions.ts:4-44`.
-4. `store/reducer.ts` — modelo `app/features/tags/store/reducer.ts:5-27`.
-5. `store/selectors.ts` — modelo `app/features/tags/store/selectors.ts:3-13`.
-6. `store/context.tsx` — provider completo em `app/features/tags/store/context.tsx:36-135`.
-7. `store/index.ts` — barrel, modelo `app/features/tags/store/index.ts:1-15`.
-8. `hooks/use<Nova>.ts` — reexport de 1 linha, `app/features/tags/hooks/useTags.ts:1-5`.
-9. `index.ts` — barrel público, modelo `app/features/tags/index.ts:1-31`.
+1. `app/features/<nova>/domain/<regra>.ts` puro — modelo `app/features/dayMood/domain/dayMood.ts`.
+2. `store/state.ts` — modelo `app/features/dayMood/store/state.ts`.
+3. `store/actions.ts` — modelo `app/features/dayMood/store/actions.ts`.
+4. `store/reducer.ts` — modelo `app/features/dayMood/store/reducer.ts`.
+5. `store/selectors.ts` — modelo `app/features/dayMood/store/selectors.ts`.
+6. `store/context.tsx` — provider completo em `app/features/dayMood/store/context.tsx`.
+7. `store/index.ts` — barrel, modelo `app/features/dayMood/store/index.ts`.
+8. `hooks/use<Nova>.ts` — reexport de 1 linha, `app/features/dayMood/hooks/useDayMood.ts`.
+9. `index.ts` — barrel público, modelo `app/features/dayMood/index.ts`.
 
-**Editar:** `app/features/index.ts` (reexportar hook+provider, modelo linha 24) → `app/features/providers/composition.ts` (`FEATURE_PROVIDER_ORDER` `:1-15` E `FEATURE_PROVIDER_DEPENDENCIES` `:17-31`) → `app/features/providers/FeatureProviders.tsx` (UI `:122-130`, dados refreshable `:100-120` ou agenda `:132-140`) → se persistir local: `app/shared/utils/localStorageSync.ts:7-18,55-64` e `app/api/sync.ts:118-237` (cada chave tem seu bloco, incluindo `projects` em `:149-162`).
+**Editar:** `app/features/index.ts` (reexportar hook+provider) → `app/features/providers/composition.ts` (`FEATURE_PROVIDER_ORDER` `:1-15` E `FEATURE_PROVIDER_DEPENDENCIES` `:17-31`) → `app/features/providers/FeatureProviders.tsx` (UI `:122-130`, dados refreshable `:100-120` ou agenda `:132-140`) → se persistir local: `app/shared/utils/localStorageSync.ts:7-18,55-64` e `app/api/sync.ts:118-237` (cada chave tem seu bloco, incluindo `projects` em `:149-162`).
 
 ```ts
-// app/features/tags/store/state.ts:3-13
-export interface TagsState {
-  historicalUsage: TagUsage[]; recentUsage: TagUsage[]; activeTag: string | null;
+// app/features/dayMood/store/state.ts
+export interface DayMoodState {
+  byDate: Record<string, DayMood>;
+  history: DayMoodHistoryEntry[];
+  isLoaded: boolean;
 }
-export const initialTagsState: TagsState = {
-  historicalUsage: [], recentUsage: [], activeTag: null,
-};
 ```
 
 ```ts
-// app/features/providers/composition.ts:13,29
-"tags",
-tags: ["notes", "backlog"],
+// app/features/providers/composition.ts
+"day-mood",
+"day-mood": ["ui-settings"],
 ```
 
 ```tsx
-// app/features/providers/FeatureProviders.tsx:132-140
+// app/features/providers/FeatureProviders.tsx
 <NotesFeatureProvider>
-  <TagsProvider><CelebrationProvider>{children}</CelebrationProvider></TagsProvider>
+  <CelebrationProvider>{children}</CelebrationProvider>
 </NotesFeatureProvider>
 ```
 
@@ -51,11 +50,11 @@ tags: ["notes", "backlog"],
 
 **Armadilhas:**
 - **`composition.ts` não é runtime.** Registrar na ordem sem envolver o provider não monta nada; o inverso também não falha (`tests/feature-providers-composition.test.js:10-18` só valida a lista).
-- **Dependência = contexto de leitura.** `notes` depende de `calendar`+`routines` (`composition.ts:28`), `tags` de `notes`+`backlog` (`:29`), `celebration` dos três (`:30`), `data-maintenance` de `routines`+`backlog`+`projects` (`:27`).
+- **Dependência = contexto de leitura.** `notes` depende de `calendar`+`routines` (`composition.ts:28`), `celebration` dos três (`:29`), `data-maintenance` de `routines`+`backlog`+`projects` (`:27`).
 - **`useFeatureRuntime()` lança fora do provider** (`FeatureRuntime.tsx:37-47`). `estatisticas.tsx` e `lunacoes.tsx` montam providers próprios via `app/routes/StandaloneShell.tsx:88-100` (`FeatureRuntimeProvider` + `UiSettingsProvider` + `DayMoodProvider` + `MobileProvider`); provider que use feedback e fique só no `FeatureProviders` não é montado nessas rotas.
 - **Logoff/login duplica dados** se gravar estado remoto no `localStorage` na troca de identidade: `useIdentityReset` antes de `useAuthGatedInit` (`metas/store/context.tsx:73,83`) + `useLocalFallbackSync` (`app/shared/hooks/useLocalFallbackSync.ts:5-13`).
-- **`metas` não é bom modelo:** `actions/reducer/selectors` são mortos e o provider usa `useState` (`metas/store/context.tsx:68`). Copie `tags`/`notes`.
-- **`value` sem `useMemo`** re-renderiza a árvore (`app/features/tags/store/context.tsx:103-124`).
+- **`metas` não é bom modelo:** `actions/reducer/selectors` são mortos e o provider usa `useState` (`metas/store/context.tsx:68`). Copie `dayMood`/`notes`.
+- **`value` sem `useMemo`** re-renderiza a árvore (`app/features/dayMood/store/context.tsx`).
 - **Realtime exige três registros**: publicação no banco (receita 2), união `TableName` em `app/api/realtime.ts:7-15` e `.on(...)` em `ensureChannel` (`:45-100`).
 
 ## 2. Tabela no Supabase

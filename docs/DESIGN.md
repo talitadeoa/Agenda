@@ -411,19 +411,21 @@ Como funciona (`.note-block` em `components.css`):
 Rota `/painel` (fora do `agenda-shell`): central de organização diária em duas
 colunas no desktop e empilhada em telas menores (breakpoint 1024px).
 
-- **Coluna esquerda**: Rotinas compactas no topo; Tarefas do dia como área
-  principal (checkbox, edição inline por `TaggedEditableCell`, subtarefas,
-  concluir, adicionar e link para o dia); botão **Pendências** no rodapé.
+- **Coluna esquerda**: Rotinas compactas no topo (subtarefas expansíveis);
+  Tarefas do dia como área principal (checkbox, edição inline por
+  `EditableCell`, subtarefas, concluir, adicionar e seta para Pendências);
+  botão **Pendências** no rodapé.
 - **Pendências**: ao expandir, a área de tarefas ganha uma segunda coluna ao
   lado (`grid-template-columns` animado, 280ms; estado em
-  `data-pending-open`). A área mostra o backlog em duas colunas equilibradas,
-  incluindo itens soltos e de projeto (chip com cor + nome), e reutiliza
+  `data-pending-open`). A área mostra o backlog solto em duas colunas
+  equilibradas (tarefas de projeto ficam no painel de Projetos) e reutiliza
   `BacklogItemComponent`. No fechado o painel fica `inert` e `aria-hidden`.
-- **Coluna direita**: Saudação dinâmica por horário (leve, destaque moderado),
+- **Coluna direita**: Saudação dinâmica por horário com citação diária,
   Calendário semanal de 7 dias (semana anterior/próxima, Hoje; dia atual com
   borda/ponto de acento e dia selecionado preenchido com acento), Projetos
-  ativos da data selecionada (nome/cor/área + prévia das tarefas abertas) e
-  Humor compacto (emoji/nota de hoje + top em 30 dias).
+  com tarefas marcadas para a data selecionada (check e subtarefas expansíveis
+  direto no painel) e Humor editável inline (emoji/nota de hoje + top em 30
+  dias).
 - **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
 - **Dados**: a data selecionada é estado local; hoje usa `useNotes` (notas
   vivas) e os demais dias usam `useWeekNotes`; trocar de dia sincroniza
