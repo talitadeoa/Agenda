@@ -21,6 +21,7 @@ export function createAgendaLayoutState({
   isMobile,
 }: CreateAgendaLayoutStateParams) {
   const isPagesMode = activeTab === "pages";
+  const isProjectsMode = activeTab === "projects";
   const isVerticalLayout = barOrientation === "vertical" && !isMobile;
   const showMobileAgendaShell = shouldShowMobileAgendaShell({
     isMobile,
@@ -34,12 +35,14 @@ export function createAgendaLayoutState({
   });
   const layoutClasses = buildAgendaLayoutClasses({
     isPagesMode,
+    isProjectsMode,
     isVerticalLayout,
     isMobile,
   });
 
   return {
     isPagesMode,
+    isProjectsMode,
     isVerticalLayout,
     showMobileAgendaShell,
     showResizeDividers,

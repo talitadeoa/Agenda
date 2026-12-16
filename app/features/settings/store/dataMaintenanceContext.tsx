@@ -10,6 +10,7 @@ import { clearAgendaLocalData } from "@shared/utils/privacy";
 import { useBacklog } from "@features/backlog";
 import { useDayMood } from "@features/dayMood";
 import { useMetas } from "@features/metas";
+import { useProjects } from "@features/projects";
 import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
 import { useRoutines } from "@features/routines";
 import { buildDatabaseExportCsv } from "@features/settings/services/databaseTransfer";
@@ -44,6 +45,7 @@ export function DataMaintenanceProvider({
   const { routines } = useRoutines();
   const { backlog } = useBacklog();
   const { metas } = useMetas();
+  const { projects } = useProjects();
   const { byDate, history } = useDayMood();
   const { notifyFeedback, requestRefresh } = useFeatureRuntime();
 
@@ -60,6 +62,7 @@ export function DataMaintenanceProvider({
         metas,
         dayMoods: Object.values(byDate),
         dayMoodHistory: history,
+        projects,
       });
       const blob = new Blob([dataStr], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -81,7 +84,7 @@ export function DataMaintenanceProvider({
         message: "Falha ao exportar banco de dados.",
       });
     }
-  }, [routines, backlog, metas, byDate, history, notifyFeedback]);
+  }, [routines, backlog, metas, projects, byDate, history, notifyFeedback]);
 
   const importDatabase = useCallback(
     async (file: File) => {

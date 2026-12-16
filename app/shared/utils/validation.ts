@@ -12,6 +12,7 @@ import type {
   NoteBlock,
   Routine,
   Page,
+  Project,
   RoutineWeekdayTime,
 } from "@shared/types";
 import { DAY_MOOD_NOTE_MAX_LENGTH } from "@shared/constants/emojiUsage";
@@ -181,6 +182,14 @@ export function sanitizeBacklogItem(input: Partial<BacklogItem>): BacklogItem {
   const completed = !!input.completed;
   const completedAt = completed ? normalizeCompletedAt(input.completedAt) : undefined;
   const subtasks = sanitizeBacklogSubtasks(input.subtasks);
+  const section = sanitizeProjectSection(input.section);
+  const order =
+    typeof input.order === "number" &&
+    Number.isFinite(input.order) &&
+    Number.isInteger(input.order) &&
+    input.order >= 0
+      ? input.order
+      : undefined;
 
   return {
     id: isValidUuid(input.id) ? (input.id as string) : generateId(),
@@ -188,6 +197,9 @@ export function sanitizeBacklogItem(input: Partial<BacklogItem>): BacklogItem {
     completed,
     ...(completedAt ? { completedAt } : {}),
     ...(subtasks.length > 0 ? { subtasks } : {}),
+    ...(isValidUuid(input.projectId) ? { projectId: input.projectId as string } : {}),
+    ...(section ? { section } : {}),
+    ...(order !== undefined ? { order } : {}),
   };
 }
 
@@ -211,6 +223,8 @@ export function sanitizeNoteBlock(input: Partial<NoteBlock>): NoteBlock {
     ...(completedAt ? { completedAt } : {}),
     ...(isValidUuid(input.routineId) ? { routineId: input.routineId as string } : {}),
     ...(isValidUuid(input.parentId) ? { parentId: input.parentId as string } : {}),
+    ...(isValidUuid(input.projectId) ? { projectId: input.projectId as string } : {}),
+    ...(isValidUuid(input.sourceId) ? { sourceId: input.sourceId as string } : {}),
     ...(startTime ? { startTime } : {}),
     ...(startTime && endTime ? { endTime } : {}),
   };
@@ -303,6 +317,7 @@ export function sanitizeRoutine(input: Partial<Routine>): Routine {
     ...(startTime && endTime ? { endTime } : {}),
     ...(weekdayTimes ? { weekdayTimes } : {}),
     ...(subtasks && subtasks.length > 0 ? { subtasks } : {}),
+    ...(isValidUuid(input.projectId) ? { projectId: input.projectId as string } : {}),
     ...(Number.isFinite(input.order) ? { order: Number(input.order) } : {}),
   };
 }
@@ -386,6 +401,53 @@ export function sanitizePage(input: Partial<Page>): Page {
     title: typeof input.title === "string" ? stripHtml(input.title) : "Nova Página",
     content: typeof input.content === "string" ? sanitizePageContent(input.content) : "",
     pinned: typeof input.pinned === "boolean" ? input.pinned : false,
+    createdAt: typeof input.createdAt === "string" ? input.createdAt : now,
+    updatedAt: typeof input.updatedAt === "string" ? input.updatedAt : now,
+    ...(typeof input.user_id === "string" ? { user_id: input.user_id } : {}),
+  };
+}
+
+export const PROJECT_NAME_MAX_LENGTH = 120;
+export const PROJECT_DESCRIPTION_MAX_LENGTH = 2000;
+export const PROJECT_AREA_MAX_LENGTH = 40;
+export const PROJECT_SECTION_MAX_LENGTH = 60;
+export const PROJECT_COLOR_COUNT = 6;
+
+/** Seção livre da tarefa ("Esta semana", "Em breve"...). Vazia desaparece. */
+function sanitizeProjectSection(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = stripHtml(value).replace(/\s+/g, " ").trim();
+  if (!cleaned) return undefined;
+  return cleaned.slice(0, PROJECT_SECTION_MAX_LENGTH);
+}
+
+function sanitizeProjectColor(value: unknown): Project["color"] {
+  if (typeof value !== "number" || !Number.isInteger(value)) return 0;
+  if (value < 0 || value >= PROJECT_COLOR_COUNT) return 0;
+  return value as Project["color"];
+}
+
+/** Aceita o índice cru (vindo do banco) e normaliza para a faixa válida. */
+type ProjectSanitizeInput = Partial<Omit<Project, "color">> & { color?: number };
+
+export function sanitizeProject(input: ProjectSanitizeInput): Project {
+  const now = new Date().toISOString();
+  const name =
+    typeof input.name === "string" ? stripHtml(input.name).trim() : "";
+  const description =
+    typeof input.description === "string"
+      ? stripHtml(input.description).trim()
+      : "";
+  const area = typeof input.area === "string" ? stripHtml(input.area).trim() : "";
+
+  return {
+    id: isValidUuid(input.id) ? (input.id as string) : generateId(),
+    name: (name || "Novo projeto").slice(0, PROJECT_NAME_MAX_LENGTH),
+    description: description.slice(0, PROJECT_DESCRIPTION_MAX_LENGTH),
+    area: area.slice(0, PROJECT_AREA_MAX_LENGTH),
+    color: sanitizeProjectColor(input.color),
+    archived: input.archived === true,
+    ...(Number.isFinite(input.order) ? { order: Number(input.order) } : {}),
     createdAt: typeof input.createdAt === "string" ? input.createdAt : now,
     updatedAt: typeof input.updatedAt === "string" ? input.updatedAt : now,
     ...(typeof input.user_id === "string" ? { user_id: input.user_id } : {}),

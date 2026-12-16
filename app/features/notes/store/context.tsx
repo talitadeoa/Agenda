@@ -107,6 +107,8 @@ export interface NotesContextValue {
       parentId?: string;
       startTime?: string;
       endTime?: string;
+      projectId?: string;
+      sourceId?: string;
     },
   ) => Promise<string | null>;
   removeNote: (id: string) => Promise<boolean>;
@@ -578,6 +580,12 @@ export function NotesProvider({
         ...(typeof updates.parentId === "string"
           ? { parentId: updates.parentId }
           : {}),
+        ...(typeof updates.projectId === "string"
+          ? { projectId: updates.projectId }
+          : {}),
+        ...(typeof updates.sourceId === "string"
+          ? { sourceId: updates.sourceId }
+          : {}),
       };
 
       // Horários: string vazia remove o bloco; `undefined` mantém o atual.
@@ -650,6 +658,12 @@ export function NotesProvider({
         if (safeUpdates.parentId !== undefined) {
           dbUpdates.parent_id = safeUpdates.parentId;
         }
+        if (typeof updates.projectId === "string") {
+          dbUpdates.project_id = safeUpdates.projectId || null;
+        }
+        if (typeof updates.sourceId === "string") {
+          dbUpdates.source_id = safeUpdates.sourceId || null;
+        }
         if (hasScheduleUpdate) {
           dbUpdates.start_time = safeUpdates.startTime ?? null;
           dbUpdates.end_time = safeUpdates.endTime ?? null;
@@ -694,6 +708,8 @@ export function NotesProvider({
         parentId?: string;
         startTime?: string;
         endTime?: string;
+        projectId?: string;
+        sourceId?: string;
       },
     ) => {
       if (
@@ -721,6 +737,8 @@ export function NotesProvider({
         parentId,
         startTime: initial?.startTime,
         endTime: initial?.endTime,
+        projectId: initial?.projectId,
+        sourceId: initial?.sourceId,
       });
 
       let insertIndex = previousNotes.length;

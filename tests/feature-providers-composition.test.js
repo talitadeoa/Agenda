@@ -47,10 +47,11 @@ test("provider order declares ui-settings and data-maintenance explicitly", () =
   assert.equal(dataMaintenancePosition < notesPosition, true);
 });
 
-test("data-maintenance depends on routines and backlog", () => {
+test("data-maintenance depends on routines, backlog and projects", () => {
   assert.deepEqual(FEATURE_PROVIDER_DEPENDENCIES["data-maintenance"], [
     "routines",
     "backlog",
+    "projects",
   ]);
 });
 

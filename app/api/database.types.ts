@@ -17,6 +17,9 @@ export interface Database {
           completed: boolean;
           completed_at: string | null;
           subtasks: Json;
+          project_id: string | null;
+          section: string | null;
+          order: number;
           created_at: string;
         };
         Insert: {
@@ -26,6 +29,9 @@ export interface Database {
           completed?: boolean;
           completed_at?: string | null;
           subtasks?: Json;
+          project_id?: string | null;
+          section?: string | null;
+          order?: number;
           created_at?: string;
         };
         Update: {
@@ -35,6 +41,9 @@ export interface Database {
           completed?: boolean;
           completed_at?: string | null;
           subtasks?: Json;
+          project_id?: string | null;
+          section?: string | null;
+          order?: number;
           created_at?: string;
         };
         Relationships: [];
@@ -53,6 +62,8 @@ export interface Database {
           order: number | null;
           start_time: string | null;
           end_time: string | null;
+          project_id: string | null;
+          source_id: string | null;
           created_at: string;
         };
         Insert: {
@@ -68,6 +79,8 @@ export interface Database {
           order?: number | null;
           start_time?: string | null;
           end_time?: string | null;
+          project_id?: string | null;
+          source_id?: string | null;
           created_at?: string;
         };
         Update: {
@@ -83,6 +96,8 @@ export interface Database {
           order?: number | null;
           start_time?: string | null;
           end_time?: string | null;
+          project_id?: string | null;
+          source_id?: string | null;
           created_at?: string;
         };
         Relationships: [];
@@ -303,6 +318,45 @@ export interface Database {
           emoji?: string;
           note?: string;
           selected_at?: string;
+        };
+        Relationships: [];
+      };
+      projects: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          description: string;
+          area: string;
+          color: number;
+          archived: boolean;
+          order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name?: string;
+          description?: string;
+          area?: string;
+          color?: number;
+          archived?: boolean;
+          order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          description?: string;
+          area?: string;
+          color?: number;
+          archived?: boolean;
+          order?: number;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };

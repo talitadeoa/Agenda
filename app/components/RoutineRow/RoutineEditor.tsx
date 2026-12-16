@@ -10,6 +10,7 @@ import {
   routineWeekdaySchedule,
 } from "@features/routines/domain/routineSchedule";
 import { useTheme } from "@features/settings";
+import { useProjects } from "@features/projects";
 import { WEEKDAY_LABELS_SHORT } from "@shared/constants";
 import { LunarPhaseSelector } from "~/components/LunarPhaseSelector";
 
@@ -42,6 +43,8 @@ export function RoutineEditor({
   showSchedule = true,
 }: RoutineEditorProps) {
   const { showMoonPhase } = useTheme();
+  const { projects } = useProjects();
+  const projectOptions = projects.filter((project) => !project.archived);
 
   /**
    * "Horário por dia" ligado sem nenhum horário definido ainda não deixa
@@ -393,6 +396,27 @@ export function RoutineEditor({
           </p>
         </div>
       )}
+
+      <div className="routine-editor-field">
+        <span className="routine-editor-label">Projeto (opcional)</span>
+        <select
+          className="input routine-project-select"
+          aria-label="Projeto da rotina"
+          value={routine.projectId ?? ""}
+          onChange={(event) =>
+            onChange({
+              projectId: event.target.value || undefined,
+            })
+          }
+        >
+          <option value="">Sem projeto</option>
+          {projectOptions.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="routine-summary">Repete {describeRoutine(routine)}</div>
     </div>

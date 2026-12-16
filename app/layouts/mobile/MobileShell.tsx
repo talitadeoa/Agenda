@@ -32,6 +32,7 @@ import {
   LunarCalendar,
   MetasCarousel,
   PagesView,
+  ProjectsView,
 } from "~/components";
 import { useDatePillSwipe, usePagesShellSwipe } from "@features/interaction";
 import { useTheme } from "@features/settings";
@@ -39,7 +40,7 @@ import { useMoonPhase } from "@features/calendar";
 import { useAuth } from "@core/auth";
 import { useMobileContext } from "@features/mobile/store";
 import { SurfaceHost } from "./SurfaceHost";
-import { MobileNotesTopbar, MobilePagesTopbar } from "./MobileTopbars";
+import { MobileNotesTopbar, MobilePagesTopbar, MobileProjectsTopbar } from "./MobileTopbars";
 import { createDoubleTapActionHandler } from "./calendarSheetUtils";
 import {
   createMobileSurfaceHostProps,
@@ -49,6 +50,7 @@ import {
 
 type CalendarViewProps = ComponentProps<typeof CalendarView>;
 type PagesViewProps = ComponentProps<typeof PagesView>;
+type ProjectsViewProps = ComponentProps<typeof ProjectsView>;
 
 export interface MobileShellProps {
   // Date navigation
@@ -139,6 +141,7 @@ export interface MobileShellProps {
   // View component props
   calendarViewProps: CalendarViewProps;
   pagesViewProps: PagesViewProps;
+  projectsViewProps: ProjectsViewProps;
 
   // Navigation actions
   onOpenNotesTab: () => void;
@@ -192,6 +195,7 @@ export function MobileShell({
   backlogList,
   calendarViewProps,
   pagesViewProps,
+  projectsViewProps,
   onOpenNotesTab,
 }: MobileShellProps) {
   // Consume contexts directly — no more prop drilling
@@ -224,6 +228,7 @@ export function MobileShell({
   } = useMobileContext();
 
   const isPagesMode = activeTab === "pages";
+  const isProjectsMode = activeTab === "projects";
 
   /** Semana da grade de horários: sempre a semana da data selecionada. */
   const weekDates = useMemo(
@@ -577,11 +582,11 @@ export function MobileShell({
   return (
     <>
       <div
-        className={`flex flex-1 overflow-hidden ${isPagesMode ? "pages-body" : ""}`}
+        className={`flex flex-1 overflow-hidden ${isPagesMode || isProjectsMode ? "pages-body" : ""}`}
         data-mobile-surface={activeSurface}
         data-mobile-behind-surface={surfaceBehindBacklog ?? undefined}
       >
-        <main className={`main-content ${isPagesMode ? "pages-main" : ""}`}>
+        <main className={`main-content ${isPagesMode || isProjectsMode ? "pages-main" : ""}`}>
           {activeTab === "calendar" && primaryView === "notes" && (
             <div
               className="Agenda-notes-shell mobile-shell"
@@ -656,6 +661,20 @@ export function MobileShell({
                   </svg>
                 </button>
               )}
+            </div>
+          )}
+
+          {activeTab === "projects" && (
+            <div className="pages-shell projects-shell-mobile">
+              <MobileProjectsTopbar
+                selectedProjectName={projectsViewProps.selectedProject?.name ?? null}
+                onBackToProjects={() => projectsViewProps.onSelectProject(null)}
+                onBackToNotes={onOpenNotesTab}
+                onAddProject={() => {
+                  void projectsViewProps.onAddProject();
+                }}
+              />
+              <ProjectsView {...projectsViewProps} isMobile />
             </div>
           )}
         </main>

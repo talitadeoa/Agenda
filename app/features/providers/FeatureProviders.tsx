@@ -7,6 +7,7 @@ import { useDateNavigation, CalendarProvider } from "@features/calendar";
 import { useRoutines, RoutinesProvider } from "@features/routines";
 import { MetasProvider } from "@features/metas";
 import { PagesProvider } from "@features/pages";
+import { ProjectsProvider } from "@features/projects";
 import { DayMoodProvider } from "@features/dayMood";
 import { DataMaintenanceProvider, UiSettingsProvider } from "@features/settings";
 import { MobileProvider, useMobileUI } from "@features/mobile";
@@ -36,7 +37,7 @@ if (
   throw new Error("Invalid FeatureProviders composition: dependencies are unsatisfied.");
 }
 
-function NotesFeatureProvider({ children }: NotesFeatureProviderProps) {
+export function NotesFeatureProvider({ children }: NotesFeatureProviderProps) {
   const { dateParam } = useDateNavigation();
   const { routines, shouldShowRoutine } = useRoutines();
   const { isMobile } = useMobileUI();
@@ -108,7 +109,9 @@ function RefreshableDomainDataProviders({
       <MetasProvider>
         <BacklogProvider>
           <PagesProvider>
-            <DataMaintenanceProvider>{children}</DataMaintenanceProvider>
+            <ProjectsProvider>
+              <DataMaintenanceProvider>{children}</DataMaintenanceProvider>
+            </ProjectsProvider>
           </PagesProvider>
         </BacklogProvider>
       </MetasProvider>

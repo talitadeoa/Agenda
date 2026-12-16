@@ -28,6 +28,9 @@ export function mapDbBacklogRow(row: Partial<DbBacklogRow>): BacklogItem {
     subtasks: Array.isArray(row.subtasks)
       ? (row.subtasks as unknown as BacklogSubtask[])
       : undefined,
+    projectId: row.project_id ?? undefined,
+    section: row.section ?? undefined,
+    order: typeof row.order === "number" ? row.order : undefined,
   });
 }
 
@@ -43,6 +46,9 @@ export function toDbBacklogRow(
     completed: safe.completed,
     completed_at: safe.completedAt ?? null,
     subtasks: (safe.subtasks ?? []) as unknown as Json,
+    project_id: safe.projectId ?? null,
+    section: safe.section ?? null,
+    order: safe.order ?? 0,
   };
 }
 
@@ -72,6 +78,9 @@ export async function insertBacklogItem(row: {
   completed: boolean;
   completedAt?: string;
   subtasks?: BacklogSubtask[];
+  projectId?: string;
+  section?: string;
+  order?: number;
 }) {
   const safe = toDbBacklogRow(
     {
@@ -80,6 +89,9 @@ export async function insertBacklogItem(row: {
       completed: row.completed,
       completedAt: row.completedAt,
       subtasks: row.subtasks,
+      projectId: row.projectId,
+      section: row.section,
+      order: row.order,
     },
     row.user_id,
   );
@@ -92,12 +104,12 @@ export async function updateBacklogItem(
   itemId: string,
   updates: Pick<
     DbBacklogUpdate,
-    "text" | "completed" | "completed_at" | "subtasks"
+    "text" | "completed" | "completed_at" | "subtasks" | "project_id" | "section" | "order"
   >,
 ) {
   const safeUpdates: Pick<
     DbBacklogUpdate,
-    "text" | "completed" | "completed_at" | "subtasks"
+    "text" | "completed" | "completed_at" | "subtasks" | "project_id" | "section" | "order"
   > = {};
   if (updates.text !== undefined) safeUpdates.text = String(updates.text);
   if (updates.completed !== undefined) safeUpdates.completed = !!updates.completed;
@@ -107,6 +119,11 @@ export async function updateBacklogItem(
   if (updates.subtasks !== undefined) {
     safeUpdates.subtasks = sanitizeBacklogSubtasks(updates.subtasks) as unknown as Json;
   }
+  if (updates.project_id !== undefined) {
+    safeUpdates.project_id = updates.project_id;
+  }
+  if (updates.section !== undefined) safeUpdates.section = updates.section;
+  if (updates.order !== undefined) safeUpdates.order = Number(updates.order);
 
   return backlogPersistence.remote.updateById(userId, itemId, safeUpdates);
 }

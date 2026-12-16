@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   NOTES_PREFIX: "Agenda_notes_",
   BACKLOG: "Agenda_backlog",
   PAGES: "Agenda_pages",
+  PROJECTS: "Agenda_projects",
   ROUTINES: "Agenda_routines",
   METAS: "Agenda_metas",
   /** Humor do dia (registro atual), array plano ordenado por data. */
@@ -56,6 +57,7 @@ export function hasLocalDataToSync(): boolean {
     const isKnownListKey =
       key === STORAGE_KEYS.BACKLOG ||
       key === STORAGE_KEYS.PAGES ||
+      key === STORAGE_KEYS.PROJECTS ||
       key === STORAGE_KEYS.ROUTINES ||
       key === STORAGE_KEYS.METAS ||
       key === STORAGE_KEYS.DAY_MOODS ||

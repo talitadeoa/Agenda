@@ -8,6 +8,7 @@ import { supabase } from "@api/client";
 import { notesPersistence, remoteAdapter as notesRemoteAdapter, toDbRow } from "@api/notes";
 import { backlogPersistence, toDbBacklogRow } from "@api/backlog";
 import { pagesPersistence, toDbPageRow } from "@api/pages";
+import { projectsPersistence, toDbProjectRow } from "@api/projects";
 import { routinesPersistence, toDbRoutineRow } from "@api/routines";
 import { metasPersistence, toDbMetaRow } from "@api/metas";
 import {
@@ -23,6 +24,7 @@ import type {
   Meta,
   NoteBlock,
   Page,
+  Project,
   Routine,
 } from "@shared/types";
 import {
@@ -37,6 +39,7 @@ import {
   sanitizeMeta,
   sanitizeNoteBlock,
   sanitizePage,
+  sanitizeProject,
   sanitizeRoutine,
 } from "@shared/utils/validation";
 import { selectNotesToSync } from "@shared/utils/syncNoteDedupe";
@@ -140,6 +143,24 @@ export async function syncLocalDataToSupabase(userId: string): Promise<void> {
       hadErrors = true;
     } else {
       keysToRemove.push(STORAGE_KEYS.PAGES);
+    }
+  }
+
+  // Sync projects (antes do backlog: o item aponta para o projeto)
+  const projects = getLocalData<Project>(STORAGE_KEYS.PROJECTS).map((project) =>
+    sanitizeProject(project),
+  );
+  if (projects.length > 0) {
+    const dbProjects = projects.map((project, index) =>
+      toDbProjectRow(project, userId, index),
+    );
+
+    const { error } = await projectsPersistence.remote.upsertMany(dbProjects);
+    if (error) {
+      console.error("Error syncing projects:", error);
+      hadErrors = true;
+    } else {
+      keysToRemove.push(STORAGE_KEYS.PROJECTS);
     }
   }
 

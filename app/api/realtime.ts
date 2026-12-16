@@ -11,7 +11,8 @@ export type TableName =
   | "pages"
   | "metas"
   | "day_moods"
-  | "day_mood_history";
+  | "day_mood_history"
+  | "projects";
 export type RealtimeCallback = (
   payload: RealtimePostgresChangesPayload<Record<string, unknown>>,
 ) => void;
@@ -89,6 +90,11 @@ function ensureChannel(userId: string) {
       "postgres_changes",
       { event: "*", schema: "public", table: "day_mood_history", filter: `user_id=eq.${userId}` },
       (payload) => notifyListeners("day_mood_history", payload),
+    )
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "projects", filter: `user_id=eq.${userId}` },
+      (payload) => notifyListeners("projects", payload),
     )
     .subscribe();
 }

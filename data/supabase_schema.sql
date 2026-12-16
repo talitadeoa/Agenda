@@ -97,9 +97,12 @@ create table notes (
   completed boolean default false,
   completed_at timestamp with time zone, -- When it was marked as done (null if never done)
   routine_id uuid, -- Optional reference to a routine that generated this note
+  parent_id uuid references notes(id) on delete cascade, -- Subtarefa/ocorrência aponta para a nota pai
   "order" integer default 0, -- To maintain order
   start_time time, -- Time blocking: bloco começa neste horário
   end_time time, -- Time blocking: bloco termina neste horário
+  project_id uuid, -- Projeto dono da nota (opcional)
+  source_id uuid, -- Item do backlog que originou a nota (opcional)
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
@@ -116,6 +119,7 @@ create table backlog (
   completed boolean default false,
   completed_at timestamp with time zone, -- When it was marked as done (null if never done)
   subtasks jsonb default '[]'::jsonb, -- Nested subtasks of this pending item
+  "order" integer not null default 0, -- Ordem manual dentro do projeto
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 

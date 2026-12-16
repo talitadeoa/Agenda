@@ -5,6 +5,7 @@ import type {
   LunarDayInfo,
   NoteBlock,
   Page,
+  Project,
   Routine,
 } from "@shared/types";
 
@@ -134,6 +135,35 @@ interface MobilePagesStateParams {
   onMobilePageSheetOpen: () => void;
 }
 
+interface ProjectsViewBasePropsParams {
+  projects: Project[];
+  selectedProject: Project | null;
+  checkboxStyle: CheckboxStyle;
+  onSelectProject: (id: string | null) => void;
+  onAddProject: (initial?: Partial<Project>) => Promise<Project | null>;
+  onDeleteProject: (id: string) => Promise<void>;
+  onUpdateProject: (
+    id: string,
+    updates: Partial<
+      Pick<Project, "name" | "description" | "area" | "color" | "archived">
+    >,
+  ) => Promise<void>;
+  onAddProjectTask: (
+    projectId: string,
+    text?: string,
+    section?: string,
+  ) => Promise<string>;
+  onUpdateProjectTask: (id: string, updates: Partial<BacklogItem>) => void;
+  onRemoveProjectTask: (id: string) => void;
+  onReorderProject: (fromId: string, toId: string) => void;
+  onReorderProjectTask: (fromId: string, toId: string) => void;
+  onScheduleProjectTask: (taskId: string) => void;
+  onAddProjectRoutine: (projectId: string) => void;
+  onUpdateProjectRoutine: (id: string, updates: Partial<Routine>) => void;
+  onRemoveProjectRoutine: (id: string) => void;
+  searchQuery: string;
+}
+
 export function createSharedNavProps({
   activeTab,
   onTabChange,
@@ -203,6 +233,28 @@ export function createPagesViewBaseProps(params: PagesViewBasePropsParams) {
     onSelectPage: params.onSelectPage,
     onUpdatePage: params.onUpdatePage,
     onSendPageToBacklog: params.onSendPageToBacklog,
+    searchQuery: params.searchQuery,
+  };
+}
+
+export function createProjectsViewBaseProps(params: ProjectsViewBasePropsParams) {
+  return {
+    projects: params.projects,
+    selectedProject: params.selectedProject,
+    checkboxStyle: params.checkboxStyle,
+    onSelectProject: params.onSelectProject,
+    onAddProject: params.onAddProject,
+    onDeleteProject: params.onDeleteProject,
+    onUpdateProject: params.onUpdateProject,
+    onAddTask: params.onAddProjectTask,
+    onUpdateTask: params.onUpdateProjectTask,
+    onRemoveTask: params.onRemoveProjectTask,
+    onReorderProject: params.onReorderProject,
+    onReorderTask: params.onReorderProjectTask,
+    onScheduleTask: params.onScheduleProjectTask,
+    onAddRoutine: params.onAddProjectRoutine,
+    onUpdateRoutine: params.onUpdateProjectRoutine,
+    onRemoveRoutine: params.onRemoveProjectRoutine,
     searchQuery: params.searchQuery,
   };
 }

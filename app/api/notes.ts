@@ -58,6 +58,8 @@ export function mapDbNoteToNoteBlock(row: Partial<DbNoteRow>): NoteBlock {
     parentId: row.parent_id ?? undefined,
     startTime: row.start_time ?? undefined,
     endTime: row.end_time ?? undefined,
+    projectId: row.project_id ?? undefined,
+    sourceId: row.source_id ?? undefined,
   });
 }
 
@@ -82,6 +84,8 @@ export function toDbRow(
     parent_id: safe.parentId ?? null,
     start_time: safe.startTime ?? null,
     end_time: safe.endTime ?? null,
+    project_id: safe.projectId ?? null,
+    source_id: safe.sourceId ?? null,
   };
 }
 
@@ -238,7 +242,7 @@ export async function fetchNotesByIds(
   const { data, error } = await notesPersistence.remote.query<DbNoteRow[]>(
     async (tableRef) => {
       const response = await tableRef
-        .select("id,date,text,is_checkbox,completed,completed_at,routine_id,parent_id,order")
+        .select("id,date,text,is_checkbox,completed,completed_at,routine_id,parent_id,order,project_id,source_id")
         .eq("user_id", userId)
         .in("id", uniqueIds);
 
@@ -268,7 +272,7 @@ export async function fetchRoutineNotesByRange(
   endDate: string,
 ): Promise<Record<string, NoteBlock[]>> {
   const { data, error } = await notesPersistence.remote.selectRange(
-    "id, date, text, is_checkbox, completed, completed_at, routine_id, parent_id, order",
+    "id, date, text, is_checkbox, completed, completed_at, routine_id, parent_id, order, project_id, source_id",
     { user_id: userId },
     { column: "date", start: startDate, end: endDate },
     (query) =>
@@ -299,7 +303,7 @@ export async function fetchLunarNotesByRange(
   includeRoutines = false,
 ): Promise<Record<string, NoteBlock[]>> {
   const { data, error } = await notesPersistence.remote.selectRange(
-    "id, date, text, is_checkbox, completed, completed_at, routine_id, parent_id, order, start_time, end_time",
+    "id, date, text, is_checkbox, completed, completed_at, routine_id, parent_id, order, start_time, end_time, project_id, source_id",
     { user_id: userId },
     { column: "date", start: startDate, end: endDate },
     (query) => query.order("order", { ascending: true }),

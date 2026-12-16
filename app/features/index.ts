@@ -5,6 +5,12 @@ export { useRoutines, useRoutineTimeBlocks, RoutinesProvider } from "./routines"
 export { useMetas, MetasProvider } from "./metas";
 export { usePages, PagesProvider } from "./pages";
 export {
+  useProjects,
+  useProjectSummaries,
+  useProjectTasks,
+  ProjectsProvider,
+} from "./projects";
+export {
   useDateNavigation,
   useLunarData,
   useMoonPhase,

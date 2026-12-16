@@ -53,6 +53,12 @@ export function applyImportedDatabaseToStorage(
     );
   }
 
+  // Mesma regra para a entidade de projetos, adicionada depois dos backups
+  // antigos: sem as colunas, o que existe no dispositivo fica intacto.
+  if (parsed.hasProjectColumns) {
+    storage.setItem("Agenda_projects", JSON.stringify(parsed.projects ?? []));
+  }
+
   const keysToRemove: string[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);

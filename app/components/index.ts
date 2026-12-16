@@ -10,6 +10,8 @@ export * from "./RoutineRow";
 export * from "./MetasModal";
 export * from "./MetasCarousel";
 export * from "./PagesView";
+export * from "./ProjectsView";
+export * from "./ProjectProgressRing";
 export * from "./CalendarView";
 export * from "./TimeBlockingView";
 export * from "./VerticalNav";

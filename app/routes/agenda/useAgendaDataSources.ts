@@ -10,6 +10,7 @@ import {
   usePages,
   useRoutines,
   useMetas,
+  useProjects,
 } from "@features/index";
 import { useAuth } from "@core/auth";
 
@@ -44,6 +45,16 @@ export function useAgendaDataSources() {
     deletePage,
     selectPage,
   } = usePages();
+  const {
+    projects,
+    selectedProject,
+    selectedProjectId,
+    addProject,
+    updateProject,
+    deleteProject,
+    reorderProjects,
+    selectProject,
+  } = useProjects();
   const { user, isAuthenticated, displayName } = useAuth();
   const { barOrientation, primaryView, setPrimaryView } = useUiSettings();
   const { exportDatabase, importDatabase, clearDatabase } = useDatabase();
@@ -102,6 +113,14 @@ export function useAgendaDataSources() {
     updatePage,
     deletePage,
     selectPage,
+    projects,
+    selectedProject,
+    selectedProjectId,
+    addProject,
+    updateProject,
+    deleteProject,
+    reorderProjects,
+    selectProject,
     user,
     isAuthenticated,
     displayName,

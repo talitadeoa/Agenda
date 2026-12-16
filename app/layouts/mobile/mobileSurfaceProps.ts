@@ -133,7 +133,7 @@ interface CreateMobileSurfaceHostPropsParams {
   closeMobilePageSheet: () => void;
   onOpenNotesTab: () => void;
   onSelectPage: (pageId: string | null) => void;
-  activeTab: "calendar" | "pages";
+  activeTab: "calendar" | "pages" | "projects";
   /** Superfície por trás do backlog (mantém a folha visível sob ele). */
   surfaceBehindBacklog?: InteractionSurface;
 }

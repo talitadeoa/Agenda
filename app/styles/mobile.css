@@ -153,6 +153,7 @@
       .mobile-week-sheet,
       .mobile-backlog-sheet,
       .pages-shell,
+      .projects-shell-mobile,
       .mobile-fab) {
       -webkit-user-select: none;
       user-select: none;

@@ -9,42 +9,60 @@ import { useNavigate } from "react-router";
 import type { AgendaTab } from "@shared/types";
 import {
   buildPagesPath,
+  buildProjectsPath,
   getPathForTab,
   normalizePageSelection,
   shouldReturnToPagesIndexAfterDelete,
+  shouldReturnToProjectsIndexAfterDelete,
   shouldSyncPageSelectionFromRoute,
+  shouldSyncProjectSelectionFromRoute,
 } from "./navigation";
+import type { Project } from "@shared/types";
 
 type PrimaryView = "notes" | "calendar";
 
 interface UseAgendaRoutingParams {
   activeTab: AgendaTab;
   routePageId?: string | null;
+  routeProjectId?: string | null;
   selectedDateStr: string;
   selectedPageId: string | null;
+  selectedProjectId: string | null;
   navigateDays: (days: number) => void;
   setPrimaryView: Dispatch<SetStateAction<PrimaryView>>;
   addPage: () => Promise<{ id: string } | null>;
   deletePage: (id: string) => Promise<void>;
   selectPage: (id: string | null) => void;
+  addProject: (initial?: Partial<Project>) => Promise<Project | null>;
+  deleteProject: (id: string) => Promise<void>;
+  selectProject: (id: string | null) => void;
 }
 
 export function useAgendaRouting({
   activeTab,
   routePageId = null,
+  routeProjectId = null,
   selectedDateStr,
   selectedPageId,
+  selectedProjectId,
   navigateDays,
   setPrimaryView,
   addPage,
   deletePage,
   selectPage,
+  addProject,
+  deleteProject,
+  selectProject,
 }: UseAgendaRoutingParams) {
   const navigate = useNavigate();
 
   const normalizedRoutePageId = useMemo(
     () => normalizePageSelection(routePageId),
     [routePageId],
+  );
+  const normalizedRouteProjectId = useMemo(
+    () => normalizePageSelection(routeProjectId),
+    [routeProjectId],
   );
 
   useEffect(() => {
@@ -53,6 +71,24 @@ export function useAgendaRouting({
     }
     selectPage(normalizedRoutePageId);
   }, [activeTab, normalizedRoutePageId, selectedPageId, selectPage]);
+
+  useEffect(() => {
+    if (
+      !shouldSyncProjectSelectionFromRoute(
+        activeTab,
+        selectedProjectId,
+        normalizedRouteProjectId,
+      )
+    ) {
+      return;
+    }
+    selectProject(normalizedRouteProjectId);
+  }, [
+    activeTab,
+    normalizedRouteProjectId,
+    selectedProjectId,
+    selectProject,
+  ]);
 
   const handleDayShortcut = useCallback(
     (days: number) => {
@@ -64,9 +100,13 @@ export function useAgendaRouting({
 
   const handleTabChange = useCallback(
     (tab: AgendaTab) => {
-      navigate(getPathForTab(tab, selectedDateStr, selectedPageId));
+      navigate(
+        tab === "projects"
+          ? getPathForTab(tab, selectedDateStr, null, selectedProjectId)
+          : getPathForTab(tab, selectedDateStr, selectedPageId),
+      );
     },
-    [navigate, selectedDateStr, selectedPageId],
+    [navigate, selectedDateStr, selectedPageId, selectedProjectId],
   );
 
   const openNotesTab = useCallback(() => {
@@ -102,6 +142,37 @@ export function useAgendaRouting({
     [selectPage, navigate],
   );
 
+  const handleAddProject = useCallback(
+    async (initial?: Partial<Project>) => {
+      const createdProject = await addProject(initial);
+      if (createdProject?.id) {
+        selectProject(createdProject.id);
+        navigate(buildProjectsPath(createdProject.id));
+      }
+      return createdProject;
+    },
+    [addProject, selectProject, navigate],
+  );
+
+  const handleDeleteProject = useCallback(
+    async (id: string) => {
+      await deleteProject(id);
+      if (shouldReturnToProjectsIndexAfterDelete(activeTab, normalizedRouteProjectId, id)) {
+        navigate(buildProjectsPath());
+      }
+    },
+    [deleteProject, activeTab, normalizedRouteProjectId, navigate],
+  );
+
+  const handleSelectProject = useCallback(
+    (id: string | null) => {
+      const normalized = normalizePageSelection(id);
+      selectProject(normalized);
+      navigate(buildProjectsPath(normalized));
+    },
+    [selectProject, navigate],
+  );
+
   return {
     handleDayShortcut,
     handleTabChange,
@@ -109,5 +180,8 @@ export function useAgendaRouting({
     handleAddPage,
     handleDeletePage,
     handleSelectPage,
+    handleAddProject,
+    handleDeleteProject,
+    handleSelectProject,
   };
 }
