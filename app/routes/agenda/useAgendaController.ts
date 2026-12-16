@@ -31,6 +31,7 @@ import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
 
 import {
   buildBacklogToNoteMove,
+  buildBacklogToProjectMove,
   buildNoteToBacklogMove,
   buildPageToBacklogDrafts,
 } from "./application/use-cases/taskTransferUseCases";
@@ -745,6 +746,33 @@ export function useAgendaController({
     side: "right",
   });
 
+  /**
+   * A setinha das Pendências: com um projeto aberto na aba Projetos, a
+   * pendência solta vai para esse projeto (continua no backlog); nos demais
+   * contextos segue o fluxo antigo de mover para as anotações do dia.
+   */
+  const handleBacklogArrowAction = useCallback(
+    (id: string) => {
+      if (activeTab === "projects" && selectedProjectId) {
+        const plan = buildBacklogToProjectMove(backlog, id, selectedProjectId);
+        if (plan) {
+          handleUpdateBacklog(id, {
+            projectId: plan.projectId,
+            order: plan.order,
+          });
+          return;
+        }
+      }
+      void moveBacklogToNotes(id);
+    },
+    [activeTab, selectedProjectId, backlog, handleUpdateBacklog, moveBacklogToNotes],
+  );
+
+  const backlogArrowTitle =
+    activeTab === "projects" && selectedProject
+      ? `Mover para o projeto ${selectedProject.name}`
+      : undefined;
+
   const addBacklogItemAndFocus = useCallback(
     async (afterId?: string) => {
       const newId = await Promise.resolve(addBacklogItemWithActiveTag(afterId));
@@ -807,7 +835,7 @@ export function useAgendaController({
     focusedNoteId,
     setFocusedNoteId,
     onUpdateBacklog: handleUpdateBacklog,
-    onMoveBacklogToNotes: moveBacklogToNotes,
+    onMoveBacklogToNotes: handleBacklogArrowAction,
     onAddBacklogItem: addBacklogItemWithActiveTag,
     onRemoveBacklogItem: removeBacklogItem,
     checkboxStyle,
@@ -994,7 +1022,8 @@ export function useAgendaController({
       focusedBacklogId,
       setFocusedBacklogId,
       onUpdateBacklog: handleUpdateBacklog,
-      onMoveBacklogToNotes: moveBacklogToNotes,
+      onMoveBacklogToNotes: handleBacklogArrowAction,
+      moveToNotesTitle: backlogArrowTitle,
       onAddBacklogItem: addBacklogItemAndFocus,
       onRemoveBacklogItem: removeBacklogItem,
       enableSwipeDelete: mobile.isMobile,
@@ -1049,7 +1078,7 @@ export function useAgendaController({
     backlogSidebarProps: {
       backlog: looseBacklog,
       onUpdateBacklog: handleUpdateBacklog,
-      onMoveToNotes: moveBacklogToNotes,
+      onMoveToNotes: handleBacklogArrowAction,
       onAddBacklogItem: async (afterId?: string) => {
         const newId = await addBacklogItemAndFocus(afterId);
         return newId || "";
@@ -1075,7 +1104,7 @@ export function useAgendaController({
     onOpenMetas: openMetasModal,
     filteredBacklog: looseBacklog,
     handleUpdateBacklog,
-    moveBacklogToNotes,
+    moveBacklogToNotes: handleBacklogArrowAction,
     addBacklogItem: addBacklogItemWithActiveTag,
     removeBacklogItem,
     focusedBacklogId,

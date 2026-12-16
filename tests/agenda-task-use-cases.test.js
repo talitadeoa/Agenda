@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   buildBacklogToNoteMove,
+  buildBacklogToProjectMove,
   buildNoteToBacklogMove,
   buildPageToBacklogDrafts,
   buildProjectTaskToNoteDraft,
@@ -249,6 +250,31 @@ test("buildBacklogToNoteMove devolve as subtarefas da pendência", () => {
   assert.deepEqual(plan.subtasks, [
     { id: "s1", text: "Balões", completed: true },
   ]);
+});
+
+test("buildBacklogToProjectMove leva a pendência para o fim do projeto aberto", () => {
+  const backlog = [
+    { id: "b1", text: "Solta", completed: false },
+    { id: "p1", text: "Tarefa 1", completed: false, projectId: "proj-1", order: 0 },
+    { id: "p2", text: "Tarefa 2", completed: false, projectId: "proj-1", order: 2 },
+    { id: "other", text: "Outro projeto", completed: false, projectId: "proj-2", order: 9 },
+  ];
+
+  assert.deepEqual(buildBacklogToProjectMove(backlog, "b1", "proj-1"), {
+    projectId: "proj-1",
+    order: 3,
+  });
+});
+
+test("buildBacklogToProjectMove começa em 0 em projeto vazio e ignora sem projeto", () => {
+  const backlog = [{ id: "b1", text: "Solta", completed: false }];
+
+  assert.deepEqual(buildBacklogToProjectMove(backlog, "b1", "proj-1"), {
+    projectId: "proj-1",
+    order: 0,
+  });
+  assert.equal(buildBacklogToProjectMove(backlog, "b1", null), null);
+  assert.equal(buildBacklogToProjectMove(backlog, "missing", "proj-1"), null);
 });
 
 test("buildProjectTaskToNoteDraft cria rascunho vinculado ao projeto e à tarefa", () => {

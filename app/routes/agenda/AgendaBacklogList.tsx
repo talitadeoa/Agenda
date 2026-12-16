@@ -9,6 +9,7 @@ interface AgendaBacklogListProps {
   setFocusedBacklogId: (id: string | null) => void;
   onUpdateBacklog: (id: string, updates: Partial<BacklogItem>) => void;
   onMoveBacklogToNotes: (id: string) => void;
+  moveToNotesTitle?: string;
   onAddBacklogItem: (afterId?: string) => Promise<string | null>;
   onRemoveBacklogItem: (id: string) => void | Promise<void>;
   enableSwipeDelete?: boolean;
@@ -22,6 +23,7 @@ export function AgendaBacklogList({
   setFocusedBacklogId,
   onUpdateBacklog,
   onMoveBacklogToNotes,
+  moveToNotesTitle,
   onAddBacklogItem,
   onRemoveBacklogItem,
   enableSwipeDelete = false,
@@ -38,6 +40,7 @@ export function AgendaBacklogList({
           item={item}
           onUpdate={(updates) => onUpdateBacklog(item.id, updates)}
           onMoveToNotes={() => onMoveBacklogToNotes(item.id)}
+          moveToNotesTitle={moveToNotesTitle}
           onAddAfter={async () => {
             const newId = await onAddBacklogItem(item.id);
             if (newId) setFocusedBacklogId(newId);
@@ -54,6 +57,7 @@ export function AgendaBacklogList({
         item={item}
         onUpdate={(updates) => onUpdateBacklog(item.id, updates)}
         onMoveToNotes={() => onMoveBacklogToNotes(item.id)}
+        moveToNotesTitle={moveToNotesTitle}
         onAddAfter={async () => {
           const newId = await onAddBacklogItem(item.id);
           if (newId) setFocusedBacklogId(newId);

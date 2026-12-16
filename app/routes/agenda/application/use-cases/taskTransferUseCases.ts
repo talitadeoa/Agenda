@@ -120,6 +120,35 @@ export function buildNoteToBacklogMove(
   };
 }
 
+export interface BacklogToProjectMovePlan {
+  projectId: string;
+  order: number;
+}
+
+/**
+ * Move uma pendência solta para o projeto aberto: o item continua no backlog,
+ * agora com `projectId` e no fim da ordem manual do projeto. Devolve `null`
+ * sem projeto aberto ou item inexistente.
+ */
+export function buildBacklogToProjectMove(
+  backlog: BacklogItem[],
+  itemId: string,
+  projectId: string | null | undefined,
+): BacklogToProjectMovePlan | null {
+  if (!projectId) return null;
+  const item = backlog.find((entry) => entry.id === itemId);
+  if (!item) return null;
+
+  const order =
+    backlog.reduce(
+      (max, entry) =>
+        entry.projectId === projectId ? Math.max(max, entry.order ?? 0) : max,
+      -1,
+    ) + 1;
+
+  return { projectId, order };
+}
+
 export interface ProjectTaskToNoteDraft {
   text: string;
   completed: boolean;
