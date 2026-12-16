@@ -1653,6 +1653,15 @@
     @apply flex items-center gap-2.5 flex-wrap;
   }
 
+  /* O título precisa de uma largura própria para pleitear espaço. O wrapper
+     padrão é `flex: 1` (base 0), então atrás dos chips ele encolhia até ~17px e
+     o texto aparecia cortado — no mobile, sobrando só "Be". Com base em rem,
+     quando os chips não cabem com ele o título desce para a própria linha
+     (o `.routine-row-top` já quebra linha) em vez de ser esmagado. */
+  .routine-row-top .tag-editor-wrapper {
+    flex: 1 1 12rem;
+  }
+
   .routine-cadence-chip {
     @apply inline-flex items-center shrink-0 rounded-full text-xs font-medium whitespace-nowrap;
     padding: 3px 10px;
