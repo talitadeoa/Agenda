@@ -8,7 +8,8 @@ import {
 import { Link, useNavigate } from "react-router";
 import type { BacklogItem, NoteBlock } from "@shared/types";
 import { useResizablePanel } from "@shared/hooks";
-import { ResizeDivider } from "~/components";
+import { Celebration, ResizeDivider } from "~/components";
+import { useCelebration } from "@features/celebration";
 import {
   formatDateForURL,
   parseDateFromURL,
@@ -90,6 +91,12 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   const { displayName } = useAuth();
   const { checkboxStyle } = useTheme();
   const { notifyFeedback } = useFeatureRuntime();
+  const {
+    celebrationTrigger,
+    celebrationLabel,
+    trackCompletion,
+    claimCelebration,
+  } = useCelebration();
   const { isMobile } = useMobileUI();
   const { ensureDates } = useLunarData();
 
@@ -216,13 +223,26 @@ export function PainelView({ today, onBack }: PainelViewProps) {
             : removeFromIdSet(previous, id),
         );
       }
+      if (updates.completed !== undefined) {
+        const previous = selectedNotes.find((note) => note.id === id);
+        if (updates.completed && previous && !previous.completed) {
+          trackCompletion();
+        }
+      }
       if (isTodaySelected) {
         void updateNote(id, updates);
         return;
       }
       void updateNoteOnDate(selectedDateStr, id, updates);
     },
-    [isTodaySelected, selectedDateStr, updateNote, updateNoteOnDate],
+    [
+      isTodaySelected,
+      selectedDateStr,
+      updateNote,
+      updateNoteOnDate,
+      selectedNotes,
+      trackCompletion,
+    ],
   );
 
   const handleRemoveNote = useCallback(
@@ -273,9 +293,15 @@ export function PainelView({ today, onBack }: PainelViewProps) {
             : removeFromIdSet(previous, id),
         );
       }
+      if (updates.completed !== undefined) {
+        const previous = backlog.find((item) => item.id === id);
+        if (updates.completed && previous && !previous.completed) {
+          trackCompletion();
+        }
+      }
       void updateBacklog(id, updates);
     },
-    [updateBacklog],
+    [backlog, updateBacklog, trackCompletion],
   );
 
   const handleAddBacklog = useCallback(
@@ -530,7 +556,13 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   });
 
   return (
-    <div className="panel-page">
+    <>
+      <Celebration
+        trigger={celebrationTrigger}
+        label={celebrationLabel}
+        claim={claimCelebration}
+      />
+      <div className="panel-page">
       {isMobile && (
         <header className="panel-header">
           <button
@@ -708,6 +740,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
           onAddPage={handleAddPage}
         />
       </div>
-    </div>
+      </div>
+    </>
   );
 }

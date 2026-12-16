@@ -368,6 +368,14 @@
     }
 
     .emoji-picker-cell {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+    }
+
+    .emoji-picker-grid .emoji-picker-cell {
+      width: 100%;
+      height: auto;
       min-height: 44px;
     }
 
