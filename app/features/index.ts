@@ -21,7 +21,6 @@ export {
 } from "./calendar";
 export type { MoonPhaseDisplay } from "./calendar";
 export { useCelebration, CelebrationProvider } from "./celebration";
-export { useTags, TagsProvider } from "./tags";
 export { useDayMood, DayMoodProvider } from "./dayMood";
 export {
   useTheme,

@@ -27,7 +27,7 @@ const EDGE_ZONE_PX = 10;
 const HIDE_DELAY_MS = 420;
 
 export const AUTO_HIDE_BAR_STORAGE_KEY = "Agenda_auto_hide_bar";
-export const AUTO_HIDE_BAR_DEFAULT = true;
+export const AUTO_HIDE_BAR_DEFAULT = false;
 
 const EMPTY_STYLE: CSSProperties = {};
 

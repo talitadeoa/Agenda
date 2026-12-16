@@ -19,6 +19,7 @@ test("resolveAutoHideBarPreference understands stored flags and falls back to th
   assert.equal(resolveAutoHideBarPreference("false"), false);
   assert.equal(resolveAutoHideBarPreference(null), AUTO_HIDE_BAR_DEFAULT);
   assert.equal(resolveAutoHideBarPreference("qualquer-coisa"), AUTO_HIDE_BAR_DEFAULT);
+  assert.equal(AUTO_HIDE_BAR_DEFAULT, false);
 });
 
 test("a barra só é ocultada depois da montagem (SSR e hidratação iguais)", () => {

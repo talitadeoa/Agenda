@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { CheckboxStyle, LunarDayInfo, NoteBlock } from "@shared/types";
 import { formatDayTitleCompact, isSameCalendarDay } from "@shared/utils/dateUtils";
 import { ConfirmDialog, SwipeToDeleteRow } from "@shared/ui";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
 import { useDragReorder } from "@features/interaction";
-import { useBacklog } from "@features/backlog";
-import { useNotes } from "@features/notes";
-import { CollapsibleSection, DayMoodBadge, LunarNotesAccordion, MetasCarousel, NoteBlockComponent, TagFilterBar } from "~/components";
+import { CollapsibleSection, DayMoodBadge, LunarNotesAccordion, MetasCarousel, NoteBlockComponent } from "~/components";
 import { partitionNotesByRoutine } from "./application/use-cases/routineNotesUseCases";
 import { isLunationNote } from "@shared/utils/lunarUtils";
 import {
@@ -85,19 +83,7 @@ export function AgendaNotesContent({
   });
 
   const deleteDialog = useConfirmDialog<string>();
-  const { notes: dayNotes } = useNotes();
-  const { backlog } = useBacklog();
   const isToday = isSameCalendarDay(selectedDate, new Date());
-  const tagFilterTexts = useMemo(
-    () => [
-      ...dayNotes.map((note) => note.text),
-      ...backlog.flatMap((item) => [
-        item.text,
-        ...(item.subtasks ?? []).map((subtask) => subtask.text),
-      ]),
-    ],
-    [dayNotes, backlog],
-  );
   // As escolhas manuais por item ficam por dia e são zeradas ao trocar a data.
   const [routineOverrides, setRoutineOverrides] = useState<Map<string, boolean>>(
     new Map(),
@@ -309,10 +295,6 @@ export function AgendaNotesContent({
           showMobileAgendaShell ? "notes-container-mobile" : ""
         }`}
       >
-        <TagFilterBar
-          className="tag-filter-bar--notes"
-          visibleTexts={tagFilterTexts}
-        />
         {routineNotes.length > 0 && (
           <CollapsibleSection
             key={selectedDateStr}

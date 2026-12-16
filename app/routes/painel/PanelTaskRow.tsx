@@ -1,18 +1,17 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import type { CheckboxStyle, NoteBlock } from "@shared/types";
-import { TaggedEditableCell } from "~/components/TaggedEditableCell";
+import { EditableCell } from "@shared/ui";
 import type { PanelTaskItem } from "./panelViewModel";
 
 interface PanelTaskRowProps {
   task: PanelTaskItem;
   checkboxStyle: CheckboxStyle;
-  openDayPath: string;
   focusedNoteId: string | null;
   onUpdateNote: (id: string, updates: Partial<NoteBlock>) => void;
   onRemoveNote: (id: string) => void;
   onAddTask: (afterId?: string) => void;
   onAddSubtask: (parentId: string) => void;
+  onMoveToBacklog: (id: string) => void;
   onFocused: (id: string | null) => void;
 }
 
@@ -41,12 +40,12 @@ function TaskCheckbox({
 export function PanelTaskRow({
   task,
   checkboxStyle,
-  openDayPath,
   focusedNoteId,
   onUpdateNote,
   onRemoveNote,
   onAddTask,
   onAddSubtask,
+  onMoveToBacklog,
   onFocused,
 }: PanelTaskRowProps) {
   const [expanded, setExpanded] = useState(false);
@@ -61,7 +60,6 @@ export function PanelTaskRow({
     <li
       className="panel-task"
       data-completed={task.completed ? "true" : "false"}
-      data-important={task.isImportant ? "true" : "false"}
     >
       <div className="panel-task-row">
         <TaskCheckbox
@@ -75,8 +73,7 @@ export function PanelTaskRow({
           onChange={(completed) => onUpdateNote(task.id, { completed })}
         />
 
-        <TaggedEditableCell
-          commitKey={task.id}
+        <EditableCell
           text={task.text}
           onTextChange={(text) => onUpdateNote(task.id, { text })}
           onEnter={() => onAddTask(task.id)}
@@ -88,19 +85,9 @@ export function PanelTaskRow({
           completed={task.completed}
         />
 
-        {task.isImportant && (
-          <span
-            className="important-task-badge"
-            title="Tarefa importante"
-            aria-label="Tarefa importante"
-          >
-            🔥
-          </span>
-        )}
-
         {timeLabel && <span className="panel-task-time">{timeLabel}</span>}
 
-        {hasSubtasks ? (
+        {hasSubtasks && (
           <button
             type="button"
             className="panel-task-subtoggle"
@@ -124,42 +111,14 @@ export function PanelTaskRow({
               <polyline points="9 6 15 12 9 18" />
             </svg>
           </button>
-        ) : (
-          <button
-            type="button"
-            className="panel-task-add-subtask"
-            title="Adicionar subtarefa"
-            aria-label={`Adicionar subtarefa em ${task.text}`}
-            onClick={() => {
-              setExpanded(true);
-              onAddSubtask(task.id);
-            }}
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <line x1="8" y1="6" x2="21" y2="6" />
-              <line x1="8" y1="12" x2="21" y2="12" />
-              <line x1="8" y1="18" x2="21" y2="18" />
-              <line x1="3" y1="6" x2="3.01" y2="6" />
-              <line x1="3" y1="12" x2="3.01" y2="12" />
-              <line x1="3" y1="18" x2="3.01" y2="18" />
-            </svg>
-          </button>
         )}
 
-        <Link
-          to={openDayPath}
-          className="panel-task-open-day"
-          title="Abrir no dia"
-          aria-label={`Abrir ${task.text} no dia`}
+        <button
+          type="button"
+          className="panel-task-to-backlog"
+          title="Mover para Pendências"
+          aria-label={`Mover ${task.text} para Pendências`}
+          onClick={() => onMoveToBacklog(task.id)}
         >
           <svg
             width="14"
@@ -172,10 +131,10 @@ export function PanelTaskRow({
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <path d="M7 17 17 7" />
-            <path d="M8 7h9v9" />
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
           </svg>
-        </Link>
+        </button>
       </div>
 
       {hasSubtasks && expanded && (
@@ -194,8 +153,7 @@ export function PanelTaskRow({
                   onUpdateNote(subtask.id, { completed })
                 }
               />
-              <TaggedEditableCell
-                commitKey={subtask.id}
+              <EditableCell
                 text={subtask.text}
                 onTextChange={(text) => onUpdateNote(subtask.id, { text })}
                 onEnter={() => {
@@ -211,18 +169,6 @@ export function PanelTaskRow({
               />
             </li>
           ))}
-          <li className="panel-subtask-add-row">
-            <button
-              type="button"
-              className="panel-inline-add"
-              onClick={() => {
-                setExpanded(true);
-                onAddSubtask(task.id);
-              }}
-            >
-              + Subtarefa
-            </button>
-          </li>
         </ul>
       )}
     </li>

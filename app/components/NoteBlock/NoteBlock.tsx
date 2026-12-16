@@ -1,7 +1,6 @@
 import { useRef, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import type { NoteBlock, CheckboxStyle } from "@shared/types";
-import { hasImportantTag } from "@shared/utils/tags";
-import { TaggedEditableCell } from "../TaggedEditableCell";
+import { EditableCell } from "@shared/ui";
 
 interface NoteBlockProps {
   note: NoteBlock;
@@ -42,7 +41,6 @@ export function NoteBlockComponent({
   onEditSchedule,
 }: NoteBlockProps) {
   const pressRef = useRef<{ x: number; y: number } | null>(null);
-  const isImportant = hasImportantTag(note.text);
 
   const handleBlockPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     pressRef.current = { x: event.clientX, y: event.clientY };
@@ -68,19 +66,12 @@ export function NoteBlockComponent({
     if (target.closest("[data-note-badge='true']") && isExpanded) return;
 
     // Texto de tarefa aberta continua editando; recolhida, o clique expande.
-    if (target.closest("[contenteditable='true'], .tagged-text-view") && isExpanded) return;
+    if (target.closest("[contenteditable='true']") && isExpanded) return;
 
     onToggleExpanded();
   };
 
   const handleExtraKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-      e.preventDefault();
-      e.stopPropagation();
-      onAddAfter(!e.shiftKey);
-      return true;
-    }
-
     if (e.key === "Tab" && e.shiftKey) {
       if (onOutdent && note.parentId) {
         e.preventDefault();
@@ -148,29 +139,9 @@ export function NoteBlockComponent({
               onChange={(e) => onUpdate({ completed: e.target.checked })}
               onMouseDown={(e) => e.stopPropagation()}
             />
-            {onAddChild && (
-              <button
-                type="button"
-                className="note-action-btn note-action-btn--subtask"
-                title="Adicionar subtarefa"
-                onMouseDown={(e) => e.preventDefault()}
-                onTouchEnd={(e) => { e.preventDefault(); onAddChild(); }}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); onAddChild(); }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <line x1="8" y1="6" x2="21" y2="6" />
-                  <line x1="8" y1="12" x2="21" y2="12" />
-                  <line x1="8" y1="18" x2="21" y2="18" />
-                  <line x1="3" y1="6" x2="3.01" y2="6" />
-                  <line x1="3" y1="12" x2="3.01" y2="12" />
-                  <line x1="3" y1="18" x2="3.01" y2="18" />
-                </svg>
-              </button>
-            )}
           </div>
         )}
-        <TaggedEditableCell
-          commitKey={note.id}
+        <EditableCell
           text={note.text}
           onTextChange={(text) => onUpdate({ text })}
           onEnter={() => onAddAfter(note.isCheckbox)}
@@ -183,16 +154,6 @@ export function NoteBlockComponent({
           readOnly={Boolean(hasChildren) && !isExpanded}
           extraKeyDown={handleExtraKeyDown}
         />
-        {isImportant && (
-          <span
-            className="important-task-badge"
-            data-note-badge="true"
-            title="Tarefa importante"
-            aria-label="Tarefa importante"
-          >
-            🔥
-          </span>
-        )}
         {isLunation && (
           <span
             className="note-lunation-badge"

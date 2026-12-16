@@ -19,7 +19,7 @@ React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 | **Rotinas** | Recorrência por dia útil, semanal, quinzenal, mensal ou por **fase da lua**, com horário próprio por dia da semana. |
 | **Pendências** | Ideias e pendências com subtarefas, arrastáveis e promovíveis para o dia. |
 | **Metas** | Objetivos por semana/mês com textura própria, aparecendo no cabeçalho. |
-| **Páginas** | Editor livre com tags, busca e fixação. |
+| **Páginas** | Editor livre com busca e fixação. |
 | **Estatísticas** | Heatmap de atividade, tarefas ao longo do tempo, humor e conclusão por dia da semana. |
 | **Lunações** | Calendário lunar. |
 

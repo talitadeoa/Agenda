@@ -11,7 +11,6 @@
  */
 
 import type { NoteBlock } from "@shared/types";
-import { extractTags, normalizeTagValue } from "@shared/utils/tags";
 
 export const MINUTES_PER_DAY = 1440;
 export const TIME_SNAP_MINUTES = 15;
@@ -19,7 +18,6 @@ export const DEFAULT_START_MINUTES = 6 * 60;
 export const DEFAULT_END_MINUTES = 23 * 60;
 export const MIN_BLOCK_MINUTES = TIME_SNAP_MINUTES;
 export const DEFAULT_BLOCK_MINUTES = 30;
-export const CATEGORY_COLOR_COUNT = 6;
 
 /**
  * Limites de altura útil do cartão, em minutos de duração (a altura é
@@ -31,8 +29,6 @@ export const CATEGORY_COLOR_COUNT = 6;
  */
 export const COMPACT_BLOCK_MAX_MINUTES = 45;
 export const TIGHT_BLOCK_MAX_MINUTES = 90;
-
-export const NO_CATEGORY_KEY = "";
 
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
 
@@ -208,8 +204,6 @@ export interface DayTimeBlock extends ResolvedNoteTimes {
    * de um bloco de prévia altera o horário da rotina.
    */
   isRoutinePreview: boolean;
-  category: string;
-  categoryIndex: number;
   lane: number;
   laneCount: number;
 }
@@ -231,27 +225,6 @@ export function isRoutinePreviewId(id: string): boolean {
 /** Id da rotina a partir do id sintético do bloco (null quando não é prévia). */
 export function routineIdFromPreviewId(id: string): string | null {
   return isRoutinePreviewId(id) ? id.slice(ROUTINE_PREVIEW_ID_PREFIX.length) : null;
-}
-
-export function categoryKeyOfText(text: string | null | undefined): string {
-  const [tag] = extractTags(text);
-  return tag ? normalizeTagValue(tag) : NO_CATEGORY_KEY;
-}
-
-export function categoryLabelOfText(text: string | null | undefined): string {
-  const [tag] = extractTags(text);
-  return tag ?? "";
-}
-
-/** Índice de cor estável por categoria (não depende da ordem da semana). */
-export function categoryColorIndex(categoryKey: string): number {
-  const key = normalizeTagValue(categoryKey);
-  let hash = 2166136261;
-  for (let i = 0; i < key.length; i += 1) {
-    hash ^= key.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return Math.abs(hash) % CATEGORY_COLOR_COUNT;
 }
 
 /** Notas que viram bloco: tarefas de topo (sem subtarefas) com horário. */
@@ -280,7 +253,6 @@ export function buildDayTimeBlocks(
     const routinePreviewId = routineIdFromPreviewId(note.id);
     if (routinePreviewId && routineIdsWithNotes.has(routinePreviewId)) continue;
 
-    const category = categoryKeyOfText(note.text);
     scheduled.push({
       ...times,
       id: note.id,
@@ -291,8 +263,6 @@ export function buildDayTimeBlocks(
       parentId: note.parentId,
       routineId: note.routineId ?? routinePreviewId ?? undefined,
       isRoutinePreview: isRoutinePreviewId(note.id),
-      category,
-      categoryIndex: categoryColorIndex(category),
     });
   }
 
@@ -345,44 +315,6 @@ export function resolveTimeBlockDensity(
   if (durationMin <= COMPACT_BLOCK_MAX_MINUTES) return "compact";
   if (durationMin <= TIGHT_BLOCK_MAX_MINUTES) return "tight";
   return "full";
-}
-
-export interface WeekCategory {
-  key: string;
-  label: string;
-  colorIndex: number;
-  count: number;
-}
-
-/** Categorias da semana (primeira tag de cada tarefa), da mais usada à menos. */
-export function collectWeekCategories(
-  notesByDate: Record<string, NoteBlock[]>,
-): WeekCategory[] {
-  const counts = new Map<string, { label: string; count: number }>();
-
-  for (const notes of Object.values(notesByDate)) {
-    for (const note of notes ?? []) {
-      if (note.parentId) continue;
-      if (!note.text.trim()) continue;
-      const key = categoryKeyOfText(note.text);
-      const label = categoryLabelOfText(note.text);
-      const current = counts.get(key);
-      if (current) {
-        current.count += 1;
-      } else {
-        counts.set(key, { label, count: 1 });
-      }
-    }
-  }
-
-  return Array.from(counts.entries())
-    .map(([key, value]) => ({
-      key,
-      label: value.label || "Sem categoria",
-      colorIndex: categoryColorIndex(key),
-      count: value.count,
-    }))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "pt-BR"));
 }
 
 export interface TimeWindow {
@@ -526,25 +458,4 @@ export function suggestStartMinutes(
   return clampBlockStart(candidate, DEFAULT_BLOCK_MINUTES);
 }
 
-/**
- * Troca a categoria (primeira tag) do texto, preservando as demais tags.
- */
-export function applyCategoryToText(text: string, nextCategory: string): string {
-  const currentKey = categoryKeyOfText(text);
-  const nextKey = normalizeTagValue(nextCategory);
-  if (currentKey === nextKey) return text;
 
-  const [currentTag] = extractTags(text);
-  let base = text;
-  if (currentTag) {
-    base = base.replace(new RegExp(`#${escapeRegExp(currentTag)}(?![\\p{L}\\p{N}_-])`, "u"), " ");
-  }
-  base = base.replace(/[ \t]{2,}/g, " ").trim();
-
-  if (!nextKey) return base;
-  return base.trim() ? `${base.trim()} #${nextKey}` : `#${nextKey}`;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}

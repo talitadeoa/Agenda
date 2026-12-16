@@ -10,7 +10,6 @@ export const FEATURE_PROVIDER_ORDER = [
   "projects",
   "data-maintenance",
   "notes",
-  "tags",
   "celebration",
 ] as const;
 
@@ -26,7 +25,6 @@ export const FEATURE_PROVIDER_DEPENDENCIES = {
   projects: [],
   "data-maintenance": ["routines", "backlog", "projects"],
   notes: ["calendar", "routines"],
-  tags: ["notes", "backlog"],
   celebration: ["calendar", "notes", "backlog"],
 } as const;
 

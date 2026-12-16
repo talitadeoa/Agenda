@@ -12,7 +12,6 @@ import { useRoutines } from "@features/routines";
 import { routineScheduleOnDate } from "@features/routines/domain/routineSchedule";
 import { formatDateForURL, formatWeekRangeLabel, parseDateFromURL } from "@shared/utils/dateUtils";
 import { MONTH_LABELS_FULL, WEEKDAY_LABELS_SHORT } from "@shared/constants";
-import { removeTags } from "@shared/utils/tags";
 import {
   DEFAULT_BLOCK_MINUTES,
   MINUTES_PER_DAY,
@@ -23,7 +22,6 @@ import {
   buildWeekTimeBlocks,
   clampBlockEnd,
   clampBlockStart,
-  collectWeekCategories,
   deltaYToMinutes,
   formatMinutesToTime,
   isRoutinePreviewId,
@@ -282,7 +280,6 @@ export function TimeBlockingView({
   const allBlocks = useMemo(() => Object.values(blocksByDate).flat(), [blocksByDate]);
   const timeWindow = useMemo(() => resolveTimeWindow(allBlocks), [allBlocks]);
   const hourMarks = useMemo(() => resolveHourMarks(timeWindow), [timeWindow]);
-  const categories = useMemo(() => collectWeekCategories(notesByDate), [notesByDate]);
 
   const windowStartMinutes = timeWindow.startMin;
   const windowHeight = minutesToPixels(timeWindow.endMin - timeWindow.startMin, hourHeight);
@@ -922,7 +919,6 @@ export function TimeBlockingView({
           const subtaskCount = subtaskCountByParent.get(block.id) ?? 0;
           const classes = [
             "time-blocking-block",
-            `time-blocking-block--c${block.categoryIndex}`,
             `is-${density}`,
             block.completed ? "is-completed" : "",
             isDragging ? "is-dragging" : "",
@@ -939,23 +935,21 @@ export function TimeBlockingView({
               style={blockStyle(block, windowStartMinutes, hourHeight)}
               onPointerDown={(event) => beginDrag(event, block, "move")}
               onClick={(event) => handleBlockClick(event, block)}
-              title={`${removeTags(block.text)} · ${block.startTime}–${block.endTime}${
+              title={`${block.text} · ${block.startTime}–${block.endTime}${
                 block.isRoutinePreview ? " · rotina" : ""
               }${subtaskCount > 0 ? ` · ${subtaskCount} subtarefa${subtaskCount === 1 ? "" : "s"}` : ""}`}
             >
               {/* O horário fica na posição/altura do bloco (e no tooltip); o
                   cartão mostra só o texto da nota. */}
               <span className="time-blocking-block-title">
-                {removeTags(block.text) || "Sem título"}
+                {block.text || "Sem título"}
               </span>
               {density === "full" && (
                 <span className="time-blocking-block-meta">
                   {block.isRoutinePreview ? "Rotina" : ""}
-                  {block.isRoutinePreview && block.category ? " · " : ""}
-                  {block.category ? `#${block.category}` : ""}
-                  {!block.isRoutinePreview && !block.category ? "Sem categoria" : ""}
+                  {block.isRoutinePreview && subtaskCount > 0 ? " · " : ""}
                   {subtaskCount > 0 && !block.isRoutinePreview
-                    ? `${block.category ? " · " : ""}${subtaskCount} subtarefa${subtaskCount === 1 ? "" : "s"}`
+                    ? `${subtaskCount} subtarefa${subtaskCount === 1 ? "" : "s"}`
                     : ""}
                   {block.endsNextDay ? " · termina no dia seguinte" : ""}
                 </span>
@@ -1309,7 +1303,7 @@ export function TimeBlockingView({
                   <span className="time-blocking-unscheduled-day">
                     {WEEKDAY_LABELS_SHORT[parseDateFromURL(date).getDay()]}
                   </span>
-                  {removeTags(note.text)}
+                  {note.text}
                 </button>
               )),
             )}
@@ -1318,23 +1312,6 @@ export function TimeBlockingView({
       )}
 
       <footer className="time-blocking-footer">
-        <div className="time-blocking-legend">
-          {categories.length === 0 ? (
-            <span className="time-blocking-legend-empty">
-              Use #tags nas tarefas para colorir os blocos.
-            </span>
-          ) : (
-            categories.slice(0, 8).map((category) => (
-              <span key={category.key || "none"} className="time-blocking-legend-item">
-                <span
-                  className={`time-blocking-legend-dot time-blocking-block--c${category.colorIndex}`}
-                  aria-hidden
-                />
-                {category.label}
-              </span>
-            ))
-          )}
-        </div>
         <span className="time-blocking-footer-meta">
           {loading
             ? "Carregando tarefas…"
@@ -1351,7 +1328,6 @@ export function TimeBlockingView({
         dayNotes={dialogDayNotes}
         defaultStartTime={dialog?.startTime}
         defaultEndTime={dialog?.endTime}
-        categories={categories}
         createMode={dialog?.createMode ?? "task"}
         canCreateRoutine={Boolean(onAddRoutine)}
         onClose={() => setDialog(null)}

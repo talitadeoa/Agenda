@@ -24,7 +24,7 @@ export const initialSettingsState: SettingsState = {
   darkTheme: null,
   themePrefsUpdatedAt: null,
   checkboxStyle: "minimal",
-  barOrientation: "horizontal",
+  barOrientation: "vertical",
   primaryView: "notes",
   showMoonPhase: false,
   calendarRange: "month",

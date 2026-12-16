@@ -17,8 +17,11 @@ import { useDayMood } from "@features/dayMood";
 import { useDayMoodStats } from "@features/stats";
 import { useTheme } from "@features/settings";
 import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
+import { useMobileUI } from "@features/mobile";
+import { updateSubtask } from "@features/backlog/domain/subtasks";
 import {
   buildBacklogToNoteMove,
+  buildNoteToBacklogMove,
   buildProjectTaskToNoteDraft,
   findScheduledNoteForTask,
 } from "../agenda/application/use-cases/taskTransferUseCases";
@@ -48,7 +51,6 @@ interface PainelViewProps {
 }
 
 const MOOD_WINDOW_DAYS = 30;
-const PROJECT_TASK_PREVIEW_LIMIT = 3;
 
 type NewNoteInitial = {
   text?: string;
@@ -79,6 +81,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   const { displayName } = useAuth();
   const { checkboxStyle } = useTheme();
   const { notifyFeedback } = useFeatureRuntime();
+  const { isMobile } = useMobileUI();
   const { ensureDates } = useLunarData();
 
   const {
@@ -97,6 +100,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     addBacklogItem,
     removeBacklogItem,
   } = useBacklog();
+  // `addBacklogItem` também é usado pelo fluxo de mover tarefa para Pendências.
   const { routines, isLoaded: routinesLoaded, shouldShowRoutine } =
     useRoutines();
   const { projects, isLoaded: projectsLoaded } = useProjects();
@@ -352,6 +356,49 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     ],
   );
 
+  const handleMoveNoteToBacklog = useCallback(
+    (id: string) => {
+      const movePlan = buildNoteToBacklogMove(selectedNotes, id, {
+        date: selectedDateStr,
+      });
+      if (!movePlan) return;
+      if (movePlan.shouldCreateBacklogItem && movePlan.draft) {
+        addBacklogItem(undefined, {
+          text: movePlan.draft.text,
+          completed: movePlan.draft.completed,
+          completedAt: movePlan.draft.completedAt,
+          subtasks: movePlan.draft.subtasks,
+        });
+      }
+      setDraftNoteIds((previous) => removeFromIdSet(previous, id));
+      handleRemoveNote(id);
+    },
+    [
+      selectedNotes,
+      selectedDateStr,
+      addBacklogItem,
+      handleRemoveNote,
+    ],
+  );
+
+  const handleToggleProjectTask = useCallback(
+    (taskId: string, completed: boolean) => {
+      void updateBacklog(taskId, { completed });
+    },
+    [updateBacklog],
+  );
+
+  const handleToggleProjectSubtask = useCallback(
+    (taskId: string, subtaskId: string, completed: boolean) => {
+      const task = backlog.find((item) => item.id === taskId);
+      if (!task) return;
+      void updateBacklog(taskId, {
+        subtasks: updateSubtask(task.subtasks, subtaskId, { completed }),
+      });
+    },
+    [backlog, updateBacklog],
+  );
+
   const routineItems = useMemo(
     () =>
       buildPanelRoutines({
@@ -372,10 +419,10 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     () =>
       buildPanelActiveProjects({
         projects,
-        notes: selectedNotes,
-        limit: PROJECT_TASK_PREVIEW_LIMIT,
+        backlog,
+        dateStr: selectedDateStr,
       }),
-    [projects, selectedNotes],
+    [projects, backlog, selectedDateStr],
   );
 
   const pending = useMemo(
@@ -439,7 +486,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     clearDayTransientState();
   }, [todayStr, clearDayTransientState]);
 
-  const projectsReady = projectsLoaded && selectedDayLoaded;
+  const projectsReady = projectsLoaded && backlogLoaded;
   const moveTargetLabel = selectedDate.toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
@@ -447,38 +494,40 @@ export function PainelView({ today, onBack }: PainelViewProps) {
 
   return (
     <div className="panel-page">
-      <header className="panel-header">
-        <button
-          type="button"
-          className="panel-back"
-          onClick={onBack}
-          aria-label="Voltar"
-          title="Voltar"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+      {isMobile && (
+        <header className="panel-header">
+          <button
+            type="button"
+            className="panel-back"
+            onClick={onBack}
+            aria-label="Voltar"
+            title="Voltar"
           >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-        <div className="panel-heading">
-          <h1 className="panel-title">Painel</h1>
-        </div>
-        <Link
-          className="panel-section-link panel-header-action"
-          to="/estatisticas"
-        >
-          Estatísticas
-        </Link>
-      </header>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div className="panel-heading">
+            <h1 className="panel-title">Painel</h1>
+          </div>
+          <Link
+            className="panel-section-link panel-header-action"
+            to="/estatisticas"
+          >
+            Estatísticas
+          </Link>
+        </header>
+      )}
 
       <div className="panel-body">
         <div
@@ -512,6 +561,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
                   onRemoveNote={handleRemoveNote}
                   onAddTask={handleAddTask}
                   onAddSubtask={handleAddSubtask}
+                  onMoveToBacklog={handleMoveNoteToBacklog}
                 />
 
                 <div className="panel-day-footer">
@@ -584,9 +634,17 @@ export function PainelView({ today, onBack }: PainelViewProps) {
             <PanelActiveProjects
               projects={activeProjects}
               loaded={projectsReady}
+              checkboxStyle={checkboxStyle}
+              onToggleTask={handleToggleProjectTask}
+              onToggleSubtask={handleToggleProjectSubtask}
             />
 
-            <PanelMood mood={mood} loaded={moodLoaded} meta={moodMeta} />
+            <PanelMood
+              mood={mood}
+              loaded={moodLoaded}
+              meta={moodMeta}
+              dateStr={todayStr}
+            />
           </aside>
         </div>
 

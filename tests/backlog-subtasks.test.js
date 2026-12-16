@@ -88,6 +88,15 @@ test("sanitizeBacklogSubtasks mantém ordem e texto vazio editável", () => {
   assert.ok(subtasks[1].id);
 });
 
+test("sanitizeBacklogItem preserva quebras de linha do texto", () => {
+  const item = sanitizeBacklogItem({
+    id: ITEM_ID,
+    text: "Comprar pão\n- leite\n- café",
+    completed: false,
+  });
+  assert.equal(item.text, "Comprar pão\n- leite\n- café");
+});
+
 test("sanitizeBacklogItem guarda as subtarefas da pendência", () => {
   const item = sanitizeBacklogItem({
     id: ITEM_ID,

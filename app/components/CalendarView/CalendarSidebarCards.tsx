@@ -6,7 +6,6 @@ import { isLunationNote } from "@shared/utils/lunarUtils";
 import { NoteBlockComponent } from "~/components/NoteBlock";
 import { BacklogItemComponent } from "~/components/BacklogItem";
 import { CollapsibleSection } from "~/components/CollapsibleSection";
-import { TagFilterBar } from "../TagFilterBar";
 import {
     CollapsibleNoteList,
     type NoteDisclosure,
@@ -88,7 +87,6 @@ interface CalendarNotesCardProps {
     focusedNoteId: string | null;
     setFocusedNoteId: (id: string | null) => void;
     checkboxStyle: CheckboxStyle;
-    tagFilterTexts?: Array<string | null | undefined>;
     routinesOpen?: boolean;
     onRoutinesOpenChange?: (open: boolean) => void;
     loading?: boolean;
@@ -108,7 +106,6 @@ export function CalendarNotesCard({
     focusedNoteId,
     setFocusedNoteId,
     checkboxStyle,
-    tagFilterTexts,
     routinesOpen,
     onRoutinesOpenChange,
     loading = false,
@@ -164,10 +161,6 @@ export function CalendarNotesCard({
                     <CheckIcon />
                 </CalendarCardAction>
             </CalendarCardHeader>
-            <TagFilterBar
-                className="tag-filter-bar--calendar-card"
-                visibleTexts={tagFilterTexts}
-            />
             <div className="calendar-sidebar-card-content">
                 {notes.length > 0 ? (
                     <>

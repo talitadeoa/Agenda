@@ -1,5 +1,3 @@
-import { hasImportantTag } from "./tags";
-
 interface TextLike {
   text: string | null | undefined;
 }
@@ -9,25 +7,19 @@ interface PreviewNoteLike extends TextLike {
   completed: boolean;
 }
 
-/**
- * Sort comparator that places notes/tasks tagged with #importante first,
- * preserving the original relative order otherwise (stable sort).
- */
-export function importantFirstComparator(a: TextLike, b: TextLike): number {
-  const aImportant = hasImportantTag(a.text);
-  const bImportant = hasImportantTag(b.text);
-  if (aImportant === bImportant) return 0;
-  return aImportant ? -1 : 1;
+/** Mantido por compatibilidade: sem tags, a ordenação preserva a original. */
+export function importantFirstComparator(_a: TextLike, _b: TextLike): number {
+  return 0;
 }
 
-/** Copy of `items` with #importante entries first (never mutates the input). */
+/** Cópia da lista sem reordenar (a prioridade por tag foi removida). */
 export function sortImportantFirst<T extends TextLike>(items: T[]): T[] {
-  return [...items].sort(importantFirstComparator);
+  return [...items];
 }
 
 /**
- * Calendar day preview ordering: #importante first, then pending tasks, then
- * plain notes, then completed tasks — original order kept inside each group.
+ * Ordem do resumo do calendário: tarefas pendentes, notas e concluídas,
+ * preservando a ordem original dentro de cada grupo.
  */
 export function sortPreviewNotesImportantFirst<T extends PreviewNoteLike>(
   notes: T[],
@@ -38,8 +30,5 @@ export function sortPreviewNotesImportantFirst<T extends PreviewNoteLike>(
     return 2;
   };
 
-  return [...notes].sort((a, b) => {
-    const important = importantFirstComparator(a, b);
-    return important !== 0 ? important : score(a) - score(b);
-  });
+  return [...notes].sort((a, b) => score(a) - score(b));
 }

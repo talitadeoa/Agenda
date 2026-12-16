@@ -58,8 +58,6 @@ interface CalendarViewBasePropsParams {
   lunarData: Record<string, LunarDayInfo>;
   searchQuery: string;
   onOpenMetas: () => void;
-  activeTag?: string | null;
-  weekTagFilterTexts?: string[];
 }
 
 interface CalendarWeekPropsParams {
@@ -208,8 +206,6 @@ export function createCalendarViewBaseProps(params: CalendarViewBasePropsParams)
     lunarData: params.lunarData,
     searchQuery: params.searchQuery,
     onOpenMetas: params.onOpenMetas,
-    activeTag: params.activeTag ?? null,
-    weekTagFilterTexts: params.weekTagFilterTexts,
   };
 }
 

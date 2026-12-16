@@ -3,17 +3,13 @@ import assert from "node:assert/strict";
 
 import {
   MIN_BLOCK_MINUTES,
-  applyCategoryToText,
   assignLanes,
   buildDayTimeBlocks,
   buildWeekTimeBlocks,
   buildMoveUpdate,
   buildResizeUpdate,
-  categoryColorIndex,
-  categoryKeyOfText,
   clampBlockEnd,
   clampBlockStart,
-  collectWeekCategories,
   deltaYToMinutes,
   formatMinutesToTime,
   minutesToPixels,
@@ -159,7 +155,7 @@ test("buildDayTimeBlocks ignores subtasks and unscheduled notes", () => {
   );
 
   assert.equal(blocks.length, 1);
-  assert.equal(blocks[0].category, "trabalho");
+  assert.equal(blocks[0].text, "Foco #trabalho");
   assert.equal(blocks[0].durationMin, 120);
   assert.equal(blocks[0].dateStr, "2026-11-24");
 });
@@ -181,40 +177,6 @@ test("buildWeekTimeBlocks groups by date and keeps gaps free", () => {
 
   assert.equal(week["2026-11-24"].length, 1);
   assert.equal(week["2026-11-25"].length, 0);
-});
-
-test("category helpers use the first tag and stay stable", () => {
-  assert.equal(categoryKeyOfText("Correr #saude #manha"), "saude");
-  assert.equal(categoryKeyOfText("sem tag"), "");
-  assert.equal(
-    categoryColorIndex("saude") === categoryColorIndex("saude"),
-    true,
-  );
-  assert.equal(categoryColorIndex("saude") < 6, true);
-
-  const categories = collectWeekCategories({
-    "2026-11-24": [
-      { id: NOTE_A, text: "A #trabalho", isCheckbox: true, completed: false },
-      { id: NOTE_B, text: "B #trabalho", isCheckbox: true, completed: false },
-      { id: NOTE_C, text: "C #saude", isCheckbox: true, completed: false },
-    ],
-  });
-
-  assert.equal(categories[0].key, "trabalho");
-  assert.equal(categories[0].count, 2);
-});
-
-test("applyCategoryToText swaps only the first tag", () => {
-  assert.equal(
-    applyCategoryToText("Planejar #trabalho #semana", "estudo"),
-    "Planejar #semana #estudo",
-  );
-  assert.equal(
-    applyCategoryToText("Planejar #trabalho #semana", ""),
-    "Planejar #semana",
-  );
-  assert.equal(applyCategoryToText("Sem tags", "foco"), "Sem tags #foco");
-  assert.equal(applyCategoryToText("#trabalho", "trabalho"), "#trabalho");
 });
 
 test("time window expands for blocks outside 06:00–23:00", () => {

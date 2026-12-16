@@ -9,13 +9,11 @@ import {
 } from "@shared/utils/dateUtils";
 import { ResizeDivider } from "~/components";
 import { MoonModeToggle } from "~/components/MoonModeToggle";
-import { hasImportantTag, removeTags, textHasTag } from "@shared/utils/tags";
 import { useAuth } from "@core/auth";
 import { fetchCalendarPreviewByDates } from "@api/notes";
 import { getSeasonEventForDate } from "@api/seasons";
 import { useResizablePanel, useResizableHeight } from "@shared/hooks";
 import { getLunarDays, usePrincipalPhases } from "@features/calendar";
-import { useBacklog } from "@features/backlog";
 import { useNotes } from "@features/notes";
 import { useRoutineTimeBlocks, useRoutines } from "@features/routines";
 import { useTheme } from "@features/settings";
@@ -27,7 +25,6 @@ import {
     TimeBlockingTaskDialog,
     type TimeBlockingTaskDraft,
 } from "~/components/TimeBlockingView";
-import { collectWeekCategories } from "@shared/utils/timeBlocking";
 import { CalendarNotesCard, CalendarBacklogCard } from "./CalendarSidebarCards";
 import { MetasCarousel } from "~/components/MetasCarousel";
 
@@ -70,8 +67,6 @@ interface CalendarViewProps {
     searchQuery: string;
     onOpenMetas: () => void;
     showBacklogCard?: boolean;
-    activeTag?: string | null;
-    weekTagFilterTexts?: string[];
     includeRoutinePreviews?: boolean;
 
     calendarRange?: "month" | "week";
@@ -163,8 +158,6 @@ export function CalendarView({
     searchQuery,
     onOpenMetas,
     showBacklogCard = true,
-    activeTag = null,
-    weekTagFilterTexts,
     includeRoutinePreviews = false,
     calendarRange = "month",
     onCalendarRangeChange,
@@ -186,8 +179,7 @@ export function CalendarView({
     onAddRoutine,
 }: CalendarViewProps) {
     const { user } = useAuth();
-    const { notes: rawDayNotes, isLoaded: isDayNotesLoaded } = useNotes();
-    const { backlog: allBacklog } = useBacklog();
+    const { isLoaded: isDayNotesLoaded } = useNotes();
     const { routines } = useRoutines();
     const { showMoonPhase } = useTheme();
     const [viewMonth, setViewMonth] = useState(() => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
@@ -467,19 +459,16 @@ export function CalendarView({
             const routinesFiltered = routinesOpen
                 ? base
                 : base.filter((item) => !item.routineId);
-            const tagFiltered = activeTag
-                ? routinesFiltered.filter((item) => textHasTag(item.text, activeTag))
-                : routinesFiltered;
             const matched = searchActive
-                ? tagFiltered.filter((item) =>
+                ? routinesFiltered.filter((item) =>
                     item.text.toLowerCase().includes(normalizedQuery))
-                : tagFiltered;
+                : routinesFiltered;
             result[day.dateStr] = matched
-                .filter((item) => removeTags(item.text).trim().length > 0)
+                .filter((item) => item.text.trim().length > 0)
                 .slice(0, 3);
         }
         return result;
-    }, [isLunarMode, calendarDays, previewsByDate, getDatePreviewItems, searchActive, normalizedQuery, activeTag, routinesOpen]);
+    }, [isLunarMode, calendarDays, previewsByDate, getDatePreviewItems, searchActive, normalizedQuery, routinesOpen]);
 
     const visibleWeekNotesByDate = useMemo(() => {
         const source = weekNotesByDate ?? {};
@@ -499,14 +488,6 @@ export function CalendarView({
      * Time blocking mostra as rotinas também recolhidas: são os blocos
      * recorrentes da rotina semanal. A régua "Sem horário" ignora subtarefas.
      */
-    const allScheduleCategories = useMemo(() => {
-        const merged: Record<string, NoteBlock[]> = {
-            ...weekNotesByDate,
-            [selectedDateStr]: notes,
-        };
-        return collectWeekCategories(merged);
-    }, [weekNotesByDate, notes, selectedDateStr]);
-
     const scheduleDialogNote = useMemo(() => {
         if (!scheduleDialog) return null;
         const source =
@@ -601,9 +582,7 @@ export function CalendarView({
         const result: Record<string, NoteBlock[]> = {};
         for (const [dateStr, dayNotes] of Object.entries(source)) {
             result[dateStr] = dayNotes.filter(
-                (note) =>
-                    !note.parentId &&
-                    removeTags(note.text).trim().length > 0,
+                (note) => !note.parentId && note.text.trim().length > 0,
             );
         }
         return result;
@@ -616,29 +595,7 @@ export function CalendarView({
     const routineTimeBlockNotesByDate = useRoutineTimeBlocks(
         resolvedWeekDates,
         timeBlockingNotesByDate,
-        { activeTag },
     );
-
-    const backlogTagTexts = useMemo(
-        () =>
-            allBacklog.flatMap((item) => [
-                item.text,
-                ...(item.subtasks ?? []).map((subtask) => subtask.text),
-            ]),
-        [allBacklog],
-    );
-
-    const tagFilterTexts = useMemo(() => {
-        const dayTexts = rawDayNotes.map((note) => note.text);
-        if (isWeekMode) {
-            return [...(weekTagFilterTexts ?? []), ...dayTexts, ...backlogTagTexts];
-        }
-
-        const visiblePreviewTexts = Object.values(previewsByDate)
-            .flat()
-            .map((item) => item.text);
-        return [...dayTexts, ...visiblePreviewTexts, ...backlogTagTexts];
-    }, [isWeekMode, weekTagFilterTexts, rawDayNotes, backlogTagTexts, previewsByDate]);
 
     // Filter notes for selected date display
     const isTimeBlockingMode = isWeekMode && weekLayout === "time-blocking";
@@ -819,7 +776,6 @@ export function CalendarView({
                                 focusedNoteId={focusedNoteId}
                                 setFocusedNoteId={setFocusedNoteId}
                                 checkboxStyle={checkboxStyle}
-                                tagFilterTexts={tagFilterTexts}
                                 routinesOpen={routinesOpen}
                                 onRoutinesOpenChange={setRoutinesOpen}
                                 loading={!isDayNotesLoaded}
@@ -903,12 +859,7 @@ export function CalendarView({
                                                             🌙
                                                         </span>
                                                     )}
-                                                    {hasImportantTag(item.text) && (
-                                                        <span className="calendar-day-preview-important" aria-label="Tarefa importante" title="Tarefa importante">
-                                                            🔥
-                                                        </span>
-                                                    )}
-                                                    <span className={`calendar-day-preview-text ${item.completed ? "done" : ""}`}>{removeTags(item.text)}</span>
+                                                    <span className={`calendar-day-preview-text ${item.completed ? "done" : ""}`}>{item.text}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -964,7 +915,6 @@ export function CalendarView({
                     focusedNoteId={focusedNoteId}
                     setFocusedNoteId={setFocusedNoteId}
                     checkboxStyle={checkboxStyle}
-                    tagFilterTexts={tagFilterTexts}
                     routinesOpen={routinesOpen}
                     onRoutinesOpenChange={setRoutinesOpen}
                     loading={!isDayNotesLoaded}
@@ -1004,7 +954,6 @@ export function CalendarView({
                 note={scheduleDialogNote}
                 routine={scheduleDialogRoutine}
                 dayNotes={scheduleDialogDayNotes}
-                categories={allScheduleCategories}
                 onClose={() => setScheduleDialog(null)}
                 onSave={handleScheduleSave}
                 onDelete={handleScheduleDelete}

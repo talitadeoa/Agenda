@@ -121,6 +121,7 @@ create table backlog (
   subtasks jsonb default '[]'::jsonb, -- Nested subtasks of this pending item
   project_id uuid, -- Projeto dono da tarefa (opcional)
   section text, -- Seção da tarefa dentro do projeto
+  scheduled_date date, -- Dia em que a tarefa aparece no painel (opcional)
   "order" integer not null default 0, -- Ordem manual dentro do projeto
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
