@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { BacklogItem, CheckboxStyle } from "@shared/types";
 import { EditableCell } from "@shared/ui";
 import { ProjectDatePicker } from "~/components/ProjectsView";
-import { buildProjectsPath } from "../agenda/navigation";
+import { buildProjectsPath, PANEL_PATH } from "../agenda/navigation";
 import { PanelSection } from "./PanelSection";
 import type {
   PanelActiveProject,
@@ -15,6 +15,7 @@ interface PanelActiveProjectsProps {
   loaded: boolean;
   checkboxStyle: CheckboxStyle;
   focusedTaskId: string | null;
+  onOpenProjects: () => void;
   onFocusedTask: (id: string | null) => void;
   onToggleTask: (taskId: string, completed: boolean) => void;
   onUpdateTask: (taskId: string, updates: Partial<BacklogItem>) => void;
@@ -33,6 +34,7 @@ export function PanelActiveProjects({
   loaded,
   checkboxStyle,
   focusedTaskId,
+  onOpenProjects,
   onFocusedTask,
   onToggleTask,
   onUpdateTask,
@@ -57,10 +59,16 @@ export function PanelActiveProjects({
   return (
     <PanelSection
       title="Projetos"
-      meta={
-        loaded && projects.length > 0
-          ? `${projects.length} projeto${projects.length === 1 ? "" : "s"}`
-          : undefined
+      onTitleClick={onOpenProjects}
+      titleClickLabel="Abrir projetos"
+      action={
+        <Link
+          className="panel-section-link"
+          to={buildProjectsPath()}
+          state={{ returnTo: PANEL_PATH }}
+        >
+          Ver projetos
+        </Link>
       }
       className="panel-card panel-projects-section"
     >
@@ -91,6 +99,7 @@ export function PanelActiveProjects({
                   <Link
                     className="panel-active-project-name"
                     to={buildProjectsPath(project.id)}
+                    state={{ returnTo: PANEL_PATH }}
                     title={`Abrir projeto ${project.name}`}
                   >
                     {project.name}

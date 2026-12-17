@@ -9,6 +9,8 @@ interface PanelWeekCalendarProps {
   onSelectDate: (dateStr: string) => void;
   onShiftWeek: (weeks: number) => void;
   onGoToday: () => void;
+  /** No mobile abre a semana em lista na agenda. */
+  onOpenWeek?: () => void;
 }
 
 export function PanelWeekCalendar({
@@ -18,6 +20,7 @@ export function PanelWeekCalendar({
   onSelectDate,
   onShiftWeek,
   onGoToday,
+  onOpenWeek,
 }: PanelWeekCalendarProps) {
   const rangeLabel = formatWeekRangeLabelCompact(days.map((day) => day.date));
   const isViewingToday = selectedDateStr === todayStr;
@@ -27,6 +30,8 @@ export function PanelWeekCalendar({
       title="Calendário"
       meta={rangeLabel}
       className="panel-card panel-calendar-section"
+      onTitleClick={onOpenWeek}
+      titleClickLabel="Abrir semana em lista"
       action={
         !isViewingToday ? (
           <button

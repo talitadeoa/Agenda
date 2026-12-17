@@ -39,6 +39,7 @@ import {
 import {
   buildCalendarPath,
   buildPagesPath,
+  buildProjectsPath,
   PANEL_PATH,
 } from "../agenda/navigation";
 import { PanelActiveProjects } from "./PanelActiveProjects";
@@ -676,6 +677,16 @@ export function PainelView({ today }: PainelViewProps) {
     navigate(`/${todayStr}`, { state: { openRoutines: true } });
   }, [navigate, todayStr]);
 
+  const openWeekListFromPanel = useCallback(() => {
+    navigate(buildCalendarPath(selectedDateStr), {
+      state: { openWeekLayout: "list" },
+    });
+  }, [navigate, selectedDateStr]);
+
+  const openProjectsFromPanel = useCallback(() => {
+    navigate(buildProjectsPath(), { state: { returnTo: PANEL_PATH } });
+  }, [navigate]);
+
   return (
     <>
       <Celebration
@@ -770,6 +781,7 @@ export function PainelView({ today }: PainelViewProps) {
               onSelectDate={handleSelectDate}
               onShiftWeek={handleShiftWeek}
               onGoToday={handleGoToday}
+              onOpenWeek={isMobile ? openWeekListFromPanel : undefined}
             />
 
             <PanelActiveProjects
@@ -777,6 +789,7 @@ export function PainelView({ today }: PainelViewProps) {
               loaded={projectsReady}
               checkboxStyle={checkboxStyle}
               focusedTaskId={focusedProjectTaskId}
+              onOpenProjects={openProjectsFromPanel}
               onFocusedTask={setFocusedProjectTaskId}
               onToggleTask={handleToggleProjectTask}
               onUpdateTask={handleUpdateProjectTask}
