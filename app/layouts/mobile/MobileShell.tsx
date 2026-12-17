@@ -610,7 +610,6 @@ export function MobileShell({
                 seasonEvent={moonPhase ? seasonEvent : null}
                 onOpenMenu={openMobileMenu}
                 onDateTap={handleDateTap}
-                onOpenPages={openMobilePageSheet}
                 onDateTouchStart={handleDateTouchStart}
                 onDateTouchMove={handleDateTouchMove}
                 onDateTouchEnd={handleDateTouchEnd}
