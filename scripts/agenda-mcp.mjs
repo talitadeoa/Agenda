@@ -15,7 +15,9 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
+  ListResourcesRequestSchema,
   ListToolsRequestSchema,
+  ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import dotenv from "dotenv";
 
@@ -198,6 +200,59 @@ export const TABLES = {
 };
 
 export const TABLE_NAMES = Object.keys(TABLES);
+
+export const TABLE_NOTES = {
+  notes:
+    "Tarefas/notas por dia. parent_id liga subtarefa ao pai; routine_id marca ocorrência de rotina; project_id/source_id ligam a tarefa do backlog/projeto; start_time/end_time em HH:MM:SS; completed_at ISO ao concluir.",
+  routines:
+    "Rotinas recorrentes. type = daily | weekly | monthly | lunar. frequency_config guarda days, weekInterval, monthDays, lastDayOfMonth, moon_phase, horários (startTime/endTime/weekdayTimes) e projectId.",
+  metas:
+    "Objetivos. period = week | month | year | forever | custom; months (1-12) para recorrência mensal; active; order.",
+  backlog:
+    "Pendências/ideias. project_id liga a projeto; section agrupa; subtasks é array JSON; order é a ordem manual.",
+  projects:
+    "Projetos. As tarefas são itens de backlog com project_id; o progresso é derivado (não persistido).",
+  pages: "Páginas com title/content (HTML sanitizado) e pinned.",
+  profiles: "Perfil do usuário (username etc.).",
+  day_moods: "Humor do dia: date, emoji, note.",
+  day_mood_history: "Histórico de humores selecionados (date, emoji, note, selected_at).",
+};
+
+export function describeSchema(table) {
+  const names = table ? [table] : TABLE_NAMES;
+  const entries = {};
+  for (const name of names) {
+    const def = tableDef(name);
+    entries[name] = {
+      userScoped: def.userScoped,
+      columns: def.columns,
+      writable: def.writable,
+      searchable: def.searchable,
+      notes: TABLE_NOTES[name] ?? "",
+    };
+  }
+  return table ? entries[table] : { tables: entries };
+}
+
+export function buildNoteTree(notes = []) {
+  const byId = new Map();
+  for (const note of notes) {
+    byId.set(note.id, { ...note, children: [] });
+  }
+  const roots = [];
+  for (const node of byId.values()) {
+    const parent = node.parent_id ? byId.get(node.parent_id) : null;
+    if (parent) parent.children.push(node);
+    else roots.push(node);
+  }
+  return roots;
+}
+
+export function computeProjectProgress(tasks = []) {
+  const total = tasks.length;
+  const completed = tasks.filter((task) => task.completed === true).length;
+  return { completed, total, ratio: total > 0 ? completed / total : null };
+}
 
 // ─────────────────────────────────────────────────────────────── utilidades
 
@@ -412,7 +467,63 @@ function requireWrite(confirm) {
   }
 }
 
+async function loadDaySummary(date) {
+  const notes =
+    (await rest("notes", {
+      method: "GET",
+      query: buildQuery("notes", {
+        filters: await scopedFilters("notes", { date }),
+        order: "order.asc,created_at.asc",
+        limit: 300,
+      }),
+    })) ?? [];
+  const metas =
+    (await rest("metas", {
+      method: "GET",
+      query: buildQuery("metas", {
+        filters: await scopedFilters("metas", { active: true }),
+        order: "order.asc",
+        limit: 100,
+      }),
+    })) ?? [];
+  const routines =
+    (await rest("routines", {
+      method: "GET",
+      query: buildQuery("routines", {
+        filters: await scopedFilters("routines", {}),
+        order: "created_at.asc",
+        limit: 200,
+      }),
+    })) ?? [];
+  let humor = null;
+  try {
+    const moods = await rest("day_moods", {
+      method: "GET",
+      query: buildQuery("day_moods", {
+        filters: await scopedFilters("day_moods", { date }),
+        limit: 1,
+      }),
+    });
+    humor = moods?.[0] ?? null;
+  } catch {
+    humor = null;
+  }
+  return {
+    date,
+    notes,
+    notes_tree: buildNoteTree(notes),
+    notes_count: notes.length,
+    humor,
+    metas_ativas: metas,
+    rotinas: routines,
+  };
+}
+
 // ────────────────────────────────────────────────────────────────── tools
+
+const READ_ANNOTATIONS = { readOnlyHint: true, openWorldHint: false };
+const WRITE_ANNOTATIONS = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
+const DELETE_ANNOTATIONS = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
 
 export const TOOLS = [
   {
@@ -420,6 +531,19 @@ export const TOOLS = [
     description:
       "Visão geral da Agenda: data de hoje, usuário resolvido, se a escrita está liberada e contagem de registros por tabela.",
     inputSchema: { type: "object", properties: {} },
+    annotations: READ_ANNOTATIONS,
+  },
+  {
+    name: "agenda_schema",
+    description:
+      "Descreve o schema das tabelas: colunas, colunas graváveis, buscáveis e observações de domínio. Use antes de montar filtros ou escritas.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        table: { type: "string", enum: TABLE_NAMES, description: "Opcional: só uma tabela." },
+      },
+    },
+    annotations: READ_ANNOTATIONS,
   },
   {
     name: "agenda_list",
@@ -435,6 +559,11 @@ export const TOOLS = [
             'Ex.: {"date":"2026-11-08"} ou {"completed":{"op":"eq","value":false}} ou {"text":{"op":"ilike","value":"*reunião*"}}.',
           additionalProperties: true,
         },
+        fields: {
+          type: "array",
+          items: { type: "string" },
+          description: "Opcional: colunas a retornar (reduz o tamanho da resposta).",
+        },
         order: { type: "string", description: 'Ex.: "date.desc,order.asc".' },
         limit: { type: "number", minimum: 1, maximum: 200 },
         offset: { type: "number", minimum: 0 },
@@ -442,6 +571,7 @@ export const TOOLS = [
       },
       required: ["table"],
     },
+    annotations: READ_ANNOTATIONS,
   },
   {
     name: "agenda_get",
@@ -451,6 +581,7 @@ export const TOOLS = [
       properties: { table: { type: "string", enum: TABLE_NAMES }, id: { type: "string" } },
       required: ["table", "id"],
     },
+    annotations: READ_ANNOTATIONS,
   },
   {
     name: "agenda_search",
@@ -465,24 +596,43 @@ export const TOOLS = [
       },
       required: ["table", "query"],
     },
+    annotations: READ_ANNOTATIONS,
+  },
+  {
+    name: "agenda_search_all",
+    description:
+      "Busca textual em todas as tabelas com colunas buscáveis (ou nas tabelas indicadas), com limite por tabela.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        tables: { type: "array", items: { type: "string", enum: TABLE_NAMES } },
+        limit: { type: "number", minimum: 1, maximum: 50, description: "Padrão 10 por tabela." },
+      },
+      required: ["query"],
+    },
+    annotations: READ_ANNOTATIONS,
   },
   {
     name: "agenda_create",
     description:
-      "Cria um registro. Exige confirm=true. Para notes, date padrão = hoje. Para rotinas/metas veja o schema no AGENTS.md.",
+      "Cria um registro. Exige confirm=true (ou dry_run=true para pré-visualizar sem gravar). Para notes, date padrão = hoje. Use agenda_schema para ver as colunas.",
     inputSchema: {
       type: "object",
       properties: {
         table: { type: "string", enum: TABLE_NAMES },
         data: { type: "object", additionalProperties: true },
         confirm: { type: "boolean" },
+        dry_run: { type: "boolean", description: "Se true, devolve o que seria gravado sem gravar." },
       },
       required: ["table", "data", "confirm"],
     },
+    annotations: WRITE_ANNOTATIONS,
   },
   {
     name: "agenda_update",
-    description: "Atualiza um registro por id. Exige confirm=true. Não é possível trocar user_id.",
+    description:
+      "Atualiza um registro por id. Exige confirm=true (ou dry_run=true). Não é possível trocar user_id.",
     inputSchema: {
       type: "object",
       properties: {
@@ -490,14 +640,16 @@ export const TOOLS = [
         id: { type: "string" },
         data: { type: "object", additionalProperties: true },
         confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
       },
       required: ["table", "id", "data", "confirm"],
     },
+    annotations: WRITE_ANNOTATIONS,
   },
   {
     name: "agenda_delete",
     description:
-      "Exclui um registro por id. Exige confirm=true. Em notes, exclui subtarefas filhas por padrão.",
+      "Exclui um registro por id. Exige confirm=true (ou dry_run=true). Em notes, exclui subtarefas filhas por padrão.",
     inputSchema: {
       type: "object",
       properties: {
@@ -505,22 +657,48 @@ export const TOOLS = [
         id: { type: "string" },
         cascade: { type: "boolean", description: "Em notes, apagar subtarefas (padrão true)." },
         confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
       },
       required: ["table", "id", "confirm"],
     },
+    annotations: DELETE_ANNOTATIONS,
   },
   {
-    name: "agenda_today",
+    name: "agenda_day",
     description:
-      "Resumo do dia: notas/tarefas da data, metas ativas e rotinas cadastradas. Ideal para perguntas faladas.",
+      "Resumo mastigado de um dia: notas em árvore (pais + subtarefas), humor, metas ativas e rotinas. Ideal para 'o que tenho hoje?'.",
     inputSchema: {
       type: "object",
       properties: { date: { type: "string", description: "YYYY-MM-DD; padrão hoje." } },
     },
+    annotations: READ_ANNOTATIONS,
+  },
+  {
+    name: "agenda_project",
+    description:
+      "Projeto mastigado: dados do projeto, tarefas do backlog, notas agendadas do projeto e progresso derivado.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Id do projeto." },
+        name: { type: "string", description: "Nome exato do projeto (alternativa ao id)." },
+      },
+    },
+    annotations: READ_ANNOTATIONS,
+  },
+  {
+    name: "agenda_today",
+    description:
+      "Resumo do dia (mesmo conteúdo de agenda_day): notas, árvore de subtarefas, humor, metas ativas e rotinas.",
+    inputSchema: {
+      type: "object",
+      properties: { date: { type: "string", description: "YYYY-MM-DD; padrão hoje." } },
+    },
+    annotations: READ_ANNOTATIONS,
   },
   {
     name: "agenda_add_task",
-    description: "Cria uma tarefa (note) para um dia. Exige confirm=true.",
+    description: "Cria uma tarefa (note) para um dia. Exige confirm=true (ou dry_run=true).",
     inputSchema: {
       type: "object",
       properties: {
@@ -529,23 +707,27 @@ export const TOOLS = [
         is_checkbox: { type: "boolean", description: "Padrão true." },
         parent_id: { type: "string", description: "Opcional: subtarefa de outra note." },
         confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
       },
       required: ["text", "confirm"],
     },
+    annotations: WRITE_ANNOTATIONS,
   },
   {
     name: "agenda_toggle_task",
     description:
-      "Marca/desmarca uma tarefa (note). Sem 'completed', inverte o valor atual. Exige confirm=true.",
+      "Marca/desmarca uma tarefa (note) e grava/limpa completed_at. Sem 'completed', inverte o valor atual. Exige confirm=true (ou dry_run=true).",
     inputSchema: {
       type: "object",
       properties: {
         id: { type: "string" },
         completed: { type: "boolean" },
         confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
       },
       required: ["id", "confirm"],
     },
+    annotations: WRITE_ANNOTATIONS,
   },
 ];
 
@@ -584,8 +766,22 @@ export async function callTool(name, args = {}) {
       };
     }
 
+    case "agenda_schema": {
+      return describeSchema(args.table);
+    }
+
     case "agenda_list": {
       const table = args.table;
+      const def = tableDef(table);
+      let select = "*";
+      if (Array.isArray(args.fields) && args.fields.length > 0) {
+        for (const field of args.fields) {
+          if (!def.columns.includes(field)) {
+            throw new Error(`Coluna inválida em fields: "${field}" não existe em ${table}.`);
+          }
+        }
+        select = args.fields.join(",");
+      }
       const filters = await scopedFilters(table, args.filters || {}, args.all_users === true);
       const rows = await rest(table, {
         method: "GET",
@@ -594,6 +790,7 @@ export async function callTool(name, args = {}) {
           order: args.order,
           limit: args.limit ?? 50,
           offset: args.offset,
+          select,
         }),
       });
       return { table, count: rows?.length ?? 0, rows: rows ?? [] };
@@ -627,14 +824,19 @@ export async function callTool(name, args = {}) {
     }
 
     case "agenda_create": {
-      requireWrite(args.confirm);
       const table = args.table;
       const def = tableDef(table);
       const data = { ...(args.data || {}) };
       assertColumns(table, data, "write");
-      if (def.userScoped) data.user_id = ENV_USER_ID || (await resolveUserId());
+      if (def.userScoped) {
+        data.user_id = ENV_USER_ID || (cachedUserId ?? "<resolvido automaticamente>");
+      }
       if (table === "notes" && !data.date) data.date = todayLocal();
       if (table === "pages") data.updated_at = new Date().toISOString();
+      if (args.dry_run === true) return { dry_run: true, action: "create", table, data };
+
+      requireWrite(args.confirm);
+      if (def.userScoped) data.user_id = ENV_USER_ID || (await resolveUserId());
 
       const rows = await rest(table, {
         method: "POST",
@@ -647,7 +849,6 @@ export async function callTool(name, args = {}) {
     }
 
     case "agenda_update": {
-      requireWrite(args.confirm);
       const table = args.table;
       const def = tableDef(table);
       const data = { ...(args.data || {}) };
@@ -655,7 +856,11 @@ export async function callTool(name, args = {}) {
       if ("user_id" in data) throw new Error("Não é permitido alterar user_id.");
       if (Object.keys(data).length === 0) throw new Error("Nada para atualizar.");
       if (table === "pages") data.updated_at = new Date().toISOString();
+      if (args.dry_run === true) {
+        return { dry_run: true, action: "update", table, id: args.id, data };
+      }
 
+      requireWrite(args.confirm);
       const query = buildQuery(table, { filters: { id: args.id } });
       const rows = await rest(table, {
         method: "PATCH",
@@ -669,12 +874,16 @@ export async function callTool(name, args = {}) {
     }
 
     case "agenda_delete": {
-      requireWrite(args.confirm);
       const table = args.table;
       tableDef(table);
+      const cascade = table === "notes" && args.cascade !== false;
+      if (args.dry_run === true) {
+        return { dry_run: true, action: "delete", table, id: args.id, cascade };
+      }
+      requireWrite(args.confirm);
       let deletedChildren = 0;
 
-      if (table === "notes" && args.cascade !== false) {
+      if (cascade) {
         let pending = [args.id];
         for (let depth = 0; depth < 20 && pending.length; depth++) {
           const query = buildQuery("notes", {
@@ -709,50 +918,103 @@ export async function callTool(name, args = {}) {
       return { deleted: rows[0], deleted_children: deletedChildren };
     }
 
+    case "agenda_search_all": {
+      const q = String(args.query || "").trim();
+      if (!q) throw new Error("query é obrigatória.");
+      const requested =
+        Array.isArray(args.tables) && args.tables.length ? args.tables : TABLE_NAMES;
+      const limit = Math.min(Math.max(Number(args.limit) || 10, 1), 50);
+      const results = {};
+      for (const table of requested) {
+        const def = tableDef(table);
+        const cols = def.searchable.filter((column) => def.columns.includes(column));
+        if (cols.length === 0) continue;
+        try {
+          const or = `(${cols.map((column) => `${column}.ilike.${pq(`*${q}*`)}`).join(",")})`;
+          const filters = await scopedFilters(table, {});
+          const query = buildQuery(table, { filters, limit });
+          query.set("or", or);
+          const rows = await rest(table, { method: "GET", query });
+          results[table] = rows ?? [];
+        } catch (error) {
+          results[table] = { error: String(error.message).slice(0, 200) };
+        }
+      }
+      return { query: q, results };
+    }
+
+    case "agenda_day":
     case "agenda_today": {
-      const date = args.date || todayLocal();
-      const notes = await rest("notes", {
+      return loadDaySummary(args.date || todayLocal());
+    }
+
+    case "agenda_project": {
+      if (!args.id && !args.name) throw new Error("Informe id ou name do projeto.");
+      const filter = args.id ? { id: args.id } : { name: args.name };
+      const projectRows = await rest("projects", {
         method: "GET",
-        query: buildQuery("notes", {
-          filters: await scopedFilters("notes", { date }),
-          order: "order.asc,created_at.asc",
-          limit: 300,
+        query: buildQuery("projects", {
+          filters: await scopedFilters("projects", filter),
+          limit: 1,
         }),
       });
-      const metas = await rest("metas", {
-        method: "GET",
-        query: buildQuery("metas", {
-          filters: await scopedFilters("metas", { active: true }),
-          order: "order.asc",
-          limit: 100,
-        }),
-      });
-      const routines = await rest("routines", {
-        method: "GET",
-        query: buildQuery("routines", {
-          filters: await scopedFilters("routines", {}),
-          order: "created_at.asc",
-          limit: 200,
-        }),
-      });
+      if (!projectRows || projectRows.length === 0) {
+        throw new Error(`Projeto não encontrado: ${args.id || args.name}`);
+      }
+      const project = projectRows[0];
+      const tasks =
+        (await rest("backlog", {
+          method: "GET",
+          query: buildQuery("backlog", {
+            filters: await scopedFilters("backlog", { project_id: project.id }),
+            order: "order.asc,created_at.asc",
+            limit: 500,
+          }),
+        })) ?? [];
+      const scheduledNotes =
+        (await rest("notes", {
+          method: "GET",
+          query: buildQuery("notes", {
+            filters: await scopedFilters("notes", { project_id: project.id }),
+            order: "date.asc,order.asc",
+            limit: 300,
+          }),
+        })) ?? [];
+      const routines =
+        (await rest("routines", {
+          method: "GET",
+          query: buildQuery("routines", {
+            filters: await scopedFilters("routines", {}),
+            limit: 200,
+          }),
+        })) ?? [];
+      const projectRoutines = routines.filter(
+        (routine) => routine.frequency_config?.projectId === project.id,
+      );
       return {
-        date,
-        notes: notes ?? [],
-        metas_ativas: metas ?? [],
-        rotinas: routines ?? [],
+        project,
+        tasks,
+        scheduled_notes: scheduledNotes,
+        routines: projectRoutines,
+        progress: computeProjectProgress(tasks),
       };
     }
 
     case "agenda_add_task": {
-      requireWrite(args.confirm);
       const data = {
         text: args.text,
         date: args.date || todayLocal(),
         is_checkbox: args.is_checkbox !== false,
         completed: false,
-        user_id: ENV_USER_ID || (await resolveUserId()),
+        user_id: ENV_USER_ID || (cachedUserId ?? "<resolvido automaticamente>"),
       };
       if (args.parent_id) data.parent_id = args.parent_id;
+      if (args.dry_run === true) {
+        return { dry_run: true, action: "create", table: "notes", data };
+      }
+
+      requireWrite(args.confirm);
+      data.user_id = ENV_USER_ID || (await resolveUserId());
       const rows = await rest("notes", {
         method: "POST",
         body: data,
@@ -764,6 +1026,15 @@ export async function callTool(name, args = {}) {
     }
 
     case "agenda_toggle_task": {
+      if (args.dry_run === true) {
+        return {
+          dry_run: true,
+          action: "update",
+          table: "notes",
+          id: args.id,
+          completed: typeof args.completed === "boolean" ? args.completed : "(inverte)",
+        };
+      }
       requireWrite(args.confirm);
       const current = await rest("notes", {
         method: "GET",
@@ -775,14 +1046,24 @@ export async function callTool(name, args = {}) {
       if (!current || current.length === 0) throw new Error(`Tarefa ${args.id} não encontrada.`);
       const next =
         typeof args.completed === "boolean" ? args.completed : !Boolean(current[0].completed);
+      const completedAt = next
+        ? current[0].completed === true && current[0].completed_at
+          ? current[0].completed_at
+          : new Date().toISOString()
+        : null;
       const rows = await rest("notes", {
         method: "PATCH",
         query: buildQuery("notes", { filters: { id: args.id } }),
-        body: { completed: next },
+        body: { completed: next, completed_at: completedAt },
         prefer: "return=representation",
       });
-      appendLog({ action: "update", table: "notes", id: args.id, fields: ["completed"] });
-      return { id: args.id, completed: next, row: rows?.[0] ?? null };
+      appendLog({
+        action: "update",
+        table: "notes",
+        id: args.id,
+        fields: ["completed", "completed_at"],
+      });
+      return { id: args.id, completed: next, completed_at: completedAt, row: rows?.[0] ?? null };
     }
 
     default:
@@ -807,22 +1088,60 @@ if (IS_MAIN && process.argv.includes("--check")) {
 }
 
 const INSTRUCTIONS = `Você tem acesso a uma Agenda pessoal (Supabase).
-Tabelas: notes (tarefas/notas por dia, com parent_id p/ subtarefas), routines (rotinas recorrentes), metas (objetivos), backlog (ideias), pages (páginas), day_moods (humor do dia: emoji + nota), day_mood_history (histórico de humores registrados) e profiles.
+Tabelas: notes (tarefas/notas por dia, com parent_id p/ subtarefas), routines (rotinas recorrentes), metas (objetivos), backlog (ideias), pages (páginas), projects (projetos), day_moods (humor do dia: emoji + nota), day_mood_history (histórico de humores registrados) e profiles.
 Regras:
 - Comece com agenda_context para descobrir data de hoje, usuário e contagens.
-- Leituras (agenda_list/get/search/today) são livres.
-- TODA escrita (create/update/delete/add_task/toggle_task) exige confirm=true. Antes de escrever, mostre ao usuário o que será feito e só então repita com confirm=true.
+- Use agenda_schema antes de montar filtros ou escritas se não souber as colunas/formatos.
+- Leituras são livres: agenda_day (ou agenda_today) para o dia mastigado, agenda_project para um projeto, agenda_search_all para busca global, além de agenda_list/get/search.
+- TODA escrita (create/update/delete/add_task/toggle_task) exige confirm=true. Para pré-visualizar sem gravar, chame com dry_run=true (sem confirm=true), mostre ao usuário o resultado e só então repita com confirm=true.
 - "Hoje" segue America/Sao_Paulo.
 - Não invente ids nem user_id; o servidor resolve o usuário automaticamente.
-- Para editar código do app, use as ferramentas de arquivo normais; estas ferramentas são só para DADOS.`;
+- Para editar código do app, use as ferramentas de arquivo normais e leia AGENTS.md / docs/AGENT_RECIPES.md; estas ferramentas são só para DADOS.`;
+
+const RESOURCE_FILES = {
+  "agenda://docs/agents": "AGENTS.md",
+  "agenda://docs/agent-recipes": "docs/AGENT_RECIPES.md",
+  "agenda://docs/architecture": "docs/ARCHITECTURE.md",
+  "agenda://docs/design": "docs/DESIGN.md",
+  "agenda://docs/mcp": "docs/MCP.md",
+};
+
+const RESOURCE_DEFS = [
+  ...Object.entries(RESOURCE_FILES).map(([uri, file]) => ({
+    uri,
+    name: file,
+    description: `Documento do repositório: ${file}`,
+    mimeType: "text/markdown",
+  })),
+  {
+    uri: "agenda://schema",
+    name: "schema",
+    description: "Schema das tabelas da Agenda (colunas, writable, searchable, notas)",
+    mimeType: "application/json",
+  },
+];
+
+export function readResource(uri) {
+  if (uri === "agenda://schema") {
+    return { uri, mimeType: "application/json", text: JSON.stringify(describeSchema(), null, 2) };
+  }
+  const file = RESOURCE_FILES[uri];
+  if (!file) throw new Error(`Resource desconhecido: ${uri}`);
+  const absolute = path.join(PROJECT_ROOT, file);
+  return { uri, mimeType: "text/markdown", text: fs.readFileSync(absolute, "utf8") };
+}
 
 export function createServer() {
   const server = new Server(
     { name: "agenda", version: "1.0.0" },
-    { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
+    { capabilities: { tools: {}, resources: {} }, instructions: INSTRUCTIONS },
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+  server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: RESOURCE_DEFS }));
+  server.setRequestHandler(ReadResourceRequestSchema, async (request) => ({
+    contents: [readResource(request.params.uri)],
+  }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
