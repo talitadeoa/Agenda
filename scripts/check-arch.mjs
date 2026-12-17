@@ -138,17 +138,11 @@ const rules = [
     pattern: /\bfunction\s+(?:mapDb\w+|toDb\w+)\s*\(/,
   },
   {
-    name: 'features → legacy row mappers',
+    name: 'features → payload/realtime mappers',
     description:
-      '`features` must not add payload/realtime row mappers (only the allowlisted legacy exceptions)',
+      '`features` must not define payload/realtime row mappers (use the mappers from `app/api`)',
     sourceDir: 'features',
     pattern: /\bfunction\s+(?:map\w+FromPayload|to\w+FromRealtimeRow)\s*\(/,
-    ignoreFiles: [
-      'features/metas/store/context.tsx',
-      'features/routines/store/context.tsx',
-      'features/pages/store/pageSyncService.ts',
-      'features/projects/store/projectSyncService.ts',
-    ],
   },
 ];
 

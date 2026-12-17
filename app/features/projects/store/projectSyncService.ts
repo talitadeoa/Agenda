@@ -4,27 +4,7 @@ import {
   reduceRealtimeEvent,
   type RealtimeChangePayload,
 } from "@shared/utils/realtimeEvents";
-
-function asOptionalString(value: unknown): string | undefined {
-  return typeof value === "string" ? value : undefined;
-}
-
-export function toProjectFromRealtimeRow(
-  projectRow: Record<string, unknown>,
-): Project {
-  return sanitizeProject({
-    id: asOptionalString(projectRow.id),
-    name: asOptionalString(projectRow.name),
-    description: asOptionalString(projectRow.description),
-    area: asOptionalString(projectRow.area),
-    color: typeof projectRow.color === "number" ? projectRow.color : undefined,
-    archived: projectRow.archived === true,
-    order: typeof projectRow.order === "number" ? projectRow.order : undefined,
-    createdAt: asOptionalString(projectRow.created_at),
-    updatedAt: asOptionalString(projectRow.updated_at),
-    user_id: asOptionalString(projectRow.user_id),
-  });
-}
+import { toProjectFromRealtimeRow } from "@api/projects";
 
 type ProjectSourceRow = Partial<Project> | Record<string, unknown>;
 

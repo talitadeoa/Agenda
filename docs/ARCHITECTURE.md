@@ -207,10 +207,10 @@ Regra:
 - `mobileActions.setActiveSheet(...)` fica bloqueado (transicao de superficie via interaction)
 - `app/features/mobile/store/context.tsx`, `app/layouts/mobile/MobileShell.tsx` e `app/layouts/mobile/PagesSheet.tsx` nao podem reintroduzir heuristica de gesto inline nos fluxos criticos
 - rotas top-level (`app/routes/*.tsx`) nao usam `@api/*`, `fetch(` nem `localStorage` (rota fina)
-- `features` nao definem `mapDb*`/`toDb*` (mappers ficam em `app/api`); mappers legados de payload/realtime sao allowlist explicita no script
+- `features` nao definem `mapDb*`/`toDb*` nem mappers de payload/realtime (todos ficam em `app/api`)
 - todo `app/features/*/store` tem os arquivos padrao (`state`, `actions`, `reducer`, `selectors`, `context`, `index`); excecoes (`celebration`, `interaction`, `mobile`) ficam allowlistadas no script
 
-Alem do script, `tests/feature-providers-composition.test.js` verifica que todo provider declarado em `composition.ts` esta montado em `FeatureProviders.tsx` (a ordem exata da arvore JSX continua revisada em PR). Regras de negocio dentro de rota alem da heuristica tambem sao revisao de PR.
+Alem do script, `tests/feature-providers-composition.test.js` verifica que todo provider declarado em `composition.ts` esta montado em `FeatureProviders.tsx` e que o aninhamento JSX segue `FEATURE_PROVIDER_ORDER`. Regras de negocio dentro de rota alem da heuristica continuam revisao de PR.
 
 Arquivo de enforcement:
 - `scripts/check-arch.mjs`
@@ -252,7 +252,7 @@ Diretriz atual:
 
 - Tipos de banco centralizados em `app/api/database.types.ts`.
 - Cliente Supabase tipado em `app/api/client.ts`.
-- Regra: mapeamentos `db row <-> dominio` ficam em `app/api/*`. Excecoes conhecidas: mappers de payload em `app/features/metas/store/context.tsx` e `app/features/routines/store/context.tsx`, e mappers de linha realtime em `app/features/pages/store/pageSyncService.ts` e `app/features/projects/store/projectSyncService.ts`.
+- Regra: mapeamentos `db row <-> dominio`, incluindo payload/realtime, ficam em `app/api/*` (ex.: `mapDbMetaRow`, `mapDbRoutineRow`, `toPageFromRealtimeRow`, `toProjectFromRealtimeRow`). `check:arch` bloqueia mappers dentro de `app/features`.
 
 ## Validacao e Qualidade
 

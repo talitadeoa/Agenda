@@ -254,6 +254,13 @@ export function computeProjectProgress(tasks = []) {
   return { completed, total, ratio: total > 0 ? completed / total : null };
 }
 
+export function buildSearchOr(columns, query) {
+  const term = String(query ?? "")
+    .replace(/[\u0000-\u001f]+/g, " ")
+    .trim();
+  return `(${columns.map((column) => `${column}.ilike.${pq(`*${term}*`)}`).join(",")})`;
+}
+
 // ─────────────────────────────────────────────────────────────── utilidades
 
 export function todayLocal() {
@@ -378,6 +385,27 @@ async function rest(table, { method = "GET", query, body, prefer, head = false }
   if (resp.status === 204) return null;
   const text = await resp.text();
   return text ? JSON.parse(text) : null;
+}
+
+/**
+ * Escrita com fallback para `routines.order`: enquanto a migracao da coluna
+ * nao estiver aplicada em producao, repete sem `order` quando o erro cita a coluna.
+ */
+export async function restWrite(table, options) {
+  try {
+    return await rest(table, options);
+  } catch (error) {
+    const hasOrder =
+      options?.body &&
+      typeof options.body === "object" &&
+      !Array.isArray(options.body) &&
+      "order" in options.body;
+    if (table === "routines" && hasOrder && /\border\b/i.test(error.message)) {
+      const { order: _order, ...body } = options.body;
+      return rest(table, { ...options, body });
+    }
+    throw error;
+  }
 }
 
 let cachedUserId = null;
@@ -815,7 +843,7 @@ export async function callTool(name, args = {}) {
         if (!def.columns.includes(c)) throw new Error(`Coluna inválida para busca: ${c}`);
       }
       const q = String(args.query || "");
-      const or = `(${cols.map((c) => `${c}.ilike.${pq(`*${q}*`)}`).join(",")})`;
+      const or = buildSearchOr(cols, q);
       const filters = await scopedFilters(table, {});
       const query = buildQuery(table, { filters, limit: args.limit ?? 30 });
       query.set("or", or);
@@ -838,7 +866,7 @@ export async function callTool(name, args = {}) {
       requireWrite(args.confirm);
       if (def.userScoped) data.user_id = ENV_USER_ID || (await resolveUserId());
 
-      const rows = await rest(table, {
+      const rows = await restWrite(table, {
         method: "POST",
         body: data,
         prefer: "return=representation",
@@ -862,7 +890,7 @@ export async function callTool(name, args = {}) {
 
       requireWrite(args.confirm);
       const query = buildQuery(table, { filters: { id: args.id } });
-      const rows = await rest(table, {
+      const rows = await restWrite(table, {
         method: "PATCH",
         query,
         body: data,
@@ -930,7 +958,7 @@ export async function callTool(name, args = {}) {
         const cols = def.searchable.filter((column) => def.columns.includes(column));
         if (cols.length === 0) continue;
         try {
-          const or = `(${cols.map((column) => `${column}.ilike.${pq(`*${q}*`)}`).join(",")})`;
+          const or = buildSearchOr(cols, q);
           const filters = await scopedFilters(table, {});
           const query = buildQuery(table, { filters, limit });
           query.set("or", or);
