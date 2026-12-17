@@ -545,10 +545,31 @@
 [data-theme="catppuccin"] .lunar-date-today-badge,
 [data-theme="catppuccin"] .lunar-note-checkbox.checked,
 [data-theme="catppuccin"] .mobile-fab-main,
-[data-theme="catppuccin"] .pages-mobile-fab-add,
 [data-theme="catppuccin"] .mobile-backlog-target-date,
 [data-theme="catppuccin"] .mobile-moon-toggle.active,
 [data-theme="catppuccin"] .bg-theme-accent-primary.text-theme-bg-primary,
 [data-theme="catppuccin"] .bg-theme-accent-primary.text-white {
   color: var(--color-theme-bg-primary);
+}
+
+/* Controles nativos (seletor de data/hora, selects) seguem o tom do tema.
+   Sem isso o popup do input type="time" abre claro sobre temas escuros. */
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"],
+:root[data-theme="golden-hour"],
+:root[data-theme="paper"],
+:root[data-theme="crystal"],
+:root[data-theme="dracula-light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="catppuccin"],
+:root[data-theme="obsidian-forge"],
+:root[data-theme="midnight"],
+:root[data-theme="dracula-night"] {
+  color-scheme: dark;
 }
