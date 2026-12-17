@@ -54,7 +54,7 @@ export function PanelActiveProjects({
       {!loaded ? (
         <p className="panel-loading">Carregando projetos…</p>
       ) : projects.length === 0 ? (
-        <p className="panel-empty">Nenhum projeto ativo.</p>
+        <p className="panel-empty">Nenhuma tarefa de projeto em aberto.</p>
       ) : (
         <ul className="panel-active-projects">
           {projects.map((project) => (
@@ -158,7 +158,7 @@ function PanelProjectTaskRow({
     <li
       className="panel-active-project-task"
       data-completed={task.completed ? "true" : "false"}
-      data-today={task.isToday ? "true" : "false"}
+      data-selected-day={task.isOnSelectedDate ? "true" : "false"}
     >
       <div className="panel-active-project-task-row">
         <input
