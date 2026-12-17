@@ -93,11 +93,11 @@ test("semana: shiftPanelWeek soma e subtrai preservando o dia da semana", () => 
 });
 
 test("título da aba no painel usa o primeiro nome da conta logada", () => {
-  assert.equal(resolvePanelDocumentTitle("Talita"), "Agenda - Talita");
-  assert.equal(resolvePanelDocumentTitle("  Talita Araújo  "), "Agenda - Talita");
-  assert.equal(resolvePanelDocumentTitle("Maria"), "Agenda - Maria");
-  assert.equal(resolvePanelDocumentTitle(""), "Agenda - Painel");
-  assert.equal(resolvePanelDocumentTitle(null), "Agenda - Painel");
+  assert.equal(resolvePanelDocumentTitle("Talita"), "Agenda de Talita");
+  assert.equal(resolvePanelDocumentTitle("  Talita Araújo  "), "Agenda de Talita");
+  assert.equal(resolvePanelDocumentTitle("Maria"), "Agenda de Maria");
+  assert.equal(resolvePanelDocumentTitle(""), "Agenda de Usuário");
+  assert.equal(resolvePanelDocumentTitle(null), "Agenda de Usuário");
 });
 
 test("saudação: faixas de horário e normalização de horas fora de 0..23", () => {
