@@ -8,12 +8,12 @@ function read(relativePath) {
 }
 
 const userMenu = read("app/components/UserMenu/UserMenu.tsx");
+const drawer = read("app/layouts/mobile/MobileDrawer.tsx");
 const controller = read("app/routes/agenda/useAgendaController.ts");
 
-test("menu do usuário mantém a ordem temas, rotinas, painel, estatísticas, metas e lunações", () => {
+test("menu do usuário mantém a ordem temas, rotinas, estatísticas, metas e lunações", () => {
   const themes = userMenu.indexOf("<span>Temas</span>");
   const routines = userMenu.indexOf("<span>Rotinas</span>");
-  const panel = userMenu.indexOf("<span>Painel</span>");
   const stats = userMenu.indexOf("<span>Estatísticas</span>");
   const metas = userMenu.indexOf("<span>Metas</span>");
   const lunations = userMenu.indexOf("<span>Lunações</span>");
@@ -21,7 +21,6 @@ test("menu do usuário mantém a ordem temas, rotinas, painel, estatísticas, me
   for (const [label, index] of [
     ["Temas", themes],
     ["Rotinas", routines],
-    ["Painel", panel],
     ["Estatísticas", stats],
     ["Metas", metas],
     ["Lunações", lunations],
@@ -31,17 +30,37 @@ test("menu do usuário mantém a ordem temas, rotinas, painel, estatísticas, me
 
   assert.ok(
     themes < routines &&
-      routines < panel &&
-      panel < stats &&
+      routines < stats &&
       stats < metas &&
       metas < lunations,
     "ordem do menu do usuário mudou",
   );
 });
 
-test("painel é destino de navegação e não uma aba da agenda", () => {
-  assert.match(userMenu, /navigate\("\/painel"\)/);
+test("painel fica no menu mobile junto com projetos, fora do menu do usuário", () => {
+  assert.doesNotMatch(userMenu, /<span>Painel<\/span>/);
+  assert.doesNotMatch(userMenu, /<strong>Painel<\/strong>/);
   assert.doesNotMatch(userMenu, /onTabChange\("painel"\)/);
+
+  const panelLink = drawer.indexOf('to="/painel"');
+  const panelLabel = drawer.indexOf("<strong>Painel</strong>");
+  const projectsLink = drawer.indexOf('to="/projetos"');
+
+  assert.notEqual(panelLink, -1, "atalho para o painel ausente do menu mobile");
+  assert.notEqual(panelLabel, -1, "rótulo do painel ausente do menu mobile");
+  assert.notEqual(projectsLink, -1, "atalho para projetos ausente do menu mobile");
+  assert.ok(panelLink < projectsLink, "painel deve ficar junto com projetos");
+  assert.doesNotMatch(drawer, /mobile-menu-header/);
+  assert.doesNotMatch(drawer, /mobile-menu-close/);
+});
+
+test("menu mobile não mostra o email do usuário", () => {
+  const mobileName = userMenu.slice(
+    userMenu.indexOf("const mobileUserName"),
+    userMenu.indexOf("return (", userMenu.indexOf("const mobileUserName")),
+  );
+  assert.doesNotMatch(mobileName, /email/);
+  assert.doesNotMatch(userMenu, /mobile-user-subtitle/);
 });
 
 test("rotinas nunca somem do menu: fora da agenda caem na rota com state", () => {

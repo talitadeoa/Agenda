@@ -360,25 +360,9 @@
       display: flex;
       flex-direction: column;
       padding: calc(20px + var(--mobile-safe-top)) calc(16px + var(--mobile-safe-right)) calc(16px + var(--mobile-safe-bottom)) calc(16px + var(--mobile-safe-left));
-      gap: 16px;
+      gap: 10px;
       overflow-y: auto;
       box-shadow: 16px 0 38px rgba(0, 0, 0, 0.24);
-    }
-
-    .mobile-menu-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 2px;
-    }
-
-    .mobile-menu-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--color-theme-text-primary);
     }
 
     .day-mood-modal-content {
@@ -423,37 +407,32 @@
       max-width: 62vw;
     }
 
-    .mobile-menu-section {
-      @apply flex flex-col gap-2.5;
-      padding-bottom: 4px;
-    }
-
-    .mobile-user-card {
-      @apply rounded-2xl border border-theme-border bg-theme-bg-primary;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .mobile-user-card-profile {
+    .mobile-menu-profile {
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
-      padding: 14px 16px;
-      color: inherit;
+      padding: 2px 4px 4px;
+      color: var(--color-theme-text-primary);
     }
 
-    .mobile-user-card-identity {
+    .mobile-menu-list {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      min-width: 0;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .mobile-menu-themes {
+      @apply rounded-2xl border border-theme-border bg-theme-bg-primary;
+      padding: 10px;
+      margin: 0;
     }
 
     .mobile-user-avatar {
       @apply flex items-center justify-center rounded-full;
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       box-shadow: 0 0 0 2px var(--color-theme-border);
       background: transparent;
       flex-shrink: 0;
@@ -473,62 +452,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    .mobile-user-subtitle {
-      @apply text-theme-text-muted;
-      font-size: 0.75rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .mobile-menu-drawer .user-menu-panel--mobile {
-      position: static;
-      grid-column: auto;
-      width: 100%;
-      min-width: 0;
-      margin: 0;
-      padding: 6px;
-      gap: 2px;
-      border: 0;
-      border-top: 1px solid var(--color-theme-border);
-      border-radius: 0;
-      background: transparent;
-      background-image: none;
-      box-shadow: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-
-    .mobile-menu-drawer .user-menu-item {
-      min-height: 44px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      gap: 10px;
-    }
-
-    .mobile-menu-drawer .user-menu-item > svg {
-      flex-shrink: 0;
-      color: var(--color-theme-text-secondary);
-    }
-
-    .mobile-menu-drawer .user-menu-item--expandable {
-      padding-right: 8px;
-    }
-
-    .mobile-menu-drawer .user-menu-themes {
-      margin: 2px 0 4px;
-      padding: 8px;
-    }
-
-    .mobile-menu-action {
-      @apply text-xs font-semibold rounded-lg border border-theme-border bg-theme-bg-secondary text-theme-text-primary px-3 py-1.5 no-underline;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .mobile-menu-actions-stack {
@@ -572,6 +495,16 @@
     .mobile-menu-item-search.active {
       border-color: var(--color-theme-accent-primary);
       background: var(--color-theme-surface-muted);
+    }
+
+    .mobile-menu-item.danger .mobile-menu-icon,
+    .mobile-menu-item.danger .mobile-menu-item-copy strong {
+      color: #ef4444;
+    }
+
+    .mobile-menu-emoji {
+      font-size: 19px;
+      line-height: 1;
     }
 
     .mobile-menu-icon {
@@ -1623,16 +1556,4 @@
     }
   }
 
-  /* Fora do @layer: glass.css define os overrides de vidro de .user-menu-panel
-     sem layer, então só uma regra também sem layer vence no drawer mobile. */
-  [data-surface="glass"] .mobile-menu-drawer .user-menu-panel--mobile {
-    border: 0;
-    border-top: 1px solid var(--color-theme-border);
-    border-radius: 0;
-    background: transparent;
-    background-image: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 }

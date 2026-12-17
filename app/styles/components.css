@@ -464,19 +464,6 @@
     overscroll-behavior: contain;
   }
 
-  .user-menu-panel--mobile {
-    position: static;
-    grid-column: 1 / -1;
-    width: 100%;
-    min-width: 0;
-    margin-top: 8px;
-  }
-
-  .user-menu-panel--mobile.user-menu-panel--themes {
-    width: 100%;
-    max-width: 100%;
-  }
-
   /* ── Humor do dia ───────────────────────────────────────────────────── */
   .user-menu-mood-icon {
     @apply flex items-center justify-center rounded-lg bg-theme-surface-muted;
@@ -3608,35 +3595,6 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--color-theme-text-primary);
-    }
-
-    .page-title-edit-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      border: 1px solid var(--color-theme-border);
-      border-radius: 10px;
-      background: var(--color-theme-bg-secondary);
-      color: var(--color-theme-text-secondary);
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .page-title-edit-btn:hover,
-    .page-title-edit-btn:active {
-      background: var(--color-theme-hover);
-      color: var(--color-theme-text-primary);
-    }
-
-    .page-title-edit-btn:focus-visible {
-      outline: none;
-      box-shadow:
-        0 0 0 2px var(--color-theme-bg-secondary),
-        0 0 0 4px var(--color-theme-accent-primary);
     }
 
     .pages-sidebar {

@@ -34,17 +34,6 @@ function StatsIcon() {
   );
 }
 
-function PanelIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="7" height="9" rx="1.5" />
-      <rect x="14" y="3" width="7" height="5" rx="1.5" />
-      <rect x="14" y="12" width="7" height="9" rx="1.5" />
-      <rect x="3" y="16" width="7" height="5" rx="1.5" />
-    </svg>
-  );
-}
-
 function TargetIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -230,11 +219,6 @@ export function UserMenu({
     navigate("/estatisticas");
   };
 
-  const handlePanel = () => {
-    closeMenu();
-    navigate("/painel");
-  };
-
   const handleMood = () => {
     closeMenu();
     setMoodModalOpen(true);
@@ -288,8 +272,20 @@ export function UserMenu({
     await signOut();
   };
 
-  const showPanel = variant === "mobile" ? !forceClosed : open;
-  const panel = showPanel ? (
+  const themeSelector = (
+    <ThemeSelector
+      theme={theme}
+      lightTheme={lightTheme}
+      darkTheme={darkTheme}
+      onToggleTheme={toggleTheme}
+      checkboxStyle={checkboxStyle}
+      onCheckboxStyleChange={setCheckboxStyle}
+      showMoonPhase={showMoonPhase}
+      onShowMoonPhaseChange={setShowMoonPhase}
+    />
+  );
+
+  const panel = open ? (
     <div
       className={`user-menu-panel user-menu-panel--${variant}${themesOpen ? " user-menu-panel--themes" : ""}`}
       role="menu"
@@ -313,20 +309,11 @@ export function UserMenu({
 
       {themesOpen && (
         <div className="user-menu-themes" id={`user-menu-themes-${variant}`}>
-          <ThemeSelector
-            theme={theme}
-            lightTheme={lightTheme}
-            darkTheme={darkTheme}
-            onToggleTheme={toggleTheme}
-            checkboxStyle={checkboxStyle}
-            onCheckboxStyleChange={setCheckboxStyle}
-            showMoonPhase={showMoonPhase}
-            onShowMoonPhaseChange={setShowMoonPhase}
-          />
+          {themeSelector}
         </div>
       )}
 
-      {(isAuthenticated || variant === "mobile") && (
+      {isAuthenticated && (
         <>
           <button
             type="button"
@@ -355,12 +342,6 @@ export function UserMenu({
             <RoutineIcon size={16} />
             <span>Rotinas</span>
           </button>
-          {variant === "mobile" && (
-            <button type="button" role="menuitem" className="user-menu-item" onClick={handlePanel}>
-              <PanelIcon />
-              <span>Painel</span>
-            </button>
-          )}
           <button type="button" role="menuitem" className="user-menu-item" onClick={handleStats}>
             <StatsIcon />
             <span>Estatísticas</span>
@@ -471,25 +452,157 @@ export function UserMenu({
   }
 
   const mobileUserName = isAuthenticated
-    ? displayName?.trim() || user?.email || "Usuário"
+    ? displayName?.trim() || "Usuário"
     : "Usuário";
-  const mobileUserSubtitle = isAuthenticated
-    ? user?.email && user.email !== mobileUserName
-      ? user.email
-      : "Conta sincronizada"
-    : "Entre para sincronizar";
 
   return (
-    <div className="mobile-user-card user-menu user-menu--mobile" ref={ref}>
-      <div className="mobile-user-card-profile">
-        <UserAvatar user={user} size={44} className="mobile-user-avatar" />
-        <div className="mobile-user-card-identity">
-          <div className="mobile-user-name">{mobileUserName}</div>
-          <div className="mobile-user-subtitle">{mobileUserSubtitle}</div>
-        </div>
+    <>
+      <div className="mobile-menu-profile">
+        <UserAvatar user={user} size={40} className="mobile-user-avatar" />
+        <div className="mobile-user-name">{mobileUserName}</div>
       </div>
-      {panel}
+
+      {!forceClosed && (
+        <div className="mobile-menu-list" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            className="mobile-menu-item"
+            onClick={() => setThemesOpen((value) => !value)}
+            aria-expanded={themesOpen}
+            aria-controls={`user-menu-themes-${variant}`}
+          >
+            <span className="mobile-menu-icon" aria-hidden>
+              <PaletteIcon />
+            </span>
+            <span className="mobile-menu-item-copy">
+              <strong>Temas</strong>
+              <span>Aparência do app</span>
+            </span>
+            <span className={`mobile-menu-chevron ${themesOpen ? "open" : ""}`} aria-hidden>
+              <ChevronIcon />
+            </span>
+          </button>
+
+          {themesOpen && (
+            <div className="mobile-menu-themes" id={`user-menu-themes-${variant}`}>
+              {themeSelector}
+            </div>
+          )}
+
+          <button
+            type="button"
+            role="menuitem"
+            className="mobile-menu-item"
+            onClick={handleMood}
+          >
+            <span className="mobile-menu-icon" aria-hidden>
+              <span className="mobile-menu-emoji">{selectedDayMood || "🙂"}</span>
+            </span>
+            <span className="mobile-menu-item-copy">
+              <strong>Humor do dia</strong>
+              <span>
+                {selectedDayMood
+                  ? moodDateIsToday
+                    ? "Hoje"
+                    : formatDateForURL(moodDate)
+                  : "Registrar como foi o dia"}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="mobile-menu-item"
+            onClick={handleRoutines}
+          >
+            <span className="mobile-menu-icon" aria-hidden>
+              <RoutineIcon size={20} />
+            </span>
+            <span className="mobile-menu-item-copy">
+              <strong>Rotinas</strong>
+              <span>Hábitos recorrentes</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="mobile-menu-item"
+            onClick={handleStats}
+          >
+            <span className="mobile-menu-icon" aria-hidden>
+              <StatsIcon />
+            </span>
+            <span className="mobile-menu-item-copy">
+              <strong>Estatísticas</strong>
+              <span>Resumo e histórico</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="mobile-menu-item"
+            onClick={handleMetas}
+          >
+            <span className="mobile-menu-icon" aria-hidden>
+              <TargetIcon />
+            </span>
+            <span className="mobile-menu-item-copy">
+              <strong>Metas</strong>
+              <span>Objetivos e progresso</span>
+            </span>
+          </button>
+          {showMoonPhase && (
+            <button
+              type="button"
+              role="menuitem"
+              className="mobile-menu-item"
+              onClick={handleLunations}
+            >
+              <span className="mobile-menu-icon" aria-hidden>
+                <MoonIcon />
+              </span>
+              <span className="mobile-menu-item-copy">
+                <strong>Lunações</strong>
+                <span>Fases da lua</span>
+              </span>
+            </button>
+          )}
+
+          {isAuthenticated ? (
+            <button
+              type="button"
+              role="menuitem"
+              className="mobile-menu-item danger"
+              onClick={() => void handleSignOut()}
+            >
+              <span className="mobile-menu-icon" aria-hidden>
+                <LogoutIcon />
+              </span>
+              <span className="mobile-menu-item-copy">
+                <strong>Sair</strong>
+                <span>Encerrar sessão</span>
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              className="mobile-menu-item"
+              onClick={handleLogin}
+            >
+              <span className="mobile-menu-icon" aria-hidden>
+                <LoginIcon />
+              </span>
+              <span className="mobile-menu-item-copy">
+                <strong>Entrar</strong>
+                <span>Acessar sua conta</span>
+              </span>
+            </button>
+          )}
+        </div>
+      )}
       {moodPicker}
-    </div>
+    </>
   );
 }
