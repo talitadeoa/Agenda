@@ -475,6 +475,11 @@ export function TimeBlockingView({
       event.stopPropagation();
       suppressClickRef.current = false;
 
+      // No formato de dia (celular) o toque não arrasta nem redimensiona:
+      // o dedo rola a semana ou abre o diálogo, evitando mudar o horário ou
+      // estender a tarefa sem intenção. Ajustes de horário ficam no diálogo.
+      if (isDayVariant && event.pointerType !== "mouse") return;
+
       const state: DragState = {
         kind,
         noteId: block.id,
@@ -495,7 +500,7 @@ export function TimeBlockingView({
       dragRef.current = state;
       setDrag(state);
     },
-    [],
+    [isDayVariant],
   );
 
   const openCreateDialog = useCallback(

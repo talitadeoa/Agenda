@@ -1216,9 +1216,12 @@
   }
 
   .time-blocking-column--day .time-blocking-block {
-    /* Um dia por faixa: o cartão usa a largura inteira e alvos de toque maiores. */
+    /* Um dia por faixa: o cartão usa a largura inteira e alvos de toque maiores.
+       O toque não arrasta o bloco: rolagem vertical continua possível e o
+       toque simples abre o diálogo para editar o horário com precisão. */
     border-radius: 12px;
     padding: 8px 10px 9px;
+    touch-action: pan-y;
   }
 
   .time-blocking-column--day .time-blocking-block.is-compact {
@@ -1226,8 +1229,7 @@
   }
 
   .time-blocking-column--day .time-blocking-resize-handle {
-    height: 18px;
-    opacity: 0.55;
+    display: none;
   }
 
   .time-blocking-column--day .time-blocking-block-title {
