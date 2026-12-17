@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { Page } from "@shared/types";
-import { buildPagesPath } from "../agenda/navigation";
+import { buildPagesPath, PANEL_PATH } from "../agenda/navigation";
 
 interface PanelPinnedPagesProps {
   pages: Page[];
@@ -8,6 +8,8 @@ interface PanelPinnedPagesProps {
   loading: boolean;
   addingPage?: boolean;
   onAddPage: () => void;
+  /** No mobile abre a folha padrão de páginas em vez de navegar para /paginas. */
+  onOpenPages?: () => void;
 }
 
 function PageLink({ page, icon }: { page: Page; icon: "pin" | "recent" }) {
@@ -16,6 +18,7 @@ function PageLink({ page, icon }: { page: Page; icon: "pin" | "recent" }) {
       <Link
         className="panel-pinned-link"
         to={buildPagesPath(page.id)}
+        state={{ returnTo: PANEL_PATH }}
         title={`Abrir página ${page.title || "Sem título"}`}
       >
         {icon === "pin" ? (
@@ -63,6 +66,7 @@ export function PanelPinnedPages({
   loading,
   addingPage = false,
   onAddPage,
+  onOpenPages,
 }: PanelPinnedPagesProps) {
   const isEmpty = pages.length === 0 && recentPages.length === 0;
 
@@ -92,9 +96,19 @@ export function PanelPinnedPages({
             </svg>
             <span>{addingPage ? "Criando…" : "Nova página"}</span>
           </button>
-          <Link className="panel-section-link" to="/paginas">
-            Ver páginas
-          </Link>
+          {onOpenPages ? (
+            <button
+              type="button"
+              className="panel-section-link panel-section-link-btn"
+              onClick={onOpenPages}
+            >
+              Ver páginas
+            </button>
+          ) : (
+            <Link className="panel-section-link" to="/paginas">
+              Ver páginas
+            </Link>
+          )}
         </div>
       </div>
 

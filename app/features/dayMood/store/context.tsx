@@ -26,6 +26,7 @@ import {
   saveLocalDayMoods,
 } from "@api/dayMood";
 import { EMOJI_RECENTS_LIMIT } from "@shared/constants/emojiUsage";
+import { STORAGE_KEYS } from "@shared/utils/localStorageSync";
 import {
   recentEmojisFromTimeline,
   resolveDayMoodUpdate,
@@ -65,7 +66,7 @@ export interface DayMoodProviderProps {
 
 export function DayMoodProvider({ children }: DayMoodProviderProps) {
   const { user, authReady } = useAuth();
-  const userId = user?.id;
+  const userId = user?.id ?? null;
   const [state, dispatch] = useReducer(dayMoodReducer, initialDayMoodState);
 
   const byDate = selectDayMoodByDate(state);
@@ -78,6 +79,25 @@ export function DayMoodProvider({ children }: DayMoodProviderProps) {
   historyRef.current = history;
   const userIdRef = useRef(userId);
   userIdRef.current = userId;
+  const pendingSavesRef = useRef(0);
+  const refreshInFlightRef = useRef(false);
+
+  const loadMoods = useCallback(async (currentUserId: string | null) => {
+    if (currentUserId && dayMoodRemote.isAvailable()) {
+      const [dayMoods, remoteHistory] = await Promise.all([
+        dayMoodRemote.loadAll(currentUserId),
+        dayMoodRemote.loadHistory(currentUserId),
+      ]);
+      if (userIdRef.current !== currentUserId) return;
+      dispatch(dayMoodActions.setAll(dayMoods, remoteHistory));
+      return;
+    }
+
+    if (userIdRef.current !== currentUserId) return;
+    dispatch(
+      dayMoodActions.setAll(loadLocalDayMoods(), loadLocalDayMoodHistory()),
+    );
+  }, []);
 
   // Reset síncrono no logoff: o estado da conta não pode virar dado local.
   useIdentityReset(userId, () => {
@@ -88,27 +108,52 @@ export function DayMoodProvider({ children }: DayMoodProviderProps) {
   useAuthGatedInit(
     user,
     authReady,
-    useCallback((currentUserId: string | null) => {
-      if (currentUserId && dayMoodRemote.isAvailable()) {
-        void (async () => {
-          const [dayMoods, remoteHistory] = await Promise.all([
-            dayMoodRemote.loadAll(currentUserId),
-            dayMoodRemote.loadHistory(currentUserId),
-          ]);
-          if (userIdRef.current !== currentUserId) return;
-          dispatch(dayMoodActions.setAll(dayMoods, remoteHistory));
-        })();
+    useCallback(
+      (currentUserId: string | null) => {
+        void loadMoods(currentUserId);
+      },
+      [loadMoods],
+    ),
+  );
+
+  /**
+   * Revalida ao voltar o foco/visibilidade para o app (PWA em segundo plano
+   * pode perder o websocket do realtime) e ao recuperar a rede. Também escuta
+   * `storage` no modo local para refletir mudanças feitas em outra aba.
+   */
+  useEffect(() => {
+    const refresh = () => {
+      if (pendingSavesRef.current > 0 || refreshInFlightRef.current) return;
+      refreshInFlightRef.current = true;
+      void loadMoods(userIdRef.current).finally(() => {
+        refreshInFlightRef.current = false;
+      });
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (userIdRef.current) return;
+      if (
+        event.key !== STORAGE_KEYS.DAY_MOODS &&
+        event.key !== STORAGE_KEYS.DAY_MOOD_HISTORY
+      ) {
         return;
       }
+      void loadMoods(null);
+    };
 
-      dispatch(
-        dayMoodActions.setAll(
-          loadLocalDayMoods(),
-          loadLocalDayMoodHistory(),
-        ),
-      );
-    }, []),
-  );
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [loadMoods]);
 
   useRealtimeChannel(
     "day_moods",
@@ -205,41 +250,46 @@ export function DayMoodProvider({ children }: DayMoodProviderProps) {
         return true;
       }
 
-      const saved = await dayMoodRemote.save(plan.dayMood, currentUserId);
-      if (!saved) {
-        // Reverte o registro do dia e o histórico otimistas.
-        const revertedByDate = { ...byDateRef.current };
-        if (previousDay) revertedByDate[date] = previousDay;
-        else delete revertedByDate[date];
+      pendingSavesRef.current += 1;
+      try {
+        const saved = await dayMoodRemote.save(plan.dayMood, currentUserId);
+        if (!saved) {
+          // Reverte o registro do dia e o histórico otimistas.
+          const revertedByDate = { ...byDateRef.current };
+          if (previousDay) revertedByDate[date] = previousDay;
+          else delete revertedByDate[date];
 
-        byDateRef.current = revertedByDate;
-        historyRef.current = historyRef.current.filter(
-          (entry) => entry.id !== plan.historyEntry?.id,
-        );
-        dispatch(
-          dayMoodActions.setAll(
-            Object.values(revertedByDate),
-            historyRef.current,
-          ),
-        );
-        logError("Error saving day mood:", { date });
-        return false;
-      }
-
-      if (plan.historyEntry) {
-        const appended = await dayMoodRemote.appendHistory(
-          plan.historyEntry,
-          currentUserId,
-        );
-        if (!appended) {
-          logError("Error saving day mood history:", {
-            date,
-            emoji: plan.historyEntry.emoji,
-          });
+          byDateRef.current = revertedByDate;
+          historyRef.current = historyRef.current.filter(
+            (entry) => entry.id !== plan.historyEntry?.id,
+          );
+          dispatch(
+            dayMoodActions.setAll(
+              Object.values(revertedByDate),
+              historyRef.current,
+            ),
+          );
+          logError("Error saving day mood:", { date });
+          return false;
         }
-      }
 
-      return true;
+        if (plan.historyEntry) {
+          const appended = await dayMoodRemote.appendHistory(
+            plan.historyEntry,
+            currentUserId,
+          );
+          if (!appended) {
+            logError("Error saving day mood history:", {
+              date,
+              emoji: plan.historyEntry.emoji,
+            });
+          }
+        }
+
+        return true;
+      } finally {
+        pendingSavesRef.current = Math.max(0, pendingSavesRef.current - 1);
+      }
     },
     [],
   );

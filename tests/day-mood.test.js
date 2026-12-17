@@ -372,6 +372,20 @@ test("filterEmojiGroups remove grupos sem resultado e resolveRecentEmojis dedupl
   );
 });
 
+test("DayMoodProvider revalida humor ao voltar o foco, a visibilidade e a rede", () => {
+  const source = readFileSync(
+    resolve(process.cwd(), "app/features/dayMood/store/context.tsx"),
+    "utf8",
+  );
+
+  assert.match(source, /visibilitychange/);
+  assert.match(source, /addEventListener\("focus", refresh\)/);
+  assert.match(source, /addEventListener\("online", refresh\)/);
+  assert.match(source, /addEventListener\("storage", handleStorage\)/);
+  assert.match(source, /STORAGE_KEYS\.DAY_MOODS/);
+  assert.match(source, /pendingSavesRef/);
+});
+
 test("DayMoodModal não retorna antes dos hooks (ordem de hooks estável)", () => {
   const source = readFileSync(
     resolve(process.cwd(), "app/components/DayMood/DayMoodModal.tsx"),

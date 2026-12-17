@@ -5,7 +5,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import type { AgendaTab } from "@shared/types";
 import {
   buildPagesPath,
@@ -55,6 +55,13 @@ export function useAgendaRouting({
   selectProject,
 }: UseAgendaRoutingParams) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as { returnTo?: unknown } | null;
+  const returnTo =
+    typeof locationState?.returnTo === "string" &&
+    locationState.returnTo.trim().length > 0
+      ? locationState.returnTo
+      : null;
 
   const normalizedRoutePageId = useMemo(
     () => normalizePageSelection(routePageId),
@@ -110,9 +117,13 @@ export function useAgendaRouting({
   );
 
   const openNotesTab = useCallback(() => {
+    if (returnTo) {
+      navigate(returnTo);
+      return;
+    }
     setPrimaryView("notes");
     navigate(getPathForTab("calendar", selectedDateStr, selectedPageId));
-  }, [setPrimaryView, navigate, selectedDateStr, selectedPageId]);
+  }, [returnTo, setPrimaryView, navigate, selectedDateStr, selectedPageId]);
 
   const handleAddPage = useCallback(async () => {
     const createdPage = await addPage();
@@ -137,9 +148,12 @@ export function useAgendaRouting({
     (id: string | null) => {
       const normalized = normalizePageSelection(id);
       selectPage(normalized);
-      navigate(buildPagesPath(normalized));
+      navigate(
+        buildPagesPath(normalized),
+        returnTo ? { state: { returnTo } } : undefined,
+      );
     },
-    [selectPage, navigate],
+    [selectPage, navigate, returnTo],
   );
 
   const handleAddProject = useCallback(

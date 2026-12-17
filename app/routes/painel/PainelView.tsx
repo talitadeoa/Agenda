@@ -9,7 +9,7 @@ import { useNavigate } from "react-router";
 import type { BacklogItem, NoteBlock } from "@shared/types";
 import { useResizablePanel } from "@shared/hooks";
 import { Celebration, ResizeDivider } from "~/components";
-import { MobileDrawer } from "~/layouts";
+import { MobileDrawer, PagesSheet } from "~/layouts";
 import { useCelebration } from "@features/celebration";
 import {
   formatDateForURL,
@@ -35,7 +35,11 @@ import {
   buildProjectTaskToNoteDraft,
   findScheduledNoteForTask,
 } from "../agenda/application/use-cases/taskTransferUseCases";
-import { buildCalendarPath, buildPagesPath } from "../agenda/navigation";
+import {
+  buildCalendarPath,
+  buildPagesPath,
+  PANEL_PATH,
+} from "../agenda/navigation";
 import { PanelActiveProjects } from "./PanelActiveProjects";
 import { PanelDayTasks } from "./PanelDayTasks";
 import { PanelGreeting } from "./PanelGreeting";
@@ -104,7 +108,13 @@ export function PainelView({ today }: PainelViewProps) {
     trackCompletion,
     claimCelebration,
   } = useCelebration();
-  const { isMobile, isMobileMenuOpen } = useMobileUI();
+  const {
+    isMobile,
+    isMobileMenuOpen,
+    mobilePageSheetOpen,
+    openMobilePageSheet,
+    closeMobilePageSheet,
+  } = useMobileUI();
   const { ensureDates } = useLunarData();
   const accountName =
     displayName?.trim() || user?.email?.split("@")[0]?.trim() || null;
@@ -139,6 +149,7 @@ export function PainelView({ today }: PainelViewProps) {
     addPage,
   } = usePages();
   const [addingPage, setAddingPage] = useState(false);
+  const [pagesSearchQuery, setPagesSearchQuery] = useState("");
   const { byDate: moodByDate, isLoaded: dayMoodLoaded } = useDayMood();
 
   const todayStr = formatDateForURL(today);
@@ -573,12 +584,26 @@ export function PainelView({ today }: PainelViewProps) {
     void (async () => {
       try {
         const page = await addPage();
-        if (page?.id) navigate(buildPagesPath(page.id));
+        if (page?.id) {
+          navigate(buildPagesPath(page.id), {
+            state: { returnTo: PANEL_PATH },
+          });
+        }
       } finally {
         setAddingPage(false);
       }
     })();
   }, [addingPage, addPage, navigate]);
+
+  const handleSelectPageFromSheet = useCallback(
+    (pageId: string) => {
+      closeMobilePageSheet();
+      navigate(buildPagesPath(pageId), {
+        state: { returnTo: PANEL_PATH },
+      });
+    },
+    [closeMobilePageSheet, navigate],
+  );
 
   const dayMood = moodByDate[todayStr] ?? null;
   const moodStats = useDayMoodStats({
@@ -647,7 +672,9 @@ export function PainelView({ today }: PainelViewProps) {
       />
       <div
         className="panel-page"
-        data-mobile-surface={isMobileMenuOpen ? "menu" : undefined}
+        data-mobile-surface={
+          isMobileMenuOpen ? "menu" : mobilePageSheetOpen ? "pages" : undefined
+        }
       >
         {isMobile && (
           <PanelMobileTopbar selectedDateStr={selectedDateStr} />
@@ -760,18 +787,27 @@ export function PainelView({ today }: PainelViewProps) {
           loading={pagesLoading}
           addingPage={addingPage}
           onAddPage={handleAddPage}
+          onOpenPages={isMobile ? openMobilePageSheet : undefined}
         />
         </div>
 
         {isMobile && (
-          <MobileDrawer
-            onOpenRoutines={openRoutinesFromPanel}
-            onOpenMetas={openMetasFromPanel}
-            searchQuery=""
-            onSearchChange={ignoreSearchChange}
-            showSearch={false}
-            todayPath={buildCalendarPath(todayStr)}
-          />
+          <>
+            <MobileDrawer
+              onOpenRoutines={openRoutinesFromPanel}
+              onOpenMetas={openMetasFromPanel}
+              searchQuery=""
+              onSearchChange={ignoreSearchChange}
+              showSearch={false}
+              todayPath={buildCalendarPath(todayStr)}
+            />
+            <PagesSheet
+              searchQuery={pagesSearchQuery}
+              onSearchChange={setPagesSearchQuery}
+              onBack={closeMobilePageSheet}
+              onSelectPageFromSheet={handleSelectPageFromSheet}
+            />
+          </>
         )}
       </div>
     </>
