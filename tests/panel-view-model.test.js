@@ -8,6 +8,7 @@ import {
   buildPanelPending,
   buildPanelRoutines,
   buildPanelWeekDays,
+  resolvePanelDocumentTitle,
   resolvePanelGreeting,
   selectPanelPinnedPages,
   selectPanelRecentPages,
@@ -88,6 +89,14 @@ test("semana: shiftPanelWeek soma e subtrai preservando o dia da semana", () => 
   assert.equal(shiftPanelWeek("2026-12-16", 1), "2026-12-23");
   assert.equal(shiftPanelWeek("2026-12-16", -1), "2026-12-09");
   assert.equal(shiftPanelWeek("2026-12-16", 0), "2026-12-16");
+});
+
+test("título da aba no painel usa o primeiro nome da conta logada", () => {
+  assert.equal(resolvePanelDocumentTitle("Talita"), "Agenda - Talita");
+  assert.equal(resolvePanelDocumentTitle("  Talita Araújo  "), "Agenda - Talita");
+  assert.equal(resolvePanelDocumentTitle("Maria"), "Agenda - Maria");
+  assert.equal(resolvePanelDocumentTitle(""), "Agenda - Painel");
+  assert.equal(resolvePanelDocumentTitle(null), "Agenda - Painel");
 });
 
 test("saudação: faixas de horário e normalização de horas fora de 0..23", () => {

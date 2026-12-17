@@ -15,7 +15,7 @@ import { PainelView } from "./painel/PainelView";
 
 export function meta() {
   return [
-    { title: "Agenda - Talita" },
+    { title: "Agenda - Painel" },
     {
       name: "description",
       content: "Central de organização do dia: rotinas, tarefas, pendências, projetos, humor e páginas fixadas",
