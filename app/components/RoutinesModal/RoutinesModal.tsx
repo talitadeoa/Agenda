@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Routine } from "@shared/types";
 import { ConfirmDialog, SwipeToDeleteRow, UIDialog, UIDialogBody, UIDialogHeader } from "@shared/ui";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
@@ -36,24 +36,10 @@ export function RoutinesModal({
   variant = "modal",
 }: RoutinesModalProps) {
   const isScreen = variant === "screen";
+  // Todas as rotinas começam recolhidas ao abrir o menu; só o usuário expande.
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
   const [draft, setDraft] = useState<Routine | null>(null);
   const deleteDialog = useConfirmDialog<string>();
-
-  const seenIdsRef = useRef<Set<string>>(new Set());
-  const initializedRef = useRef(false);
-
-  useEffect(() => {
-    if (!initializedRef.current) {
-      routines.forEach((routine) => seenIdsRef.current.add(routine.id));
-      initializedRef.current = true;
-      return;
-    }
-    const newIds = routines.map((routine) => routine.id).filter((id) => !seenIdsRef.current.has(id));
-    if (newIds.length === 0) return;
-    newIds.forEach((id) => seenIdsRef.current.add(id));
-    setExpandedIds((prev) => [...prev, ...newIds]);
-  }, [routines]);
 
   const { draggingId, overId, startPress } = useDragReorder({
     onReorder: (fromId, toId) => onReorderRoutine?.(fromId, toId),
