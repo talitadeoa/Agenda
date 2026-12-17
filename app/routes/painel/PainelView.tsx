@@ -50,6 +50,7 @@ import {
   buildPanelPending,
   buildPanelRoutines,
   buildPanelWeekDays,
+  resolvePanelDocumentTitle,
   selectPanelPinnedPages,
   selectPanelRecentPages,
   shiftPanelWeek,
@@ -89,7 +90,7 @@ function removeFromIdSet(ids: Set<string>, id: string): Set<string> {
 
 export function PainelView({ today, onBack }: PainelViewProps) {
   const navigate = useNavigate();
-  const { displayName } = useAuth();
+  const { displayName, user } = useAuth();
   const { checkboxStyle } = useTheme();
   const { notifyFeedback } = useFeatureRuntime();
   const {
@@ -100,6 +101,12 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   } = useCelebration();
   const { isMobile } = useMobileUI();
   const { ensureDates } = useLunarData();
+  const accountName =
+    displayName?.trim() || user?.email?.split("@")[0]?.trim() || null;
+
+  useEffect(() => {
+    document.title = resolvePanelDocumentTitle(accountName);
+  }, [accountName]);
 
   const {
     notes: todayNotes,

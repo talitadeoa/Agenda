@@ -11,6 +11,15 @@ import {
 } from "@shared/utils/dateUtils";
 import { routineScheduleOnDate } from "@features/routines/domain/routineSchedule";
 
+/**
+ * Título da aba do navegador no painel: usa o primeiro nome da conta logada
+ * (ex.: "Agenda - Talita") e cai no nome da rota quando não há usuário.
+ */
+export function resolvePanelDocumentTitle(displayName: string | null): string {
+  const firstName = displayName?.trim().split(/\s+/)[0] ?? "";
+  return firstName ? `Agenda - ${firstName}` : "Agenda - Painel";
+}
+
 export interface PanelWeekDay {
   date: string;
   dayNumber: number;
