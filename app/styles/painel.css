@@ -705,7 +705,11 @@
   opacity: 1;
 }
 
-.panel-task-to-backlog:hover,
+.panel-task-to-backlog:hover {
+  background-color: transparent;
+  color: var(--color-theme-accent-strong);
+}
+
 .panel-task-add-subtask:hover {
   background-color: var(--color-theme-surface-muted);
   color: var(--color-theme-accent-strong);
@@ -1262,8 +1266,8 @@
   text-decoration: line-through;
 }
 
-/* Tarefas agendadas para hoje sobem ao topo e ganham destaque. */
-.panel-active-project-task[data-today="true"] {
+/* Tarefas agendadas para o dia selecionado sobem ao topo e ganham destaque. */
+.panel-active-project-task[data-selected-day="true"] {
   margin-inline: -4px;
   padding: 4px;
   border-radius: 8px;
@@ -1275,7 +1279,7 @@
   box-shadow: inset 2px 0 0 var(--color-theme-accent-primary);
 }
 
-.panel-active-project-task[data-today="true"] .panel-active-project-task-text {
+.panel-active-project-task[data-selected-day="true"] .panel-active-project-task-text {
   font-weight: 600;
 }
 

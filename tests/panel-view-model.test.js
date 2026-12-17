@@ -383,7 +383,7 @@ test("tarefas: nota vazia em foco continua visível para receber edição", () =
   ]);
 });
 
-test("projetos no painel: todos os ativos, só sem data e de hoje (hoje no topo), check e subtarefas", () => {
+test("projetos no painel: só com tarefas visíveis, sem data e do dia selecionado (dia no topo), check e subtarefas", () => {
   const projects = [
     project({ id: "later", name: "Zeladoria", order: 2, color: 3, area: "Casa" }),
     project({ id: "p1", name: "Reforma", order: 1, color: 2, area: "Casa" }),
@@ -439,17 +439,15 @@ test("projetos no painel: todos os ativos, só sem data e de hoje (hoje no topo)
     projects,
     tasks,
     scheduleByTaskId,
-    todayStr: "2026-12-16",
+    selectedDateStr: "2026-12-16",
   });
 
   assert.deepEqual(
     active.map((item) => item.id),
-    ["empty", "p1", "later"],
+    ["p1", "later"],
   );
-  assert.deepEqual(active[0].tasks, []);
-  assert.equal(active[0].totalTasks, 0);
 
-  assert.deepEqual(active[1], {
+  assert.deepEqual(active[0], {
     id: "p1",
     name: "Reforma",
     color: 2,
@@ -460,7 +458,7 @@ test("projetos no painel: todos os ativos, só sem data e de hoje (hoje no topo)
         text: "Hoje",
         completed: false,
         scheduledDate: "2026-12-16",
-        isToday: true,
+        isOnSelectedDate: true,
         subtasks: [],
         subtaskCompleted: 0,
         subtaskTotal: 0,
@@ -469,7 +467,7 @@ test("projetos no painel: todos os ativos, só sem data e de hoje (hoje no topo)
         id: "s1",
         text: "Tarefa 1",
         completed: false,
-        isToday: false,
+        isOnSelectedDate: false,
         subtasks: [
           { id: "t3", text: "Sub 1", completed: true },
           { id: "t4", text: "Sub 2", completed: false },
@@ -481,7 +479,7 @@ test("projetos no painel: todos os ativos, só sem data e de hoje (hoje no topo)
         id: "s2",
         text: "Tarefa 2",
         completed: true,
-        isToday: false,
+        isOnSelectedDate: false,
         subtasks: [],
         subtaskCompleted: 0,
         subtaskTotal: 0,
@@ -491,22 +489,37 @@ test("projetos no painel: todos os ativos, só sem data e de hoje (hoje no topo)
   });
 
   assert.deepEqual(
-    active[2].tasks.map((task) => task.id),
+    active[1].tasks.map((task) => task.id),
     ["s5"],
+  );
+
+  const otherDay = buildPanelActiveProjects({
+    projects,
+    tasks,
+    scheduleByTaskId,
+    selectedDateStr: "2026-12-17",
+  });
+  assert.deepEqual(
+    otherDay[0].tasks.map((task) => [task.id, task.isOnSelectedDate]),
+    [
+      ["s4", true],
+      ["s1", false],
+      ["s2", false],
+    ],
   );
 
   const limited = buildPanelActiveProjects({
     projects,
     tasks,
     scheduleByTaskId,
-    todayStr: "2026-12-16",
+    selectedDateStr: "2026-12-16",
     limit: 1,
   });
+  assert.equal(limited[0].tasks.length, 1);
+  assert.equal(limited[0].totalTasks, 3);
+  assert.equal(limited[0].tasks[0].id, "s3");
   assert.equal(limited[1].tasks.length, 1);
-  assert.equal(limited[1].totalTasks, 3);
-  assert.equal(limited[1].tasks[0].id, "s3");
-  assert.equal(limited[2].tasks.length, 1);
-  assert.equal(limited[2].totalTasks, 1);
+  assert.equal(limited[1].totalTasks, 1);
 });
 
 test("pendências: só soltas (tarefas de projeto ficam de fora), ordena e divide em 2 colunas", () => {

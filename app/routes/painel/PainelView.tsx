@@ -534,9 +534,9 @@ export function PainelView({ today, onBack }: PainelViewProps) {
         projects,
         tasks: backlog,
         scheduleByTaskId: projectScheduleByTaskId,
-        todayStr,
+        selectedDateStr,
       }),
-    [projects, backlog, projectScheduleByTaskId, todayStr],
+    [projects, backlog, projectScheduleByTaskId, selectedDateStr],
   );
 
   const pending = useMemo(

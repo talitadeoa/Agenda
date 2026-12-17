@@ -225,8 +225,8 @@ export interface PanelProjectTaskPreview {
   completed: boolean;
   /** Data agendada da tarefa (nota ligada por `sourceId`), quando houver. */
   scheduledDate?: string;
-  /** Agendada para hoje: sobe para o topo e ganha destaque no painel. */
-  isToday: boolean;
+  /** Agendada para o dia selecionado: sobe para o topo e ganha destaque. */
+  isOnSelectedDate: boolean;
   subtasks: PanelSubtask[];
   subtaskCompleted: number;
   subtaskTotal: number;
@@ -244,21 +244,22 @@ export interface PanelActiveProject {
 /**
  * Projetos ativos do painel. As tarefas vivem no backlog (`projectId`); a data
  * vem do mapa de notas agendadas (`sourceId`). O painel mostra só as tarefas
- * sem data e as agendadas para hoje — as de outros dias ficam para o dia
- * correspondente. As de hoje aparecem primeiro e destacadas.
+ * sem data e as agendadas para o dia selecionado — as de outros dias ficam
+ * para o dia correspondente. As do dia selecionado aparecem primeiro e
+ * destacadas.
  */
 export function buildPanelActiveProjects(params: {
   projects: Project[];
   tasks: BacklogItem[];
   scheduleByTaskId?: Record<string, { date: string } | undefined>;
-  todayStr?: string;
+  selectedDateStr?: string;
   limit?: number;
 }): PanelActiveProject[] {
   const {
     projects,
     tasks,
     scheduleByTaskId = {},
-    todayStr = "",
+    selectedDateStr = "",
     limit,
   } = params;
 
@@ -266,8 +267,10 @@ export function buildPanelActiveProjects(params: {
   for (const task of tasks) {
     if (!task.projectId) continue;
     const scheduledDate = scheduleByTaskId[task.id]?.date;
-    const isToday = Boolean(todayStr && scheduledDate === todayStr);
-    if (scheduledDate && !isToday) continue;
+    const isOnSelectedDate = Boolean(
+      selectedDateStr && scheduledDate === selectedDateStr,
+    );
+    if (scheduledDate && !isOnSelectedDate) continue;
 
     const list = tasksByProject.get(task.projectId);
     if (list) list.push(task);
@@ -276,6 +279,7 @@ export function buildPanelActiveProjects(params: {
 
   return projects
     .filter((project) => !project.archived)
+    .filter((project) => (tasksByProject.get(project.id)?.length ?? 0) > 0)
     .sort(
       (a, b) =>
         (a.order ?? 0) - (b.order ?? 0) ||
@@ -285,14 +289,17 @@ export function buildPanelActiveProjects(params: {
       const projectTasks = [...(tasksByProject.get(project.id) ?? [])].sort(
         (a, b) => (a.order ?? 0) - (b.order ?? 0),
       );
-      const todayTasks: BacklogItem[] = [];
+      const dayTasks: BacklogItem[] = [];
       const undatedTasks: BacklogItem[] = [];
       for (const task of projectTasks) {
         const scheduledDate = scheduleByTaskId[task.id]?.date;
-        if (scheduledDate === todayStr && todayStr) todayTasks.push(task);
-        else undatedTasks.push(task);
+        if (scheduledDate === selectedDateStr && selectedDateStr) {
+          dayTasks.push(task);
+        } else {
+          undatedTasks.push(task);
+        }
       }
-      const orderedTasks = [...todayTasks, ...undatedTasks];
+      const orderedTasks = [...dayTasks, ...undatedTasks];
       const visible =
         typeof limit === "number"
           ? orderedTasks.slice(0, limit)
@@ -305,7 +312,9 @@ export function buildPanelActiveProjects(params: {
         area: project.area,
         tasks: visible.map((task) => {
           const scheduledDate = scheduleByTaskId[task.id]?.date;
-          const isToday = Boolean(todayStr && scheduledDate === todayStr);
+          const isOnSelectedDate = Boolean(
+            selectedDateStr && scheduledDate === selectedDateStr,
+          );
           const subtasks: PanelSubtask[] = (task.subtasks ?? [])
             .filter((child) => child.text.trim().length > 0)
             .map((child) => ({
@@ -318,7 +327,7 @@ export function buildPanelActiveProjects(params: {
             text: task.text.trim(),
             completed: task.completed,
             ...(scheduledDate ? { scheduledDate } : {}),
-            isToday,
+            isOnSelectedDate,
             subtasks,
             subtaskCompleted: subtasks.filter((subtask) => subtask.completed)
               .length,
