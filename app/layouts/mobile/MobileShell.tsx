@@ -27,7 +27,6 @@ import {
   BacklogItemComponent,
   Calendar,
   CalendarView,
-  DayMoodBadge,
   FABMenu,
   LunarCalendar,
   PagesView,
@@ -614,8 +613,6 @@ export function MobileShell({
                 onDateTouchMove={handleDateTouchMove}
                 onDateTouchEnd={handleDateTouchEnd}
               />
-
-              <DayMoodBadge date={selectedDate} />
 
               {notesContent}
 

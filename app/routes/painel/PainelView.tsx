@@ -624,10 +624,10 @@ export function PainelView({ today }: PainelViewProps) {
     [closeMobilePageSheet, navigate],
   );
 
-  const dayMood = moodByDate[selectedDateStr] ?? null;
+  const dayMood = moodByDate[todayStr] ?? null;
   const moodStats = useDayMoodStats({
-    startDate: shiftDateString(selectedDateStr, -(MOOD_WINDOW_DAYS - 1)),
-    endDate: selectedDateStr,
+    startDate: shiftDateString(todayStr, -(MOOD_WINDOW_DAYS - 1)),
+    endDate: todayStr,
   });
   const mood = useMemo(
     () =>
@@ -803,7 +803,7 @@ export function PainelView({ today }: PainelViewProps) {
             <PanelMood
               mood={mood}
               loaded={moodLoaded}
-              dateStr={selectedDateStr}
+              dateStr={todayStr}
             />
           </aside>
         </div>
