@@ -9,8 +9,6 @@ interface MobileDrawerProps {
   onSearchChange: (query: string) => void;
   /** No painel a busca da agenda não se aplica; esconde o acordeão. */
   showSearch?: boolean;
-  /** Atalho para o dia de hoje da agenda (o painel é a home do mobile). */
-  todayPath?: string;
 }
 
 export function MobileDrawer({
@@ -18,7 +16,6 @@ export function MobileDrawer({
   searchQuery,
   onSearchChange,
   showSearch = true,
-  todayPath,
 }: MobileDrawerProps) {
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -180,30 +177,6 @@ export function MobileDrawer({
           mobileAfterThemes={mobileAfterThemes}
           forceClosed={!isOpen}
         />
-
-        <div className="mobile-menu-actions-stack">
-          {todayPath && (
-            <Link
-              className="mobile-menu-item"
-              to={todayPath}
-              onClick={onClose}
-            >
-              <span className="mobile-menu-icon" aria-hidden>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="4" width="18" height="17" rx="3" />
-                  <path d="M3 9h18" />
-                  <path d="M8 2.5v3" />
-                  <path d="M16 2.5v3" />
-                  <circle cx="12" cy="14.7" r="2.2" fill="currentColor" stroke="none" />
-                </svg>
-              </span>
-              <span className="mobile-menu-item-copy">
-                <strong>Hoje</strong>
-                <span>Notas e time blocking do dia</span>
-              </span>
-            </Link>
-          )}
-        </div>
       </aside>
     </>
   );

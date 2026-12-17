@@ -459,7 +459,17 @@ export function UserMenu({
             </span>
           </button>
         ) : (
-          <div className="mobile-menu-profile">{mobileProfile}</div>
+          <div className="mobile-menu-profile mobile-menu-profile--guest">
+            <UserAvatar user={user} size={40} className="mobile-user-avatar" />
+            <button
+              type="button"
+              className="mobile-login-btn"
+              onClick={handleLogin}
+            >
+              <LoginIcon />
+              <span>Entrar</span>
+            </button>
+          </div>
         )}
 
         {isAuthenticated && accountOpen && !forceClosed && (
@@ -572,22 +582,6 @@ export function UserMenu({
             </button>
           )}
 
-          {!isAuthenticated && (
-            <button
-              type="button"
-              role="menuitem"
-              className="mobile-menu-item"
-              onClick={handleLogin}
-            >
-              <span className="mobile-menu-icon" aria-hidden>
-                <LoginIcon />
-              </span>
-              <span className="mobile-menu-item-copy">
-                <strong>Entrar</strong>
-                <span>Acessar sua conta</span>
-              </span>
-            </button>
-          )}
         </div>
       )}
       {moodPicker}
