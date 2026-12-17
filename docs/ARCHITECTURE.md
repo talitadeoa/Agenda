@@ -67,17 +67,30 @@ app/
 │       ├── hooks/useDatabase.ts
 │       ├── services/databaseTransfer.ts
 │       ├── services/dataMaintenanceFlow.ts
-│       └── store/(context + uiContext + dataMaintenanceContext + contracts)
+│       └── store/(context + uiContext + dataMaintenanceContext + contracts + modules)
 ├── layouts/
 │   ├── desktop/
 │   │   └── DesktopShell.tsx
 │   └── mobile/
 │       └── MobileShell.tsx (+ SurfaceHost, sheets/drawer)
+├── routes.ts                  # registro único de rotas (React Router)
 ├── routes/
 │   ├── Agenda.tsx
 │   ├── agenda-shell.tsx
+│   ├── home.tsx
+│   ├── pages.tsx / page-detail.tsx
+│   ├── projects.tsx / project-detail.tsx
+│   ├── estatisticas.tsx / lunacoes.tsx
+│   ├── painel.tsx + painel/   # casca própria + view model do painel
+│   ├── StandaloneShell.tsx    # casca das rotas top-level (estatisticas/lunacoes/painel)
+│   ├── 404.tsx
 │   ├── agenda/
 │   │   ├── AgendaContent.tsx
+│   │   ├── AgendaWorkspace.tsx
+│   │   ├── application/       # use-cases testáveis
+│   │   ├── navigation.ts
+│   │   ├── useAgendaController.ts
+│   │   ├── useAgendaDataSources.ts
 │   │   ├── useAgendaEffects.ts
 │   │   └── useTaskInteractions.ts
 │   └── auth/*
@@ -88,8 +101,11 @@ app/
 │   ├── types/
 │   ├── ui/
 │   └── utils/
+├── styles/                    # tokens, temas e CSS por área
 └── root.tsx
 ```
+
+Cada feature pode ter `domain/` (regras puras), `hooks/` e `store/`. O registro de rotas fica em `app/routes.ts`.
 
 ## Fluxo Principal da Agenda
 
@@ -107,13 +123,14 @@ app/
 
 ## Composicao de Providers e Runtime
 
-- `app/features/providers/composition.ts` declara ordem/dependencias de providers e valida composicao em tempo de bootstrap.
+- `app/features/providers/composition.ts` declara ordem/dependencias de providers; `FeatureProviders.tsx` valida a composicao em tempo de bootstrap (`areProviderDependenciesSatisfied`, throw no modulo).
 - `FeatureRuntime` e estrito: `useFeatureRuntime()` fora do provider gera erro explicito.
 - `refreshToken` remonta apenas o subtree de dados refreshable (nao toda arvore de providers).
 - `settings` foi dividido em dois providers:
-  - `UiSettingsProvider`: tema (slots claro/escuro, sincronizados em `profiles.theme_prefs`)/checkbox/menu/barOrientation/primaryView (a superficie e sempre Cristal)
+  - `UiSettingsProvider`: tema (slots claro/escuro, sincronizados em `profiles.theme_prefs`)/checkbox/menu/primaryView
   - `DataMaintenanceProvider`: export/import/clear + feedback + refresh
-- `SettingsProvider` permanece como facade de compatibilidade para composicao, sem contexto agregado adicional.
+- `FeatureProviders.tsx` monta `UiSettingsProvider` e `DataMaintenanceProvider` diretamente. `SettingsProvider` existe em `app/features/settings/store/context.tsx` como facade exportada para compatibilidade, mas nenhuma arvore o monta hoje.
+- A superficie visual e `data-surface="glass"` (`app/root.tsx`); `crystal` e o nome de um tema claro (`docs/DESIGN.md`).
 
 ## Projetos
 
@@ -152,6 +169,7 @@ app/
 ### `app/components`
 - Componentes de apresentacao e interacao visual.
 - Reutilizados por layouts/agenda modules.
+- Podem consumir hooks publicos das features e funcoes `@api/<entidade>` (ex.: `CalendarView` usa `@api/notes` e `@api/seasons`); `@api/client` continua proibido.
 
 ### `app/core`
 - Infra transversal da aplicacao: auth, env, realtime.
@@ -187,25 +205,32 @@ Regra:
 - `features/mobile` nao importa internals de `@features/interaction/store`
 - `layouts/mobile` nao importa internals `features/*/store/*`
 - `mobileActions.setActiveSheet(...)` fica bloqueado (transicao de superficie via interaction)
-- `context.tsx`, `MobileShell.tsx` e `PagesSheet.tsx` nao podem reintroduzir heuristica de gesto inline nos fluxos criticos
+- `app/features/mobile/store/context.tsx`, `app/layouts/mobile/MobileShell.tsx` e `app/layouts/mobile/PagesSheet.tsx` nao podem reintroduzir heuristica de gesto inline nos fluxos criticos
+- rotas top-level (`app/routes/*.tsx`) nao usam `@api/*`, `fetch(` nem `localStorage` (rota fina)
+- `features` nao definem `mapDb*`/`toDb*` (mappers ficam em `app/api`); mappers legados de payload/realtime sao allowlist explicita no script
+- todo `app/features/*/store` tem os arquivos padrao (`state`, `actions`, `reducer`, `selectors`, `context`, `index`); excecoes (`celebration`, `interaction`, `mobile`) ficam allowlistadas no script
+
+Alem do script, `tests/feature-providers-composition.test.js` verifica que todo provider declarado em `composition.ts` esta montado em `FeatureProviders.tsx` (a ordem exata da arvore JSX continua revisada em PR). Regras de negocio dentro de rota alem da heuristica tambem sao revisao de PR.
 
 Arquivo de enforcement:
 - `scripts/check-arch.mjs`
 
 ## Estrategia de Store por Feature
 
-Padrao adotado por feature:
+Padrao adotado por feature (modelo: `notes` e `dayMood`):
 - `store/state.ts`
 - `store/actions.ts`
 - `store/reducer.ts`
 - `store/selectors.ts`
 - `store/context.tsx`
 - `hooks/use<Feature>.ts` (API publica)
+- `domain/` para regras puras testaveis
 
-Excecao documentada (`settings`):
-- `store/uiContext.tsx` para estado e preferencia de UI
-- `store/dataMaintenanceContext.tsx` para operacoes de manutencao de dados
-- `store/contracts.ts` para tipos compartilhados entre contexts/facade
+O padrao nao e universal hoje:
+- `settings`: `store/uiContext.tsx`, `store/dataMaintenanceContext.tsx`, `store/contracts.ts` e `store/modules/` (dois providers separados)
+- `celebration`: so `store/context.tsx` + `store/index.ts`
+- `metas` e `routines`: tem `actions/reducer/selectors`, mas o provider usa `useState` (os arquivos de reducer sao legado; nao copie esses dois como modelo)
+- `stats`, `lunations` e `notifications`: nao tem store (apenas `domain/` e `hooks/`)
 
 Beneficios:
 - isolamento de estado
@@ -227,7 +252,7 @@ Diretriz atual:
 
 - Tipos de banco centralizados em `app/api/database.types.ts`.
 - Cliente Supabase tipado em `app/api/client.ts`.
-- Mapeamentos `db row <-> dominio` concentrados na camada API.
+- Regra: mapeamentos `db row <-> dominio` ficam em `app/api/*`. Excecoes conhecidas: mappers de payload em `app/features/metas/store/context.tsx` e `app/features/routines/store/context.tsx`, e mappers de linha realtime em `app/features/pages/store/pageSyncService.ts` e `app/features/projects/store/projectSyncService.ts`.
 
 ## Validacao e Qualidade
 
