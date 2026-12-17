@@ -128,7 +128,6 @@ export function useAgendaController({
     user,
     isAuthenticated,
     displayName,
-    barOrientation,
     primaryView,
     setPrimaryView,
     mobile,
@@ -694,7 +693,6 @@ export function useAgendaController({
   } = createAgendaLayoutState({
     activeTab,
     primaryView,
-    barOrientation,
     isMobile: mobile.isMobile,
   });
 
@@ -1005,9 +1003,6 @@ export function useAgendaController({
   });
 
   const desktopWorkspaceProps = createDesktopWorkspaceProps({
-    showHeader: !isVerticalLayout,
-    autoHideHeader: autoHideBar,
-    headerProps: sharedNavProps,
     isPagesMode,
     isProjectsMode,
     activeTab,

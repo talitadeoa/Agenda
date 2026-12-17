@@ -91,6 +91,8 @@ export function PagesSheet({
         id="mobile-pages-sheet-global"
         className="pages-mobile-sheet"
         aria-label="Selecionar página"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
       >
         <div className="pages-mobile-sheet-header">
           <h3>Páginas</h3>

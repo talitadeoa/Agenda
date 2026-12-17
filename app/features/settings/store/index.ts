@@ -28,7 +28,6 @@ export type { SettingsState } from "./state";
 export {
   selectTheme,
   selectCheckboxStyle,
-  selectBarOrientation,
   selectPrimaryView,
   selectShowMoonPhase,
   selectThemePrefs,

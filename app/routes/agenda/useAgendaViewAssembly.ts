@@ -1,4 +1,4 @@
-import type { AgendaTab, BarOrientation, Meta, MetaPeriod, PrimaryView } from "@shared/types";
+import type { AgendaTab, Meta, MetaPeriod, PrimaryView } from "@shared/types";
 import {
   buildAgendaLayoutClasses,
   shouldShowMobileAgendaShell,
@@ -10,19 +10,17 @@ type AgendaModalVariant = "screen" | "modal";
 interface CreateAgendaLayoutStateParams {
   activeTab: AgendaTab;
   primaryView: PrimaryView;
-  barOrientation: BarOrientation;
   isMobile: boolean;
 }
 
 export function createAgendaLayoutState({
   activeTab,
   primaryView,
-  barOrientation,
   isMobile,
 }: CreateAgendaLayoutStateParams) {
   const isPagesMode = activeTab === "pages";
   const isProjectsMode = activeTab === "projects";
-  const isVerticalLayout = barOrientation === "vertical" && !isMobile;
+  const isVerticalLayout = !isMobile;
   const showMobileAgendaShell = shouldShowMobileAgendaShell({
     isMobile,
     activeTab,

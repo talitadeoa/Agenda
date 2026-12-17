@@ -35,7 +35,6 @@ import type {
 import { settingsActions, type SettingsAction } from "./actions";
 import { settingsReducer } from "./reducer";
 import {
-  selectBarOrientation,
   selectCalendarRange,
   selectCheckboxStyle,
   selectDarkTheme,
@@ -50,14 +49,10 @@ const UI_STORAGE_KEY = "Agenda_ui_settings";
 
 type UiSettingsState = Pick<
   SettingsState,
-  | "barOrientation"
-  | "primaryView"
-  | "showMoonPhase"
-  | "calendarRange"
+  "primaryView" | "showMoonPhase" | "calendarRange"
 >;
 
 const pickUiSettings = (state: SettingsState): UiSettingsState => ({
-  barOrientation: state.barOrientation,
   primaryView: state.primaryView,
   showMoonPhase: state.showMoonPhase,
   calendarRange: state.calendarRange,
@@ -120,7 +115,6 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
   const lightTheme = selectLightTheme(state);
   const darkTheme = selectDarkTheme(state);
   const checkboxStyle = selectCheckboxStyle(state);
-  const barOrientation = selectBarOrientation(state);
   const primaryView = selectPrimaryView(state);
   const showMoonPhase = selectShowMoonPhase(state);
   const calendarRange = selectCalendarRange(state);
@@ -153,7 +147,6 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
   }, []);
 
   const setCheckboxStyle = useSettingsSetter("checkboxStyle", settingsActions.setCheckboxStyle);
-  const setBarOrientation = useSettingsSetter("barOrientation", settingsActions.setBarOrientation);
   const setPrimaryView = useSettingsSetter("primaryView", settingsActions.setPrimaryView);
   const setShowMoonPhase = useSettingsSetter("showMoonPhase", settingsActions.setShowMoonPhase);
   const setCalendarRange = useSettingsSetter("calendarRange", settingsActions.setCalendarRange);
@@ -312,7 +305,6 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
       localStorage.setItem(
         UI_STORAGE_KEY,
         JSON.stringify({
-          barOrientation,
           primaryView,
           showMoonPhase,
           calendarRange,
@@ -321,7 +313,7 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
     } catch (error) {
       console.warn("Failed to save UI settings to localStorage:", error);
     }
-  }, [barOrientation, primaryView, showMoonPhase, calendarRange]);
+  }, [primaryView, showMoonPhase, calendarRange]);
 
   const value = useMemo<UiSettingsContextValue>(
     () => ({
@@ -332,8 +324,6 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
       clearThemePrefs,
       checkboxStyle,
       setCheckboxStyle,
-      barOrientation,
-      setBarOrientation,
       primaryView,
       setPrimaryView,
       showMoonPhase,
@@ -349,8 +339,6 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
       clearThemePrefs,
       checkboxStyle,
       setCheckboxStyle,
-      barOrientation,
-      setBarOrientation,
       primaryView,
       setPrimaryView,
       showMoonPhase,

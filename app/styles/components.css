@@ -3598,6 +3598,18 @@
       --page-empty-min-height: 52dvh;
     }
 
+    .pages-header-mobile {
+      padding: 14px 16px 4px;
+    }
+
+    .pages-header-mobile h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--color-theme-text-primary);
+    }
+
     .pages-sidebar {
       @apply w-full h-auto max-h-none border-r-0 border-b bg-theme-bg-secondary;
     }
@@ -4195,22 +4207,144 @@
     inset 0 -1px 0 var(--glass-inner-shadow);
 }
 
-/* Desktop: o botão "Páginas" da barra lateral tem uma sombra mais discreta
-   que os outros botões da barra (mesma superfície, só menos peso embaixo).
-   Fica fora do layer para vencer o box-shadow de glass.css, que lista
-   .vertical-nav-tab junto dos demais botões. */
-[data-surface="glass"] .layout-desktop .vertical-nav-tab:not(.active) {
-  box-shadow:
-    0 4px 10px rgba(20, 45, 89, 0.07),
-    inset 0 1px 0 var(--glass-highlight-top),
-    inset 0 -1px 0 var(--glass-inner-shadow);
+/* Desktop: barra vertical com uma única linguagem para todos os atalhos.
+   O vidro genérico do glass.css arredondava parte dos botões em pílula,
+   deixava Dia/Semana/Mês sem superfície e usava bordas diferentes em cada
+   grupo. Aqui todos viram o mesmo tile arredondado (44px, raio 15px), com
+   borda adaptativa ao tom do tema, hover discreto e ativo no acento.
+   Fica fora do @layer para vencer o vidro genérico de glass.css. */
+[data-surface="glass"] .layout-desktop .vertical-nav {
+  --vertical-nav-line: color-mix(
+    in srgb,
+    var(--color-theme-text-secondary) 24%,
+    transparent
+  );
+  --vertical-nav-line-strong: color-mix(
+    in srgb,
+    var(--color-theme-text-secondary) 42%,
+    transparent
+  );
+  gap: 0.5rem;
+  border-color: var(--vertical-nav-line);
 }
 
-[data-surface="glass"] .layout-desktop .vertical-nav-tab:not(.active):hover {
+[data-surface="glass"] .layout-desktop .vertical-nav :is(
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .agenda-view-switcher--nav .agenda-view-switcher-btn
+  ) {
+  width: 44px;
+  max-width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--color-theme-text-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+[data-surface="glass"] .layout-desktop .vertical-nav :is(
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .agenda-view-switcher--nav .agenda-view-switcher-btn
+  ):hover {
+  color: var(--color-theme-text-primary);
+  border-color: var(--vertical-nav-line);
+  background-color: var(--color-theme-hover);
+  background-image: none;
+  box-shadow: inset 0 1px 0 var(--glass-highlight-top);
+  transform: none;
+}
+
+[data-surface="glass"] .layout-desktop .vertical-nav :is(
+    .vertical-nav-btn.active,
+    .vertical-nav-tab.active,
+    .agenda-view-switcher--nav .agenda-view-switcher-btn.active
+  ) {
+  color: var(--color-theme-bg-primary);
+  border-color: color-mix(in srgb, white 55%, transparent);
+  background-color: transparent;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.04) 52%,
+      transparent 100%
+    ),
+    linear-gradient(
+      135deg,
+      var(--color-theme-accent-primary),
+      var(--color-theme-accent-secondary)
+    );
   box-shadow:
-    0 6px 14px rgba(20, 45, 89, 0.11),
-    inset 0 1px 0 var(--glass-highlight-top),
-    inset 0 -1px 0 var(--glass-inner-shadow);
+    0 8px 18px -6px color-mix(
+      in srgb,
+      var(--color-theme-accent-primary) 65%,
+      transparent
+    ),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-surface="glass"] .layout-desktop .vertical-nav :is(
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .agenda-view-switcher--nav .agenda-view-switcher-btn
+  ):focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-theme-bg-secondary),
+    0 0 0 4px var(--color-theme-accent-primary);
+}
+
+[data-surface="glass"] .layout-desktop .vertical-nav :is(
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .agenda-view-switcher--nav .agenda-view-switcher-btn
+  ) svg {
+  display: block;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+[data-surface="glass"] .layout-desktop .vertical-nav :is(
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .agenda-view-switcher--nav .agenda-view-switcher-btn
+  ):hover svg {
+  transform: scale(1.06);
+}
+
+/* Golden Hour tem acentos claros demais para o texto de fundo escuro
+   invertido; mantém o texto escuro do tema no tile ativo. */
+[data-surface="glass"][data-theme="golden-hour"] .layout-desktop .vertical-nav :is(
+    .vertical-nav-btn.active,
+    .vertical-nav-tab.active,
+    .agenda-view-switcher--nav .agenda-view-switcher-btn.active
+  ) {
+  color: var(--color-theme-text-primary);
+}
+
+/* Avatar da conta acompanha a borda adaptativa da barra. */
+[data-surface="glass"] .layout-desktop .vertical-nav .vertical-nav-user-icon {
+  border-color: var(--vertical-nav-line);
+  background: transparent;
+}
+
+[data-surface="glass"] .layout-desktop .vertical-nav .vertical-nav-user-icon:hover {
+  border-color: var(--vertical-nav-line-strong);
 }
 
 /* Golden Hour e Noite Dourada: os acentos dourados são claros demais para

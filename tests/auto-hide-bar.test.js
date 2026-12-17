@@ -71,17 +71,19 @@ test("o hook mede o tamanho natural da barra para animar o espaço", () => {
   assert.match(source, /slotStyle,/);
 });
 
-test("shells desktop usam a barra auto-oculta nas duas orientações", () => {
+test("shells desktop usam somente a barra vertical auto-oculta", () => {
   const desktopShell = read("app/layouts/desktop/DesktopShell.tsx");
   const agendaContent = read("app/routes/agenda/AgendaContent.tsx");
   const standaloneShell = read("app/routes/StandaloneShell.tsx");
 
-  assert.match(desktopShell, /<AutoHideBar orientation="horizontal" enabled=\{autoHideHeader\}>/);
+  assert.doesNotMatch(desktopShell, /orientation="horizontal"/);
+  assert.doesNotMatch(desktopShell, /<Header/);
   assert.match(agendaContent, /<AutoHideBar orientation="vertical" enabled=\{controller\.autoHideBar\}>/);
 
   // Estatísticas, Lunações e Painel dividem a mesma casca standalone.
   assert.match(standaloneShell, /<AutoHideBar orientation="vertical" enabled=\{autoHideBar\}>/);
-  assert.match(standaloneShell, /<AutoHideBar orientation="horizontal" enabled=\{autoHideBar\}>/);
+  assert.doesNotMatch(standaloneShell, /orientation="horizontal"/);
+  assert.doesNotMatch(standaloneShell, /<Header/);
 
   for (const page of ["app/routes/estatisticas.tsx", "app/routes/lunacoes.tsx", "app/routes/painel.tsx"]) {
     const source = read(page);

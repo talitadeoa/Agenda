@@ -359,28 +359,31 @@ export function PagesView({
 
               {/* Mobile Formatting Buttons */}
               {isMobile && (
-                <div className="flex gap-2 mt-4 p-3 bg-gray-100 rounded">
+                <div className="mt-4 flex gap-2 rounded-xl border border-theme-border bg-theme-bg-tertiary p-2">
                   <button
                     type="button"
                     onClick={() => applyFormat('bold')}
-                    className="px-3 py-2 bg-white rounded border border-gray-300 font-bold text-sm hover:bg-gray-50"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm font-bold text-theme-text-primary transition-colors hover:bg-theme-hover"
                     title="Negrito (Ctrl+B)"
+                    aria-label="Negrito"
                   >
                     B
                   </button>
                   <button
                     type="button"
                     onClick={() => applyFormat('italic')}
-                    className="px-3 py-2 bg-white rounded border border-gray-300 italic text-sm hover:bg-gray-50"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm italic text-theme-text-primary transition-colors hover:bg-theme-hover"
                     title="Itálico (Ctrl+I)"
+                    aria-label="Itálico"
                   >
                     I
                   </button>
                   <button
                     type="button"
                     onClick={() => applyFormat('underline')}
-                    className="px-3 py-2 bg-white rounded border border-gray-300 underline text-sm hover:bg-gray-50"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm underline text-theme-text-primary transition-colors hover:bg-theme-hover"
                     title="Sublinhado (Ctrl+U)"
+                    aria-label="Sublinhado"
                   >
                     U
                   </button>

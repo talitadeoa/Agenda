@@ -472,6 +472,7 @@ export function WeekSheet({
       className={`mobile-week-sheet${isTimeBlocking ? " mobile-week-sheet--grid" : ""}`}
       aria-label={isTimeBlocking ? "Semana em time blocking" : "Próximos dias"}
       aria-hidden={!isOpen}
+      inert={!isOpen}
       data-week-layout={layout}
     >
       <div className="mobile-week-sheet-header">

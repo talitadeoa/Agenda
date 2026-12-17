@@ -16,10 +16,6 @@ export function selectCheckboxStyle(state: SettingsState) {
   return state.checkboxStyle;
 }
 
-export function selectBarOrientation(state: SettingsState) {
-  return state.barOrientation;
-}
-
 export function selectPrimaryView(state: SettingsState) {
   return state.primaryView;
 }

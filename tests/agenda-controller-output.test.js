@@ -70,7 +70,6 @@ test("createAgendaLayoutState derives surface visibility and layout classes", ()
   const mobileNotes = createAgendaLayoutState({
     activeTab: "calendar",
     primaryView: "notes",
-    barOrientation: "horizontal",
     isMobile: true,
   });
   assert.equal(mobileNotes.isPagesMode, false);
@@ -82,7 +81,6 @@ test("createAgendaLayoutState derives surface visibility and layout classes", ()
   const desktopNotes = createAgendaLayoutState({
     activeTab: "calendar",
     primaryView: "notes",
-    barOrientation: "vertical",
     isMobile: false,
   });
   assert.equal(desktopNotes.isVerticalLayout, true);

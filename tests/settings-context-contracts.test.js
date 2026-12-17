@@ -11,7 +11,6 @@ import { assertDataMaintenanceContext } from "../app/features/settings/store/dat
 test("composeSettingsContextValue merges ui and data maintenance contracts", () => {
   const setTheme = () => {};
   const setCheckboxStyle = () => {};
-  const setBarOrientation = () => {};
   const setPrimaryView = () => {};
   const exportDatabase = () => {};
   const importDatabase = async () => {};
@@ -22,8 +21,6 @@ test("composeSettingsContextValue merges ui and data maintenance contracts", () 
     setTheme,
     checkboxStyle: "rounded",
     setCheckboxStyle,
-    barOrientation: "vertical",
-    setBarOrientation,
     primaryView: "calendar",
     setPrimaryView,
   };

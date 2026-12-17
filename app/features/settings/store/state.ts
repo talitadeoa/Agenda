@@ -1,5 +1,4 @@
 import type {
-  BarOrientation,
   CalendarViewRange,
   CheckboxStyle,
   PrimaryView,
@@ -12,7 +11,6 @@ export interface SettingsState {
   darkTheme: ThemeName | null;
   themePrefsUpdatedAt: string | null;
   checkboxStyle: CheckboxStyle;
-  barOrientation: BarOrientation;
   primaryView: PrimaryView;
   showMoonPhase: boolean;
   calendarRange: CalendarViewRange;
@@ -24,7 +22,6 @@ export const initialSettingsState: SettingsState = {
   darkTheme: null,
   themePrefsUpdatedAt: null,
   checkboxStyle: "minimal",
-  barOrientation: "vertical",
   primaryView: "notes",
   showMoonPhase: false,
   calendarRange: "month",

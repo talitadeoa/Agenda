@@ -41,9 +41,13 @@ const DESKTOP_WELCOME_NOTES: Omit<NoteBlock, "id">[] = [
   },
 ];
 
+/** Texto anterior do primeiro bloco mobile; mantido só para reconhecer bases legadas. */
+const LEGACY_MOBILE_WELCOME_TEXT =
+  "📅 Toque na data para abrir o calendário.\nDeslize sobre a data para navegar entre os dias.\nE dê dois toques para voltar rapidinho para o “hoje”.";
+
 const MOBILE_WELCOME_NOTES: Omit<NoteBlock, "id">[] = [
   {
-    text: "📅 Toque na data para abrir o calendário.\nDeslize sobre a data para navegar entre os dias.\nE dê dois toques para voltar rapidinho para o “hoje”.",
+    text: "📅 Toque na data para abrir a semana em grade de horários.\nNa folha, o ícone de calendário abre o calendário e o de lista alterna para a lista de dias.\nDê dois toques na data para voltar rapidinho para o “hoje”.",
     isCheckbox: false,
     completed: false,
   },
@@ -143,6 +147,9 @@ export function hasWelcomeNotes(
       .map((note) => normalizeWelcomeText(note.text))
       .filter((text) => text.length > 0),
   );
+  if (deviceType === "mobile") {
+    texts.add(normalizeWelcomeText(LEGACY_MOBILE_WELCOME_TEXT));
+  }
   return notes.some(
     (note) => !note.routineId && texts.has(normalizeWelcomeText(note.text)),
   );

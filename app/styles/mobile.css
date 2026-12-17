@@ -77,6 +77,16 @@
       pointer-events: none;
     }
 
+    /* Nas folhas de calendário e semana a alça de Pendências cobria a última
+       linha do calendário e o rodapé "Sem horário" da grade. Esconder só a
+       alça evita o overlay; ao abrir o backlog a superfície vira "backlog" e
+       ele continua funcionando normalmente por cima. */
+    [data-mobile-surface="calendar"] .mobile-backlog-sheet,
+    [data-mobile-surface="week"] .mobile-backlog-sheet {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     /* When the backlog opens over a full-screen sheet, keep that sheet visible
        underneath instead of revealing the daily notes behind it. */
     [data-mobile-behind-surface="week"] .mobile-week-sheet,
@@ -294,6 +304,11 @@
         height: 36px;
       }
 
+      .mobile-week-sheet-actions .mobile-topbar-icon::after,
+      .mobile-week-sheet .mobile-calendar-today::after {
+        inset: -4px;
+      }
+
       .mobile-week-sheet-header h3 {
         font-size: 0.9rem;
       }
@@ -351,9 +366,19 @@
     }
 
     .mobile-menu-header {
-      @apply flex flex-col;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      padding-bottom: 6px;
+      padding-bottom: 2px;
+    }
+
+    .mobile-menu-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--color-theme-text-primary);
     }
 
     .day-mood-modal-content {
@@ -400,45 +425,36 @@
 
     .mobile-menu-section {
       @apply flex flex-col gap-2.5;
-      padding-bottom: 12px;
+      padding-bottom: 4px;
     }
 
     .mobile-user-card {
-      @apply grid rounded-2xl border-2 border-theme-border bg-theme-bg-primary;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      column-gap: 12px;
-      padding: 14px 16px;
+      @apply rounded-2xl border border-theme-border bg-theme-bg-primary;
       position: relative;
       overflow: hidden;
-      background:
-        linear-gradient(135deg,
-          rgba(56, 189, 248, 0.12),
-          rgba(94, 234, 212, 0.12)),
-        var(--color-theme-bg-primary);
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
     }
 
     .mobile-user-card-profile {
-      grid-column: 1 / 3;
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
-      padding: 0;
-      border: 0;
-      background: none;
+      padding: 14px 16px;
       color: inherit;
-      text-align: left;
-      cursor: pointer;
+    }
+
+    .mobile-user-card-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
     }
 
     .mobile-user-avatar {
       @apply flex items-center justify-center rounded-full;
-      width: 40px;
-      height: 40px;
-      margin-right: 4px;
-      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
+      width: 44px;
+      height: 44px;
+      box-shadow: 0 0 0 2px var(--color-theme-border);
       background: transparent;
       flex-shrink: 0;
     }
@@ -451,20 +467,65 @@
     }
 
     .mobile-user-name {
-      @apply text-sm font-semibold text-theme-text-primary;
-      max-width: 170px;
+      @apply font-semibold text-theme-text-primary;
+      font-size: 0.95rem;
+      max-width: 210px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    .mobile-user-subtitle {
+      @apply text-theme-text-muted;
+      font-size: 0.75rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mobile-menu-drawer .user-menu-panel--mobile {
+      position: static;
+      grid-column: auto;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 6px;
+      gap: 2px;
+      border: 0;
+      border-top: 1px solid var(--color-theme-border);
+      border-radius: 0;
+      background: transparent;
+      background-image: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .mobile-menu-drawer .user-menu-item {
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      gap: 10px;
+    }
+
+    .mobile-menu-drawer .user-menu-item > svg {
+      flex-shrink: 0;
+      color: var(--color-theme-text-secondary);
+    }
+
+    .mobile-menu-drawer .user-menu-item--expandable {
+      padding-right: 8px;
+    }
+
+    .mobile-menu-drawer .user-menu-themes {
+      margin: 2px 0 4px;
+      padding: 8px;
+    }
+
     .mobile-menu-action {
-      @apply text-xs font-semibold rounded-lg border border-theme-border bg-theme-bg-secondary text-theme-text-secondary px-3 py-1.5 no-underline;
-      background: linear-gradient(135deg,
-          rgba(14, 165, 233, 0.15),
-          rgba(56, 189, 248, 0.15));
-      color: var(--color-theme-text-primary);
-      min-height: 40px;
+      @apply text-xs font-semibold rounded-lg border border-theme-border bg-theme-bg-secondary text-theme-text-primary px-3 py-1.5 no-underline;
+      min-height: 44px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -473,52 +534,52 @@
     .mobile-menu-actions-stack {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .mobile-menu-search-accordion {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .mobile-menu-item {
-      @apply w-full text-left rounded-2xl border-2 border-theme-border bg-theme-bg-secondary text-theme-text-primary transition-all duration-200 flex items-center gap-3.5;
-      padding: 12px;
-      min-height: 76px;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
-      line-height: 1;
+      @apply w-full text-left rounded-2xl border border-theme-border bg-theme-bg-primary text-theme-text-primary transition-all duration-200 flex items-center gap-3;
+      padding: 12px 14px;
+      min-height: 64px;
+      box-shadow: none;
+      line-height: 1.2;
       overflow: visible;
     }
 
     .mobile-menu-item:hover {
-      border-color: rgba(14, 165, 233, 0.55);
+      border-color: var(--color-theme-accent-primary);
+      background: var(--color-theme-hover);
     }
 
     .mobile-menu-item:focus-visible {
       outline: none;
       box-shadow:
         0 0 0 2px var(--color-theme-bg-secondary),
-        0 0 0 4px var(--color-theme-accent-primary),
-        0 8px 18px rgba(15, 23, 42, 0.16);
+        0 0 0 4px var(--color-theme-accent-primary);
     }
 
     .mobile-menu-item:active {
       transform: scale(0.98);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      background: var(--color-theme-surface-muted);
     }
 
     .mobile-menu-item-search.active {
       border-color: var(--color-theme-accent-primary);
-      background: rgba(14, 165, 233, 0.08);
+      background: var(--color-theme-surface-muted);
     }
 
     .mobile-menu-icon {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
-      background: var(--color-theme-bg-primary);
-      @apply flex items-center justify-center border-2 border-theme-border text-theme-text-primary;
+      background: var(--color-theme-bg-tertiary);
+      @apply flex items-center justify-center border border-theme-border text-theme-text-primary;
       flex-shrink: 0;
       line-height: 0;
       overflow: visible;
@@ -584,14 +645,14 @@
 
     .mobile-search-input {
       @apply flex-1 min-w-0 bg-transparent text-theme-text-primary text-sm outline-none border-none;
-      height: 36px;
+      height: 44px;
       padding: 0 6px;
     }
 
     .mobile-search-clear {
       @apply flex items-center justify-center rounded-full border border-theme-border text-theme-text-secondary;
-      width: 28px;
-      height: 28px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
     }
 
@@ -691,11 +752,20 @@
 
     .mobile-week-nav {
       @apply flex items-center justify-center rounded-lg text-theme-text-secondary border-none bg-transparent transition-all duration-200;
+      position: relative;
       width: 32px;
       height: 32px;
       flex: none;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Área de toque de 44px sem aumentar o ícone visual (o cabeçalho tem
+       quatro ações e precisa caber em 320-360px). */
+    .mobile-week-nav::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
     }
 
     .mobile-week-nav:active {
@@ -712,12 +782,21 @@
     /* O cabeçalho da semana tem quatro ações (Hoje, formato, calendário e
        fechar): ícones um pouco menores cabem em telas de 320-360px. */
     .mobile-week-sheet-actions .mobile-topbar-icon {
+      position: relative;
       width: 40px;
       min-width: 40px;
       height: 40px;
     }
 
+    .mobile-week-sheet-actions .mobile-topbar-icon::after,
+    .mobile-week-sheet .mobile-calendar-today::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+    }
+
     .mobile-week-sheet .mobile-calendar-today {
+      position: relative;
       min-height: 40px;
       padding: 0 10px;
       font-size: 0.75rem;
@@ -825,8 +904,8 @@
     .mobile-week-add,
     .mobile-week-backlog {
       @apply flex items-center justify-center rounded-full text-theme-text-muted transition-all duration-200;
-      width: 30px;
-      height: 30px;
+      width: 44px;
+      height: 44px;
       flex: none;
       border: none;
       background: transparent;
@@ -923,8 +1002,8 @@
     .mobile-week-day.compact .mobile-week-go,
     .mobile-week-day.compact .mobile-week-add,
     .mobile-week-day.compact .mobile-week-backlog {
-      width: 26px;
-      height: 26px;
+      width: 44px;
+      height: 44px;
     }
 
     .mobile-week-day.compact .mobile-week-day-body {
@@ -1294,6 +1373,7 @@
 
     .pages-mobile-sheet-search-input {
       width: 100%;
+      min-height: 44px;
     }
 
     .pages-mobile-sheet-list {
@@ -1532,5 +1612,18 @@
         will-change: auto;
       }
     }
+  }
+
+  /* Fora do @layer: glass.css define os overrides de vidro de .user-menu-panel
+     sem layer, então só uma regra também sem layer vence no drawer mobile. */
+  [data-surface="glass"] .mobile-menu-drawer .user-menu-panel--mobile {
+    border: 0;
+    border-top: 1px solid var(--color-theme-border);
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

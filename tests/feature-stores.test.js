@@ -181,8 +181,8 @@ test("calendar reducer merges only missing lunar dates", () => {
   });
 });
 
-test("settings começam com a barra vertical como padrão", () => {
-  assert.equal(initialSettingsState.barOrientation, "vertical");
+test("settings não guardam orientação da barra: vertical é sempre a única", () => {
+  assert.equal("barOrientation" in initialSettingsState, false);
 });
 
 test("settings reducer updates theme and selector reflects it", () => {
@@ -199,13 +199,11 @@ test("settings reducer supports patching multiple fields", () => {
     settingsActions.patchState({
       theme: "midnight",
       primaryView: "calendar",
-      barOrientation: "vertical",
     }),
   );
 
   assert.equal(patched.theme, "midnight");
   assert.equal(patched.primaryView, "calendar");
-  assert.equal(patched.barOrientation, "vertical");
   assert.equal(patched.checkboxStyle, initialSettingsState.checkboxStyle);
 });
 

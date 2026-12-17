@@ -1,8 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import { useAuth } from "@core/auth";
 import { useMobileContext } from "@features/mobile/store";
-import { UserAvatar } from "~/components/UserAvatar";
 import { UserMenu } from "~/components/UserMenu";
 
 interface MobileDrawerProps {
@@ -19,8 +17,6 @@ export function MobileDrawer({
   onSearchChange,
 }: MobileDrawerProps) {
   const [searchOpen, setSearchOpen] = useState(false);
-  const { user, isAuthenticated, displayName } = useAuth();
-  const userLabel = displayName?.trim() || user?.email || "Usuário";
 
   const {
     isMobileMenuOpen: isOpen,
@@ -42,6 +38,8 @@ export function MobileDrawer({
       <aside
         className="mobile-menu-drawer"
         aria-label="Menu principal"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
         onTouchStart={(e) => {
           if (!isOpen) return;
           const touch = e.touches[0];
@@ -70,27 +68,29 @@ export function MobileDrawer({
         }}
       >
         <div className="mobile-menu-header">
-          {isAuthenticated && user ? (
-            <UserMenu
-              variant="mobile"
-              onAction={onClose}
-              onOpenMetas={onOpenMetas}
-              onOpenRoutines={onOpenRoutines}
-              forceClosed={!isOpen}
-            />
-          ) : (
-            <div className="mobile-user-card">
-              <div className="mobile-user-card-profile">
-                <UserAvatar user={user} size={48} className="mobile-user-avatar" />
-                <div>
-                  <div className="mobile-user-name">{userLabel}</div>
-                </div>
-              </div>
-              <Link className="mobile-menu-action" to="/auth/login" onClick={onClose}>
-                Entrar
-              </Link>
-            </div>
-          )}
+          <h2 className="mobile-menu-title">Menu</h2>
+          <button
+            type="button"
+            className="mobile-topbar-icon mobile-menu-close"
+            aria-label="Fechar menu"
+            title="Fechar menu"
+            onClick={onClose}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="mobile-menu-section">
+          <UserMenu
+            variant="mobile"
+            onAction={onClose}
+            onOpenMetas={onOpenMetas}
+            onOpenRoutines={onOpenRoutines}
+            forceClosed={!isOpen}
+          />
         </div>
 
         <div className="mobile-menu-section">
@@ -129,6 +129,7 @@ export function MobileDrawer({
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                     autoFocus
+                    aria-label="Pesquisar notas e pendências"
                   />
                   {searchQuery.length > 0 && (
                     <button

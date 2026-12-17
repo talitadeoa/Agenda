@@ -56,7 +56,7 @@ export function useAgendaDataSources() {
     selectProject,
   } = useProjects();
   const { user, isAuthenticated, displayName } = useAuth();
-  const { barOrientation, primaryView, setPrimaryView } = useUiSettings();
+  const { primaryView, setPrimaryView } = useUiSettings();
   const { exportDatabase, importDatabase, clearDatabase } = useDatabase();
   const mobile = useMobileUI();
   const {
@@ -124,7 +124,6 @@ export function useAgendaDataSources() {
     user,
     isAuthenticated,
     displayName,
-    barOrientation,
     primaryView,
     setPrimaryView,
     exportDatabase,
