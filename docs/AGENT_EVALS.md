@@ -42,7 +42,7 @@ tocados sem intervenção humana. Tempo e nº de rodadas são observação, não
 - Testes de domínio/reducer passando; `tests/feature-providers-composition.test.js` verde.
 - `npm run validate` verde.
 
-**Sinais de tropeço:** copiar `metas`/`routines` (provider com `useState`), esquecer o barrel `index.ts`, ou declarar no `composition.ts` sem montar o componente.
+**Sinais de tropeço:** copiar `routines` (provider com `useState`), esquecer o barrel `index.ts`, ou declarar no `composition.ts` sem montar o componente.
 
 ## Cenário 3 — Ferramenta no MCP (`agenda_add_page`)
 

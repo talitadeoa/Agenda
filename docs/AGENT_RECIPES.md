@@ -54,8 +54,8 @@ export interface DayMoodState {
 - **`composition.ts` não é runtime.** Registrar na ordem sem envolver o provider não monta nada; o teste de composição falha se o componente não estiver montado ou se o aninhamento JSX divergir de `FEATURE_PROVIDER_ORDER`.
 - **Dependência = contexto de leitura.** `notes` depende de `calendar`+`routines`, `celebration` dos três, `data-maintenance` de `routines`+`backlog`+`projects` (`app/features/providers/composition.ts#FEATURE_PROVIDER_DEPENDENCIES`).
 - **`useFeatureRuntime()` lança fora do provider** (`app/features/providers/FeatureRuntime.tsx#useFeatureRuntime`). `estatisticas.tsx` e `lunacoes.tsx` montam providers próprios via `app/routes/StandaloneShell.tsx#StandaloneFeatureProviders` (`FeatureRuntimeProvider` + `UiSettingsProvider` + `DayMoodProvider` + `MobileProvider`); provider que use feedback e fique só no `FeatureProviders` não é montado nessas rotas.
-- **Logoff/login duplica dados** se gravar estado remoto no `localStorage` na troca de identidade: `useIdentityReset` antes de `useAuthGatedInit` (`app/features/metas/store/context.tsx#MetasProvider`) + `useLocalFallbackSync` (`app/shared/hooks/useLocalFallbackSync.ts#useLocalFallbackSync`).
-- **`metas` não é bom modelo:** `actions/reducer/selectors` são mortos e o provider usa `useState` (`app/features/metas/store/context.tsx#MetasProvider`). Copie `dayMood`/`notes`.
+- **Logoff/login duplica dados** se gravar estado remoto no `localStorage` na troca de identidade: `useIdentityReset` antes de `useAuthGatedInit` (`app/features/routines/store/context.tsx#RoutinesProvider`) + `useLocalFallbackSync` (`app/shared/hooks/useLocalFallbackSync.ts#useLocalFallbackSync`).
+- **`routines` não é bom modelo:** `actions/reducer/selectors` são mortos e o provider usa `useState` (`app/features/routines/store/context.tsx#RoutinesProvider`). Copie `dayMood`/`notes`.
 - **`value` sem `useMemo`** re-renderiza a árvore (`app/features/dayMood/store/context.tsx#DayMoodProvider`).
 - **Realtime exige três registros**: publicação no banco (receita 2), união `TableName` em `app/api/realtime.ts#TableName` e `.on(...)` em `app/api/realtime.ts#subscribeToRealtimeChanges`.
 
@@ -63,7 +63,7 @@ export interface DayMoodState {
 
 Caso real: time blocking (`data/time_blocking_migration.sql` + `app/api/notes.ts`).
 
-**Criar/editar, nesta ordem:** `data/<assunto>_migration.sql` idempotente (modelos: `data/time_blocking_migration.sql` colunas+índice, `data/metas_migration.sql` tabela+RLS, `data/day_mood_migration.sql` tabela+unique+RLS+realtime) → aplicar no SQL Editor antes do deploy (`docs/MIGRATIONS_SUPABASE.md`) → `app/api/database.types.ts` (coluna em `Row`/`Insert`/`Update`; modelo `notes` em `app/api/database.types.ts#Database`) → `app/shared/types/index.ts` (campo, ex. `startTime` em `NoteBlock`) → `app/shared/utils/validation.ts` (sanitizer, ex. `sanitizeNoteBlock`) → `app/api/<entidade>.ts` (`mapDbXRow` + `toDbXRow` passando pelo sanitizer; modelos `app/api/notes.ts#mapDbNoteToNoteBlock`/`toDbRow`, `app/api/metas.ts#mapDbMetaRow`/`toDbMetaRow`, `app/api/pages.ts#toDbPageRow`) → realtime (`app/api/realtime.ts#TableName` + `alter publication`, `data/day_mood_migration.sql`) → MCP (receita 3).
+**Criar/editar, nesta ordem:** `data/<assunto>_migration.sql` idempotente (modelos: `data/time_blocking_migration.sql` colunas+índice, `data/metas_migration.sql` tabela+RLS, `data/day_mood_migration.sql` tabela+unique+RLS+realtime) → aplicar no SQL Editor antes do deploy (`docs/MIGRATIONS_SUPABASE.md`) → `app/api/database.types.ts` (coluna em `Row`/`Insert`/`Update`; modelo `notes` em `app/api/database.types.ts#Database`) → `app/shared/types/index.ts` (campo, ex. `startTime` em `NoteBlock`) → `app/shared/utils/validation.ts` (sanitizer, ex. `sanitizeNoteBlock`) → `app/api/<entidade>.ts` (`mapDbXRow` + `toDbXRow` passando pelo sanitizer; modelos `app/api/notes.ts#mapDbNoteToNoteBlock`/`toDbRow`, `app/api/routines.ts#mapDbRoutineRow`/`toDbRoutineRow`, `app/api/pages.ts#toDbPageRow`) → realtime (`app/api/realtime.ts#TableName` + `alter publication`, `data/day_mood_migration.sql`) → MCP (receita 3).
 
 ```sql
 -- data/time_blocking_migration.sql
@@ -90,13 +90,13 @@ create policy "Users can CRUD own metas" on metas
 
 Mesmo padrão em `data/supabase_schema.sql` (notes/backlog). **Não copie `data/security_hardening_rls.sql`**: ele endurece as tabelas do Better Auth (`user/session/account/verification`) com deny-all e não afeta as do app.
 
-**Verificar:** `npm run typecheck:fast` e `npm run test:file -- --test tests/api-mappers.test.js` (modelo: `tests/metas-mappers.test.js`). Não há teste de banco: rode a query de conferência do fim da migração (ex.: `data/day_mood_migration.sql`).
+**Verificar:** `npm run typecheck:fast` e `npm run test:file -- --test tests/api-mappers.test.js` (modelo: `tests/api-mappers.test.js`). Não há teste de banco: rode a query de conferência do fim da migração (ex.: `data/day_mood_migration.sql`).
 
 **Armadilhas:**
 - **Tipos são escritos à mão** (sem `supabase gen types`; futuro em `docs/NEXT_STEPS.md`). Coluna no banco sem tipo → erro de TS; tipo sem banco → erro 400.
 - **Nullability do `Row` espelha o SQL**: `notes.text` é `string | null`; `pages.pinned` é `boolean` porque o SQL diz `not null default false` (`data/pages_pinned_migration.sql`).
 - **Upsert precisa de unique index no SQL** (`data/day_mood_migration.sql`).
-- **Degrade sem a migração**: retry sem a coluna quando o erro cita o nome dela — `app/api/metas.ts` (`months`) e `app/api/routines.ts` (`order`).
+- **Degrade sem a migração**: retry sem a coluna quando o erro cita o nome dela — `app/api/routines.ts` (`order`).
 - **Realtime silencioso**: tabela fora de `supabase_realtime` não dá erro, só não chega evento; fora de `TableName` dá erro de tipo.
 - **Migração não pode resetar ordem**: `data/routines_order_migration.sql` faz backfill incondicional e zera ordem manual; prefira o bloco guardado de `docs/MIGRATIONS_SUPABASE.md`.
 - `data/supabase_schema.sql` é o snapshot de instalação nova; atualize junto.

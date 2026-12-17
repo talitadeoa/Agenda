@@ -6,7 +6,7 @@ Fonte única de instruções para agentes (OpenCode, Claude Code, Codex, Cursor 
 `.claude/skills/` (`add-feature-slice`, `add-supabase-table`, `add-mcp-tool`, `add-route`).
 
 App pessoal de agenda (notas por dia, rotinas recorrentes, pendências/backlog,
-metas, páginas, time blocking, calendário lunar). React 19 + React Router 7,
+páginas, time blocking, calendário lunar). React 19 + React Router 7,
 Supabase, Tailwind 4 + CSS próprio, Capacitor (iOS/Android), deploy na Vercel.
 
 Arquitetura em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); receitas de mudança

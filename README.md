@@ -2,7 +2,7 @@
 
 # Agenda
 
-**Um caderno que também é agenda.** Notas por dia, rotinas que voltam sozinhas, pendências, metas, páginas e time blocking — funcionando offline e sincronizando no Supabase.
+**Um caderno que também é agenda.** Notas por dia, rotinas que voltam sozinhas, pendências, páginas e time blocking — funcionando offline e sincronizando no Supabase.
 
 React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 
@@ -18,7 +18,6 @@ React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 | **Semana** | Duas leituras: lista por dia ou grade de **Time blocking** (blocos com início/fim, "Sem horário" e precisão de 15 min). |
 | **Rotinas** | Recorrência por dia útil, semanal, quinzenal, mensal ou por **fase da lua**, com horário próprio por dia da semana. |
 | **Pendências** | Ideias e pendências com subtarefas, arrastáveis e promovíveis para o dia. |
-| **Metas** | Objetivos por semana/mês com textura própria, aparecendo no cabeçalho. |
 | **Páginas** | Editor livre com busca e fixação. |
 | **Estatísticas** | Heatmap de atividade, tarefas ao longo do tempo, humor e conclusão por dia da semana. |
 | **Lunações** | Calendário lunar. |
@@ -63,7 +62,7 @@ Organização por feature, com camadas explícitas e regras verificadas no CI
 ```
 app/
   core/       # config de ambiente, auth, realtime
-  features/   # notes, routines, pendências, metas, pages, calendar, settings...
+  features/   # notes, routines, pendências, pages, calendar, settings...
   components/ # UI compartilhada
   routes/     # rotas React Router (loaders/actions + views)
   styles/     # tokens, temas e CSS por área
