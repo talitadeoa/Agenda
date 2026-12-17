@@ -2345,7 +2345,7 @@
   }
 
   .checkbox-rounded {
-    --checkbox-radius: 9999px;
+    --checkbox-radius: 40%;
     background: linear-gradient(145deg,
         var(--color-theme-accent-secondary),
         var(--color-theme-accent-primary));
@@ -2363,7 +2363,7 @@
   }
 
   .checkbox-bold {
-    --checkbox-radius: 50%;
+    --checkbox-radius: 40%;
     border-width: 2px;
     border-color: var(--color-theme-accent-strong);
     background: var(--color-theme-bg-tertiary);
@@ -4048,7 +4048,7 @@
   }
 
   .lunar-note-checkbox.rounded {
-    border-radius: 9999px;
+    border-radius: 40%;
   }
 
   .lunar-note-checkbox.bold {
