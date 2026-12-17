@@ -825,7 +825,6 @@ export function PainelView({ today }: PainelViewProps) {
               searchQuery=""
               onSearchChange={ignoreSearchChange}
               showSearch={false}
-              todayPath={buildCalendarPath(todayStr)}
             />
             <PagesSheet
               searchQuery={pagesSearchQuery}

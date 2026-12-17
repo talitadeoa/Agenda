@@ -65,7 +65,7 @@ test("painel e projetos ficam no menu mobile abaixo de temas, abaixo da pesquisa
   assert.doesNotMatch(drawer, /mobile-menu-close/);
 });
 
-test("ícones de Projetos e Hoje do menu mobile seguem os do desktop", () => {
+test("ícone de Projetos do menu mobile segue o do desktop", () => {
   const projectsPath =
     "M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2a2 2 0 0 1 1.5.7L11.6 7h6.9A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z";
   assert.ok(
@@ -78,8 +78,20 @@ test("ícones de Projetos e Hoje do menu mobile seguem os do desktop", () => {
   const dayDot = '<circle cx="12" cy="14.7" r="2.2" fill="currentColor" stroke="none" />';
   assert.ok(agendaViewSwitcher.includes(calendarFrame), "ícone Dia do desktop mudou");
   assert.ok(agendaViewSwitcher.includes(dayDot), "ponto do Dia do desktop mudou");
-  assert.ok(drawer.includes(calendarFrame), "Hoje mobile deve usar a moldura do Dia");
-  assert.ok(drawer.includes(dayDot), "Hoje mobile deve ter o ponto do Dia");
+  assert.doesNotMatch(drawer, /<strong>Hoje<\/strong>/, "Hoje não deve ficar no menu lateral mobile");
+});
+
+test("login mobile fica junto do avatar, sem item Entrar repetido na lista", () => {
+  assert.match(userMenu, /mobile-menu-profile--guest/);
+  assert.match(userMenu, /className="mobile-login-btn"/);
+  const listStart = userMenu.indexOf('className="mobile-menu-list"');
+  assert.notEqual(listStart, -1);
+  const listEnd = userMenu.indexOf("</div>", listStart);
+  assert.doesNotMatch(
+    userMenu.slice(listStart, listEnd),
+    /mobile-login-btn|handleLogin/,
+    "o botão Entrar deve ficar apenas ao lado do avatar",
+  );
 });
 
 test("sair fica escondido no perfil mobile e só aparece ao tocar no nome", () => {
