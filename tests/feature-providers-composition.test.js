@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import {
   FEATURE_PROVIDER_DEPENDENCIES,
@@ -31,36 +33,50 @@ test("dependency validation fails when dependent provider appears before its dep
   );
 });
 
-test("provider order declares ui-settings and data-maintenance explicitly", () => {
-  assert.equal(FEATURE_PROVIDER_ORDER.includes("ui-settings"), true);
-  assert.equal(FEATURE_PROVIDER_ORDER.includes("data-maintenance"), true);
+test("declared providers preserve required ordering and dependencies", () => {
+  const position = (name) => FEATURE_PROVIDER_ORDER.indexOf(name);
 
-  const uiSettingsPosition = FEATURE_PROVIDER_ORDER.indexOf("ui-settings");
-  const dataMaintenancePosition =
-    FEATURE_PROVIDER_ORDER.indexOf("data-maintenance");
-  const notesPosition = FEATURE_PROVIDER_ORDER.indexOf("notes");
-
-  assert.equal(uiSettingsPosition >= 0, true);
-  assert.equal(dataMaintenancePosition >= 0, true);
-  assert.equal(notesPosition >= 0, true);
-  assert.equal(uiSettingsPosition < dataMaintenancePosition, true);
-  assert.equal(dataMaintenancePosition < notesPosition, true);
-});
-
-test("data-maintenance depends on routines, backlog and projects", () => {
+  for (const name of ["ui-settings", "day-mood", "data-maintenance", "notes"]) {
+    assert.ok(position(name) >= 0, `${name} deve estar declarado`);
+  }
+  assert.ok(position("ui-settings") < position("day-mood"));
+  assert.ok(position("day-mood") < position("data-maintenance"));
+  assert.ok(position("data-maintenance") < position("notes"));
   assert.deepEqual(FEATURE_PROVIDER_DEPENDENCIES["data-maintenance"], [
     "routines",
     "backlog",
     "projects",
   ]);
+  assert.deepEqual(FEATURE_PROVIDER_DEPENDENCIES["day-mood"], ["ui-settings"]);
 });
 
-test("day-mood provider is declared after ui-settings", () => {
-  assert.equal(FEATURE_PROVIDER_ORDER.includes("day-mood"), true);
-  assert.equal(
-    FEATURE_PROVIDER_ORDER.indexOf("day-mood") >
-      FEATURE_PROVIDER_ORDER.indexOf("ui-settings"),
-    true,
+test("every declared provider is actually mounted in FeatureProviders.tsx", () => {
+  const source = readFileSync(
+    resolve(process.cwd(), "app/features/providers/FeatureProviders.tsx"),
+    "utf8",
   );
-  assert.deepEqual(FEATURE_PROVIDER_DEPENDENCIES["day-mood"], ["ui-settings"]);
+  const componentsByProvider = {
+    "ui-settings": "UiSettingsProvider",
+    "day-mood": "DayMoodProvider",
+    mobile: "MobileProvider",
+    calendar: "CalendarProvider",
+    routines: "RoutinesProvider",
+    metas: "MetasProvider",
+    backlog: "BacklogProvider",
+    pages: "PagesProvider",
+    projects: "ProjectsProvider",
+    "data-maintenance": "DataMaintenanceProvider",
+    notes: "NotesFeatureProvider",
+    celebration: "CelebrationProvider",
+  };
+
+  for (const provider of FEATURE_PROVIDER_ORDER) {
+    const component = componentsByProvider[provider];
+    assert.ok(component, `mapeie ${provider} para o componente montado`);
+    assert.match(
+      source,
+      new RegExp(`<${component}[\\s>]`),
+      `${provider} declarado em composition.ts mas ${component} nao esta montado`,
+    );
+  }
 });

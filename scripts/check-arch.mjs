@@ -13,11 +13,14 @@
  * 6. `layouts/mobile` CANNOT import feature store internals (must use public barrels/hooks)
  * 7. mobile surface state transitions MUST use interaction reducer (`mobileActions.setActiveSheet` is blocked)
  * 8. mobile gesture heuristics for critical surfaces MUST stay in `features/interaction/hooks`
+ * 9. top-level route files stay thin (no @api/*, fetch or localStorage)
+ * 10. db row mappers live in `app/api` (features cannot define `mapDb*`/`toDb*`; legacy payload/realtime mappers are allowlisted)
+ * 11. feature stores keep the standard files (state/actions/reducer/selectors/context/index; exceptions allowlisted)
  *
  * Run: npm run check:arch
  */
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const APP_DIR = join(process.cwd(), 'app');
@@ -120,7 +123,76 @@ const rules = [
     filePattern: /^layouts\/mobile\/PagesSheet\.tsx$/,
     pattern: /changedTouches|touches\[|clientX|clientY|setPointerCapture|releasePointerCapture/,
   },
+  {
+    name: 'top-level route stays thin',
+    description:
+      'top-level route files (`routes/*.tsx`) must not call @api/*, fetch or localStorage — move logic to features/application',
+    sourceDir: '',
+    filePattern: /^routes\/[^/]+\.tsx$/,
+    pattern: /from\s+['"](?:@api\/|~\/api\/|\.\.\/.*api\/)|(?:^|[^.\w])fetch\(|localStorage\./,
+  },
+  {
+    name: 'features → db row mappers',
+    description: '`features` must not define `mapDb*`/`toDb*` row mappers (keep them in `app/api`)',
+    sourceDir: 'features',
+    pattern: /\bfunction\s+(?:mapDb\w+|toDb\w+)\s*\(/,
+  },
+  {
+    name: 'features → legacy row mappers',
+    description:
+      '`features` must not add payload/realtime row mappers (only the allowlisted legacy exceptions)',
+    sourceDir: 'features',
+    pattern: /\bfunction\s+(?:map\w+FromPayload|to\w+FromRealtimeRow)\s*\(/,
+    ignoreFiles: [
+      'features/metas/store/context.tsx',
+      'features/routines/store/context.tsx',
+      'features/pages/store/pageSyncService.ts',
+      'features/projects/store/projectSyncService.ts',
+    ],
+  },
 ];
+
+// Standard store files per feature. Features with no `store/` are not checked;
+// exceptions document the deliberate variations.
+const STORE_REQUIRED_FILES = [
+  'state.ts',
+  'actions.ts',
+  'reducer.ts',
+  'selectors.ts',
+  'context.tsx',
+  'index.ts',
+];
+
+const STORE_STRUCTURE_EXCEPTIONS = {
+  celebration: ['context.tsx', 'index.ts'],
+  interaction: ['state.ts', 'actions.ts', 'reducer.ts', 'selectors.ts', 'index.ts'],
+  mobile: ['state.ts', 'actions.ts', 'reducer.ts', 'context.tsx', 'index.ts'],
+};
+
+function checkStoreStructure() {
+  const featuresDir = join(APP_DIR, 'features');
+  const storeViolations = [];
+
+  for (const entry of readdirSync(featuresDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const storeDir = join(featuresDir, entry.name, 'store');
+    if (!existsSync(storeDir)) continue;
+
+    const required = STORE_STRUCTURE_EXCEPTIONS[entry.name] ?? STORE_REQUIRED_FILES;
+    const missing = required.filter((file) => !existsSync(join(storeDir, file)));
+    if (missing.length === 0) continue;
+
+    storeViolations.push({
+      rule: 'feature store structure',
+      description: `feature store must contain ${required.join(', ')} (or be allowlisted in check-arch.mjs)`,
+      file: relative(process.cwd(), storeDir),
+      line: 1,
+      code: `faltando: ${missing.join(', ')}`,
+    });
+  }
+
+  return storeViolations;
+}
 
 // ─── File Walker ────────────────────────────────────────────────────
 
@@ -165,6 +237,9 @@ for (const rule of rules) {
     if (rule.filePattern && !rule.filePattern.test(relPathFromApp)) {
       continue;
     }
+    if (rule.ignoreFiles?.includes(relPathFromApp)) {
+      continue;
+    }
 
     const content = readFileSync(file, 'utf-8');
     const lines = content.split('\n');
@@ -185,6 +260,8 @@ for (const rule of rules) {
   }
 }
 
+violations.push(...checkStoreStructure());
+
 // ─── Output ─────────────────────────────────────────────────────────
 
 if (violations.length === 0) {
@@ -193,6 +270,7 @@ if (violations.length === 0) {
   for (const rule of rules) {
     console.log(`  ✓ ${rule.name}: ${rule.description}`);
   }
+  console.log('  ✓ feature store structure: standard files per feature store (exceptions allowlisted)');
   process.exit(0);
 } else {
   console.error(`❌ Architecture check failed — ${violations.length} violation(s) found:\n`);
