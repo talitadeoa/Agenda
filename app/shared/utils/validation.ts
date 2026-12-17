@@ -334,6 +334,7 @@ export function sanitizeRoutine(input: Partial<Routine>): Routine {
     ...(subtasks && subtasks.length > 0 ? { subtasks } : {}),
     ...(isValidUuid(input.projectId) ? { projectId: input.projectId as string } : {}),
     ...(Number.isFinite(input.order) ? { order: Number(input.order) } : {}),
+    ...(input.paused === true ? { paused: true } : {}),
   };
 }
 

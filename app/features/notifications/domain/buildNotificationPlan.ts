@@ -61,6 +61,7 @@ export function buildNotificationPlan({
     }
 
     for (const routine of routines) {
+      if (routine.paused) continue;
       if (routine.type === "lunar") continue;
       if (!matchesRoutine(routine, date)) continue;
 

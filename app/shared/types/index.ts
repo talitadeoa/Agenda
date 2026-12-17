@@ -148,6 +148,12 @@ export interface Routine {
    */
   projectId?: string;
   order?: number;
+  /**
+   * Rotina pausada: continua salva e editável, mas não gera novas ocorrências
+   * nem aparece no dia, no Time blocking ou nos lembretes. Retomar volta a
+   * valer na próxima ocorrência.
+   */
+  paused?: boolean;
 }
 
 // Page Types

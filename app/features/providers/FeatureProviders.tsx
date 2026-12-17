@@ -83,6 +83,7 @@ export function NotesFeatureProvider({ children }: NotesFeatureProviderProps) {
             routine.moonPhase ?? "",
             routine.startTime ?? "",
             routine.endTime ?? "",
+            routine.paused ? "paused" : "",
             Object.entries(routine.weekdayTimes ?? {})
               .map(([day, time]) => `${day}:${time.startTime}-${time.endTime ?? ""}`)
               .join(";"),

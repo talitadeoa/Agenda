@@ -170,7 +170,8 @@ export function RoutineRow({
 
   return (
     <div
-      className={`routine-row ${expanded ? "expanded" : ""} ${isDraft ? "routine-row--draft" : ""}`.trim()}
+      className={`routine-row ${expanded ? "expanded" : ""} ${isDraft ? "routine-row--draft" : ""} ${routine.paused ? "routine-row--paused" : ""}`.trim()}
+      data-paused={routine.paused ? "true" : "false"}
       onBlur={handleRowBlur}
     >
       <div className="routine-row-main">
@@ -200,6 +201,9 @@ export function RoutineRow({
         <div className="routine-row-body">
           {showTitle && (
             <div className="routine-row-top">
+              {routine.paused && (
+                <span className="routine-paused-chip">Pausada</span>
+              )}
               <span className="routine-cadence-chip">{describeRoutineChip(routine)}</span>
               {describeRoutineTimeChip(routine) && (
                 <span className="routine-time-chip" title="Horário do bloco da rotina no Time blocking">
@@ -218,6 +222,37 @@ export function RoutineRow({
                 placeholder="Nova rotina"
                 className="routine-title flex-1 outline-none min-h-[1.5em]"
               />
+              {!isDraft && (
+                <button
+                  type="button"
+                  className={`routine-pause-btn ${routine.paused ? "is-paused" : ""}`}
+                  aria-pressed={Boolean(routine.paused)}
+                  aria-label={routine.paused ? "Retomar rotina" : "Pausar rotina"}
+                  title={
+                    routine.paused
+                      ? "Retomar rotina nas próximas ocorrências"
+                      : "Pausar rotina sem excluir"
+                  }
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onUpdate({ paused: !routine.paused });
+                  }}
+                >
+                  {routine.paused ? (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  )}
+                  <span>{routine.paused ? "Retomar" : "Pausar"}</span>
+                </button>
+              )}
             </div>
           )}
 
