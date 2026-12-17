@@ -45,27 +45,6 @@ export function PanelPending({
           loaded={loaded}
           onToggle={onToggle}
         />
-        <button
-          type="button"
-          className="panel-add-btn panel-pending-add"
-          onClick={() => onAddBacklog()}
-          disabled={!loaded}
-          title="Adicionar pendência"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          <span>Nova</span>
-        </button>
       </header>
 
       <div
@@ -76,11 +55,6 @@ export function PanelPending({
       >
         <div className="panel-pending-body-inner">
           <div className="panel-pending-content">
-            <span className="panel-card-meta panel-pending-meta">
-              {pending.openCount} aberta{pending.openCount === 1 ? "" : "s"}
-              {pending.totalCount > 0 ? ` de ${pending.totalCount}` : ""}
-            </span>
-
             {!loaded ? (
               <p className="panel-loading">Carregando pendências…</p>
             ) : pending.totalCount === 0 ? (
@@ -126,6 +100,30 @@ export function PanelPending({
                 ))}
               </ul>
             )}
+
+            <div className="panel-tasks-add-row panel-pending-add-row">
+              <button
+                type="button"
+                className="panel-add-btn"
+                onClick={() => onAddBacklog()}
+                disabled={!loaded}
+                title="Adicionar tarefa"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Tarefa</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

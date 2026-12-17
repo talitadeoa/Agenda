@@ -420,10 +420,12 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   seta diagonal para abrir o dia e seta para Pendências); cartão de
   **Pendências** logo abaixo.
 - **Pendências**: cartão próprio com cabeçalho recolhível (contagem de abertas
-  e ação **+ Nova** sempre visível). Ao expandir, o corpo cresce no fluxo com
+  na pílula de toggle). Ao expandir, o corpo cresce no fluxo com
   `grid-template-rows` animado (estado em `data-open`); mostra o backlog solto
-  (tarefas de projeto ficam no painel de Projetos) e reutiliza
-  `BacklogItemComponent`. No fechado o corpo fica `inert` e `aria-hidden`.
+  (tarefas de projeto ficam no painel de Projetos), reutiliza
+  `BacklogItemComponent` e repete o padrão de **+ Tarefa** abaixo da última
+  pendência. Sem a linha "X abertas de Y". No fechado o corpo fica `inert` e
+  `aria-hidden`.
 - **Coluna direita**: Saudação dinâmica por horário com citação diária,
   Calendário semanal de 7 dias (semana anterior/próxima, Hoje; dia atual com
   borda/ponto de acento e dia selecionado preenchido com acento), Projetos
