@@ -336,12 +336,12 @@ export interface PanelPendingItem extends BacklogItem {
 }
 
 export interface PanelPendingState {
-  columns: [PanelPendingItem[], PanelPendingItem[]];
+  items: PanelPendingItem[];
   openCount: number;
   totalCount: number;
 }
 
-export function buildPanelPendingColumns(params: {
+export function buildPanelPending(params: {
   backlog: BacklogItem[];
   projects: Project[];
   draftItemIds?: ReadonlySet<string>;
@@ -376,9 +376,8 @@ export function buildPanelPendingColumns(params: {
       };
     });
 
-  const split = Math.ceil(ordered.length / 2);
   return {
-    columns: [ordered.slice(0, split), ordered.slice(split)],
+    items: ordered,
     openCount: ordered.filter((item) => !item.completed).length,
     totalCount: ordered.length,
   };

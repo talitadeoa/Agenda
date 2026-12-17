@@ -47,7 +47,7 @@ import {
   buildPanelActiveProjects,
   buildPanelDayTasks,
   buildPanelMood,
-  buildPanelPendingColumns,
+  buildPanelPending,
   buildPanelRoutines,
   buildPanelWeekDays,
   selectPanelPinnedPages,
@@ -541,7 +541,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
 
   const pending = useMemo(
     () =>
-      buildPanelPendingColumns({
+      buildPanelPending({
         backlog,
         projects,
         draftItemIds: draftBacklogIds,

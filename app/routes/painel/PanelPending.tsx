@@ -74,51 +74,43 @@ export function PanelPending({
         ) : pending.totalCount === 0 ? (
           <p className="panel-empty">Nenhuma pendência.</p>
         ) : (
-          <div className="panel-pending-columns">
-            {pending.columns.map((column, columnIndex) => (
-              <ul
-                key={columnIndex}
-                className="panel-pending-column"
-                aria-label={`Coluna ${columnIndex + 1} de pendências`}
-              >
-                {column.map((item) => (
-                  <li key={item.id} className="panel-pending-item">
-                    {item.projectName && (
-                      <span
-                        className="panel-pending-project"
-                        data-project-color={
-                          item.projectColor !== null
-                            ? item.projectColor
-                            : undefined
-                        }
-                      >
-                        <span
-                          className="panel-pending-project-dot"
-                          aria-hidden="true"
-                        />
-                        {item.projectName}
-                      </span>
-                    )}
-                    <BacklogItemComponent
-                      item={item}
-                      onUpdate={(updates) => onUpdateBacklog(item.id, updates)}
-                      onMoveToNotes={() => onMoveToSelectedDate(item.id)}
-                      moveToNotesTitle={
-                        item.projectId
-                          ? `Agendar para ${moveTargetLabel}`
-                          : `Mover para ${moveTargetLabel}`
-                      }
-                      onAddAfter={() => onAddBacklog(item.id)}
-                      onRemove={() => onRemoveBacklog(item.id)}
-                      checkboxStyle={checkboxStyle}
-                      shouldFocus={focusedBacklogId === item.id}
-                      onFocused={() => onFocusedBacklog(null)}
+          <ul className="panel-pending-list" aria-label="Pendências">
+            {pending.items.map((item) => (
+              <li key={item.id} className="panel-pending-item">
+                {item.projectName && (
+                  <span
+                    className="panel-pending-project"
+                    data-project-color={
+                      item.projectColor !== null
+                        ? item.projectColor
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="panel-pending-project-dot"
+                      aria-hidden="true"
                     />
-                  </li>
-                ))}
-              </ul>
+                    {item.projectName}
+                  </span>
+                )}
+                <BacklogItemComponent
+                  item={item}
+                  onUpdate={(updates) => onUpdateBacklog(item.id, updates)}
+                  onMoveToNotes={() => onMoveToSelectedDate(item.id)}
+                  moveToNotesTitle={
+                    item.projectId
+                      ? `Agendar para ${moveTargetLabel}`
+                      : `Mover para ${moveTargetLabel}`
+                  }
+                  onAddAfter={() => onAddBacklog(item.id)}
+                  onRemove={() => onRemoveBacklog(item.id)}
+                  checkboxStyle={checkboxStyle}
+                  shouldFocus={focusedBacklogId === item.id}
+                  onFocused={() => onFocusedBacklog(null)}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </aside>
