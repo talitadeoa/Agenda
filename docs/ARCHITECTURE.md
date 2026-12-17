@@ -22,7 +22,6 @@ app/
 │   ├── dayMood.ts
 │   ├── lunar.ts
 │   ├── lunations.ts
-│   ├── metas.ts
 │   ├── notes.ts
 │   ├── pages.ts
 │   ├── persistence.ts
@@ -53,7 +52,6 @@ app/
 │   ├── dayMood/
 │   ├── interaction/
 │   ├── lunations/
-│   ├── metas/
 │   ├── mobile/
 │   ├── notes/
 │   ├── notifications/
@@ -115,7 +113,7 @@ Cada feature pode ter `domain/` (regras puras), `hooks/` e `store/`. O registro 
    - `FeatureRuntimeProvider` (feedback + `refreshToken`)
    - `UiSettingsProvider` + `DayMoodProvider` + `MobileProvider`
    - `CalendarProvider`
-   - subtree de dados refreshable (`RoutinesProvider` -> `MetasProvider` -> `BacklogProvider` -> `PagesProvider` -> `ProjectsProvider` -> `DataMaintenanceProvider`)
+   - subtree de dados refreshable (`RoutinesProvider` -> `BacklogProvider` -> `PagesProvider` -> `ProjectsProvider` -> `DataMaintenanceProvider`)
    - `NotesFeatureProvider` + `TagsProvider` + `CelebrationProvider`
 4. `AgendaContent` conecta hooks publicos das features, monta props de visualizacao e escolhe shell desktop/mobile.
 5. `app/layouts/desktop/DesktopShell.tsx` e `app/layouts/mobile/MobileShell.tsx` organizam a composicao visual de alto nivel.
@@ -229,7 +227,7 @@ Padrao adotado por feature (modelo: `notes` e `dayMood`):
 O padrao nao e universal hoje:
 - `settings`: `store/uiContext.tsx`, `store/dataMaintenanceContext.tsx`, `store/contracts.ts` e `store/modules/` (dois providers separados)
 - `celebration`: so `store/context.tsx` + `store/index.ts`
-- `metas` e `routines`: tem `actions/reducer/selectors`, mas o provider usa `useState` (os arquivos de reducer sao legado; nao copie esses dois como modelo)
+- `routines`: tem `actions/reducer/selectors`, mas o provider usa `useState` (os arquivos de reducer sao legado; nao copie como modelo)
 - `stats`, `lunations` e `notifications`: nao tem store (apenas `domain/` e `hooks/`)
 
 Beneficios:

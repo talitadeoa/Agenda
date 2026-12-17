@@ -40,7 +40,7 @@ Documentos relacionados:
 | `app/styles/glass.css` | Camada de vidro: ~97 regras, todas escopadas em `[data-surface="glass"]` (fora isso, so um `:root` com as texturas `--glass-button-texture` / `--glass-nav-texture`) |
 | `app/styles/components.css` | Classes de componente legadas (`btn`, `input`, `modal`, `icon-btn`, `tab`, `note-block`, ...) — o maior arquivo, dividir ao mexer |
 | `app/styles/mobile.css` | Uma unica media query de 1024px com todo o layer mobile |
-| `app/styles/statistics.css`, `lunations.css`, `metas.css`, `time-blocking.css`, `projects.css`, `painel.css`, `christmas.css` | CSS por feature, carregado ao final |
+| `app/styles/statistics.css`, `lunations.css`, `time-blocking.css`, `projects.css`, `painel.css`, `christmas.css` | CSS por feature, carregado ao final |
 | `app/shared/ui/` | Primitives reutilizaveis (`UIButton`, `UIInput`, `UITextarea`, `UIDialog`, `ConfirmDialog`, `SwipeToDeleteRow`, `EditableCell`) |
 | `app/shared/ui/tokens.ts` | Nomes de classe que as primitives aplicam (`btn`, `btn-primary`, `input`, `modal`) |
 | `config/styles/tailwind.config.ts` | Config JS historica: **nao entra no build** (ver §9) |
@@ -55,7 +55,6 @@ Ordem de import em `app/app.css` (a ordem e a cascata — nao reordene):
 @import "./styles/components.css";
 @import "./styles/statistics.css";
 @import "./styles/lunations.css";
-@import "./styles/metas.css";
 @import "./styles/time-blocking.css";
 @import "./styles/projects.css";
 @import "./styles/painel.css";
@@ -325,7 +324,7 @@ não ambientação: o anel de progresso usa `accent-primary` sobre trilha `borde
 - Arquivar: ação no detalhe (`Arquivar`/`Restaurar`); a lista lateral alterna
   entre ativos e `Arquivados (N)`. Arquivado sai das listas ativas, do painel e
   do seletor de rotinas, mas continua abrível e restaurável.
-- Reordenar: arrastar com `useDragReorder` (mesmo gesto de Metas/Rotinas/Notas)
+- Reordenar: arrastar com `useDragReorder` (mesmo gesto de Rotinas/Notas)
   reordena projetos (`reorderProjects`) e tarefas dentro do projeto
   (`backlog.order`, renumerado 0..n-1). O arraste é desabilitado na lista de
   arquivados.
@@ -378,7 +377,7 @@ gradiente) e `bold` (circulo de borda grossa com halo). Aplicados como
 
 ### 6.8 Linha em edicao (cartao sutil)
 
-Tarefa/nota, pendencia e meta crescem de leve quando entram em edicao. O gatilho
+Tarefa/nota e pendencia crescem de leve quando entram em edicao. O gatilho
 e sempre `:focus-within` — no `EditableCell`, o modo texto (`tagged-text-view`)
 recebe foco e o `contenteditable` tambem, entao as duas superficies (mobile e
 desktop) animam sem estado extra no React.
@@ -395,8 +394,7 @@ Como funciona (`.note-block` em `components.css`):
    recua um pouco, que e o "expandir" visivel.
 3. Raio (`--row-focus-radius`, 10px), sombra e borda de acento chegam junto. O
    `contain: layout style` existente continua valendo: nada vaza entre linhas.
-4. `.backlog-item` e a `.metas-row` seguem a mesma ideia com o proprio raio
-   (8px/12px). Em `metas.css` a meta cresce 2px por lado por cima da textura.
+4. `.backlog-item` segue a mesma ideia com o proprio raio (8px).
    Rotinas (`.routine-row`, `.routine-subtask`) reutilizam `--row-focus-radius`
    dentro do proprio padding — a regra de `.routine-row:focus-within` esta em
    `components.css`, junto das demais linhas.
@@ -471,7 +469,7 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   `app/components/TimeBlockingView/TimeBlockingTaskDialog.tsx`.
 - Breakpoint de produto: **1024px** (mesmo valor de `MOBILE_BREAKPOINT` em
   `app/features/mobile/store/context.tsx` e da media query de `mobile.css`).
-  Breakpoints de conteudo: 720px e 560px (lunacoes/estatisticas/metas) e 360px
+  Breakpoints de conteudo: 720px e 560px (lunacoes/estatisticas) e 360px
   (ajustes de topbar em telas muito estreitas). Nao invente novos breakpoints
   sem necessidade clara.
 
