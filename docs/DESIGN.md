@@ -312,7 +312,8 @@ não ambientação: o anel de progresso usa `accent-primary` sobre trilha `borde
   projeto, com `ratio: null` quando não há tarefas.
 - Estilo: `app/styles/projects.css` (importado antes do layer mobile).
   Mobile: lista → detalhe com topbar própria (`MobileProjectsTopbar`), sem FAB
-  e com alvos ≥44px.
+  e com alvos ≥44px. A ação **+** da topbar é o único botão de novo projeto na
+  lista (no detalhe some, já que a folha do projeto tem as próprias ações).
 - Cores de área (`ProjectColorIndex` 0..5): reaproveitam as seis cores
   derivadas dos tokens de acento do Time blocking, via `--project-color` e
   `[data-project-color]`. Sem hex por tema.
@@ -371,8 +372,9 @@ Todo controle interativo entrega:
 ### 6.7 Checkbox
 
 Tres estilos selecionaveis pelo usuario (`CheckboxStyle`):
-`minimal` (quadrado arredondado 40%, contorno), `rounded` (circulo, preenchido com
-gradiente) e `bold` (circulo de borda grossa com halo). Aplicados como
+`minimal` (quadrado arredondado 40%, contorno), `rounded` (mesmo formato de
+quadrado arredondado 40%, preenchido com gradiente) e `bold` (mesmo formato de
+quadrado arredondado 40%, com borda grossa e halo). Aplicados como
 `checkbox-${style}` junto de `checkbox-input`; o raio vem de `--checkbox-radius`.
 
 ### 6.8 Linha em edicao (cartao sutil)
@@ -439,13 +441,13 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   (emoji/nota de hoje + top em 30 dias).
 - **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
 - **Mobile (home)**: topbar própria no padrão da topbar do dia
-  (`PanelMobileTopbar`): avatar à esquerda abre o `MobileDrawer` (com atalho
-  **Hoje** para a agenda), pílula central com o dia selecionado (atalho para
-  abrir o dia na agenda; inclui fase da lua quando ligada) e ação de páginas à
-  direita. O botão de páginas (e **Ver páginas** no rodapé) abre a mesma
-  `PagesSheet` em lista usada no dia mobile, sem cair na rota `/paginas`; ao
-  abrir uma página a partir do painel, o `returnTo` no state leva o voltar de
-  volta ao painel, não ao dia. Não existe mais header com voltar/Estatísticas.
+  (`PanelMobileTopbar`): avatar à esquerda abre o `MobileDrawer`, pílula central
+  com o dia selecionado (atalho para abrir o dia na agenda; inclui fase da lua
+  quando ligada) e ação de páginas à direita. O botão de páginas (e **Ver
+  páginas** no rodapé) abre a `PagesSheet` em lista, que é a única lista de
+  páginas no mobile — a rota `/paginas` também abre essa folha. Ao abrir uma
+  página a partir do painel, o `returnTo` no state leva o voltar de volta ao
+  painel, não ao dia. Não existe mais header com voltar/Estatísticas.
   O conteúdo vira uma coluna única na ordem saudação → rotinas → tarefas e
   pendências → calendário semanal → projetos → humor → páginas, com o
   calendário compacto (setas + intervalo numa linha, dias em faixa própria e
@@ -544,7 +546,7 @@ Nao ha token de z-index; esta e a hierarquia em uso (menor → maior):
 | 56 / 57 / 58 | `.mobile-calendar-sheet` / `.mobile-week-sheet` / `.mobile-backlog-sheet` |
 | 70 / 80 | tooltips de lua |
 | 72 / 74 | overlay e sheet de Paginas no mobile |
-| 80 | `.modal`, `.mobile-menu-overlay`, FAB de Paginas (mobile) |
+| 80 | `.modal`, `.mobile-menu-overlay` |
 | 81 | `.mobile-menu-drawer` |
 | 85 / 90 | overlay / botao do FAB mobile |
 | 96 | `.mobile-settings-screen` |
