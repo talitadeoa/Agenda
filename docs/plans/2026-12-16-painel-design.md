@@ -63,9 +63,12 @@ app/shared/utils/dayProgress.ts        regra única do progresso
 app/styles/painel.css                  estilos (tokens de tema)
 ```
 
-Navegação: ícone na `VerticalNav` (desktop, sempre vertical) e item no
-`UserMenu` (aparece no drawer mobile). Nenhum deles é `AgendaTab` — o painel é
-link.
+Navegação: ícone na `VerticalNav` (desktop, sempre vertical), item no
+`UserMenu` e home em qualquer largura (`resolveHomePath` devolve `/painel` no
+desktop e no mobile). No mobile o painel usa a topbar com avatar (abre o
+drawer), a pílula do dia selecionado (atalho para o dia na agenda) e o atalho
+de páginas; o drawer ganha o item **Hoje** para voltar às notas do dia.
+Nenhum deles é `AgendaTab` — o painel é link.
 
 ## 5. Riscos e cuidados
 

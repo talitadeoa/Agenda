@@ -20,56 +20,6 @@
   background-color: transparent;
 }
 
-.panel-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 18px;
-  background-color: var(--color-theme-bg-secondary);
-  border-bottom: 1px solid var(--color-theme-border);
-}
-
-.panel-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  border: 1px solid var(--color-theme-border);
-  background-color: var(--color-theme-surface-muted);
-  color: var(--color-theme-text-primary);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
-}
-
-.panel-back:hover {
-  background-color: var(--color-theme-hover);
-  border-color: var(--color-theme-accent-primary);
-}
-
-.panel-heading {
-  min-width: 0;
-}
-
-.panel-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-theme-text-primary);
-}
-
-.panel-header-action {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
 .panel-body {
   flex: 1;
   overflow-y: auto;
@@ -95,10 +45,6 @@
   column-gap: 0;
   align-items: start;
   transition: grid-template-columns 260ms var(--ease-out);
-}
-
-.panel-layout[data-pending-open="true"] {
-  --panel-column-gap: 20px;
 }
 
 .panel-layout[data-resizing="true"] {
@@ -136,20 +82,8 @@
   min-width: 0;
 }
 
-/* Expansão horizontal: Tarefas do dia + Pendências lado a lado. */
 .panel-day-area {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
-  column-gap: 0;
-  align-items: stretch;
-  transition:
-    grid-template-columns 280ms var(--ease-out),
-    column-gap 280ms var(--ease-out);
-}
-
-.panel-day-area[data-pending-open="true"] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  column-gap: 16px;
+  min-width: 0;
 }
 
 .panel-day-left {
@@ -161,36 +95,6 @@
 
 .panel-day-tasks {
   min-width: 0;
-}
-
-.panel-pending-panel {
-  min-width: 0;
-  height: 0;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms var(--ease-out);
-}
-
-.panel-day-area[data-pending-open="true"] .panel-pending-panel {
-  height: auto;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.panel-pending-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 320px;
-  padding: 16px;
-  border: 1px solid var(--color-theme-border);
-  border-radius: 14px;
-  background-color: var(--color-theme-bg-secondary);
-}
-
-.panel-day-footer {
-  display: flex;
 }
 
 /* ------------------------------------------------------------------- cards */
@@ -523,8 +427,7 @@
   padding: 18px;
 }
 
-.panel-tasks .panel-card-title,
-.panel-pending-inner .panel-card-title {
+.panel-tasks .panel-card-title {
   font-size: 0.96rem;
   font-weight: 650;
   letter-spacing: 0;
@@ -637,6 +540,14 @@
   margin-top: 1px;
 }
 
+.panel-task-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
 .panel-task-text {
   flex: 1;
   min-width: 0;
@@ -644,6 +555,19 @@
   line-height: 1.45;
   color: var(--color-theme-text-primary);
   overflow-wrap: anywhere;
+}
+
+.panel-task-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.panel-task-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
 }
 
 .panel-task-text:empty::before,
@@ -812,18 +736,47 @@
 
 /* --------------------------------------------------------------- pendências */
 
-.panel-pending-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.panel-pending-heading {
+.panel-pending-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
+  border: 1px solid var(--color-theme-border);
+  border-radius: 14px;
+  background-color: var(--color-theme-bg-secondary);
+}
+
+.panel-pending-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+}
+
+.panel-pending-add {
+  flex-shrink: 0;
+}
+
+.panel-pending-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms var(--ease-out);
+}
+
+.panel-pending-card[data-open="true"] .panel-pending-body {
+  grid-template-rows: 1fr;
+}
+
+.panel-pending-body-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-pending-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 2px 16px 16px;
 }
 
 .panel-pending-list {
@@ -865,7 +818,7 @@
   background-color: var(--project-color, var(--color-theme-accent-primary));
 }
 
-.panel-pending-panel .backlog-item {
+.panel-pending-card .backlog-item {
   margin-bottom: 0;
   padding: 8px 34px 8px 6px;
   border-radius: 10px;
@@ -873,38 +826,36 @@
   line-height: 1.4;
 }
 
-.panel-pending-panel .backlog-item:focus-within {
+.panel-pending-card .backlog-item:focus-within {
   margin-inline: 0;
   padding-inline: 6px 34px;
 }
 
-.panel-pending-panel .backlog-item .note-action-btn--to-notes {
+.panel-pending-card .backlog-item .note-action-btn--to-notes {
   right: 4px;
   width: 24px;
   height: 24px;
 }
 
-.panel-pending-panel .backlog-subtasks {
+.panel-pending-card .backlog-subtasks {
   margin-left: 16px;
-}
-
-.panel-day-footer {
-  justify-content: flex-start;
 }
 
 .panel-pending-toggle {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--color-theme-border);
-  border-radius: 12px;
-  background-color: var(--color-theme-bg-secondary);
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background-color: transparent;
   color: var(--color-theme-text-primary);
   font-size: 0.86rem;
   font-weight: 600;
+  text-align: left;
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
@@ -918,7 +869,6 @@
 }
 
 .panel-pending-toggle[aria-expanded="true"] {
-  border-color: var(--color-theme-accent-primary);
   color: var(--color-theme-accent-strong);
 }
 
@@ -1067,6 +1017,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.panel-week-nav-label {
+  display: none;
 }
 
 .panel-week-nav-btn {
@@ -1707,7 +1661,6 @@
 
 /* --------------------------------------------------------------- focus ring */
 
-.panel-back:focus-visible,
 .panel-section-link:focus-visible,
 .panel-open-day-link:focus-visible,
 .panel-add-btn:focus-visible,
@@ -1742,55 +1695,103 @@
 /* -------------------------------------------------------------- responsive */
 
 @media (max-width: 1024px) {
-  .panel-body {
-    padding: 18px;
+  .panel-mobile-topbar {
+    flex-shrink: 0;
   }
 
-  .panel-layout,
-  .panel-layout[data-pending-open="true"] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+  .panel-mobile-topbar .mobile-avatar-button,
+  .panel-mobile-date-pill,
+  .panel-mobile-pages-link {
+    text-decoration: none;
+  }
+
+  .panel-mobile-topbar :is(button, a):focus-visible {
+    outline: 2px solid var(--color-theme-accent-primary);
+    outline-offset: 2px;
+  }
+
+  .panel-body {
+    gap: 14px;
+    padding: 14px 14px calc(28px + var(--mobile-safe-bottom));
+  }
+
+  /* Empilhado, as seções dos dois blocos viram itens diretos para a home
+     mobile mostrar saudação/calendário antes de rotinas e tarefas. */
+  .panel-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    grid-template-columns: none;
     transition: none;
+  }
+
+  .panel-main-column,
+  .panel-context-column {
+    display: contents;
   }
 
   .panel-column-divider {
     display: none;
   }
 
-  .panel-context-column {
-    gap: 14px;
+  .panel-greeting {
+    order: 1;
   }
 
-  .panel-day-area,
-  .panel-day-area[data-pending-open="true"] {
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: 0;
-    transition:
-      grid-template-rows 280ms var(--ease-out),
-      row-gap 280ms var(--ease-out);
+  .panel-calendar-section {
+    order: 2;
+  }
+
+  .panel-routines {
+    order: 3;
   }
 
   .panel-day-area {
-    grid-template-rows: auto 0fr;
-    row-gap: 0;
+    order: 4;
   }
 
-  .panel-day-area[data-pending-open="true"] {
-    grid-template-rows: auto 1fr;
-    row-gap: 16px;
+  .panel-projects-section {
+    order: 5;
   }
 
-  .panel-pending-panel {
-    min-height: 0;
+  .panel-mood-section {
+    order: 6;
   }
 
-  .panel-pending-inner {
-    min-width: 0;
+  .panel-day-left {
+    gap: 12px;
   }
 
-  .panel-back {
-    width: 44px;
-    height: 44px;
+  .panel-pending-card {
+    border-radius: 12px;
+  }
+
+  .panel-pending-content {
+    padding: 2px 14px 14px;
+  }
+
+  /* Saudação compacta para dividir a dobra com o calendário. */
+  .panel-greeting {
+    gap: 2px;
+    padding: 14px 16px;
+  }
+
+  .panel-greeting-title {
+    font-size: 1.3rem;
+  }
+
+  .panel-greeting-date {
+    font-size: 0.8rem;
+  }
+
+  .panel-quote {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  .panel-quote-text {
+    font-size: 0.84rem;
   }
 
   .panel-quote-refresh {
@@ -1798,6 +1799,353 @@
     height: 44px;
     margin-top: -10px;
     margin-right: -8px;
+  }
+
+  /* Calendário: setas e intervalo numa linha, dias em faixa própria. */
+  .panel-calendar-section .panel-section-meta {
+    display: none;
+  }
+
+  .panel-week-nav {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px 6px;
+  }
+
+  .panel-week-nav > .panel-week-nav-btn:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .panel-week-nav-label {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-theme-text-secondary);
+  }
+
+  .panel-week-nav > .panel-week-nav-btn:last-child {
+    grid-column: 3;
+    grid-row: 1;
+    margin-left: 0;
+  }
+
+  .panel-week-days {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    order: unset;
+    flex-basis: auto;
+    min-width: 0;
+  }
+
+  .panel-week-nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+
+  .panel-week-day {
+    min-height: 56px;
+  }
+
+  /* Rotinas */
+  .panel-routines {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .panel-routine {
+    padding: 3px 0;
+  }
+
+  .panel-routine-row {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-routine-label {
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-routine-label .checkbox-input {
+    margin-top: 0;
+  }
+
+  .panel-routine-text {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .panel-routine-meta {
+    gap: 4px;
+    padding-top: 0;
+  }
+
+  .panel-routine-subtoggle {
+    min-height: 44px;
+    padding: 6px 8px;
+    margin: -10px -4px -10px 0;
+  }
+
+  .panel-routine-subtasks-list {
+    margin: 2px 0 2px 18px;
+    padding-left: 10px;
+  }
+
+  .panel-routine-subtask {
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 0;
+  }
+
+  .panel-routine-subtask .checkbox-input {
+    margin-top: 0;
+  }
+
+  .panel-routine-subtask-text {
+    font-size: 0.92rem;
+  }
+
+  /* Tarefas do dia */
+  .panel-tasks {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .panel-tasks-head {
+    gap: 8px;
+  }
+
+  .panel-date-label {
+    font-size: 0.8rem;
+  }
+
+  .panel-tasks-progress {
+    gap: 8px;
+  }
+
+  .panel-progress-label {
+    font-size: 0.76rem;
+  }
+
+  .panel-open-day-link {
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px -8px 0;
+  }
+
+  .panel-task {
+    padding: 8px 6px;
+    margin-inline: -6px;
+  }
+
+  .panel-task-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .panel-task-text {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .panel-task-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -4px 0 -8px;
+  }
+
+  .panel-task-subtoggle {
+    min-height: 44px;
+    padding: 6px;
+  }
+
+  .panel-task-to-backlog {
+    width: 44px;
+    height: 44px;
+    margin-top: -8px;
+    opacity: 1;
+  }
+
+  .panel-subtasks {
+    margin: 6px 0 0 44px;
+  }
+
+  .panel-subtask {
+    padding: 4px 0;
+  }
+
+  .panel-subtask .checkbox-input {
+    margin-top: 0;
+  }
+
+  .panel-subtask-text {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .panel-tasks-done .collapsible-section-header {
+    min-height: 44px;
+    padding: 8px 6px;
+  }
+
+  .panel-inline-add {
+    min-height: 44px;
+    padding: 8px 6px;
+  }
+
+  .panel-add-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .panel-section-link,
+  .panel-text-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Pendências */
+  .panel-pending-toggle {
+    min-height: 48px;
+    padding: 12px 14px;
+  }
+
+  .panel-pending-card .backlog-item {
+    min-height: 56px;
+    padding: 12px 52px 12px 8px;
+    border-radius: 12px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .panel-pending-card .backlog-item > .flex {
+    gap: 6px;
+  }
+
+  .panel-pending-card .backlog-item:focus-within {
+    margin-inline: -4px;
+    padding-inline: 12px 52px;
+  }
+
+  .panel-pending-card .backlog-disclosure-slot {
+    flex: 0 0 20px;
+    width: 20px;
+  }
+
+  .panel-pending-card .note-disclosure {
+    width: 20px;
+    height: 44px;
+  }
+
+  .panel-pending-card .backlog-item .note-action-btn--to-notes {
+    right: 4px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .panel-pending-card .backlog-item .note-action-btn--subtask {
+    width: 44px;
+    height: 44px;
+  }
+
+  .panel-pending-card .backlog-subtasks {
+    margin-left: 18px;
+  }
+
+  /* Projetos */
+  .panel-active-projects {
+    gap: 8px;
+  }
+
+  .panel-active-project {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .panel-active-project-head {
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .panel-active-project-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.96rem;
+  }
+
+  .panel-project-dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .panel-active-project-area {
+    font-size: 0.72rem;
+  }
+
+  .panel-project-toggle {
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px -10px 0;
+  }
+
+  .panel-active-project-task-row {
+    gap: 6px;
+  }
+
+  .panel-active-project-task-text {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .panel-active-project-add-row,
+  .panel-active-project-more {
+    padding-left: 42px;
+  }
+
+  .panel-project-subtasks {
+    margin: 4px 0 0 42px;
+  }
+
+  .panel-project-subtasks .panel-subtask {
+    padding: 4px 0;
+  }
+
+  .panel-project-add-task {
+    min-height: 44px;
+    padding: 8px 6px;
+  }
+
+  /* Humor */
+  .panel-mood-section {
+    padding: 14px;
+  }
+
+  .panel-mood-main {
+    gap: 12px;
+  }
+
+  .panel-mood-emoji-button {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+  }
+
+  .panel-mood-emoji {
+    font-size: 2.1rem;
   }
 
   .panel-mood-note-button {
@@ -1811,136 +2159,42 @@
     font-size: 1rem;
   }
 
-  .panel-section-link,
-  .panel-text-btn,
-  .panel-active-project-name {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+  .panel-mood-picker {
+    padding: 10px;
   }
 
-  .panel-add-btn {
-    min-height: 44px;
-    padding: 8px 12px;
+  /* Páginas no rodapé como cartão, fechando a home mobile. */
+  .panel-pinned {
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--color-theme-border);
+    border-radius: 14px;
+    background-color: var(--color-theme-bg-secondary);
   }
 
-  .panel-open-day-link {
-    width: 44px;
-    height: 44px;
-    margin: -8px -10px -8px 0;
+  .panel-pinned-head {
+    gap: 8px;
   }
 
-  .panel-project-toggle {
-    width: 44px;
-    height: 44px;
-    margin: -10px -10px -10px 0;
+  .panel-pages-actions {
+    gap: 8px;
   }
 
-  .panel-week-nav-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  .panel-week-day {
-    min-height: 56px;
-  }
-
-  .panel-task-text,
-  .panel-subtask-text,
-  .panel-active-project-task-text {
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .panel-task-to-backlog,
-  .panel-task-add-subtask {
-    width: 44px;
-    height: 44px;
-    opacity: 1;
-  }
-
-  .panel-task-subtoggle {
-    min-height: 44px;
-    padding: 6px;
-  }
-
-  .panel-pending-toggle {
-    min-height: 48px;
+  .panel-pinned-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-theme-text-secondary);
   }
 
   .panel-pinned-link {
     min-height: 44px;
     padding: 8px 14px;
   }
-
-  .panel-pending-panel .backlog-item {
-    padding: 14px 56px 14px 12px;
-    min-height: 60px;
-    border-radius: 12px;
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .panel-pending-panel .backlog-item:focus-within {
-    margin-inline: calc(var(--row-inset) * -1);
-    padding-inline: calc(var(--row-inset) + 2px) 56px;
-  }
-
-  .panel-pending-panel .backlog-item .note-action-btn--to-notes {
-    right: 6px;
-    width: 44px;
-    height: 44px;
-  }
-
-  .panel-pending-panel .backlog-item .note-action-btn--subtask {
-    width: 44px;
-    height: 44px;
-  }
-
-  .panel-pending-panel .backlog-subtasks {
-    margin-left: 20px;
-  }
-}
-
-@media (max-width: 720px) {
-  .panel-body {
-    gap: 18px;
-    padding: 14px;
-  }
-
-  .panel-week-nav {
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-
-  .panel-week-nav-btn:last-child {
-    margin-left: auto;
-  }
-
-  .panel-week-days {
-    order: 2;
-    flex-basis: 100%;
-  }
 }
 
 @media (max-width: 560px) {
-  .panel-header {
-    padding: 10px 12px;
-  }
-
-  .panel-card {
-    padding: 14px;
-    border-radius: 12px;
-  }
-
-  .panel-routines {
-    padding: 12px 14px;
-  }
-
-  .panel-tasks {
-    padding: 14px;
-  }
-
   .panel-tasks-head {
     flex-wrap: wrap;
   }
@@ -1948,30 +2202,35 @@
   .panel-tasks-actions {
     flex-wrap: wrap;
   }
-
-  .panel-task-row {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-
-  .panel-task-row > .editable-cell-wrapper {
-    flex: 1 1 calc(100% - 56px);
-  }
 }
 
 @media (max-width: 380px) {
+  /* Em telas bem estreitas os 7 dias continuam visíveis, sem esconder o
+     sábado atrás de scroll horizontal. */
   .panel-week-days {
-    grid-template-columns: repeat(7, minmax(44px, 1fr));
-    overflow-x: auto;
-    padding-bottom: 2px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .panel-week-day {
+    min-height: 52px;
+    padding: 4px 0;
+  }
+
+  .panel-week-day-name {
+    font-size: 0.58rem;
+    letter-spacing: 0.02em;
+  }
+
+  .panel-week-day-number {
+    font-size: 0.86rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .panel-layout,
   .panel-column-divider .resize-divider,
-  .panel-day-area,
-  .panel-pending-panel,
+  .panel-pending-body,
   .panel-progress-fill,
   .panel-task,
   .panel-quote,
@@ -1985,6 +2244,7 @@
   .panel-task-to-backlog,
   .panel-task-add-subtask,
   .panel-task-subtoggle,
+  .panel-routine-subtoggle,
   .panel-add-btn,
   .panel-text-btn,
   .panel-week-day,
@@ -1992,7 +2252,6 @@
   .panel-pending-toggle,
   .panel-pending-toggle-chevron,
   .panel-pinned-link,
-  .panel-back,
   .panel-tasks-done .collapsible-section-header,
   .panel-tasks-done .collapsible-section-chevron {
     transition: none;

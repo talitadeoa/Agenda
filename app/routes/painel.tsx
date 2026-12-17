@@ -9,7 +9,6 @@ import { NotesFeatureProvider } from "@features/providers/FeatureProviders";
 import {
   StandaloneFeatureProviders,
   StandaloneShell,
-  useStandaloneBack,
 } from "./StandaloneShell";
 import { PainelView } from "./painel/PainelView";
 
@@ -69,7 +68,6 @@ function useToday(): Date {
 }
 
 export default function PainelRoute() {
-  const handleBack = useStandaloneBack();
   const today = useToday();
 
   // `useToday` recria o objeto de data a cada minutagem só quando o dia muda;
@@ -78,7 +76,7 @@ export default function PainelRoute() {
     <StandaloneFeatureProviders>
       <StandaloneShell>
         <PainelDataProviders key={today.toDateString()}>
-          <PainelView today={today} onBack={handleBack} />
+          <PainelView today={today} />
         </PainelDataProviders>
       </StandaloneShell>
     </StandaloneFeatureProviders>
