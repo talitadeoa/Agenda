@@ -29,6 +29,7 @@ test("CSV exporta projetos e a ligação da tarefa com o projeto", () => {
         description: "sala e cozinha",
         area: "Casa",
         color: 2,
+        imageUrl: "https://cdn.exemplo.com/reforma.jpg",
         archived: false,
         createdAt: "2026-12-01T10:00:00.000Z",
         updatedAt: "2026-12-01T10:00:00.000Z",
@@ -39,6 +40,7 @@ test("CSV exporta projetos e a ligação da tarefa com o projeto", () => {
 
   assert.ok(csv.includes("project,"));
   assert.ok(csv.includes("projectId,projectSection"));
+  assert.ok(csv.includes("projectImageUrl"));
   assert.ok(csv.includes(",Reforma,"));
   assert.ok(csv.includes(PROJECT_ID));
 });
@@ -62,6 +64,7 @@ test("CSV round-trip preserva projeto, área, cor e vínculo da tarefa", () => {
         description: "sala e cozinha",
         area: "Casa",
         color: 2,
+        imageUrl: "https://cdn.exemplo.com/reforma.jpg",
         archived: true,
         createdAt: "2026-12-01T10:00:00.000Z",
         updatedAt: "2026-12-01T10:00:00.000Z",
@@ -78,6 +81,10 @@ test("CSV round-trip preserva projeto, área, cor e vínculo da tarefa", () => {
   assert.equal(parsed.projects[0].name, "Reforma");
   assert.equal(parsed.projects[0].area, "Casa");
   assert.equal(parsed.projects[0].color, 2);
+  assert.equal(
+    parsed.projects[0].imageUrl,
+    "https://cdn.exemplo.com/reforma.jpg",
+  );
   assert.equal(parsed.projects[0].archived, true);
 
   assert.equal(parsed.backlog.length, 1);

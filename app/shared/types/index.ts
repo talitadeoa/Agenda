@@ -185,6 +185,8 @@ export interface Project {
   area: string;
   /** Cor de apoio da área, usada no anel de progresso e no cabeçalho. */
   color: ProjectColorIndex;
+  /** Link http(s) de uma imagem de capa; vazio usa a capa gerada pela cor. */
+  imageUrl: string;
   /** Arquivado: sai das listas ativas sem apagar as tarefas. */
   archived: boolean;
   order?: number;

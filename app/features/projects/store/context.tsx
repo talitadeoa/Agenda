@@ -13,6 +13,7 @@ import { generateId } from "@shared/utils/dateUtils";
 import { STORAGE_KEYS } from "@shared/utils/localStorageSync";
 import {
   sanitizeProject,
+  sanitizeProjectImageUrl,
   PROJECT_COLOR_COUNT,
 } from "@shared/utils/validation";
 import { useAuth } from "@core/auth";
@@ -45,7 +46,10 @@ import { initialProjectsState } from "./state";
 const PROJECT_UPDATE_DEBOUNCE_MS = 350;
 
 type ProjectUpdates = Partial<
-  Pick<Project, "name" | "description" | "area" | "color" | "archived" | "order">
+  Pick<
+    Project,
+    "name" | "description" | "area" | "color" | "imageUrl" | "archived" | "order"
+  >
 >;
 
 export interface ProjectsProviderProps {
@@ -127,6 +131,9 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
           : {}),
         ...(updates.area !== undefined ? { area: updates.area } : {}),
         ...(updates.color !== undefined ? { color: updates.color } : {}),
+        ...(updates.imageUrl !== undefined
+          ? { image_url: updates.imageUrl }
+          : {}),
         ...(updates.archived !== undefined ? { archived: updates.archived } : {}),
         ...(updates.order !== undefined ? { order: updates.order } : {}),
         updated_at: new Date().toISOString(),
@@ -211,6 +218,7 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
         description: initial?.description ?? "",
         area: initial?.area ?? "",
         color: initial?.color ?? 0,
+        imageUrl: initial?.imageUrl ?? "",
         archived: false,
         order: nextOrder,
         createdAt: now,
@@ -225,6 +233,7 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
           description: draft.description,
           area: draft.area,
           color: draft.color,
+          imageUrl: draft.imageUrl,
           order: draft.order,
         });
 
@@ -274,6 +283,9 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
                 : 0) as Project["color"],
             }
           : {}),
+        ...(updates.imageUrl !== undefined
+          ? { imageUrl: sanitizeProjectImageUrl(updates.imageUrl) }
+          : {}),
         ...(updates.archived !== undefined
           ? { archived: updates.archived === true }
           : {}),
@@ -293,7 +305,8 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
       const isTextOnly =
         updates.name !== undefined ||
         updates.description !== undefined ||
-        updates.area !== undefined;
+        updates.area !== undefined ||
+        updates.imageUrl !== undefined;
 
       if (!isTextOnly && debounced.hasPending(id)) {
         await debounced.flush(id);
@@ -313,6 +326,9 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
           : {}),
         ...(safeUpdates.area !== undefined ? { area: safeUpdates.area } : {}),
         ...(safeUpdates.color !== undefined ? { color: safeUpdates.color } : {}),
+        ...(safeUpdates.imageUrl !== undefined
+          ? { image_url: safeUpdates.imageUrl }
+          : {}),
         ...(safeUpdates.archived !== undefined
           ? { archived: safeUpdates.archived }
           : {}),

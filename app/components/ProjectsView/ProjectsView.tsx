@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import type { BacklogItem, CheckboxStyle, Project, Routine } from "@shared/types";
+import { sanitizeProjectImageUrl } from "@shared/utils/validation";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
 import { useResizablePanel } from "@shared/hooks";
 import { ConfirmDialog, EditableCell } from "@shared/ui";
@@ -13,6 +21,7 @@ import { useProjectTaskSchedule } from "@features/projects/hooks/useProjectTaskS
 import { ProjectProgressRing } from "~/components/ProjectProgressRing";
 import { ResizeDivider } from "../ResizeDivider";
 import { ProjectDatePicker } from "./ProjectDatePicker";
+import { ProjectThumbnail } from "./ProjectThumbnail";
 
 interface ProjectsViewProps {
   projects: Project[];
@@ -25,7 +34,9 @@ interface ProjectsViewProps {
   onDeleteProject: (id: string) => Promise<void>;
   onUpdateProject: (
     id: string,
-    updates: Partial<Pick<Project, "name" | "description" | "area" | "color" | "archived">>,
+    updates: Partial<
+      Pick<Project, "name" | "description" | "area" | "color" | "imageUrl" | "archived">
+    >,
   ) => Promise<void>;
   /** Cria uma tarefa no projeto (vai para o backlog, não para o dia). */
   onAddTask: (projectId: string, text?: string, section?: string) => Promise<string> | string;
@@ -433,6 +444,14 @@ export function ProjectsView({
                   }}
                 />
 
+                <ProjectCoverField
+                  key={selectedProject.id}
+                  project={selectedProject}
+                  onUpdate={(updates) =>
+                    onUpdateProject(selectedProject.id, updates)
+                  }
+                />
+
                 <div className="project-detail-meta">
                   <span>
                     {progress.total === 0
@@ -793,6 +812,108 @@ export function ProjectsView({
         }}
         onCancel={deleteDialog.close}
       />
+    </div>
+  );
+}
+
+function ProjectCoverField({
+  project,
+  onUpdate,
+}: {
+  project: Project;
+  onUpdate: (updates: Partial<Pick<Project, "imageUrl">>) => void | Promise<void>;
+}) {
+  const savedUrl = project.imageUrl ?? "";
+  const inputId = useId();
+  const errorId = useId();
+  const [draft, setDraft] = useState(savedUrl);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraft(savedUrl);
+    setError(null);
+  }, [project.id, savedUrl]);
+
+  const commit = () => {
+    const trimmed = draft.trim();
+    const normalized = sanitizeProjectImageUrl(trimmed);
+    if (trimmed && !normalized) {
+      setError("Use um link http(s) de uma imagem.");
+      return;
+    }
+    setError(null);
+    setDraft(normalized);
+    if (normalized !== savedUrl) void onUpdate({ imageUrl: normalized });
+  };
+
+  const clear = () => {
+    setDraft("");
+    setError(null);
+    if (savedUrl) void onUpdate({ imageUrl: "" });
+  };
+
+  const previewUrl = sanitizeProjectImageUrl(draft);
+
+  return (
+    <div className="project-detail-cover">
+      <ProjectThumbnail
+        src={previewUrl}
+        name={project.name}
+        color={project.color}
+        size="detail"
+      />
+      <div className="project-detail-cover-field">
+        <label className="project-detail-cover-label" htmlFor={inputId}>
+          Foto do projeto (link da imagem)
+        </label>
+        <div className="project-detail-cover-input-row">
+          <input
+            id={inputId}
+            className="project-detail-cover-input"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="https://exemplo.com/foto.jpg"
+            value={draft}
+            aria-invalid={error ? "true" : undefined}
+            aria-describedby={error ? errorId : undefined}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              if (error) setError(null);
+            }}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                commit();
+              } else if (event.key === "Escape") {
+                setDraft(savedUrl);
+                setError(null);
+              }
+            }}
+          />
+          {draft.trim().length > 0 && (
+            <button
+              type="button"
+              className="project-detail-cover-clear"
+              title="Remover foto do projeto"
+              onClick={clear}
+            >
+              Remover
+            </button>
+          )}
+        </div>
+        {error && (
+          <span
+            id={errorId}
+            className="project-detail-cover-error"
+            role="alert"
+          >
+            {error}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

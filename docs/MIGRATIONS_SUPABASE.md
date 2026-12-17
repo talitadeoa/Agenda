@@ -403,7 +403,24 @@ Esperado: `notes.project_id` e `notes.source_id` (uuid) e
 
 ---
 
-## 13. Conferir se ficou tudo certo
+## 13. Capa do projeto (link de imagem)
+
+A foto do projeto exibida no card de Projetos do painel é um link http(s)
+salvo em `projects.image_url`. Vazio mantém a capa gerada pela cor.
+
+```sql
+alter table public.projects
+  add column if not exists image_url text not null default '';
+```
+
+> O arquivo `data/projects_image_url_migration.sql` traz o mesmo bloco já
+> idempotente, com a consulta de conferência.
+
+Esperado: `projects.image_url` (`text`, default `''`, `not null`).
+
+---
+
+## 14. Conferir se ficou tudo certo
 
 Rode esta consulta; ela deve retornar as colunas `pages.pinned`, `notes.order`,
 `routines.order`, `notes.completed_at`, `backlog.completed_at` e

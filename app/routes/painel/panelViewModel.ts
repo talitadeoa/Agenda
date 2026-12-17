@@ -246,6 +246,7 @@ export interface PanelActiveProject {
   name: string;
   color: number;
   area: string;
+  imageUrl: string;
   tasks: PanelProjectTaskPreview[];
   completedTasks: number;
   totalTasks: number;
@@ -320,6 +321,7 @@ export function buildPanelActiveProjects(params: {
         name: project.name,
         color: project.color,
         area: project.area,
+        imageUrl: project.imageUrl ?? "",
         tasks: visible.map((task) => {
           const scheduledDate = scheduleByTaskId[task.id]?.date;
           const isOnSelectedDate = Boolean(

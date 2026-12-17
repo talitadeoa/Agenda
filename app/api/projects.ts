@@ -2,7 +2,10 @@ import { createPersistenceAdapter } from "@api/persistence";
 import type { DbInsert, DbRow, DbUpdate } from "@api/database.types";
 import type { Project } from "@shared/types";
 import { STORAGE_KEYS } from "@shared/utils/localStorageSync";
-import { sanitizeProject } from "@shared/utils/validation";
+import {
+  sanitizeProject,
+  sanitizeProjectImageUrl,
+} from "@shared/utils/validation";
 
 export type DbProjectRow = DbRow<"projects">;
 export type DbProjectInsert = DbInsert<"projects">;
@@ -23,6 +26,7 @@ export function mapDbProjectRow(row: Partial<DbProjectRow>): Project {
     description: row.description ?? "",
     area: row.area ?? "",
     color: row.color,
+    imageUrl: row.image_url ?? "",
     archived: row.archived === true,
     order: typeof row.order === "number" ? row.order : undefined,
     createdAt: row.created_at,
@@ -43,6 +47,7 @@ export function toProjectFromRealtimeRow(
     description: asOptionalString(projectRow.description),
     area: asOptionalString(projectRow.area),
     color: typeof projectRow.color === "number" ? projectRow.color : undefined,
+    imageUrl: asOptionalString(projectRow.image_url),
     archived: projectRow.archived === true,
     order: typeof projectRow.order === "number" ? projectRow.order : undefined,
     createdAt: asOptionalString(projectRow.created_at),
@@ -65,6 +70,7 @@ export function toDbProjectRow(
     description: safe.description,
     area: safe.area,
     color: safe.color,
+    image_url: safe.imageUrl,
     archived: safe.archived,
     order: safe.order ?? fallbackOrder,
     created_at: safe.createdAt,
@@ -98,6 +104,7 @@ export async function insertProject(row: {
   description?: string;
   area?: string;
   color?: number;
+  imageUrl?: string;
   archived?: boolean;
   order?: number;
 }) {
@@ -106,6 +113,7 @@ export async function insertProject(row: {
     description: row.description,
     area: row.area,
     color: row.color,
+    imageUrl: row.imageUrl,
     archived: row.archived,
     order: row.order,
   });
@@ -126,6 +134,7 @@ type ProjectDbUpdateFields =
   | "description"
   | "area"
   | "color"
+  | "image_url"
   | "archived"
   | "order"
   | "updated_at";
@@ -142,6 +151,9 @@ export async function updateProjectById(
   }
   if (updates.area !== undefined) safeUpdates.area = String(updates.area);
   if (updates.color !== undefined) safeUpdates.color = Number(updates.color);
+  if (updates.image_url !== undefined) {
+    safeUpdates.image_url = sanitizeProjectImageUrl(updates.image_url);
+  }
   if (updates.archived !== undefined) safeUpdates.archived = !!updates.archived;
   if (updates.order !== undefined) safeUpdates.order = Number(updates.order);
   if (updates.updated_at !== undefined) {

@@ -395,7 +395,14 @@ test("tarefas: nota vazia em foco continua visível para receber edição", () =
 test("projetos no painel: só com tarefas visíveis, sem data e do dia selecionado (dia no topo), check e subtarefas", () => {
   const projects = [
     project({ id: "later", name: "Zeladoria", order: 2, color: 3, area: "Casa" }),
-    project({ id: "p1", name: "Reforma", order: 1, color: 2, area: "Casa" }),
+    project({
+      id: "p1",
+      name: "Reforma",
+      order: 1,
+      color: 2,
+      area: "Casa",
+      imageUrl: "https://cdn.exemplo.com/reforma.jpg",
+    }),
     project({ id: "empty", name: "Sem tarefas", order: 0 }),
     project({ id: "old", name: "Arquivado", order: 0, archived: true }),
   ];
@@ -461,6 +468,7 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
     name: "Reforma",
     color: 2,
     area: "Casa",
+    imageUrl: "https://cdn.exemplo.com/reforma.jpg",
     tasks: [
       {
         id: "s3",

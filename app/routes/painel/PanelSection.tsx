@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 
 interface PanelSectionProps {
   title: string;
+  icon?: ReactNode;
   meta?: ReactNode;
   action?: ReactNode;
   className?: string;
   onTitleClick?: () => void;
   titleClickLabel?: string;
+  /** Seta diagonal de "abrir" ao lado do título clicável. */
+  showTitleArrow?: boolean;
   children: ReactNode;
 }
 
@@ -16,14 +19,42 @@ interface PanelSectionProps {
  */
 export function PanelSection({
   title,
+  icon,
   meta,
   action,
   className,
   onTitleClick,
   titleClickLabel,
+  showTitleArrow = true,
   children,
 }: PanelSectionProps) {
   const hasHeadRight = Boolean(meta || action);
+  const titleContent = (
+    <>
+      {icon && (
+        <span className="panel-section-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span>{title}</span>
+      {onTitleClick && showTitleArrow && (
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 17 17 7" />
+          <path d="M7 7h10v10" />
+        </svg>
+      )}
+    </>
+  );
 
   return (
     <section
@@ -39,24 +70,10 @@ export function PanelSection({
               onClick={onTitleClick}
               title={titleClickLabel ?? title}
             >
-              <span>{title}</span>
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M7 17 17 7" />
-                <path d="M7 7h10v10" />
-              </svg>
+              {titleContent}
             </button>
           ) : (
-            title
+            titleContent
           )}
         </h2>
         {hasHeadRight && (
