@@ -8,6 +8,10 @@ function read(relativePath) {
 }
 
 const userMenu = read("app/components/UserMenu/UserMenu.tsx");
+const verticalNav = read("app/components/VerticalNav/VerticalNav.tsx");
+const agendaViewSwitcher = read(
+  "app/components/AgendaViewSwitcher/AgendaViewSwitcher.tsx",
+);
 const drawer = read("app/layouts/mobile/MobileDrawer.tsx");
 const controller = read("app/routes/agenda/useAgendaController.ts");
 
@@ -59,6 +63,23 @@ test("painel e projetos ficam no menu mobile abaixo de temas, abaixo da pesquisa
   assert.ok(themes >= 0 && slot > themes, "painel e projetos devem ficar abaixo de temas");
   assert.doesNotMatch(drawer, /mobile-menu-header/);
   assert.doesNotMatch(drawer, /mobile-menu-close/);
+});
+
+test("ícones de Projetos e Hoje do menu mobile seguem os do desktop", () => {
+  const projectsPath =
+    "M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2a2 2 0 0 1 1.5.7L11.6 7h6.9A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z";
+  assert.ok(
+    verticalNav.includes(projectsPath),
+    "ícone de Projetos do desktop mudou",
+  );
+  assert.ok(drawer.includes(projectsPath), "Projetos mobile deve usar o mesmo ícone");
+
+  const calendarFrame = '<rect x="3" y="4" width="18" height="17" rx="3" />';
+  const dayDot = '<circle cx="12" cy="14.7" r="2.2" fill="currentColor" stroke="none" />';
+  assert.ok(agendaViewSwitcher.includes(calendarFrame), "ícone Dia do desktop mudou");
+  assert.ok(agendaViewSwitcher.includes(dayDot), "ponto do Dia do desktop mudou");
+  assert.ok(drawer.includes(calendarFrame), "Hoje mobile deve usar a moldura do Dia");
+  assert.ok(drawer.includes(dayDot), "Hoje mobile deve ter o ponto do Dia");
 });
 
 test("sair fica escondido no perfil mobile e só aparece ao tocar no nome", () => {
