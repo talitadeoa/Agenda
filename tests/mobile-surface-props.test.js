@@ -83,7 +83,6 @@ test("createMobileSurfaceHostProps wires pages sheet callbacks and forwards surf
   const onSelectPage = (pageId) => calls.push(`select:${pageId}`);
 
   const onOpenRoutines = () => {};
-  const onOpenMetas = () => {};
   const onGoToToday = () => {};
   const onToggleCalendarMode = () => {};
   const onCalendarSwipePrevious = () => {};
@@ -113,7 +112,6 @@ test("createMobileSurfaceHostProps wires pages sheet callbacks and forwards surf
 
   const buildHostProps = (activeTab) => createMobileSurfaceHostProps({
     onOpenRoutines,
-    onOpenMetas,
     mobileCalendarOpen: true,
     mobileWeekOpen: true,
     mobileWeekLayout: "time-blocking",
@@ -157,7 +155,6 @@ test("createMobileSurfaceHostProps wires pages sheet callbacks and forwards surf
   const hostProps = buildHostProps("calendar");
 
   assert.equal(hostProps.drawerActions.onOpenRoutines, onOpenRoutines);
-  assert.equal(hostProps.drawerActions.onOpenMetas, onOpenMetas);
   assert.equal(hostProps.calendar.isOpen, true);
   assert.equal(hostProps.calendar.selectedDate, selectedDate);
   assert.equal(hostProps.calendar.onGoToToday, onGoToToday);
@@ -204,7 +201,6 @@ test("createMobileSurfaceHostProps forwards the week layout and the grid notes",
 
   const hostProps = createMobileSurfaceHostProps({
     onOpenRoutines: () => {},
-    onOpenMetas: () => {},
     searchQuery: "",
     onSearchChange: () => {},
     mobileCalendarOpen: false,

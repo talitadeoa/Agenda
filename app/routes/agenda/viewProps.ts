@@ -16,7 +16,6 @@ interface SharedNavPropsParams {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onOpenRoutines: () => void;
-  onOpenMetas: () => void;
 }
 
 interface CalendarViewBasePropsParams {
@@ -57,7 +56,6 @@ interface CalendarViewBasePropsParams {
   }>;
   lunarData: Record<string, LunarDayInfo>;
   searchQuery: string;
-  onOpenMetas: () => void;
 }
 
 interface CalendarWeekPropsParams {
@@ -169,7 +167,6 @@ export function createSharedNavProps({
   searchQuery,
   onSearchChange,
   onOpenRoutines,
-  onOpenMetas,
 }: SharedNavPropsParams) {
   return {
     activeTab,
@@ -178,7 +175,6 @@ export function createSharedNavProps({
     searchQuery,
     onSearchChange,
     onOpenRoutines,
-    onOpenMetas,
   };
 }
 
@@ -205,7 +201,6 @@ export function createCalendarViewBaseProps(params: CalendarViewBasePropsParams)
     getDatePreviewItems: params.getDatePreviewItems,
     lunarData: params.lunarData,
     searchQuery: params.searchQuery,
-    onOpenMetas: params.onOpenMetas,
   };
 }
 

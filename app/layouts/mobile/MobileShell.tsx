@@ -30,7 +30,6 @@ import {
   DayMoodBadge,
   FABMenu,
   LunarCalendar,
-  MetasCarousel,
   PagesView,
   ProjectsView,
 } from "~/components";
@@ -67,7 +66,6 @@ export interface MobileShellProps {
 
   // Modal triggers
   onOpenRoutines: () => void;
-  onOpenMetas: () => void;
 
   // Backlog (used for inline backlog list rendering)
   filteredBacklog: BacklogItem[];
@@ -157,7 +155,6 @@ export function MobileShell({
   dateHasNotes,
   lunarData,
   onOpenRoutines,
-  onOpenMetas,
   filteredBacklog,
   handleUpdateBacklog,
   moveBacklogToNotes,
@@ -479,7 +476,6 @@ export function MobileShell({
     () =>
       createMobileSurfaceHostProps({
         onOpenRoutines,
-        onOpenMetas,
         searchQuery,
         onSearchChange,
         mobileCalendarOpen,
@@ -536,7 +532,6 @@ export function MobileShell({
       }),
     [
       onOpenRoutines,
-      onOpenMetas,
       searchQuery,
       onSearchChange,
       mobileCalendarOpen,
@@ -622,8 +617,6 @@ export function MobileShell({
               />
 
               <DayMoodBadge date={selectedDate} />
-
-              <MetasCarousel variant="mobile" onOpen={onOpenMetas} />
 
               {notesContent}
 

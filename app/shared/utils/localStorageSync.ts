@@ -10,7 +10,6 @@ export const STORAGE_KEYS = {
   PAGES: "Agenda_pages",
   PROJECTS: "Agenda_projects",
   ROUTINES: "Agenda_routines",
-  METAS: "Agenda_metas",
   /** Humor do dia (registro atual), array plano ordenado por data. */
   DAY_MOODS: "Agenda_day_moods",
   /** Histórico de humores selecionados, array plano ordenado por data/hora. */
@@ -59,7 +58,6 @@ export function hasLocalDataToSync(): boolean {
       key === STORAGE_KEYS.PAGES ||
       key === STORAGE_KEYS.PROJECTS ||
       key === STORAGE_KEYS.ROUTINES ||
-      key === STORAGE_KEYS.METAS ||
       key === STORAGE_KEYS.DAY_MOODS ||
       key === STORAGE_KEYS.DAY_MOOD_HISTORY;
 

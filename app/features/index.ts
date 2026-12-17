@@ -2,7 +2,6 @@
 export { useNotes, useLunarNotes, useWeekNotes, useNoteIndicators, NotesProvider } from "./notes";
 export { useBacklog, BacklogProvider } from "./backlog";
 export { useRoutines, useRoutineTimeBlocks, RoutinesProvider } from "./routines";
-export { useMetas, MetasProvider } from "./metas";
 export { usePages, PagesProvider } from "./pages";
 export {
   useProjects,

@@ -13,7 +13,6 @@ export interface SurfaceHostProps {
   /** Only modal triggers that cannot come from context */
   drawerActions: {
     onOpenRoutines: () => void;
-    onOpenMetas: () => void;
     searchQuery: string;
     onSearchChange: (query: string) => void;
   };

@@ -18,7 +18,6 @@ type UserMenuVariant = "nav" | "header" | "mobile";
 interface UserMenuProps {
   variant: UserMenuVariant;
   onAction?: () => void;
-  onOpenMetas?: () => void;
   onOpenRoutines?: () => void;
   /** Fecha o painel quando a superfície que o hospeda (ex.: drawer) recolhe. */
   forceClosed?: boolean;
@@ -30,16 +29,6 @@ function StatsIcon() {
       <line x1="6" y1="20" x2="6" y2="12" />
       <line x1="12" y1="20" x2="12" y2="4" />
       <line x1="18" y1="20" x2="18" y2="9" />
-    </svg>
-  );
-}
-
-function TargetIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="5" />
-      <circle cx="12" cy="12" r="1" />
     </svg>
   );
 }
@@ -94,7 +83,6 @@ function ChevronIcon() {
 export function UserMenu({
   variant,
   onAction,
-  onOpenMetas,
   onOpenRoutines,
   forceClosed = false,
 }: UserMenuProps) {
@@ -235,15 +223,6 @@ export function UserMenu({
   const selectedDayMood = byDate[formatDateForURL(moodDate)]?.emoji ?? "";
   const moodDateIsToday = isSameCalendarDay(moodDate, new Date());
 
-  const handleMetas = () => {
-    closeMenu();
-    if (onOpenMetas) {
-      onOpenMetas();
-      return;
-    }
-    navigate(`/${formatDateForURL(new Date())}`, { state: { openMetas: true } });
-  };
-
   const handleLunations = () => {
     closeMenu();
     navigate("/lunacoes");
@@ -345,10 +324,6 @@ export function UserMenu({
           <button type="button" role="menuitem" className="user-menu-item" onClick={handleStats}>
             <StatsIcon />
             <span>Estatísticas</span>
-          </button>
-          <button type="button" role="menuitem" className="user-menu-item" onClick={handleMetas}>
-            <TargetIcon />
-            <span>Metas</span>
           </button>
           {showMoonPhase && (
             <button
@@ -536,20 +511,6 @@ export function UserMenu({
             <span className="mobile-menu-item-copy">
               <strong>Estatísticas</strong>
               <span>Resumo e histórico</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="mobile-menu-item"
-            onClick={handleMetas}
-          >
-            <span className="mobile-menu-icon" aria-hidden>
-              <TargetIcon />
-            </span>
-            <span className="mobile-menu-item-copy">
-              <strong>Metas</strong>
-              <span>Objetivos e progresso</span>
             </span>
           </button>
           {showMoonPhase && (

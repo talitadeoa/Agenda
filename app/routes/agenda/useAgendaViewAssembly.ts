@@ -1,4 +1,4 @@
-import type { AgendaTab, Meta, MetaPeriod, PrimaryView } from "@shared/types";
+import type { AgendaTab, PrimaryView } from "@shared/types";
 import {
   buildAgendaLayoutClasses,
   shouldShowMobileAgendaShell,
@@ -62,13 +62,6 @@ interface CreateAgendaModalPropsParams<
   onUpdateRoutine: TOnUpdateRoutine;
   onReorderRoutine: TOnReorderRoutine;
   onCloseRoutines: () => void;
-  metas: Meta[];
-  onAddMeta: (text: string, period: MetaPeriod, config: Partial<Meta>) => void;
-  onRemoveMeta: (id: string) => void;
-  onUpdateMeta: (id: string, updates: Partial<Meta>) => void;
-  onToggleMetaActive: (id: string) => void;
-  onReorderMeta: (fromId: string, toId: string) => void;
-  onCloseMetas: () => void;
 }
 
 export function createAgendaModalProps<
@@ -85,13 +78,6 @@ export function createAgendaModalProps<
   onUpdateRoutine,
   onReorderRoutine,
   onCloseRoutines,
-  metas,
-  onAddMeta,
-  onRemoveMeta,
-  onUpdateMeta,
-  onToggleMetaActive,
-  onReorderMeta,
-  onCloseMetas,
 }: CreateAgendaModalPropsParams<
   TRoutine,
   TOnAddRoutine,
@@ -111,19 +97,5 @@ export function createAgendaModalProps<
     variant,
   };
 
-  const metasModalProps = {
-    metas,
-    onAddMeta,
-    onRemoveMeta,
-    onUpdateMeta,
-    onToggleActive: onToggleMetaActive,
-    onReorderMeta,
-    onClose: onCloseMetas,
-    variant,
-  };
-
-  return {
-    routinesModalProps,
-    metasModalProps,
-  };
+  return routinesModalProps;
 }

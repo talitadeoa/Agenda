@@ -1,6 +1,5 @@
 import {
   AutoHideBar,
-  MetasModal,
   RoutinesModal,
   VerticalNav,
 } from "~/components";
@@ -42,10 +41,6 @@ export function AgendaContent({
 
         {controller.showRoutinesModal && (
           <RoutinesModal {...controller.routinesModalProps} />
-        )}
-
-        {controller.showMetasModal && (
-          <MetasModal {...controller.metasModalProps} />
         )}
       </div>
     </div>

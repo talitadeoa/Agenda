@@ -1232,55 +1232,10 @@
       margin-bottom: 10px;
     }
 
-    /* No mobile a exclusão de Rotinas/Metas usa swipe (SwipeToDeleteRow).
+    /* No mobile a exclusão de Rotinas usa swipe (SwipeToDeleteRow).
        Mantém a lixeira fixa oculta — o desktop mostra via .expanded/:focus-within. */
-    .mobile-settings-screen .routine-row-actions,
-    .mobile-settings-screen .metas-row-actions {
+    .mobile-settings-screen .routine-row-actions {
       display: none;
-    }
-
-    /* Editor da meta no mobile: alvos maiores e sem grade apertada de 8 colunas. */
-    .metas-modal-body .metas-row {
-      padding: 12px 14px;
-    }
-
-    .metas-modal-body .metas-row-expanded {
-      padding: 12px 10px;
-    }
-
-    .metas-modal-body .meta-texture-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .metas-modal-body .meta-month-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .metas-modal-body .meta-month-btn {
-      min-height: 44px;
-      font-size: 0.78rem;
-    }
-
-    .metas-modal-body .meta-editor .routine-segment {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .metas-modal-body .meta-editor .routine-segment-btn {
-      min-height: 44px;
-      font-size: 0.8rem;
-    }
-
-    .metas-modal-body .metas-row-editor-done {
-      min-height: 36px;
-      padding: 6px 14px;
-      font-size: 0.76rem;
-    }
-
-    .metas-modal-body .meta-editor-date-input {
-      min-height: 44px;
     }
 
     .pages-mobile-sheet-overlay {

@@ -659,10 +659,6 @@ export function PainelView({ today }: PainelViewProps) {
     navigate(`/${todayStr}`, { state: { openRoutines: true } });
   }, [navigate, todayStr]);
 
-  const openMetasFromPanel = useCallback(() => {
-    navigate(`/${todayStr}`, { state: { openMetas: true } });
-  }, [navigate, todayStr]);
-
   return (
     <>
       <Celebration
@@ -795,7 +791,6 @@ export function PainelView({ today }: PainelViewProps) {
           <>
             <MobileDrawer
               onOpenRoutines={openRoutinesFromPanel}
-              onOpenMetas={openMetasFromPanel}
               searchQuery=""
               onSearchChange={ignoreSearchChange}
               showSearch={false}

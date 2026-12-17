@@ -135,7 +135,6 @@ test("parseDatabaseImportCsv ignores malformed rows and handles empty input", ()
     routines: [],
     backlog: [],
     notesByDate: {},
-    metas: [],
     dayMoods: [],
     dayMoodHistory: [],
     projects: [],
@@ -155,7 +154,6 @@ test("parseDatabaseImportCsv ignores malformed rows and handles empty input", ()
     routines: [],
     backlog: [],
     notesByDate: {},
-    metas: [],
     dayMoods: [],
     dayMoodHistory: [],
     projects: [],
@@ -236,51 +234,3 @@ test("parseDatabaseImportCsv accepts day emoji rows without note text", () => {
   ]);
 });
 
-test("CSV export/import round-trips metas", () => {
-  const csv = buildDatabaseExportCsv({
-    routines: [],
-    backlog: [],
-    notesByDate: {},
-    metas: [
-      {
-        id: "m1",
-        text: "Ler 12 livros",
-        period: "year",
-        texture: "ocean",
-        active: true,
-      },
-      {
-        id: "m2",
-        text: "Curso",
-        period: "custom",
-        startDate: "2026-03-01",
-        endDate: "2026-04-15",
-        texture: "sunset",
-        active: false,
-      },
-    ],
-  });
-
-  const parsed = parseDatabaseImportCsv(csv);
-
-  assert.deepEqual(parsed.metas, [
-    {
-      id: "m1",
-      text: "Ler 12 livros",
-      period: "year",
-      startDate: undefined,
-      endDate: undefined,
-      texture: "ocean",
-      active: true,
-    },
-    {
-      id: "m2",
-      text: "Curso",
-      period: "custom",
-      startDate: "2026-03-01",
-      endDate: "2026-04-15",
-      texture: "sunset",
-      active: false,
-    },
-  ]);
-});

@@ -9,7 +9,6 @@ export type TableName =
   | "routines"
   | "backlog"
   | "pages"
-  | "metas"
   | "day_moods"
   | "day_mood_history"
   | "projects";
@@ -75,11 +74,6 @@ function ensureChannel(userId: string) {
       "postgres_changes",
       { event: "*", schema: "public", table: "pages", filter: `user_id=eq.${userId}` },
       (payload) => notifyListeners("pages", payload),
-    )
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "metas", filter: `user_id=eq.${userId}` },
-      (payload) => notifyListeners("metas", payload),
     )
     .on(
       "postgres_changes",

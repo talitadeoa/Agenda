@@ -19,7 +19,6 @@ interface HeaderProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onOpenRoutines?: () => void;
-  onOpenMetas?: () => void;
 }
 
 export function Header({
@@ -29,7 +28,6 @@ export function Header({
   searchQuery,
   onSearchChange,
   onOpenRoutines,
-  onOpenMetas,
 }: HeaderProps) {
   const { showMoonPhase } = useTheme();
   const {
@@ -158,7 +156,6 @@ export function Header({
         </div>
         <UserMenu
           variant="header"
-          onOpenMetas={onOpenMetas}
           onOpenRoutines={onOpenRoutines}
         />
       </div>

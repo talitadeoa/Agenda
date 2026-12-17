@@ -19,7 +19,6 @@ interface VerticalNavProps {
     searchQuery: string;
     onSearchChange: (query: string) => void;
     onOpenRoutines?: () => void;
-    onOpenMetas?: () => void;
 }
 
 export function VerticalNav({
@@ -29,7 +28,6 @@ export function VerticalNav({
     searchQuery,
     onSearchChange,
     onOpenRoutines,
-    onOpenMetas,
 }: VerticalNavProps) {
     const { showMoonPhase } = useTheme();
     const moonPhase = useMoonPhase(currentTime, showMoonPhase);
@@ -68,7 +66,6 @@ export function VerticalNav({
             <div className="vertical-nav-header">
                 <UserMenu
                     variant="nav"
-                    onOpenMetas={onOpenMetas}
                     onOpenRoutines={onOpenRoutines}
                 />
             </div>

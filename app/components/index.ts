@@ -7,8 +7,6 @@ export { BacklogItemComponent } from "./BacklogItem";
 export { ThemeSelector } from "./ThemeSelector";
 export * from "./RoutinesModal";
 export * from "./RoutineRow";
-export * from "./MetasModal";
-export * from "./MetasCarousel";
 export * from "./PagesView";
 export * from "./ProjectsView";
 export * from "./ProjectProgressRing";

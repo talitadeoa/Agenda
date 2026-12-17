@@ -179,14 +179,12 @@ test("applyImportedDatabaseToStorage replaces agenda notes keys and writes parse
     notesByDate: {
       "2026-02-25": [{ id: "n1", text: "new" }],
     },
-    metas: [{ id: "m1" }],
   });
 
   assert.deepEqual(storage.toObject(), {
     Agenda_theme: "light",
     Agenda_routines: JSON.stringify([{ id: "r1" }]),
     Agenda_backlog: JSON.stringify([{ id: "b1" }]),
-    Agenda_metas: JSON.stringify([{ id: "m1" }]),
     "Agenda_notes_2026-02-25": JSON.stringify([{ id: "n1", text: "new" }]),
   });
 });

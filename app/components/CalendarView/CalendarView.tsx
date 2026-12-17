@@ -26,7 +26,6 @@ import {
     type TimeBlockingTaskDraft,
 } from "~/components/TimeBlockingView";
 import { CalendarNotesCard, CalendarBacklogCard } from "./CalendarSidebarCards";
-import { MetasCarousel } from "~/components/MetasCarousel";
 
 interface CalendarViewProps {
     selectedDate: Date;
@@ -65,7 +64,6 @@ interface CalendarViewProps {
         routineId?: string;
     }>;
     searchQuery: string;
-    onOpenMetas: () => void;
     showBacklogCard?: boolean;
     includeRoutinePreviews?: boolean;
 
@@ -156,7 +154,6 @@ export function CalendarView({
     getDatePreviewItems,
     lunarData,
     searchQuery,
-    onOpenMetas,
     showBacklogCard = true,
     includeRoutinePreviews = false,
     calendarRange = "month",
@@ -629,7 +626,6 @@ export function CalendarView({
                                 </svg>
                             </button>
                         </div>
-                        <MetasCarousel variant="calendar" onOpen={onOpenMetas} />
                         <div className="calendar-view-toggles">
                             {showGoToToday && (
                                 <button
@@ -703,7 +699,6 @@ export function CalendarView({
                                 </svg>
                             </button>
                         </div>
-                        <MetasCarousel variant="week" onOpen={onOpenMetas} />
                         <div className="calendar-view-toggles">
                             {showGoToToday && (
                                 <button

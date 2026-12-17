@@ -94,12 +94,6 @@ export function useAgendaController({
     removeRoutine,
     updateRoutine,
     reorderRoutines,
-    metas,
-    addMeta,
-    removeMeta,
-    updateMeta,
-    toggleMetaActive,
-    reorderMetas,
     checkboxStyle,
     backlog,
     focusedBacklogId,
@@ -160,20 +154,17 @@ export function useAgendaController({
   const location = useLocation();
   const navigate = useNavigate();
   const initialRouteState = location.state as
-    | { openMetas?: boolean; openRoutines?: boolean }
+    | { openRoutines?: boolean }
     | null;
   const [showRoutinesModal, setShowRoutinesModal] = useState(
     () => Boolean(initialRouteState?.openRoutines),
   );
-  const [showMetasModal, setShowMetasModal] = useState(
-    () => Boolean(initialRouteState?.openMetas),
-  );
 
   useEffect(() => {
     const state = location.state as
-      | { openMetas?: boolean; openRoutines?: boolean }
+      | { openRoutines?: boolean }
       | null;
-    if (state?.openMetas || state?.openRoutines) {
+    if (state?.openRoutines) {
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location, navigate]);
@@ -749,7 +740,6 @@ export function useAgendaController({
   );
 
   const openRoutinesModal = useCallback(() => setShowRoutinesModal(true), []);
-  const openMetasModal = useCallback(() => setShowMetasModal(true), []);
 
   const sendPageToBacklog = useCallback(
     (page: Page) => {
@@ -786,7 +776,6 @@ export function useAgendaController({
     searchQuery,
     onSearchChange: setSearchQuery,
     onOpenRoutines: openRoutinesModal,
-    onOpenMetas: openMetasModal,
   });
 
   const calendarViewBaseProps = createCalendarViewBaseProps({
@@ -811,7 +800,6 @@ export function useAgendaController({
     getDatePreviewItems: getCalendarDayPreview,
     lunarData,
     searchQuery,
-    onOpenMetas: openMetasModal,
   });
 
   const pagesViewBaseProps = createPagesViewBaseProps({
@@ -948,7 +936,6 @@ export function useAgendaController({
       lunarNotesLoading,
       onNavigateToDate: navigateToDate,
       onToggleLunarNoteCompletion: handleToggleLunarNoteCompletion,
-      onOpenMetas: openMetasModal,
       checkboxStyle,
       filteredNotes,
       completedCount,
@@ -1062,7 +1049,6 @@ export function useAgendaController({
     dateHasNotes,
     lunarData,
     onOpenRoutines: openRoutinesModal,
-    onOpenMetas: openMetasModal,
     filteredBacklog: looseBacklog,
     handleUpdateBacklog,
     moveBacklogToNotes: handleBacklogArrowAction,
@@ -1127,7 +1113,7 @@ export function useAgendaController({
     selectedPageTitle: selectedPage?.title ?? null,
   });
 
-  const { routinesModalProps, metasModalProps } = createAgendaModalProps({
+  const routinesModalProps = createAgendaModalProps({
     isMobile: mobile.isMobile,
     routines,
     onAddRoutine: addRoutine,
@@ -1135,13 +1121,6 @@ export function useAgendaController({
     onUpdateRoutine: handleUpdateRoutine,
     onReorderRoutine: reorderRoutines,
     onCloseRoutines: () => setShowRoutinesModal(false),
-    metas,
-    onAddMeta: addMeta,
-    onRemoveMeta: removeMeta,
-    onUpdateMeta: updateMeta,
-    onToggleMetaActive: toggleMetaActive,
-    onReorderMeta: reorderMetas,
-    onCloseMetas: () => setShowMetasModal(false),
   });
 
   return createAgendaControllerOutput({
@@ -1156,7 +1135,5 @@ export function useAgendaController({
     celebrationLabel,
     showRoutinesModal,
     routinesModalProps,
-    showMetasModal,
-    metasModalProps,
   });
 }

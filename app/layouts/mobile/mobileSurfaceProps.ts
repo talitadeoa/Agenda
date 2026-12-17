@@ -58,7 +58,6 @@ export function toggleMobileWeekLayout(layout: MobileWeekLayout): MobileWeekLayo
 
 interface CreateMobileSurfaceHostPropsParams {
   onOpenRoutines: () => void;
-  onOpenMetas: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   mobileCalendarOpen: boolean;
@@ -140,7 +139,6 @@ interface CreateMobileSurfaceHostPropsParams {
 
 export function createMobileSurfaceHostProps({
   onOpenRoutines,
-  onOpenMetas,
   searchQuery,
   onSearchChange,
   mobileCalendarOpen,
@@ -196,7 +194,6 @@ export function createMobileSurfaceHostProps({
   return {
     drawerActions: {
       onOpenRoutines,
-      onOpenMetas,
       searchQuery,
       onSearchChange,
     },
