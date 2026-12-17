@@ -186,6 +186,7 @@
 
     .mobile-topbar-icon {
       @apply flex items-center justify-center rounded-xl border border-theme-border text-theme-text-primary bg-theme-bg-secondary transition-all duration-200;
+      text-decoration: none;
     }
 
     .mobile-topbar-icon,

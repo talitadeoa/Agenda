@@ -43,11 +43,14 @@ test("painel e projetos ficam no menu mobile abaixo de temas, abaixo da pesquisa
   const panelLink = drawer.indexOf('to="/painel"');
   const panelLabel = drawer.indexOf("<strong>Painel</strong>");
   const projectsLink = drawer.indexOf('to="/projetos"');
+  const pagesLink = drawer.indexOf('to="/paginas"');
 
   assert.notEqual(search, -1, "pesquisa ausente do menu mobile");
   assert.notEqual(panelLink, -1, "atalho para o painel ausente do menu mobile");
   assert.notEqual(panelLabel, -1, "rótulo do painel ausente do menu mobile");
   assert.notEqual(projectsLink, -1, "atalho para projetos ausente do menu mobile");
+  assert.notEqual(pagesLink, -1, "atalho para páginas ausente do menu mobile");
+  assert.match(drawer, /<strong>Páginas<\/strong>/);
   assert.ok(search < panelLink, "pesquisa deve ficar acima do painel");
   assert.ok(panelLink < projectsLink, "painel deve ficar junto com projetos");
 
