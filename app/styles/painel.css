@@ -717,6 +717,13 @@
   color: var(--color-theme-accent-strong);
 }
 
+/* No painel as Pendências ficam abaixo das tarefas: a seta aponta para baixo
+   (e a de Pendências volta para cima), diferente do eixo horizontal do calendário. */
+.panel-task-to-backlog svg,
+.panel-pending-card .backlog-item .note-action-btn--to-notes svg {
+  transform: rotate(90deg);
+}
+
 .panel-task-add-subtask:hover {
   background-color: var(--color-theme-surface-muted);
   color: var(--color-theme-accent-strong);
@@ -885,6 +892,17 @@
 .panel-pending-card .backlog-item:focus-within {
   margin-inline: 0;
   padding-inline: 6px 34px;
+}
+
+/* Pendência no painel não vira cartão ao passar o mouse ou editar: mantém
+   só a linha de texto, sem borda/fundo/sombra de "quadrado". */
+.panel-pending-card .backlog-item:hover,
+.panel-pending-card .backlog-item:focus-within,
+[data-surface="glass"] .panel-pending-card .backlog-item:hover,
+[data-surface="glass"] .panel-pending-card .backlog-item:focus-within {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
 }
 
 .panel-pending-card .backlog-item .note-action-btn--to-notes {
