@@ -424,10 +424,13 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   `BacklogItemComponent` e repete o padrão de **+ Tarefa** abaixo da última
   pendência. Sem a linha "X abertas de Y". No fechado o corpo fica `inert` e
   `aria-hidden`.
-- **Coluna direita**: Saudação dinâmica por horário com citação diária,
-  Calendário semanal de 7 dias (semana anterior/próxima, Hoje; dia atual com
-  borda/ponto de acento e dia selecionado preenchido com acento), Projetos
-  com barra de progresso e seta para expandir/recolher as tarefas do projeto
+- **Coluna direita**: Saudação dinâmica por horário com citação diária e arte
+  (sol sempre amarelo em todos os temas), Calendário semanal de 7 dias (semana
+  anterior/próxima, Hoje; dia atual com borda/ponto de acento e dia selecionado
+  preenchido com acento; no mobile o título abre a semana em lista da agenda),
+  Projetos sem contagem no cabeçalho (título e **Ver projetos** abrem
+  `/projetos`; cada projeto abre o detalhe com `returnTo` para o painel) com
+  barra de progresso e seta para expandir/recolher as tarefas do projeto
   (check e subtarefas expansíveis quando aberto) e Humor editável inline
   (emoji/nota de hoje + top em 30 dias).
 - **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
@@ -443,7 +446,10 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   pendências → calendário semanal → projetos → humor → páginas, com o
   calendário compacto (setas + intervalo numa linha, dias em faixa própria e
   os 7 dias visíveis mesmo em 360px) e as linhas de tarefa com ações em alvo
-  de 44px.
+  de 44px. Criar tarefa no dia gera o rascunho e foca o editor de forma
+  síncrona (antes de persistir), para o teclado abrir no toque; o calendário
+  semanal abre a folha da semana em lista (`state.openWeekLayout`) e o cartão
+  de projetos leva à tela de projetos com `returnTo` para o painel.
 - **Dados**: a data selecionada é estado local; hoje usa `useNotes` (notas
   vivas) e os demais dias usam `useWeekNotes`; trocar de dia sincroniza
   tarefas, rotinas e projetos sem reload. Regras puras em

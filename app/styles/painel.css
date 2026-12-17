@@ -153,6 +153,40 @@
   color: var(--color-theme-text-secondary);
 }
 
+.panel-section-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.panel-section-title-btn svg {
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.panel-section-title-btn:hover {
+  color: var(--color-theme-accent-strong);
+  text-decoration: underline;
+}
+
+.panel-section-title-btn:hover svg {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
 .panel-section-extra {
   display: flex;
   align-items: baseline;
@@ -977,25 +1011,13 @@
 }
 
 .panel-greeting-art-sun {
-  fill: color-mix(
-    in srgb,
-    var(--color-theme-accent-primary) 70%,
-    var(--color-theme-bg-secondary)
-  );
-  opacity: 0.9;
+  fill: var(--color-theme-sun);
+  opacity: 0.92;
 }
 
 .panel-greeting-art-sun-shine {
   fill: color-mix(in srgb, var(--color-theme-bg-primary) 46%, transparent);
   opacity: 0.42;
-}
-
-.panel-greeting-art[data-time="night"] .panel-greeting-art-sun {
-  fill: color-mix(
-    in srgb,
-    var(--color-theme-accent-secondary) 58%,
-    var(--color-theme-bg-secondary)
-  );
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-halo {
@@ -1808,6 +1830,7 @@
 /* --------------------------------------------------------------- focus ring */
 
 .panel-section-link:focus-visible,
+.panel-section-title-btn:focus-visible,
 .panel-open-day-link:focus-visible,
 .panel-add-btn:focus-visible,
 .panel-text-btn:focus-visible,
@@ -2157,10 +2180,15 @@
   }
 
   .panel-section-link,
+  .panel-section-title-btn,
   .panel-text-btn {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  .panel-section-title-btn {
+    margin-block: -12px;
   }
 
   /* Pendências */

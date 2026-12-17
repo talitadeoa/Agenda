@@ -78,6 +78,14 @@ interface UseAgendaControllerParams {
   routeProjectId?: string | null;
 }
 
+type AgendaRouteState =
+  | {
+      openRoutines?: boolean;
+      /** Abre a folha da semana mobile já no formato em lista. */
+      openWeekLayout?: "list";
+    }
+  | null;
+
 export function useAgendaController({
   activeTab,
   routePageId = null,
@@ -153,21 +161,10 @@ export function useAgendaController({
   const [calendarMode, setCalendarMode] = useState<"classic" | "lunar">("classic");
   const location = useLocation();
   const navigate = useNavigate();
-  const initialRouteState = location.state as
-    | { openRoutines?: boolean }
-    | null;
+  const initialRouteState = location.state as AgendaRouteState;
   const [showRoutinesModal, setShowRoutinesModal] = useState(
     () => Boolean(initialRouteState?.openRoutines),
   );
-
-  useEffect(() => {
-    const state = location.state as
-      | { openRoutines?: boolean }
-      | null;
-    if (state?.openRoutines) {
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location, navigate]);
 
   useEffect(() => {
     if (!showMoonPhase) setCalendarMode("classic");
@@ -325,6 +322,31 @@ export function useAgendaController({
   useAgendaKeyboardShortcuts(addNoteWithActiveTag, handleDayShortcut);
   useAgendaLunarPrefetch(calendarMode, selectedDate, ensureLunarDates);
   useAgendaMobileUiSync(activeTab, primaryView, mobile);
+
+  // Depois da sincronização acima: abrir a folha da semana vinda do painel não
+  // pode ser fechado pelo efeito que descarta superfícies em outra visão.
+  useEffect(() => {
+    const state = location.state as AgendaRouteState;
+    if (!state) return;
+
+    const openWeekLayout = state?.openWeekLayout;
+    const opensRoutines = Boolean(state?.openRoutines);
+
+    if (openWeekLayout && mobile.isMobile) {
+      mobile.setMobileWeekLayout(openWeekLayout);
+      mobile.openMobileWeek();
+    }
+
+    if (opensRoutines || openWeekLayout) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [
+    location,
+    navigate,
+    mobile.isMobile,
+    mobile.setMobileWeekLayout,
+    mobile.openMobileWeek,
+  ]);
 
   const {
     handleRemoveRoutine,

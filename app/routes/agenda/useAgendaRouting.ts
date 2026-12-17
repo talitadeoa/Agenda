@@ -161,30 +161,39 @@ export function useAgendaRouting({
       const createdProject = await addProject(initial);
       if (createdProject?.id) {
         selectProject(createdProject.id);
-        navigate(buildProjectsPath(createdProject.id));
+        navigate(
+          buildProjectsPath(createdProject.id),
+          returnTo ? { state: { returnTo } } : undefined,
+        );
       }
       return createdProject;
     },
-    [addProject, selectProject, navigate],
+    [addProject, selectProject, navigate, returnTo],
   );
 
   const handleDeleteProject = useCallback(
     async (id: string) => {
       await deleteProject(id);
       if (shouldReturnToProjectsIndexAfterDelete(activeTab, normalizedRouteProjectId, id)) {
-        navigate(buildProjectsPath());
+        navigate(
+          buildProjectsPath(),
+          returnTo ? { state: { returnTo } } : undefined,
+        );
       }
     },
-    [deleteProject, activeTab, normalizedRouteProjectId, navigate],
+    [deleteProject, activeTab, normalizedRouteProjectId, navigate, returnTo],
   );
 
   const handleSelectProject = useCallback(
     (id: string | null) => {
       const normalized = normalizePageSelection(id);
       selectProject(normalized);
-      navigate(buildProjectsPath(normalized));
+      navigate(
+        buildProjectsPath(normalized),
+        returnTo ? { state: { returnTo } } : undefined,
+      );
     },
-    [selectProject, navigate],
+    [selectProject, navigate, returnTo],
   );
 
   return {

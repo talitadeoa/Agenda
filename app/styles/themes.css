@@ -12,6 +12,8 @@
   --color-christmas-pink: #fb7185;
   --color-christmas-white: #ffffff;
   --color-christmas-snow: #e0f2fe;
+  /* Sol da ilustração de saudação: amarelo em todos os temas. */
+  --color-theme-sun: #fbbf24;
 }
 @theme {
   --color-theme-bg-primary: #0b1220;
