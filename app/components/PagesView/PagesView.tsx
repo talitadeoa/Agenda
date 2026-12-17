@@ -241,30 +241,15 @@ export function PagesView({
     convertDialog.close();
   };
 
-  const handleMobileBack = () => {
-    if (onMobilePageSheetOpen) {
-      onMobilePageSheetOpen();
-      return;
-    }
-    onSelectPage(null);
-  };
-
-  // Mobile Logic: If on mobile and a page is selected, show only content.
-  // If on mobile and no page selected, show list.
-
-  const showList = !isMobile || (isMobile && !selectedPage);
-  const showContent = !isMobile || (isMobile && selectedPage);
+  // No mobile a lista de páginas é a PagesSheet (folha única do app); aqui
+  // fica só o conteúdo da página selecionada ou o estado vazio.
+  const showList = !isMobile;
 
   return (
     <div className={`pages-view ${isMobile ? 'mobile' : ''}`}>
       {/* Pages Sidebar (List) */}
       {showList && (
-        <div className={`pages-sidebar ${isMobile ? 'w-full' : ''}`}>
-          {isMobile && (
-            <div className="pages-header-mobile">
-              <h2>Páginas</h2>
-            </div>
-          )}
+        <div className="pages-sidebar">
           <div className="pages-list">
             {filteredPages.map((page) => (
               <div
@@ -298,13 +283,7 @@ export function PagesView({
       )}
 
       {/* Page Content */}
-      {showContent && (
-        <div className="page-content">
-          {isMobile && (
-            <button className="btn-back-pages mb-4" onClick={handleMobileBack}>
-              ← Voltar
-            </button>
-          )}
+      <div className="page-content">
           {selectedPage ? (
             <>
               <div className="flex justify-between items-start gap-3">
@@ -407,19 +386,40 @@ export function PagesView({
                 {formatPageTimestamp(showCreatedAt ? selectedPage.createdAt : selectedPage.updatedAt)}
               </button>
             </>
-          ) : (
-            /* Only show empty state on Desktop, because on Mobile we just show list if no page selected */
-            !isMobile && (
-              <div className="page-empty">
-                <p>Nenhuma página selecionada</p>
-                <button className="btn btn-primary" onClick={onAddPage}>
-                  + Crie sua primeira página
+          ) : isMobile ? (
+            <div className="page-empty page-empty--mobile">
+              <p>Nenhuma página selecionada</p>
+              <p className="page-empty-help">
+                Escolha uma página na lista ou crie uma nova.
+              </p>
+              <div className="page-empty-actions">
+                {onMobilePageSheetOpen && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={onMobilePageSheetOpen}
+                  >
+                    Escolher página
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={onAddPage}
+                >
+                  + Nova página
                 </button>
               </div>
-            )
+            </div>
+          ) : (
+            <div className="page-empty">
+              <p>Nenhuma página selecionada</p>
+              <button className="btn btn-primary" onClick={onAddPage}>
+                + Crie sua primeira página
+              </button>
+            </div>
           )}
         </div>
-      )}
 
       <ConfirmDialog
         isOpen={deleteDialog.isOpen}

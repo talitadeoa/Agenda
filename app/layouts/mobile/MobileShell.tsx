@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -266,6 +267,22 @@ export function MobileShell({
   } = usePagesShellSwipe({
     onSwipeOpenPages: openMobilePageSheet,
   });
+
+  // A lista de páginas no mobile é sempre a PagesSheet. Entrar em /paginas
+  // sem página selecionada abre a folha uma vez; fechar deixa o estado vazio
+  // com o botão para reabrir (não força a folha de volta).
+  const pagesAutoOpenRef = useRef(false);
+  const selectedPageId = pagesViewProps.selectedPage?.id ?? null;
+
+  useEffect(() => {
+    if (!isPagesMode || selectedPageId) {
+      pagesAutoOpenRef.current = false;
+      return;
+    }
+    if (pagesAutoOpenRef.current) return;
+    pagesAutoOpenRef.current = true;
+    openMobilePageSheet();
+  }, [isPagesMode, selectedPageId, openMobilePageSheet]);
 
   const {
     handleTouchStart: handleDateTouchStart,
@@ -660,14 +677,6 @@ export function MobileShell({
                   {backlogList}
                 </div>
               </aside>
-              {!pagesViewProps.selectedPage && (
-                <button className="pages-mobile-fab-add" onClick={() => { void onAddPage(); }} aria-label="Nova página">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                  </svg>
-                </button>
-              )}
             </div>
           )}
 

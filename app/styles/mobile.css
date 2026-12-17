@@ -146,8 +146,7 @@
       .mobile-settings-screen-close,
       .pages-mobile-sheet-item,
       .pages-mobile-sheet-item-delete,
-      .swipe-to-delete-btn,
-      .pages-mobile-fab-add) {
+      .swipe-to-delete-btn) {
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       -webkit-user-select: none;
@@ -1155,7 +1154,7 @@
       overscroll-behavior-y: contain;
     }
 
-    :is(.mobile-fab, .pages-mobile-fab-add) {
+    .mobile-fab {
       position: fixed;
       right: calc(20px + var(--mobile-safe-right));
       bottom: calc(24px + var(--mobile-safe-bottom));
@@ -1214,7 +1213,7 @@
       transform: scale(0.98);
     }
 
-    :is(.mobile-fab-main, .pages-mobile-fab-add) {
+    .mobile-fab-main {
       @apply flex items-center justify-center rounded-full text-theme-bg-primary border-none;
       width: 64px;
       height: 64px;
@@ -1477,26 +1476,6 @@
 
     .pages-mobile-sheet-empty p {
       @apply text-sm text-theme-text-secondary;
-    }
-
-    .pages-mobile-fab-add {
-      background: linear-gradient(135deg,
-          var(--color-theme-accent-primary),
-          var(--color-theme-accent-strong));
-      box-shadow:
-        0 8px 24px rgba(94, 234, 212, 0.45),
-        0 4px 12px rgba(0, 0, 0, 0.2);
-      z-index: 80;
-    }
-
-    .pages-mobile-fab-add:active {
-      transform: scale(0.92);
-      box-shadow: 0 4px 14px rgba(94, 234, 212, 0.35);
-    }
-
-    .pages-mobile-fab-add svg {
-      width: 24px;
-      height: 24px;
     }
 
     .swipe-to-delete-row {
