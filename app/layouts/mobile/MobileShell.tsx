@@ -612,7 +612,10 @@ export function MobileShell({
 
               {notesContent}
 
-              {!mobileBacklogOpen && !mobileWeekOpen && (
+              {!mobileBacklogOpen &&
+                !mobileWeekOpen &&
+                !mobileCalendarOpen &&
+                !isMobileMenuOpen && (
                 <FABMenu
                   onAddNote={() => addNote(undefined, false)}
                   onAddTask={() => addNote(undefined, true)}

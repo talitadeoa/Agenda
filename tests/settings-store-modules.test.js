@@ -56,26 +56,26 @@ test("resolveStoredThemeState normalizes invalid values", () => {
 
 test("resolveStoredUiSettings returns defaults when payload is invalid", () => {
   const resolved = resolveStoredUiSettings("{invalid", {
-    barOrientation: "horizontal",
     primaryView: "notes",
   });
 
   assert.deepEqual(resolved, {
-    barOrientation: "horizontal",
     primaryView: "notes",
   });
 });
 
-test("resolveStoredUiSettings ignores unknown legacy theme keys", () => {
+test("resolveStoredUiSettings ignores legacy orientation and theme keys", () => {
   const defaults = {
-    barOrientation: "horizontal",
     primaryView: "notes",
     showMoonPhase: false,
     calendarRange: "month",
   };
 
   assert.deepEqual(
-    resolveStoredUiSettings(JSON.stringify({ autoTheme: false }), defaults),
+    resolveStoredUiSettings(
+      JSON.stringify({ autoTheme: false, barOrientation: "horizontal" }),
+      defaults,
+    ),
     defaults,
   );
   assert.deepEqual(resolveStoredUiSettings(JSON.stringify({}), defaults), defaults);

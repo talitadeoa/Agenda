@@ -23,11 +23,6 @@ export function settingsReducer(
         ...state,
         checkboxStyle: action.payload,
       };
-    case "settings/setBarOrientation":
-      return {
-        ...state,
-        barOrientation: action.payload,
-      };
     case "settings/setPrimaryView":
       return {
         ...state,

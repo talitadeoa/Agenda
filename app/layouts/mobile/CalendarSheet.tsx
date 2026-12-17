@@ -41,6 +41,8 @@ export function CalendarSheet({
     <section
       className={`mobile-calendar-sheet ${isOpen && hasBacklogAbove ? "has-backlog-above" : ""}`}
       aria-label="Calendário mobile"
+      aria-hidden={!isOpen}
+      inert={!isOpen}
     >
       <div className="mobile-calendar-sheet-header">
         <h3>Calendário</h3>

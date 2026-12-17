@@ -1,5 +1,4 @@
 import type {
-  BarOrientation,
   CalendarViewRange,
   CheckboxStyle,
   PrimaryView,
@@ -12,7 +11,6 @@ export type SettingsAction =
   | { type: "settings/setTheme"; payload: ThemeName }
   | { type: "settings/setThemePrefs"; payload: ThemePrefs }
   | { type: "settings/setCheckboxStyle"; payload: CheckboxStyle }
-  | { type: "settings/setBarOrientation"; payload: BarOrientation }
   | { type: "settings/setPrimaryView"; payload: PrimaryView }
   | { type: "settings/setShowMoonPhase"; payload: boolean }
   | { type: "settings/setCalendarRange"; payload: CalendarViewRange }
@@ -27,9 +25,6 @@ export const settingsActions = {
   },
   setCheckboxStyle(checkboxStyle: CheckboxStyle): SettingsAction {
     return { type: "settings/setCheckboxStyle", payload: checkboxStyle };
-  },
-  setBarOrientation(barOrientation: BarOrientation): SettingsAction {
-    return { type: "settings/setBarOrientation", payload: barOrientation };
   },
   setPrimaryView(primaryView: PrimaryView): SettingsAction {
     return { type: "settings/setPrimaryView", payload: primaryView };

@@ -151,19 +151,23 @@ test("parseThemePrefs normalizes payloads and migrates the legacy autoTheme flag
 
 test("resolveStoredUiSettings no longer owns the theme slots", () => {
   const defaults = {
-    barOrientation: "horizontal",
     primaryView: "notes",
     showMoonPhase: false,
     calendarRange: "month",
   };
 
   const resolved = resolveStoredUiSettings(
-    JSON.stringify({ lightTheme: "crystal", autoTheme: true }),
+    JSON.stringify({
+      lightTheme: "crystal",
+      autoTheme: true,
+      barOrientation: "horizontal",
+    }),
     defaults,
   );
   assert.deepEqual(resolved, defaults);
   assert.equal("autoTheme" in resolved, false);
   assert.equal("lightTheme" in resolved, false);
+  assert.equal("barOrientation" in resolved, false);
 });
 
 function createStorage(seed) {

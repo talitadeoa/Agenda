@@ -23,9 +23,6 @@ test("createDesktopWorkspaceProps maps shell state and sidebar callbacks", () =>
   };
 
   const props = createDesktopWorkspaceProps({
-    showHeader: true,
-    autoHideHeader: true,
-    headerProps: { activeTab: "calendar" },
     isPagesMode: false,
     activeTab: "calendar",
     primaryView: "notes",
@@ -42,8 +39,8 @@ test("createDesktopWorkspaceProps maps shell state and sidebar callbacks", () =>
     backlogSidebarProps,
   });
 
-  assert.equal(props.showHeader, true);
-  assert.equal(props.autoHideHeader, true);
+  assert.equal("showHeader" in props, false);
+  assert.equal("headerProps" in props, false);
   assert.equal(props.activeTab, "calendar");
   assert.equal(props.primaryView, "notes");
   assert.equal(props.backlogSidebarProps, backlogSidebarProps);

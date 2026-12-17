@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useAuth } from "@core/auth";
-import { useTheme, useUiSettings } from "@features/settings";
+import { useTheme } from "@features/settings";
 import { useDayMood } from "@features/dayMood";
-import { useAutoHideBarPreference } from "@shared/hooks";
 import {
   formatDateForURL,
   isSameCalendarDay,
@@ -120,8 +119,6 @@ export function UserMenu({
     showMoonPhase,
     setShowMoonPhase,
   } = useTheme();
-  const { barOrientation, setBarOrientation } = useUiSettings();
-  const { autoHideBar, setAutoHideBar } = useAutoHideBarPreference();
   const navigate = useNavigate();
   const params = useParams();
   const { byDate } = useDayMood();
@@ -291,7 +288,8 @@ export function UserMenu({
     await signOut();
   };
 
-  const panel = open ? (
+  const showPanel = variant === "mobile" ? !forceClosed : open;
+  const panel = showPanel ? (
     <div
       className={`user-menu-panel user-menu-panel--${variant}${themesOpen ? " user-menu-panel--themes" : ""}`}
       role="menu"
@@ -322,18 +320,13 @@ export function UserMenu({
             onToggleTheme={toggleTheme}
             checkboxStyle={checkboxStyle}
             onCheckboxStyleChange={setCheckboxStyle}
-            barOrientation={barOrientation}
-            onBarOrientationChange={setBarOrientation}
-            autoHideBar={autoHideBar}
-            onAutoHideBarChange={setAutoHideBar}
-            showAutoHideBarOption={variant !== "mobile"}
             showMoonPhase={showMoonPhase}
             onShowMoonPhaseChange={setShowMoonPhase}
           />
         </div>
       )}
 
-      {isAuthenticated && (
+      {(isAuthenticated || variant === "mobile") && (
         <>
           <button
             type="button"
@@ -362,10 +355,12 @@ export function UserMenu({
             <RoutineIcon size={16} />
             <span>Rotinas</span>
           </button>
-          <button type="button" role="menuitem" className="user-menu-item" onClick={handlePanel}>
-            <PanelIcon />
-            <span>Painel</span>
-          </button>
+          {variant === "mobile" && (
+            <button type="button" role="menuitem" className="user-menu-item" onClick={handlePanel}>
+              <PanelIcon />
+              <span>Painel</span>
+            </button>
+          )}
           <button type="button" role="menuitem" className="user-menu-item" onClick={handleStats}>
             <StatsIcon />
             <span>Estatísticas</span>
@@ -475,21 +470,24 @@ export function UserMenu({
     );
   }
 
+  const mobileUserName = isAuthenticated
+    ? displayName?.trim() || user?.email || "Usuário"
+    : "Usuário";
+  const mobileUserSubtitle = isAuthenticated
+    ? user?.email && user.email !== mobileUserName
+      ? user.email
+      : "Conta sincronizada"
+    : "Entre para sincronizar";
+
   return (
     <div className="mobile-user-card user-menu user-menu--mobile" ref={ref}>
-      <button
-        type="button"
-        className="mobile-user-card-profile"
-        onClick={toggle}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label="Abrir menu da conta"
-      >
-        <UserAvatar user={user} size={48} className="mobile-user-avatar" />
-        <div>
-          <div className="mobile-user-name">{userName}</div>
+      <div className="mobile-user-card-profile">
+        <UserAvatar user={user} size={44} className="mobile-user-avatar" />
+        <div className="mobile-user-card-identity">
+          <div className="mobile-user-name">{mobileUserName}</div>
+          <div className="mobile-user-subtitle">{mobileUserSubtitle}</div>
         </div>
-      </button>
+      </div>
       {panel}
       {moodPicker}
     </div>

@@ -1,6 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type {
-  BarOrientation,
   CalendarViewRange,
   CheckboxStyle,
   PrimaryView,
@@ -27,8 +26,6 @@ export interface UiSettingsContextValue {
   clearThemePrefs: () => void;
   checkboxStyle: CheckboxStyle;
   setCheckboxStyle: Dispatch<SetStateAction<CheckboxStyle>>;
-  barOrientation: BarOrientation;
-  setBarOrientation: Dispatch<SetStateAction<BarOrientation>>;
   primaryView: PrimaryView;
   setPrimaryView: Dispatch<SetStateAction<PrimaryView>>;
   showMoonPhase: boolean;

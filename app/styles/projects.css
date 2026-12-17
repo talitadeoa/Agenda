@@ -16,6 +16,10 @@
     color: var(--color-theme-text-primary);
   }
 
+  .layout-desktop.layout-vertical .projects-view {
+    background: transparent;
+  }
+
   /* ---------------------------------------------------------------- sidebar */
 
   .projects-sidebar {
@@ -27,6 +31,12 @@
     overflow: hidden;
     border-right: 1px solid var(--color-theme-border);
     background: var(--color-theme-bg-secondary);
+  }
+
+  .layout-desktop.layout-vertical .projects-sidebar {
+    background: color-mix(in srgb, var(--color-theme-bg-secondary) 78%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   .projects-view > .resize-divider-vertical {

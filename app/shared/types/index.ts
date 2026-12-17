@@ -264,7 +264,6 @@ export interface LunationEvent {
 }
 
 // UI Settings Types
-export type BarOrientation = "vertical" | "horizontal";
 export type PrimaryView = "notes" | "calendar";
 export type CalendarViewRange = "month" | "week";
 export type AgendaTab = "calendar" | "pages" | "projects";

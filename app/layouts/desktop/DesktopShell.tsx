@@ -4,15 +4,12 @@ import type {
   ReactNode,
 } from "react";
 import type { AgendaTab } from "@shared/types";
-import { AutoHideBar } from "~/components/AutoHideBar";
-import { Header } from "~/components/Header";
 import { ResizeDivider } from "~/components/ResizeDivider";
 import { CalendarView } from "~/components/CalendarView";
 import { PagesView } from "~/components/PagesView";
 import { ProjectsView } from "~/components/ProjectsView";
 import { BacklogSidebar } from "~/components/BacklogSidebar";
 
-type HeaderProps = ComponentProps<typeof Header>;
 type CalendarViewProps = ComponentProps<typeof CalendarView>;
 type PagesViewProps = ComponentProps<typeof PagesView>;
 type ProjectsViewProps = ComponentProps<typeof ProjectsView>;
@@ -26,10 +23,6 @@ interface ResizablePanelState {
 }
 
 export interface DesktopShellProps {
-  showHeader: boolean;
-  /** Recolhe a barra do topo e a revela ao encostar o ponteiro no topo. */
-  autoHideHeader: boolean;
-  headerProps: HeaderProps;
   isPagesMode: boolean;
   isProjectsMode: boolean;
   activeTab: AgendaTab;
@@ -48,9 +41,6 @@ export interface DesktopShellProps {
 }
 
 export function DesktopShell({
-  showHeader,
-  autoHideHeader,
-  headerProps,
   isPagesMode,
   isProjectsMode,
   activeTab,
@@ -69,12 +59,6 @@ export function DesktopShell({
 }: DesktopShellProps) {
   return (
     <>
-      {showHeader && (
-        <AutoHideBar orientation="horizontal" enabled={autoHideHeader}>
-          <Header {...headerProps} />
-        </AutoHideBar>
-      )}
-
       <div className={`flex flex-1 overflow-hidden ${isPagesMode || isProjectsMode ? "pages-body" : ""}`}>
         {activeTab === "calendar" && primaryView === "notes" && (
           <aside

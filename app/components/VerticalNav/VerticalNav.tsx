@@ -65,7 +65,7 @@ export function VerticalNav({
     return (
         <nav className="vertical-nav">
             {/* Conta: perfil, rotinas e temas */}
-            <div className="vertical-nav-header mb-4">
+            <div className="vertical-nav-header">
                 <UserMenu
                     variant="nav"
                     onOpenMetas={onOpenMetas}
@@ -81,24 +81,26 @@ export function VerticalNav({
                     title="Painel"
                     aria-label="Painel"
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="3" width="7" height="9" rx="1.5" />
-                        <rect x="14" y="3" width="7" height="5" rx="1.5" />
-                        <rect x="14" y="12" width="7" height="9" rx="1.5" />
-                        <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="9" rx="2" />
+                        <rect x="14" y="3" width="7" height="5" rx="2" />
+                        <rect x="14" y="12" width="7" height="9" rx="2" />
+                        <rect x="3" y="16" width="7" height="5" rx="2" />
                     </svg>
                 </Link>
             </div>
 
-            <div className="vertical-nav-search relative mb-2" ref={searchMenuRef}>
+            <div className="vertical-nav-search relative" ref={searchMenuRef}>
                 <button
+                    type="button"
                     className={`vertical-nav-btn ${searchMenuOpen ? "active" : ""}`}
                     title="Pesquisar"
+                    aria-label="Pesquisar"
                     onClick={() => setSearchMenuOpen((o) => !o)}
                     aria-expanded={searchMenuOpen}
                     aria-controls="vertical-search-panel"
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7" />
                         <line x1="16.65" y1="16.65" x2="21" y2="21" />
                     </svg>
@@ -125,28 +127,28 @@ export function VerticalNav({
                     onChange={handleViewModeChange}
                 />
                 <button
+                    type="button"
                     className={`vertical-nav-tab ${activeTab === "pages" ? "active" : ""}`}
                     onClick={() => onTabChange("pages")}
                     title="Páginas"
                     aria-pressed={activeTab === "pages"}
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <line x1="16" y1="13" x2="8" y2="13" />
-                        <line x1="16" y1="17" x2="8" y2="17" />
-                        <polyline points="10 9 9 9 8 9" />
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                        <path d="M8 13h8" />
+                        <path d="M8 17h5" />
                     </svg>
                 </button>
                 <button
+                    type="button"
                     className={`vertical-nav-tab ${activeTab === "projects" ? "active" : ""}`}
                     onClick={() => onTabChange("projects")}
                     title="Projetos"
                     aria-pressed={activeTab === "projects"}
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none" opacity="0.35" />
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2a2 2 0 0 1 1.5.7L11.6 7h6.9A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" />
                     </svg>
                 </button>
             </div>

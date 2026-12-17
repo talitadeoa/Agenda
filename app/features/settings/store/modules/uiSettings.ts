@@ -1,5 +1,4 @@
 import type {
-  BarOrientation,
   CalendarViewRange,
   CheckboxStyle,
   PrimaryView,
@@ -25,14 +24,12 @@ export interface StoredThemeStateResolution {
 }
 
 export interface UiSettingsDefaults {
-  barOrientation: BarOrientation;
   primaryView: PrimaryView;
   showMoonPhase: boolean;
   calendarRange: CalendarViewRange;
 }
 
 export interface UiSettingsSnapshot {
-  barOrientation: BarOrientation;
   primaryView: PrimaryView;
   showMoonPhase: boolean;
   calendarRange: CalendarViewRange;
@@ -128,11 +125,6 @@ export function resolveStoredUiSettings(
 
   try {
     const parsed = JSON.parse(storedValue) as Partial<UiSettingsSnapshot>;
-    const barOrientation: BarOrientation =
-      parsed.barOrientation === "vertical" ||
-      parsed.barOrientation === "horizontal"
-        ? parsed.barOrientation
-        : defaults.barOrientation;
 
     const primaryView: PrimaryView =
       parsed.primaryView === "notes" || parsed.primaryView === "calendar"
@@ -150,7 +142,6 @@ export function resolveStoredUiSettings(
         : defaults.calendarRange;
 
     return {
-      barOrientation,
       primaryView,
       showMoonPhase,
       calendarRange,

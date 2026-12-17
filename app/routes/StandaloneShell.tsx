@@ -4,10 +4,10 @@ import type { AgendaTab } from "@shared/types";
 import { formatDateForURL } from "@shared/utils/dateUtils";
 import { isMobileViewport } from "@shared/utils/viewport";
 import { resolveHomePath } from "./agenda/navigation";
-import { AutoHideBar, Header, VerticalNav } from "~/components";
+import { AutoHideBar, VerticalNav } from "~/components";
 import { useAutoHideBarPreference } from "@shared/hooks";
 import { MobileProvider, useMobileUI } from "@features/mobile";
-import { UiSettingsProvider, useUiSettings } from "@features/settings";
+import { UiSettingsProvider } from "@features/settings";
 import { DayMoodProvider } from "@features/dayMood";
 import { FeatureRuntimeProvider } from "@features/providers/FeatureRuntime";
 
@@ -24,7 +24,6 @@ interface StandaloneShellProps {
 function StandaloneShell({ children }: StandaloneShellProps) {
   const navigate = useNavigate();
   const { isMobile } = useMobileUI();
-  const { barOrientation } = useUiSettings();
   const { autoHideBar } = useAutoHideBarPreference();
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [searchQuery, setSearchQuery] = useState("");
@@ -65,23 +64,12 @@ function StandaloneShell({ children }: StandaloneShellProps) {
     );
   }
 
-  const isVertical = barOrientation === "vertical";
-
   return (
-    <div className={`layout layout-desktop ${isVertical ? "layout-vertical" : ""}`}>
-      {isVertical && (
-        <AutoHideBar orientation="vertical" enabled={autoHideBar}>
-          <VerticalNav {...navProps} />
-        </AutoHideBar>
-      )}
-      <div className="layout-content">
-        {!isVertical && (
-          <AutoHideBar orientation="horizontal" enabled={autoHideBar}>
-            <Header {...navProps} />
-          </AutoHideBar>
-        )}
-        {children}
-      </div>
+    <div className="layout layout-desktop layout-vertical">
+      <AutoHideBar orientation="vertical" enabled={autoHideBar}>
+        <VerticalNav {...navProps} />
+      </AutoHideBar>
+      <div className="layout-content">{children}</div>
     </div>
   );
 }
