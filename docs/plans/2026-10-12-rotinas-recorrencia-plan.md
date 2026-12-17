@@ -1,4 +1,5 @@
 # Redesign da Recorrência das Rotinas — Implementation Plan
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 

@@ -5,9 +5,10 @@ de decisao (`plans/`), que nao deve ser tratado como estado atual do codigo.
 
 ## Comeco rapido
 
-1. Ler [ARCHITECTURE.md](./ARCHITECTURE.md)
-2. Ler [SECURITY.md](./SECURITY.md)
-3. Rodar `npm install && npm run dev`
+1. Ler [AGENTS.md](../AGENTS.md) (instrucoes para agentes; `CLAUDE.md` importa esse arquivo)
+2. Ler [ARCHITECTURE.md](./ARCHITECTURE.md)
+3. Ler [SECURITY.md](./SECURITY.md)
+4. Rodar `npm ci && npm run dev`
 
 ## Documentacao por area
 

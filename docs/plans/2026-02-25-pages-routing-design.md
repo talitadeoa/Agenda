@@ -1,4 +1,5 @@
 # Design: Rotas de Paginas e Refactor de Navegacao
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
 
 Data: 2026-02-25
 
