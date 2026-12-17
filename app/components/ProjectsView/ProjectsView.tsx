@@ -262,9 +262,20 @@ export function ProjectsView({
             </div>
           ) : (
             <div className="projects-sidebar-list">
-              {groups.map((group) => (
+              {groups.map((group) => {
+                // O grupo padrão repete o título "Projetos" da barra quando é o
+                // único grupo; com outras áreas vira "Sem área" para não duplicar.
+                const areaLabel =
+                  group.area === "Projetos" && !showArchived
+                    ? groups.length > 1
+                      ? "Sem área"
+                      : ""
+                    : group.area;
+                return (
                 <section key={group.area} className="projects-area">
-                  <h2 className="projects-area-label">{group.area}</h2>
+                  {areaLabel && (
+                    <h2 className="projects-area-label">{areaLabel}</h2>
+                  )}
                   {group.projects.map((project) => {
                     const isActive = selectedProject?.id === project.id;
                     const rowClassName = [
@@ -302,7 +313,8 @@ export function ProjectsView({
                     );
                   })}
                 </section>
-              ))}
+                );
+              })}
             </div>
           )}
 
