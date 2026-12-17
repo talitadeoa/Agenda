@@ -44,6 +44,7 @@ de decisao (`plans/`), que nao deve ser tratado como estado atual do codigo.
 | [MIGRATIONS_SUPABASE.md](./MIGRATIONS_SUPABASE.md) | Ordem e conteudo das migracoes SQL no Supabase |
 | [MCP.md](./MCP.md) | Servidor MCP `agenda` (dados via Supabase) e setup em outra maquina |
 | [AGENT_RECIPES.md](./AGENT_RECIPES.md) | Receitas de mudanca no codigo para agentes |
+| [AGENT_EVALS.md](./AGENT_EVALS.md) | Tarefas-tipo para avaliar o setup de agentes (docs, checks, skills, MCP) |
 
 ### Produto e roadmap
 

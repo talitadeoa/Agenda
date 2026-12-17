@@ -47,6 +47,5 @@ Thumbs.db
 # Docker
 .docker/
 
-# Ferramentas locais (instruções por máquina)
-/AGENTS.md
+# Ferramentas locais
 /.mcp-call.mjs
