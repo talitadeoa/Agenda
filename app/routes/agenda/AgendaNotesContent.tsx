@@ -4,7 +4,7 @@ import { formatDayTitleCompact, isSameCalendarDay } from "@shared/utils/dateUtil
 import { ConfirmDialog, SwipeToDeleteRow } from "@shared/ui";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
 import { useDragReorder } from "@features/interaction";
-import { CollapsibleSection, DayMoodBadge, LunarNotesAccordion, NoteBlockComponent } from "~/components";
+import { CollapsibleSection, LunarNotesAccordion, NoteBlockComponent } from "~/components";
 import { partitionNotesByRoutine } from "./application/use-cases/routineNotesUseCases";
 import { isLunationNote } from "@shared/utils/lunarUtils";
 import {
@@ -233,7 +233,6 @@ export function AgendaNotesContent({
             <h1 className="notes-day-title text-lg md:text-xl font-semibold text-theme-text-primary">
               {formatDayTitleCompact(selectedDate)}
             </h1>
-            <DayMoodBadge date={selectedDate} />
           </div>
           <div className="flex items-center gap-2">
             <button
