@@ -1258,9 +1258,52 @@
   overflow-wrap: anywhere;
 }
 
+.panel-active-project-task-text:empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-theme-text-muted);
+  pointer-events: none;
+}
+
 .panel-active-project-task[data-completed="true"] .panel-active-project-task-text {
   color: var(--color-theme-text-muted);
   text-decoration: line-through;
+}
+
+/* Tarefas agendadas para hoje sobem ao topo e ganham destaque. */
+.panel-active-project-task[data-today="true"] {
+  margin-inline: -4px;
+  padding: 4px;
+  border-radius: 8px;
+  background-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 10%,
+    transparent
+  );
+  box-shadow: inset 2px 0 0 var(--color-theme-accent-primary);
+}
+
+.panel-active-project-task[data-today="true"] .panel-active-project-task-text {
+  font-weight: 600;
+}
+
+.panel-active-project-task-row .project-task-date-btn {
+  margin-top: -3px;
+  opacity: 0.85;
+}
+
+.panel-active-project-task-row:hover .project-task-date-btn,
+.panel-active-project-task-row:focus-within .project-task-date-btn,
+.panel-active-project-task-row .project-task-date-btn:focus-visible {
+  opacity: 1;
+}
+
+.panel-active-project-add-row {
+  display: flex;
+  padding-left: 10px;
+}
+
+.panel-project-add-task {
+  padding: 2px 0;
 }
 
 .panel-project-task-checkbox {
@@ -1604,6 +1647,8 @@
 .panel-inline-add:focus-visible,
 .panel-pending-toggle:focus-visible,
 .panel-active-project-name:focus-visible,
+.panel-active-project-task-text:focus-visible,
+.panel-project-add-task:focus-visible,
 .panel-pinned-link:focus-visible,
 .panel-task-text:focus-visible,
 .panel-subtask-text:focus-visible {
@@ -1701,7 +1746,8 @@
   }
 
   .panel-task-text,
-  .panel-subtask-text {
+  .panel-subtask-text,
+  .panel-active-project-task-text {
     font-size: 1rem;
     line-height: 1.45;
   }

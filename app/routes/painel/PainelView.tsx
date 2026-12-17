@@ -19,8 +19,9 @@ import { useAuth } from "@core/auth";
 import { useLunarData } from "@features/calendar";
 import { useNotes, useWeekNotes } from "@features/notes";
 import { useBacklog } from "@features/backlog";
+import { updateSubtask } from "@features/backlog/domain/subtasks";
 import { useRoutines } from "@features/routines";
-import { useProjects } from "@features/projects";
+import { useProjectTaskSchedules, useProjects } from "@features/projects";
 import { usePages } from "@features/pages";
 import { useDayMood } from "@features/dayMood";
 import { useDayMoodStats } from "@features/stats";
@@ -129,6 +130,20 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   const { byDate: moodByDate, isLoaded: dayMoodLoaded } = useDayMood();
 
   const todayStr = formatDateForURL(today);
+  const activeProjectIds = useMemo(
+    () =>
+      projects
+        .filter((project) => !project.archived)
+        .map((project) => project.id),
+    [projects],
+  );
+  const {
+    scheduleByTaskId: projectScheduleByTaskId,
+    isLoaded: projectScheduleLoaded,
+    scheduleTaskOnDate,
+    clearTaskSchedule,
+    syncTaskCompletion,
+  } = useProjectTaskSchedules(activeProjectIds);
   const contextPanel = useResizablePanel({
     key: "panel-context",
     defaultWidth: 340,
@@ -145,6 +160,9 @@ export function PainelView({ today, onBack }: PainelViewProps) {
   const [draftBacklogIds, setDraftBacklogIds] = useState<Set<string>>(
     () => new Set(),
   );
+  const [focusedProjectTaskId, setFocusedProjectTaskId] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     setSelectedDateStr(todayStr);
@@ -428,22 +446,70 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     ],
   );
 
-  const handleToggleProjectTask = useCallback(
-    (noteId: string, completed: boolean) => {
-      const note = selectedNotes.find((entry) => entry.id === noteId);
-      handleUpdateNote(noteId, { completed });
-      if (note?.sourceId) {
-        void updateBacklog(note.sourceId, { completed });
-      }
+  const handleAddProjectTask = useCallback(
+    (projectId: string) => {
+      const nextOrder =
+        backlog.reduce(
+          (max, item) =>
+            item.projectId === projectId
+              ? Math.max(max, item.order ?? 0)
+              : max,
+          -1,
+        ) + 1;
+      const id = addBacklogItem(undefined, {
+        projectId,
+        text: "",
+        order: nextOrder,
+      });
+      setFocusedProjectTaskId(id);
     },
-    [selectedNotes, handleUpdateNote, updateBacklog],
+    [addBacklogItem, backlog],
+  );
+
+  const handleUpdateProjectTask = useCallback(
+    (taskId: string, updates: Partial<BacklogItem>) => {
+      const task = backlog.find((item) => item.id === taskId);
+      if (!task) return;
+      handleUpdateBacklog(taskId, updates);
+      syncTaskCompletion(task, updates);
+    },
+    [backlog, handleUpdateBacklog, syncTaskCompletion],
+  );
+
+  const handleToggleProjectTask = useCallback(
+    (taskId: string, completed: boolean) => {
+      handleUpdateProjectTask(taskId, { completed });
+    },
+    [handleUpdateProjectTask],
+  );
+
+  const handleRemoveProjectTask = useCallback(
+    (taskId: string) => {
+      setDraftBacklogIds((previous) => removeFromIdSet(previous, taskId));
+      void removeBacklogItem(taskId);
+    },
+    [removeBacklogItem],
   );
 
   const handleToggleProjectSubtask = useCallback(
-    (noteId: string, completed: boolean) => {
-      handleUpdateNote(noteId, { completed });
+    (taskId: string, subtaskId: string, completed: boolean) => {
+      const task = backlog.find((item) => item.id === taskId);
+      if (!task) return;
+      handleUpdateBacklog(taskId, {
+        subtasks: updateSubtask(task.subtasks, subtaskId, { completed }),
+      });
     },
-    [handleUpdateNote],
+    [backlog, handleUpdateBacklog],
+  );
+
+  const handleSelectProjectTaskDate = useCallback(
+    (taskId: string, dateStr: string | undefined) => {
+      const task = backlog.find((item) => item.id === taskId);
+      if (!task) return;
+      if (dateStr) void scheduleTaskOnDate(task, dateStr);
+      else void clearTaskSchedule(task.id);
+    },
+    [backlog, scheduleTaskOnDate, clearTaskSchedule],
   );
 
   const routineItems = useMemo(
@@ -466,9 +532,11 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     () =>
       buildPanelActiveProjects({
         projects,
-        notes: selectedNotes,
+        tasks: backlog,
+        scheduleByTaskId: projectScheduleByTaskId,
+        todayStr,
       }),
-    [projects, selectedNotes],
+    [projects, backlog, projectScheduleByTaskId, todayStr],
   );
 
   const pending = useMemo(
@@ -516,11 +584,6 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     [dayMood, moodStats.frequency, moodStats.notes],
   );
   const moodLoaded = dayMoodLoaded && !moodStats.loading;
-  const moodMeta = !moodLoaded
-    ? "Carregando humor…"
-    : mood.topEmoji
-      ? `${mood.topEmoji.emoji} ${mood.topEmoji.count}× em ${MOOD_WINDOW_DAYS} dias`
-      : `Sem humor em ${MOOD_WINDOW_DAYS} dias`;
 
   const clearDayTransientState = useCallback(() => {
     setFocusedNoteId(null);
@@ -549,7 +612,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     clearDayTransientState();
   }, [todayStr, clearDayTransientState]);
 
-  const projectsReady = projectsLoaded && backlogLoaded;
+  const projectsReady = projectsLoaded && backlogLoaded && projectScheduleLoaded;
   const moveTargetLabel = selectedDate.toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
@@ -719,14 +782,19 @@ export function PainelView({ today, onBack }: PainelViewProps) {
               projects={activeProjects}
               loaded={projectsReady}
               checkboxStyle={checkboxStyle}
+              focusedTaskId={focusedProjectTaskId}
+              onFocusedTask={setFocusedProjectTaskId}
               onToggleTask={handleToggleProjectTask}
+              onUpdateTask={handleUpdateProjectTask}
+              onRemoveTask={handleRemoveProjectTask}
               onToggleSubtask={handleToggleProjectSubtask}
+              onAddTask={handleAddProjectTask}
+              onSelectTaskDate={handleSelectProjectTaskDate}
             />
 
             <PanelMood
               mood={mood}
               loaded={moodLoaded}
-              meta={moodMeta}
               dateStr={todayStr}
             />
           </aside>
