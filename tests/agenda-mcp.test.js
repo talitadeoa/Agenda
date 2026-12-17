@@ -5,8 +5,13 @@ import {
   TABLES,
   TOOLS,
   assertColumns,
+  buildNoteTree,
   buildQuery,
+  callTool,
+  computeProjectProgress,
+  describeSchema,
   encodeFilter,
+  readResource,
   tableDef,
   todayLocal,
 } from "../scripts/agenda-mcp.mjs";
@@ -19,7 +24,17 @@ const WRITE_TOOLS = [
   "agenda_toggle_task",
 ];
 
-const READ_TOOLS = ["agenda_context", "agenda_list", "agenda_get", "agenda_search", "agenda_today"];
+const READ_TOOLS = [
+  "agenda_context",
+  "agenda_schema",
+  "agenda_list",
+  "agenda_get",
+  "agenda_search",
+  "agenda_search_all",
+  "agenda_day",
+  "agenda_project",
+  "agenda_today",
+];
 
 test("every table declares writable columns inside its readable columns", () => {
   for (const [name, def] of Object.entries(TABLES)) {
@@ -103,6 +118,96 @@ test("every tool has a description and an object schema", () => {
     assert.ok(tool.description.length > 10, `${tool.name} sem descricao util`);
     assert.equal(tool.inputSchema.type, "object");
   }
+});
+
+test("read tools declare readOnlyHint and write tools declare destructive only on delete", () => {
+  const byName = new Map(TOOLS.map((tool) => [tool.name, tool]));
+  for (const name of READ_TOOLS) {
+    assert.equal(byName.get(name).annotations?.readOnlyHint, true, `${name} deve ser readOnlyHint`);
+  }
+  for (const name of WRITE_TOOLS) {
+    assert.equal(byName.get(name).annotations?.readOnlyHint, false, `${name} nao e readOnly`);
+  }
+  assert.equal(byName.get("agenda_delete").annotations?.destructiveHint, true);
+  assert.equal(byName.get("agenda_create").annotations?.destructiveHint, false);
+});
+
+test("describeSchema exposes columns, writable and notes per table", () => {
+  const all = describeSchema();
+  assert.ok(all.tables.notes);
+  assert.deepEqual(all.tables.notes.columns, TABLES.notes.columns);
+  assert.deepEqual(all.tables.notes.writable, TABLES.notes.writable);
+  assert.ok(all.tables.notes.notes.length > 0);
+
+  const single = describeSchema("metas");
+  assert.equal(single.columns.includes("period"), true);
+  assert.throws(() => describeSchema("tarefas"), /Tabela inválida/);
+});
+
+test("buildNoteTree nests subtasks under their parents", () => {
+  const notes = [
+    { id: "p1", text: "pai", parent_id: null },
+    { id: "c1", text: "filha", parent_id: "p1" },
+    { id: "p2", text: "outro pai", parent_id: null },
+  ];
+  const tree = buildNoteTree(notes);
+  assert.deepEqual(
+    tree.map((node) => [node.id, node.children.map((child) => child.id)]),
+    [
+      ["p1", ["c1"]],
+      ["p2", []],
+    ],
+  );
+});
+
+test("computeProjectProgress derives completed/total and null ratio for empty projects", () => {
+  assert.deepEqual(computeProjectProgress([]), { completed: 0, total: 0, ratio: null });
+  assert.deepEqual(
+    computeProjectProgress([{ completed: true }, { completed: false }]),
+    { completed: 1, total: 2, ratio: 0.5 },
+  );
+});
+
+test("dry_run previews writes without touching the network or requiring confirm", async () => {
+  const preview = await callTool("agenda_create", {
+    table: "notes",
+    data: { text: "teste" },
+    confirm: false,
+    dry_run: true,
+  });
+  assert.equal(preview.dry_run, true);
+  assert.equal(preview.action, "create");
+  assert.equal(preview.table, "notes");
+  assert.equal(preview.data.text, "teste");
+
+  await assert.rejects(
+    callTool("agenda_create", {
+      table: "notes",
+      data: { nope: 1 },
+      confirm: false,
+      dry_run: true,
+    }),
+    /não permitida/,
+  );
+
+  const togglePreview = await callTool("agenda_toggle_task", {
+    id: "abc",
+    confirm: false,
+    dry_run: true,
+  });
+  assert.equal(togglePreview.completed, "(inverte)");
+});
+
+test("resources expose docs and schema", () => {
+  const schema = readResource("agenda://schema");
+  assert.equal(schema.mimeType, "application/json");
+  assert.match(schema.text, /"notes"/);
+
+  const agents = readResource("agenda://docs/agents");
+  assert.equal(agents.mimeType, "text/markdown");
+  assert.match(agents.text, /Agenda/);
+
+  assert.throws(() => readResource("agenda://nope"), /Resource desconhecido/);
 });
 
 test("todayLocal returns an ISO date in America/Sao_Paulo", () => {

@@ -12,13 +12,33 @@ Implementação: [`scripts/agenda-mcp.mjs`](../scripts/agenda-mcp.mjs) (stdio, s
 | Ferramenta | Uso |
 |---|---|
 | `agenda_context` | hoje, usuário resolvido, modo leitura e contagem por tabela |
-| `agenda_list` / `agenda_get` / `agenda_search` / `agenda_today` | leitura livre |
+| `agenda_schema` | colunas, `writable`, `searchable` e notas de domínio (opcional: uma tabela) |
+| `agenda_day` / `agenda_today` | resumo do dia: notas em árvore (pais + subtarefas), humor, metas ativas e rotinas |
+| `agenda_project` | projeto + tarefas do backlog + notas agendadas + progresso derivado |
+| `agenda_search_all` | busca textual em todas as tabelas buscáveis (limite por tabela) |
+| `agenda_list` / `agenda_get` / `agenda_search` | leitura livre (`agenda_list` aceita `fields` para enxugar a saída) |
 | `agenda_create` / `agenda_update` / `agenda_delete` | escrita genérica |
-| `agenda_add_task` / `agenda_toggle_task` | atalhos para `notes` |
+| `agenda_add_task` / `agenda_toggle_task` | atalhos para `notes` (`toggle` grava `completed_at`) |
 
-Regras: toda escrita exige `confirm: true`; o `user_id` é resolvido pelo servidor
-(ou vindo de `AGENDA_USER_ID`); "hoje" segue `America/Sao_Paulo`; escritas vão
-para `~/.local/share/agenda/agenda-mcp.log`.
+Regras: toda escrita exige `confirm: true` — ou `dry_run: true` (com `confirm: false`)
+para receber o preview do que seria gravado sem tocar no banco; o `user_id` é
+resolvido pelo servidor (ou vindo de `AGENDA_USER_ID`); "hoje" segue
+`America/Sao_Paulo`; escritas vão para `~/.local/share/agenda/agenda-mcp.log`.
+As ferramentas declaram `annotations` (`readOnlyHint` em leitura; `destructiveHint`
+em `agenda_delete`).
+
+## Resources
+
+O servidor também expõe resources MCP com o estado atual do repo/schema:
+
+| URI | Conteúdo |
+|---|---|
+| `agenda://schema` | schema das tabelas (JSON) |
+| `agenda://docs/agents` | `AGENTS.md` |
+| `agenda://docs/agent-recipes` | `docs/AGENT_RECIPES.md` |
+| `agenda://docs/architecture` | `docs/ARCHITECTURE.md` |
+| `agenda://docs/design` | `docs/DESIGN.md` |
+| `agenda://docs/mcp` | `docs/MCP.md` |
 
 ## Setup em outra máquina
 
@@ -120,4 +140,5 @@ para `~/.local/share/agenda/agenda-mcp.log`.
 
 `tests/agenda-mcp.test.js` cobre as invariantes sem tocar a rede: colunas
 gravávies dentro das legíveis, `user_id` nunca gravável, filtros/limites da
-query e `confirm` obrigatório nas ferramentas de escrita.
+query, `confirm` obrigatório nas ferramentas de escrita, annotations, schema,
+árvore de notas, progresso de projeto, `dry_run` sem rede e resources.
