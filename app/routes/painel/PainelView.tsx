@@ -231,6 +231,7 @@ export function PainelView({ today }: PainelViewProps) {
     currentDateStr: todayStr,
     currentDayNotesLoaded: todayNotesLoaded,
     focusedNoteId,
+    draftNoteIds,
     includeRoutines: true,
   });
 
