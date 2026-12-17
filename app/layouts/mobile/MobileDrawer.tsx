@@ -5,7 +5,6 @@ import { UserMenu } from "~/components/UserMenu";
 
 interface MobileDrawerProps {
   onOpenRoutines: () => void;
-  onOpenMetas: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   /** No painel a busca da agenda não se aplica; esconde o acordeão. */
@@ -16,7 +15,6 @@ interface MobileDrawerProps {
 
 export function MobileDrawer({
   onOpenRoutines,
-  onOpenMetas,
   searchQuery,
   onSearchChange,
   showSearch = true,
@@ -76,7 +74,6 @@ export function MobileDrawer({
         <UserMenu
           variant="mobile"
           onAction={onClose}
-          onOpenMetas={onOpenMetas}
           onOpenRoutines={onOpenRoutines}
           forceClosed={!isOpen}
         />

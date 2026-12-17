@@ -41,7 +41,6 @@ export function applyImportedDatabaseToStorage(
 ) {
   storage.setItem("Agenda_routines", JSON.stringify(parsed.routines));
   storage.setItem("Agenda_backlog", JSON.stringify(parsed.backlog));
-  storage.setItem("Agenda_metas", JSON.stringify(parsed.metas ?? []));
 
   // Backups antigos não têm as colunas de emoji: preserva o que existe no
   // dispositivo em vez de gravar listas vazias.

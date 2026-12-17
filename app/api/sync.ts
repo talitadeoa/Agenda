@@ -10,7 +10,6 @@ import { backlogPersistence, toDbBacklogRow } from "@api/backlog";
 import { pagesPersistence, toDbPageRow } from "@api/pages";
 import { projectsPersistence, toDbProjectRow } from "@api/projects";
 import { routinesPersistence, toDbRoutineRow } from "@api/routines";
-import { metasPersistence, toDbMetaRow } from "@api/metas";
 import {
   dayMoodHistoryPersistence,
   dayMoodPersistence,
@@ -21,7 +20,6 @@ import type {
   BacklogItem,
   DayMood,
   DayMoodHistoryEntry,
-  Meta,
   NoteBlock,
   Page,
   Project,
@@ -36,7 +34,6 @@ import {
   sanitizeBacklogItem,
   sanitizeDayMood,
   sanitizeDayMoodHistoryEntry,
-  sanitizeMeta,
   sanitizeNoteBlock,
   sanitizePage,
   sanitizeProject,
@@ -178,23 +175,6 @@ export async function syncLocalDataToSupabase(userId: string): Promise<void> {
       hadErrors = true;
     } else {
       keysToRemove.push(STORAGE_KEYS.ROUTINES);
-    }
-  }
-
-  // Sync metas
-  const metas = getLocalData<Meta>(STORAGE_KEYS.METAS).map((meta) =>
-    sanitizeMeta(meta),
-  );
-
-  if (metas.length > 0) {
-    const dbMetas = metas.map((meta) => toDbMetaRow(meta, userId));
-
-    const { error } = await metasPersistence.remote.upsertMany(dbMetas);
-    if (error) {
-      console.error("Error syncing metas:", error);
-      hadErrors = true;
-    } else {
-      keysToRemove.push(STORAGE_KEYS.METAS);
     }
   }
 

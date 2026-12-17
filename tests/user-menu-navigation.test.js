@@ -11,18 +11,16 @@ const userMenu = read("app/components/UserMenu/UserMenu.tsx");
 const drawer = read("app/layouts/mobile/MobileDrawer.tsx");
 const controller = read("app/routes/agenda/useAgendaController.ts");
 
-test("menu do usuário mantém a ordem temas, rotinas, estatísticas, metas e lunações", () => {
+test("menu do usuário mantém a ordem temas, rotinas, estatísticas e lunações", () => {
   const themes = userMenu.indexOf("<span>Temas</span>");
   const routines = userMenu.indexOf("<span>Rotinas</span>");
   const stats = userMenu.indexOf("<span>Estatísticas</span>");
-  const metas = userMenu.indexOf("<span>Metas</span>");
   const lunations = userMenu.indexOf("<span>Lunações</span>");
 
   for (const [label, index] of [
     ["Temas", themes],
     ["Rotinas", routines],
     ["Estatísticas", stats],
-    ["Metas", metas],
     ["Lunações", lunations],
   ]) {
     assert.notEqual(index, -1, `${label} ausente do menu`);
@@ -31,10 +29,10 @@ test("menu do usuário mantém a ordem temas, rotinas, estatísticas, metas e lu
   assert.ok(
     themes < routines &&
       routines < stats &&
-      stats < metas &&
-      metas < lunations,
+      stats < lunations,
     "ordem do menu do usuário mudou",
   );
+  assert.doesNotMatch(userMenu, /Metas/);
 });
 
 test("painel fica no menu mobile junto com projetos, fora do menu do usuário", () => {
@@ -78,7 +76,7 @@ test("rotinas nunca somem do menu: fora da agenda caem na rota com state", () =>
 test("controller da agenda abre o modal quando chega com openRoutines", () => {
   assert.match(controller, /openRoutines\?: boolean/);
   assert.match(controller, /showRoutinesModal[\s\S]{0,120}openRoutines/);
-  assert.match(controller, /state\?\.openMetas \|\| state\?\.openRoutines/);
+  assert.match(controller, /state\?\.openRoutines/);
 });
 
 test("menu do usuário abre o seletor de humor antes de rotinas", () => {

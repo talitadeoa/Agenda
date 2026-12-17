@@ -2,7 +2,6 @@ import type {
   BacklogItem,
   DayMood,
   DayMoodHistoryEntry,
-  Meta,
   NoteBlock,
   Project,
   Routine,
@@ -25,11 +24,6 @@ export const CSV_COLUMNS = [
   "routineMonthDays",
   "routineLastDayOfMonth",
   "routineMoonPhase",
-  "metaPeriod",
-  "metaStartDate",
-  "metaEndDate",
-  "metaTexture",
-  "metaActive",
   "startTime",
   "endTime",
   "dayMoodDate",
@@ -56,7 +50,6 @@ export interface DatabaseExportInput {
   routines: Routine[];
   backlog: BacklogItem[];
   notesByDate: Record<string, NoteBlock[]>;
-  metas?: Meta[];
   dayMoods?: DayMood[];
   dayMoodHistory?: DayMoodHistoryEntry[];
   projects?: Project[];
@@ -66,7 +59,6 @@ export interface DatabaseImportResult {
   routines: Routine[];
   backlog: BacklogItem[];
   notesByDate: Record<string, NoteBlock[]>;
-  metas: Meta[];
   dayMoods: DayMood[];
   dayMoodHistory: DayMoodHistoryEntry[];
   projects: Project[];
@@ -175,7 +167,6 @@ export function buildDatabaseExportCsv({
   routines,
   backlog,
   notesByDate,
-  metas = [],
   dayMoods = [],
   dayMoodHistory = [],
   projects = [],
@@ -236,34 +227,6 @@ export function buildDatabaseExportCsv({
         projectColor: String(project.color ?? 0),
         projectArchived: project.archived ? "true" : "false",
       }),
-    );
-  });
-
-  metas.forEach((meta) => {
-    rows.push(
-      buildCsvRow([
-        "meta",
-        meta.id,
-        meta.text,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        meta.period,
-        meta.startDate ?? "",
-        meta.endDate ?? "",
-        meta.texture ?? "",
-        meta.active ? "true" : "false",
-      ]),
     );
   });
 
@@ -378,7 +341,6 @@ function emptyImportResult(): DatabaseImportResult {
     routines: [],
     backlog: [],
     notesByDate: {},
-    metas: [],
     dayMoods: [],
     dayMoodHistory: [],
     projects: [],
@@ -406,7 +368,6 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
   const routines: Routine[] = [];
   const backlog: BacklogItem[] = [];
   const notesByDate: Record<string, NoteBlock[]> = {};
-  const metas: Meta[] = [];
   const dayMoods: DayMood[] = [];
   const dayMoodHistory: DayMoodHistoryEntry[] = [];
   const projects: Project[] = [];
@@ -495,21 +456,6 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
 
       return;
     }
-    if (type === "meta") {
-      metas.push({
-        id,
-        text: textValue,
-        period: (getCell(row, "metaPeriod").trim() ||
-          "month") as Meta["period"],
-        startDate: getCell(row, "metaStartDate") || undefined,
-        endDate: getCell(row, "metaEndDate") || undefined,
-        texture: getCell(row, "metaTexture").trim(),
-        active: parseBoolean(getCell(row, "metaActive")),
-      });
-
-      return;
-    }
-
     if (type === "note") {
       const noteDate = getCell(row, "noteDate");
       if (!noteDate) return;
@@ -573,7 +519,6 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
     routines,
     backlog,
     notesByDate,
-    metas,
     dayMoods,
     dayMoodHistory,
     projects,

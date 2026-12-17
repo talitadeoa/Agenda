@@ -9,7 +9,6 @@ import {
   CalendarProvider,
 } from "@features/calendar";
 import { useRoutines, RoutinesProvider } from "@features/routines";
-import { MetasProvider } from "@features/metas";
 import { PagesProvider } from "@features/pages";
 import { ProjectsProvider } from "@features/projects";
 import { DayMoodProvider } from "@features/dayMood";
@@ -117,15 +116,13 @@ function RefreshableDomainDataProviders({
 }) {
   return (
     <RoutinesProvider key={`feature-runtime-${refreshToken}`}>
-      <MetasProvider>
-        <BacklogProvider>
-          <PagesProvider>
-            <ProjectsProvider>
-              <DataMaintenanceProvider>{children}</DataMaintenanceProvider>
-            </ProjectsProvider>
-          </PagesProvider>
-        </BacklogProvider>
-      </MetasProvider>
+      <BacklogProvider>
+        <PagesProvider>
+          <ProjectsProvider>
+            <DataMaintenanceProvider>{children}</DataMaintenanceProvider>
+          </ProjectsProvider>
+        </PagesProvider>
+      </BacklogProvider>
     </RoutinesProvider>
   );
 }

@@ -150,27 +150,6 @@ export interface Routine {
   order?: number;
 }
 
-// Meta Types
-export type MetaPeriod =
-  | "week"
-  | "month"
-  | "year"
-  | "forever"
-  | "custom";
-
-export interface Meta {
-  id: string;
-  text: string;
-  period: MetaPeriod;
-  startDate?: string;
-  endDate?: string;
-  /** Meses do ano (1-12) em que a meta mensal recorre. Vazio/ausente = todos os meses. */
-  months?: number[];
-  texture: string;
-  active: boolean;
-  order?: number;
-}
-
 // Page Types
 export interface Page {
   id: string;

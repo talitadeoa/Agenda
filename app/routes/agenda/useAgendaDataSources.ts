@@ -9,7 +9,6 @@ import {
   useBacklog,
   usePages,
   useRoutines,
-  useMetas,
   useProjects,
 } from "@features/index";
 import { useAuth } from "@core/auth";
@@ -17,14 +16,6 @@ import { useAuth } from "@core/auth";
 export function useAgendaDataSources() {
   const { selectedDate, selectedDateStr, navigateToDate, navigateDays, goToToday } = useDateNavigation();
   const { routines, addRoutine, removeRoutine, updateRoutine, reorderRoutines } = useRoutines();
-  const {
-    metas,
-    addMeta,
-    removeMeta,
-    updateMeta,
-    toggleMetaActive,
-    reorderMetas,
-  } = useMetas();
   const { checkboxStyle } = useTheme();
   const {
     backlog,
@@ -90,12 +81,6 @@ export function useAgendaDataSources() {
     removeRoutine,
     updateRoutine,
     reorderRoutines,
-    metas,
-    addMeta,
-    removeMeta,
-    updateMeta,
-    toggleMetaActive,
-    reorderMetas,
     checkboxStyle,
     backlog,
     focusedBacklogId,

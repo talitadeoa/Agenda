@@ -130,7 +130,6 @@ test("importar grava Agenda_projects quando o backup tem as colunas", () => {
     routines: [],
     backlog: [],
     notesByDate: {},
-    metas: [],
     dayMoods: [],
     dayMoodHistory: [],
     projects: [
@@ -162,7 +161,6 @@ test("backup antigo preserva os projetos que já existem no dispositivo", () => 
     routines: [],
     backlog: [],
     notesByDate: {},
-    metas: [],
     dayMoods: [],
     dayMoodHistory: [],
     projects: [],

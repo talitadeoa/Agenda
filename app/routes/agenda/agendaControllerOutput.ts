@@ -3,7 +3,6 @@ interface AgendaControllerOutputParams<
   TDesktopWorkspaceProps,
   TMobileWorkspaceProps,
   TRoutinesModalProps,
-  TMetasModalProps,
 > {
   layoutClasses: string;
   isVerticalLayout: boolean;
@@ -16,8 +15,6 @@ interface AgendaControllerOutputParams<
   celebrationLabel: string | null;
   showRoutinesModal: boolean;
   routinesModalProps: TRoutinesModalProps;
-  showMetasModal: boolean;
-  metasModalProps: TMetasModalProps;
 }
 
 export function createAgendaControllerOutput<
@@ -25,7 +22,6 @@ export function createAgendaControllerOutput<
   TDesktopWorkspaceProps,
   TMobileWorkspaceProps,
   TRoutinesModalProps,
-  TMetasModalProps,
 >({
   autoHideBar,
   ...rest
@@ -33,8 +29,7 @@ export function createAgendaControllerOutput<
   TSharedNavProps,
   TDesktopWorkspaceProps,
   TMobileWorkspaceProps,
-  TRoutinesModalProps,
-  TMetasModalProps
+  TRoutinesModalProps
 >) {
   return {
     ...rest,

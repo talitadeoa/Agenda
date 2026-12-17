@@ -1,14 +1,11 @@
 import { generateId } from "@shared/utils/dateUtils";
 import { normalizeCompletedAt } from "@shared/utils/completionTimestamp";
-import { DEFAULT_META_TEXTURE, META_TEXTURES } from "@shared/constants/metas";
 import { normalizeTimeValue, parseTimeToMinutes } from "@shared/utils/timeBlocking";
 import type {
   BacklogItem,
   BacklogSubtask,
   DayMood,
   DayMoodHistoryEntry,
-  Meta,
-  MetaPeriod,
   NoteBlock,
   Routine,
   Page,
@@ -336,78 +333,6 @@ export function sanitizeRoutine(input: Partial<Routine>): Routine {
     ...(weekdayTimes ? { weekdayTimes } : {}),
     ...(subtasks && subtasks.length > 0 ? { subtasks } : {}),
     ...(isValidUuid(input.projectId) ? { projectId: input.projectId as string } : {}),
-    ...(Number.isFinite(input.order) ? { order: Number(input.order) } : {}),
-  };
-}
-
-const META_PERIODS = new Set<MetaPeriod>([
-  "week",
-  "month",
-  "year",
-  "forever",
-  "custom",
-]);
-
-const META_TEXTURE_IDS = new Set(META_TEXTURES.map((option) => option.id));
-
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-
-function sanitizeIsoDate(value: unknown): string | undefined {
-  return typeof value === "string" && ISO_DATE_REGEX.test(value)
-    ? value
-    : undefined;
-}
-
-function sanitizeMetaMonths(value: unknown): number[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const months = [...new Set(
-    value.filter((month): month is number =>
-      Number.isInteger(month) && month >= 1 && month <= 12,
-    ),
-  )].sort((a, b) => a - b);
-  return months.length > 0 ? months : undefined;
-}
-
-function legacyMonthsForPeriod(value: unknown, startDate?: string): number[] | undefined {
-  if (value !== "quarter" && value !== "semester") return undefined;
-  const anchorMonth = startDate && ISO_DATE_REGEX.test(startDate)
-    ? Number(startDate.slice(5, 7))
-    : 1;
-  const size = value === "quarter" ? 3 : 6;
-  const startMonth = Math.floor((anchorMonth - 1) / size) * size + 1;
-  return Array.from({ length: size }, (_, index) => startMonth + index);
-}
-
-function normalizeMetaPeriod(value: unknown): MetaPeriod {
-  if (value === "quarter" || value === "semester") return "month";
-  return META_PERIODS.has(value as MetaPeriod) ? (value as MetaPeriod) : "month";
-}
-
-export function sanitizeMeta(input: Partial<Meta>): Meta {
-  const rawPeriod = input.period;
-  const period = normalizeMetaPeriod(rawPeriod);
-
-  const texture =
-    typeof input.texture === "string" && META_TEXTURE_IDS.has(input.texture)
-      ? input.texture
-      : DEFAULT_META_TEXTURE;
-
-  const startDate = sanitizeIsoDate(input.startDate);
-  const endDate = sanitizeIsoDate(input.endDate);
-  const months =
-    period === "month"
-      ? sanitizeMetaMonths(input.months) ?? legacyMonthsForPeriod(rawPeriod, startDate)
-      : undefined;
-
-  return {
-    id: isValidUuid(input.id) ? (input.id as string) : generateId(),
-    text: typeof input.text === "string" ? stripHtml(input.text) : "",
-    period,
-    texture,
-    active: input.active === undefined ? true : !!input.active,
-    ...(startDate ? { startDate } : {}),
-    ...(endDate ? { endDate } : {}),
-    ...(months ? { months } : {}),
     ...(Number.isFinite(input.order) ? { order: Number(input.order) } : {}),
   };
 }

@@ -4,7 +4,7 @@ import { formatDayTitleCompact, isSameCalendarDay } from "@shared/utils/dateUtil
 import { ConfirmDialog, SwipeToDeleteRow } from "@shared/ui";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
 import { useDragReorder } from "@features/interaction";
-import { CollapsibleSection, DayMoodBadge, LunarNotesAccordion, MetasCarousel, NoteBlockComponent } from "~/components";
+import { CollapsibleSection, DayMoodBadge, LunarNotesAccordion, NoteBlockComponent } from "~/components";
 import { partitionNotesByRoutine } from "./application/use-cases/routineNotesUseCases";
 import { isLunationNote } from "@shared/utils/lunarUtils";
 import {
@@ -27,7 +27,6 @@ interface AgendaNotesContentProps {
     dateStr: string,
     completed: boolean,
   ) => void;
-  onOpenMetas: () => void;
   checkboxStyle: CheckboxStyle;
   filteredNotes: NoteBlock[];
   completedCount: number;
@@ -58,7 +57,6 @@ export function AgendaNotesContent({
   lunarNotesLoading,
   onNavigateToDate,
   onToggleLunarNoteCompletion,
-  onOpenMetas,
   checkboxStyle,
   filteredNotes,
   completedCount,
@@ -237,7 +235,6 @@ export function AgendaNotesContent({
             </h1>
             <DayMoodBadge date={selectedDate} />
           </div>
-          <MetasCarousel variant="notes" onOpen={onOpenMetas} />
           <div className="flex items-center gap-2">
             <button
               className="btn btn-primary notes-action-btn"

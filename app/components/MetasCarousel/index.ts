@@ -1,1 +1,0 @@
-export { MetasCarousel } from "./MetasCarousel";

@@ -29,7 +29,7 @@ function ruleBody(css, selector, { containing } = {}) {
 }
 
 /**
- * Linha em edição (tarefa/nota, pendência, meta) cresce sutilmente de cada lado.
+ * Linha em edição (tarefa/nota, pendência) cresce sutilmente de cada lado.
  * O contrato evita regressão silenciosa: sem o crescimento, editar volta a ser
  * indistinguível de uma linha em repouso.
  */
@@ -77,26 +77,13 @@ test("pendência cresce no foco mantendo o respiro do botão de mover", () => {
   assert.match(focused, /border-color:\s*var\(--color-theme-accent-primary\);/);
 });
 
-test("meta cresce 2px por lado sobre a textura", () => {
-  const css = compact(load("app/styles/metas.css"));
-
-  assert.equal(css.includes(".metas-row:focus-within"), true);
-  assert.match(css, /\.metas-row:focus-within \{[^}]*padding-block: 12px;/);
-  assert.match(css, /\.metas-row:focus-within \{[^}]*box-shadow:/);
-});
-
 test("crescimento respeita prefers-reduced-motion", () => {
   const components = compact(load("app/styles/components.css"));
-  const metas = compact(load("app/styles/metas.css"));
 
   assert.equal(
     components.includes(
       "@media (prefers-reduced-motion: reduce) { .note-block:focus-within, .backlog-item:focus-within { transition: none; } }",
     ),
-    true,
-  );
-  assert.equal(
-    metas.includes("@media (prefers-reduced-motion: reduce) { .metas-row { transition: none; } }"),
     true,
   );
 });

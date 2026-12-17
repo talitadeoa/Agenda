@@ -20,7 +20,6 @@ test("createSharedNavProps maps values", () => {
   const onTabChange = noop;
   const onSearchChange = noop;
   const onOpenRoutines = noop;
-  const onOpenMetas = noop;
 
   const props = createSharedNavProps({
     activeTab: "calendar",
@@ -29,7 +28,6 @@ test("createSharedNavProps maps values", () => {
     searchQuery: "abc",
     onSearchChange,
     onOpenRoutines,
-    onOpenMetas,
   });
 
   assert.equal(props.activeTab, "calendar");
@@ -37,7 +35,6 @@ test("createSharedNavProps maps values", () => {
   assert.equal(props.searchQuery, "abc");
   assert.equal(props.onSearchChange, onSearchChange);
   assert.equal(props.onOpenRoutines, onOpenRoutines);
-  assert.equal(props.onOpenMetas, onOpenMetas);
 });
 
 test("createCalendarViewBaseProps maps calendar view dependencies", () => {

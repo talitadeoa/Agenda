@@ -56,7 +56,6 @@ const PROVIDER_COMPONENTS = {
   mobile: "MobileProvider",
   calendar: "CalendarProvider",
   routines: "RoutinesProvider",
-  metas: "MetasProvider",
   backlog: "BacklogProvider",
   pages: "PagesProvider",
   projects: "ProjectsProvider",
