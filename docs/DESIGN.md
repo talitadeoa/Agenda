@@ -470,9 +470,11 @@ em qualquer largura — no mobile, `/` redireciona para o painel
 - **Mobile** (`app/layouts/mobile/MobileShell.tsx`): topbar fixa, FAB, sheets e
   drawers. Um unico `SurfaceHost` decide qual superficie esta visivel.
 - **Semana no mobile**: o toque na data abre a folha da semana em **Time
-  blocking** (`TimeBlockingView variant="day"`, um dia por faixa empilhada). O
-  icone ao lado do calendario, no cabecalho da folha, alterna para a **lista de
-  dias** (visualizacao semanal anterior). Ver
+  blocking** (`TimeBlockingView variant="day"`, um dia por faixa empilhada). No
+  formato de dia o toque rola a página e abre o diálogo do bloco; arrastar e
+  redimensionar ficam restritos ao mouse, e os horários são ajustados no
+  diálogo. O icone ao lado do calendario, no cabecalho da folha, alterna para a
+  **lista de dias** (visualizacao semanal anterior). Ver
   `app/components/TimeBlockingView/TimeBlockingTaskDialog.tsx`.
 - Breakpoint de produto: **1024px** (mesmo valor de `MOBILE_BREAKPOINT` em
   `app/features/mobile/store/context.tsx` e da media query de `mobile.css`).
