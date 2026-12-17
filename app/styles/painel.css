@@ -987,18 +987,18 @@
 }
 
 .panel-greeting-art-halo {
-  fill: var(--color-theme-accent-primary);
+  fill: var(--color-theme-sun);
   opacity: 0.14;
 }
 
 .panel-greeting-art-halo-soft {
-  fill: var(--color-theme-accent-secondary);
+  fill: var(--color-theme-sun);
   opacity: 0.08;
 }
 
 .panel-greeting-art-ring {
   fill: none;
-  stroke: var(--color-theme-accent-primary);
+  stroke: var(--color-theme-sun);
   stroke-width: 1;
   stroke-linecap: round;
   stroke-dasharray: 2 6;
@@ -1006,7 +1006,7 @@
 }
 
 .panel-greeting-art-ring--outer {
-  stroke: var(--color-theme-accent-secondary);
+  stroke: var(--color-theme-sun);
   opacity: 0.14;
 }
 
