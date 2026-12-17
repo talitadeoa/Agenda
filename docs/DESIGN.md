@@ -432,7 +432,8 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   `/projetos`; cada projeto abre o detalhe com `returnTo` para o painel) com
   barra de progresso e seta para expandir/recolher as tarefas do projeto
   (check e subtarefas expansíveis quando aberto) e Humor editável inline
-  (emoji/nota de hoje + top em 30 dias).
+  seguindo o dia selecionado no calendário (emoji/nota do dia escolhido + top
+  em 30 dias até essa data).
 - **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
 - **Mobile (home)**: topbar própria no padrão da topbar do dia
   (`PanelMobileTopbar`): avatar à esquerda abre o `MobileDrawer` (com atalho

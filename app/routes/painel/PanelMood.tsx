@@ -184,7 +184,7 @@ export function PanelMood({ mood, loaded, dateStr }: PanelMoodProps) {
             aria-label={
               emoji ? "Editar emoji do humor" : "Escolher emoji do humor"
             }
-            title="Clique para escolher o humor de hoje"
+            title="Clique para escolher o humor do dia"
           >
             <span className="panel-mood-emoji" aria-hidden="true">
               {emoji || "🫥"}
@@ -246,7 +246,7 @@ export function PanelMood({ mood, loaded, dateStr }: PanelMoodProps) {
             aria-label="Escolher emoji do humor"
           >
             <div className="panel-mood-picker-head">
-              <span className="panel-mood-picker-title">Humor de hoje</span>
+              <span className="panel-mood-picker-title">Humor do dia</span>
               {emoji && (
                 <button
                   type="button"
