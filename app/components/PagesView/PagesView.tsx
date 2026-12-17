@@ -189,7 +189,11 @@ export function PagesView({
     });
   };
 
-  // Handle title double-click to edit
+  // Handle title click to edit on mobile and double-click on desktop
+  const handleTitleClick = () => {
+    if (isMobile) setEditingTitle(true);
+  };
+
   const handleTitleDoubleClick = () => {
     setEditingTitle(true);
   };
@@ -316,29 +320,14 @@ export function PagesView({
                       onKeyDown={handleTitleKeyDown}
                     />
                   ) : (
-                    <>
-                      <h1
-                        className="page-title min-w-0 flex-1"
-                        onDoubleClick={handleTitleDoubleClick}
-                        title="Clique duas vezes para editar"
-                      >
-                        {selectedPage.title}
-                      </h1>
-                      {isMobile && (
-                        <button
-                          type="button"
-                          className="page-title-edit-btn"
-                          onClick={() => setEditingTitle(true)}
-                          aria-label="Editar título da página"
-                          title="Editar título"
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M12 20h9" />
-                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                          </svg>
-                        </button>
-                      )}
-                    </>
+                    <h1
+                      className="page-title min-w-0 flex-1"
+                      onClick={handleTitleClick}
+                      onDoubleClick={handleTitleDoubleClick}
+                      title={isMobile ? 'Toque para editar' : 'Clique duas vezes para editar'}
+                    >
+                      {selectedPage.title}
+                    </h1>
                   )}
                 </div>
                 <button
