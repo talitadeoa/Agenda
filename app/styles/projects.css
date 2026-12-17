@@ -1297,8 +1297,90 @@
 /* ------------------------------------------------------------------ mobile */
 
 @media (max-width: 1024px) {
+  .projects-view.mobile {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .projects-view.mobile .projects-sidebar {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border-right: 0;
+    background: var(--color-theme-bg-primary);
+  }
+
+  .projects-view.mobile .projects-sidebar-list {
+    padding: 14px 16px calc(28px + var(--mobile-safe-bottom, 0px));
+  }
+
+  .projects-view.mobile .projects-area {
+    margin-bottom: 16px;
+  }
+
+  .projects-view.mobile .projects-area-label {
+    margin: 6px 4px 10px;
+    font-size: 10.5px;
+  }
+
+  .projects-view.mobile .projects-area > .reorder-row + .reorder-row {
+    margin-top: 8px;
+  }
+
+  .projects-view.mobile .project-list-item {
+    min-height: 56px;
+    padding: 0 14px;
+    gap: 12px;
+    border: 1px solid var(--color-theme-border);
+    border-radius: 14px;
+    background: var(--color-theme-bg-secondary);
+    font-size: 15px;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-theme-bg-primary) 38%, transparent);
+  }
+
+  .projects-view.mobile .project-list-item:active {
+    background: var(--color-theme-surface-muted);
+  }
+
+  .projects-view.mobile .project-list-item.active {
+    border-color: color-mix(
+      in srgb,
+      var(--color-theme-accent-primary) 45%,
+      var(--color-theme-border)
+    );
+    background: color-mix(
+      in srgb,
+      var(--color-theme-accent-primary) 9%,
+      var(--color-theme-bg-secondary)
+    );
+  }
+
+  .projects-view.mobile .project-list-item-color {
+    width: 8px;
+    height: 8px;
+  }
+
+  .projects-view.mobile .projects-sidebar-empty {
+    padding: 24px 20px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .projects-mobile-empty-hint {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-theme-text-muted);
+  }
+
+  .projects-view.mobile .projects-sidebar-footer {
+    padding: 8px 16px calc(16px + var(--mobile-safe-bottom, 0px));
+    border-top: 1px solid var(--color-theme-border);
+  }
+
   .project-detail-header {
-    padding: 20px 20px 0;
+    padding: 16px 16px 0;
   }
 
   .project-routine-row {
@@ -1312,8 +1394,14 @@
   }
 
   .project-detail-title-input {
-    font-size: 26px;
-    line-height: 30px;
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .project-detail-cover {
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
   }
 
   .project-detail-cover-input {

@@ -228,27 +228,29 @@ export function ProjectsView({
               : undefined
           }
         >
-          <div className="projects-sidebar-header">
-            <span className="projects-sidebar-title">
-              {showArchived ? "Arquivados" : "Projetos"}
-            </span>
-            {!showArchived && (
-              <button
-                type="button"
-                className="projects-sidebar-add"
-                title="Novo projeto"
-                aria-label="Novo projeto"
-                onClick={() => {
-                  void onAddProject();
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-            )}
-          </div>
+          {(!isMobile || showArchived) && (
+            <div className="projects-sidebar-header">
+              <span className="projects-sidebar-title">
+                {showArchived ? "Arquivados" : "Projetos"}
+              </span>
+              {!showArchived && !isMobile && (
+                <button
+                  type="button"
+                  className="projects-sidebar-add"
+                  title="Novo projeto"
+                  aria-label="Novo projeto"
+                  onClick={() => {
+                    void onAddProject();
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          )}
 
           {groups.length === 0 ? (
             <div className="projects-sidebar-empty">
@@ -259,7 +261,7 @@ export function ProjectsView({
                     ? "Nenhum projeto arquivado."
                     : "Nenhum projeto ainda."}
               </p>
-              {!normalizedQuery && !showArchived && (
+              {!normalizedQuery && !showArchived && !isMobile && (
                 <button
                   type="button"
                   className="projects-text-btn"
@@ -269,6 +271,11 @@ export function ProjectsView({
                 >
                   + Novo projeto
                 </button>
+              )}
+              {!normalizedQuery && !showArchived && isMobile && (
+                <p className="projects-mobile-empty-hint">
+                  Toque em + no topo para criar seu primeiro projeto.
+                </p>
               )}
             </div>
           ) : (
@@ -344,19 +351,6 @@ export function ProjectsView({
             </div>
           )}
 
-          {isMobile && !showArchived && projects.length > 0 && (
-            <div className="projects-sidebar-footer">
-              <button
-                type="button"
-                className="projects-text-btn"
-                onClick={() => {
-                  void onAddProject();
-                }}
-              >
-                + Novo projeto
-              </button>
-            </div>
-          )}
         </div>
       )}
 
