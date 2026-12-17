@@ -35,7 +35,7 @@ páginas fixadas.
 |---|---|---|
 | **Rotinas** (topo da coluna esquerda) | rotinas previstas no dia selecionado, horário, subtarefas e conclusão rápida; dias sem ocorrência materializada aparecem como previsão | `useRoutines` + `useNotes`/`useWeekNotes` + `buildPanelRoutines` |
 | **Tarefas do dia** (centro) | tarefas da data selecionada, abertas (#importante primeiro), concluídas recolhidas, subtarefas, edição inline, concluir, + Tarefa abaixo da última tarefa e seta diagonal para abrir o dia | `useWeekNotes`/`useNotes` + `buildPanelDayTasks` |
-| **Pendências** (botão no rodapé da coluna esquerda) | expansão horizontal com duas colunas de pendências (soltas e de projeto), concluir/editar/subtarefas/mover ou agendar para o dia selecionado | `useBacklog` + `useProjects` + `buildPanelPendingColumns` |
+| **Pendências** (cartão recolhível abaixo das tarefas do dia) | lista única do backlog solto (concluir/editar/subtarefas/mover ou agendar para o dia selecionado) e **+ Tarefa** abaixo da última pendência | `useBacklog` + `useProjects` + `buildPanelPending` |
 | **Saudação** (coluna direita) | bom dia/boa tarde/boa noite + nome + data de hoje | `useAuth` + `resolvePanelGreeting` |
 | **Calendário semanal** | 7 dias, semana anterior/próxima, Hoje, destaque de hoje e do selecionado | `buildPanelWeekDays` + `shiftPanelWeek` |
 | **Projetos ativos** | projetos não arquivados com tarefas abertas na data, nome/cor/área, barra de progresso e seta que expande/recolhe as tarefas | `useProjects` + notas do dia + `buildPanelActiveProjects` |

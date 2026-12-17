@@ -755,12 +755,7 @@
 .panel-pending-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 10px 4px 4px;
-}
-
-.panel-pending-add {
-  flex-shrink: 0;
+  padding: 4px;
 }
 
 .panel-pending-body {
@@ -784,6 +779,10 @@
   gap: 10px;
   min-width: 0;
   padding: 2px 16px 16px;
+}
+
+.panel-pending-add-row {
+  margin-top: -4px;
 }
 
 .panel-pending-list {
