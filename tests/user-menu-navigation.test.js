@@ -35,21 +35,34 @@ test("menu do usuário mantém a ordem temas, rotinas, estatísticas e lunaçõe
   assert.doesNotMatch(userMenu, /Metas/);
 });
 
-test("painel fica no menu mobile junto com projetos, fora do menu do usuário", () => {
+test("painel e projetos ficam no menu mobile abaixo de temas, abaixo da pesquisa", () => {
   assert.doesNotMatch(userMenu, /<span>Painel<\/span>/);
-  assert.doesNotMatch(userMenu, /<strong>Painel<\/strong>/);
   assert.doesNotMatch(userMenu, /onTabChange\("painel"\)/);
 
+  const search = drawer.indexOf("mobile-menu-search-accordion");
   const panelLink = drawer.indexOf('to="/painel"');
   const panelLabel = drawer.indexOf("<strong>Painel</strong>");
   const projectsLink = drawer.indexOf('to="/projetos"');
 
+  assert.notEqual(search, -1, "pesquisa ausente do menu mobile");
   assert.notEqual(panelLink, -1, "atalho para o painel ausente do menu mobile");
   assert.notEqual(panelLabel, -1, "rótulo do painel ausente do menu mobile");
   assert.notEqual(projectsLink, -1, "atalho para projetos ausente do menu mobile");
+  assert.ok(search < panelLink, "pesquisa deve ficar acima do painel");
   assert.ok(panelLink < projectsLink, "painel deve ficar junto com projetos");
+
+  const themes = userMenu.indexOf("<strong>Temas</strong>");
+  const slot = userMenu.indexOf("{mobileAfterThemes}");
+  assert.ok(themes >= 0 && slot > themes, "painel e projetos devem ficar abaixo de temas");
   assert.doesNotMatch(drawer, /mobile-menu-header/);
   assert.doesNotMatch(drawer, /mobile-menu-close/);
+});
+
+test("sair fica escondido no perfil mobile e só aparece ao tocar no nome", () => {
+  assert.match(userMenu, /onClick=\{\(\) => setAccountOpen/);
+  assert.match(userMenu, /accountOpen && !forceClosed/);
+  assert.match(userMenu, /className="user-menu-item danger"/);
+  assert.doesNotMatch(userMenu, /className="mobile-menu-item danger"/);
 });
 
 test("menu mobile não mostra o email do usuário", () => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useAuth } from "@core/auth";
 import { useTheme } from "@features/settings";
@@ -19,6 +19,8 @@ interface UserMenuProps {
   variant: UserMenuVariant;
   onAction?: () => void;
   onOpenRoutines?: () => void;
+  /** Itens extras do menu mobile logo abaixo de Temas. */
+  mobileAfterThemes?: ReactNode;
   /** Fecha o painel quando a superfície que o hospeda (ex.: drawer) recolhe. */
   forceClosed?: boolean;
 }
@@ -84,6 +86,7 @@ export function UserMenu({
   variant,
   onAction,
   onOpenRoutines,
+  mobileAfterThemes,
   forceClosed = false,
 }: UserMenuProps) {
   const {
@@ -101,6 +104,7 @@ export function UserMenu({
   const { byDate } = useDayMood();
   const [open, setOpen] = useState(false);
   const [themesOpen, setThemesOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [moodModalOpen, setMoodModalOpen] = useState(false);
   /** Clique fixa o menu aberto (o hover deixa de fechar ao sair). */
   const [pinned, setPinned] = useState(false);
@@ -141,6 +145,7 @@ export function UserMenu({
     if (forceClosed) {
       setOpen(false);
       setThemesOpen(false);
+      setAccountOpen(false);
       setPinned(false);
     }
   }, [forceClosed]);
@@ -430,11 +435,46 @@ export function UserMenu({
     ? displayName?.trim() || "Usuário"
     : "Usuário";
 
+  const mobileProfile = (
+    <>
+      <UserAvatar user={user} size={40} className="mobile-user-avatar" />
+      <div className="mobile-user-name">{mobileUserName}</div>
+    </>
+  );
+
   return (
     <>
-      <div className="mobile-menu-profile">
-        <UserAvatar user={user} size={40} className="mobile-user-avatar" />
-        <div className="mobile-user-name">{mobileUserName}</div>
+      <div className="mobile-menu-account">
+        {isAuthenticated ? (
+          <button
+            type="button"
+            className="mobile-menu-profile mobile-menu-profile--trigger"
+            onClick={() => setAccountOpen((value) => !value)}
+            aria-expanded={accountOpen}
+            aria-controls="mobile-account-menu"
+          >
+            {mobileProfile}
+            <span className={`mobile-menu-chevron ${accountOpen ? "open" : ""}`} aria-hidden>
+              <ChevronIcon />
+            </span>
+          </button>
+        ) : (
+          <div className="mobile-menu-profile">{mobileProfile}</div>
+        )}
+
+        {isAuthenticated && accountOpen && !forceClosed && (
+          <div className="mobile-account-panel" id="mobile-account-menu" role="menu">
+            <button
+              type="button"
+              role="menuitem"
+              className="user-menu-item danger"
+              onClick={() => void handleSignOut()}
+            >
+              <LogoutIcon />
+              <span>Sair</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {!forceClosed && (
@@ -464,6 +504,8 @@ export function UserMenu({
               {themeSelector}
             </div>
           )}
+
+          {mobileAfterThemes}
 
           <button
             type="button"
@@ -530,22 +572,7 @@ export function UserMenu({
             </button>
           )}
 
-          {isAuthenticated ? (
-            <button
-              type="button"
-              role="menuitem"
-              className="mobile-menu-item danger"
-              onClick={() => void handleSignOut()}
-            >
-              <span className="mobile-menu-icon" aria-hidden>
-                <LogoutIcon />
-              </span>
-              <span className="mobile-menu-item-copy">
-                <strong>Sair</strong>
-                <span>Encerrar sessão</span>
-              </span>
-            </button>
-          ) : (
+          {!isAuthenticated && (
             <button
               type="button"
               role="menuitem"
