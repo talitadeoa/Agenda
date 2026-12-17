@@ -237,6 +237,9 @@ export function useWeekNotes({
         clean.text = sanitizeNoteBlock({ id, text: updates.text }).text;
       }
       if (updates.isCheckbox !== undefined) clean.isCheckbox = !!updates.isCheckbox;
+      if (typeof updates.projectId === "string") {
+        clean.projectId = updates.projectId.trim() || undefined;
+      }
       if (updates.completed !== undefined) {
         clean.completed = !!updates.completed;
         clean.completedAt = resolveCompletedAt(
@@ -280,6 +283,7 @@ export function useWeekNotes({
             is_checkbox?: boolean;
             completed?: boolean;
             completed_at?: string | null;
+            project_id?: string | null;
           } = {};
           if (restWithoutSchedule.isCheckbox !== undefined) {
             dbUpdates.is_checkbox = restWithoutSchedule.isCheckbox;
@@ -288,6 +292,9 @@ export function useWeekNotes({
             dbUpdates.completed = restWithoutSchedule.completed;
             dbUpdates.completed_at =
               restWithoutSchedule.completedAt ?? null;
+          }
+          if ("projectId" in restWithoutSchedule) {
+            dbUpdates.project_id = restWithoutSchedule.projectId || null;
           }
           await remoteAdapter.updateFields(id, user.id, dbUpdates);
         } else {

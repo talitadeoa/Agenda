@@ -4,7 +4,9 @@ import { EditableCell, UIDialog, UIDialogHeader, UIInput } from "@shared/ui";
 import { generateId, parseDateFromURL } from "@shared/utils/dateUtils";
 import { describeRoutineChip, describeRoutineTimeChip } from "@features/routines/domain/routineDescription";
 import { routineScheduleOnDate } from "@features/routines/domain/routineSchedule";
+import { useProjects } from "@features/projects";
 import { RoutineRow } from "~/components/RoutineRow";
+import { TimeBlockingTimePicker } from "./TimeBlockingTimePicker";
 import {
   DEFAULT_BLOCK_MINUTES,
   MIN_BLOCK_MINUTES,
@@ -20,6 +22,8 @@ export interface TimeBlockingTaskDraft {
   endTime: string;
   text: string;
   completed: boolean;
+  /** Projeto opcional da tarefa ("" = sem projeto). */
+  projectId: string;
   /**
    * Presente só ao criar rotina: recorrência completa (mesmo contrato do menu
    * de rotinas), com o horário do slot já aplicado.
@@ -32,6 +36,7 @@ export interface TimeBlockingTaskDraft {
     lastDayOfMonth?: boolean;
     moonPhase?: MoonPhase;
     subtasks?: RoutineSubtask[];
+    projectId?: string;
   };
 }
 
@@ -134,6 +139,7 @@ function routineDraftFrom(routine: Routine): Partial<Routine> {
     startTime: routine.startTime,
     endTime: routine.endTime,
     weekdayTimes: routine.weekdayTimes,
+    projectId: routine.projectId,
   };
 }
 
@@ -160,6 +166,7 @@ export function TimeBlockingTaskDialog({
   onCreateSubtask,
 }: TimeBlockingTaskDialogProps) {
   const isEditingRoutine = mode === "edit" && routine !== null;
+  const { projects } = useProjects();
 
   const initialRange = useMemo(
     () => resolveInitialRange(note, routine, date, defaultStartTime, defaultEndTime),
@@ -171,15 +178,31 @@ export function TimeBlockingTaskDialog({
   const [startTime, setStartTime] = useState(initialRange.startTime);
   const [endTime, setEndTime] = useState(toTimeInputValue(initialRange.endTime));
   const [completed, setCompleted] = useState(false);
+  const [projectId, setProjectId] = useState("");
   const [kind, setKind] = useState<TimeBlockingCreateMode>(createMode);
   const [routineState, setRoutineState] = useState<Partial<Routine>>({});
   const [routineSubtasks, setRoutineSubtasks] = useState<RoutineSubtask[]>([]);
   const [subtasks, setSubtasks] = useState<SubtaskDraft[]>([]);
+  const [focusedSubtaskId, setFocusedSubtaskId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isCreatingRoutine =
     mode === "create" && canCreateRoutine && kind === "routine";
+
+  const projectOptions = useMemo(() => {
+    const active = projects.filter((project) => !project.archived);
+    const current = projectId
+      ? projects.find((project) => project.id === projectId && project.archived)
+      : undefined;
+    return current ? [...active, current] : active;
+  }, [projects, projectId]);
+
+  const showCompletedRow =
+    mode === "edit" &&
+    (isEditingRoutine
+      ? Boolean(note?.isCheckbox) && !isRoutinePreviewId(note?.id ?? "")
+      : !isCreatingRoutine);
 
   // Rotina do editor (criação e edição): recorrência + horário + subtarefas.
   const routineDraft = useMemo<Routine>(
@@ -215,6 +238,7 @@ export function TimeBlockingTaskDialog({
     setStartTime(toTimeInputValue(initialRange.startTime));
     setEndTime(toTimeInputValue(initialRange.endTime));
     setCompleted(note?.completed ?? false);
+    setProjectId(note?.projectId ?? routine?.projectId ?? "");
     setKind(createMode);
     // Rotina existente: o editor parte do template salvo. Criação: já nasce no
     // dia da semana do slot, para o editor completo (dias, intervalo,
@@ -243,6 +267,7 @@ export function TimeBlockingTaskDialog({
             }))
         : [],
     );
+    setFocusedSubtaskId(null);
     setConfirmDelete(false);
     setError(null);
     // O reset só deve acontecer quando o diálogo abre com outro alvo.
@@ -312,6 +337,7 @@ export function TimeBlockingTaskDialog({
         weekdayTimes: routineDraft.weekdayTimes,
         startTime: routineDraft.startTime,
         endTime: routineDraft.endTime,
+        projectId: routineState.projectId,
         subtasks: routineSubtasks
           .filter((item) => item.text.trim())
           .map((item) => ({ id: item.id, text: item.text.trim() })),
@@ -325,6 +351,7 @@ export function TimeBlockingTaskDialog({
         endTime: routineEnd,
         text: nextText,
         completed,
+        projectId: projectId,
       });
     }
 
@@ -369,6 +396,7 @@ export function TimeBlockingTaskDialog({
       endTime: formatMinutesToTime(endMin),
       text: trimmed,
       completed,
+      projectId,
     };
 
     if (isCreatingRoutine) {
@@ -388,6 +416,7 @@ export function TimeBlockingTaskDialog({
           ...(routineSubtasks.length > 0
             ? { subtasks: routineSubtasks.filter((item) => item.text.trim()) }
             : {}),
+          ...(routineState.projectId ? { projectId: routineState.projectId } : {}),
         },
       });
     } else if (mode === "create") {
@@ -444,6 +473,12 @@ export function TimeBlockingTaskDialog({
     initialCompleted: false,
     removed: false,
   });
+
+  const addSubtaskDraft = () => {
+    const created = emptySubtask();
+    setSubtasks((previous) => [...previous, created]);
+    setFocusedSubtaskId(created.id);
+  };
 
   const visibleSubtasks = subtasks.filter((item) => !item.removed);
 
@@ -517,30 +552,42 @@ export function TimeBlockingTaskDialog({
                   <span className="time-blocking-field-label">Dia</span>
                   <UIInput
                     type="date"
+                    className="time-blocking-date-input"
                     value={dateValue}
                     onChange={(event) => setDateValue(event.target.value)}
                   />
                 </label>
               )}
-              <label className="time-blocking-field">
-                <span className="time-blocking-field-label">Início</span>
-                <UIInput
-                  type="time"
-                  step={900}
-                  value={startTime}
-                  onChange={(event) => setStartTime(event.target.value)}
-                />
-              </label>
-              <label className="time-blocking-field">
-                <span className="time-blocking-field-label">Término</span>
-                <UIInput
-                  type="time"
-                  step={900}
-                  value={endTime}
-                  onChange={(event) => setEndTime(event.target.value)}
-                />
-              </label>
+              <TimeBlockingTimePicker
+                label="Início"
+                value={startTime}
+                onChange={setStartTime}
+              />
+              <TimeBlockingTimePicker
+                label="Término"
+                value={endTime}
+                onChange={setEndTime}
+              />
             </div>
+          )}
+
+          {!isEditingRoutine && !isCreatingRoutine && (
+            <label className="time-blocking-field">
+              <span className="time-blocking-field-label">Projeto (opcional)</span>
+              <select
+                className="input"
+                aria-label="Projeto da tarefa"
+                value={projectId}
+                onChange={(event) => setProjectId(event.target.value)}
+              >
+                <option value="">Sem projeto</option>
+                {projectOptions.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
           {!isEditingRoutine && !isCreatingRoutine && (
@@ -596,7 +643,7 @@ export function TimeBlockingTaskDialog({
                   <button
                     type="button"
                     className="time-blocking-subtask-add"
-                    onClick={() => setSubtasks((previous) => [...previous, emptySubtask()])}
+                    onClick={addSubtaskDraft}
                   >
                     + Adicionar
                   </button>
@@ -635,9 +682,9 @@ export function TimeBlockingTaskDialog({
                             ),
                           )
                         }
-                        onEnter={() =>
-                          setSubtasks((previous) => [...previous, emptySubtask()])
-                        }
+                        onEnter={addSubtaskDraft}
+                        shouldFocus={focusedSubtaskId === subtask.id}
+                        onFocused={() => setFocusedSubtaskId(null)}
                         onBackspaceEmpty={() =>
                           setSubtasks((previous) =>
                             previous.filter((item) => item.id !== subtask.id),
@@ -670,7 +717,7 @@ export function TimeBlockingTaskDialog({
                     <button
                       type="button"
                       className="time-blocking-subtask-add"
-                      onClick={() => setSubtasks((previous) => [...previous, emptySubtask()])}
+                      onClick={addSubtaskDraft}
                     >
                       + Adicionar subtarefa
                     </button>
@@ -692,10 +739,7 @@ export function TimeBlockingTaskDialog({
             </p>
           ) : null}
 
-          {note?.isCheckbox &&
-            (isEditingRoutine
-              ? !isRoutinePreviewId(note.id)
-              : !isCreatingRoutine) && (
+          {showCompletedRow && (
             <label className="time-blocking-check-row">
               <input
                 type="checkbox"

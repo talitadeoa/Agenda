@@ -77,7 +77,13 @@ interface CreateMobileSurfaceHostPropsParams {
     dateStr: string,
     afterId?: string,
     isCheckbox?: boolean,
-    initial?: { parentId?: string },
+    initial?: {
+      parentId?: string;
+      text?: string;
+      startTime?: string;
+      endTime?: string;
+      projectId?: string;
+    },
   ) => Promise<string | null>;
   onUpdateWeekNote: (
     dateStr: string,

@@ -71,6 +71,30 @@ test("controlador passa o caminho completo da rotina para a grade", () => {
   assert.match(controller, /onCreateSubtask: handleCreateBlockSubtask/);
 });
 
+test("diálogo do bloco permite subtarefas, check da tarefa e projeto no mobile", () => {
+  const dialog = read("app/components/TimeBlockingView/TimeBlockingTaskDialog.tsx");
+  const view = read("app/components/TimeBlockingView/TimeBlockingView.tsx");
+  const calendar = read("app/components/CalendarView/CalendarView.tsx");
+  const weekNotes = read("app/features/notes/hooks/useWeekNotes.ts");
+  const notesStore = read("app/features/notes/store/context.tsx");
+
+  assert.equal(dialog.includes("<TimeBlockingTimePicker"), true);
+  assert.equal(dialog.includes("Projeto (opcional)"), true);
+  assert.equal(dialog.includes("Projeto da tarefa"), true);
+  assert.equal(dialog.includes("showCompletedRow"), true);
+  assert.equal(dialog.includes("focusedSubtaskId"), true);
+  assert.equal(dialog.includes("onCreateSubtask?.(dateStr, parentId, text)"), true);
+  assert.equal(view.includes("projectChanged"), true);
+  assert.equal(view.includes("projectId: draft.projectId"), true);
+  assert.equal(calendar.includes("projectId: draft.projectId"), true);
+  assert.equal(weekNotes.includes("clean.projectId"), true);
+  assert.equal(notesStore.includes("projectId: updates.projectId.trim() || undefined"), true);
+
+  const css = read("app/styles/time-blocking.css");
+  assert.match(css, /\.time-blocking-time-menu\s*\{[\s\S]*?background: var\(--color-theme-bg-secondary\);/);
+  assert.match(css, /\.time-blocking-time-option\.is-selected\s*\{[\s\S]*?var\(--color-theme-accent-primary\)/);
+});
+
 test("diálogo do bloco é responsivo no sistema de componentes", () => {
   const css = read("app/styles/time-blocking.css");
 

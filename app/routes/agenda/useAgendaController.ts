@@ -395,6 +395,7 @@ export function useAgendaController({
         text?: string;
         startTime?: string;
         endTime?: string;
+        projectId?: string;
       },
     ) => {
       const newId =

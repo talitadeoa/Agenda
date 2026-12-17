@@ -34,6 +34,7 @@ interface CalendarViewBasePropsParams {
       parentId?: string;
       startTime?: string;
       endTime?: string;
+      projectId?: string;
     },
   ) => unknown;
   onRemoveNote: (id: string) => unknown;
@@ -75,6 +76,7 @@ interface CalendarWeekPropsParams {
       text?: string;
       startTime?: string;
       endTime?: string;
+      projectId?: string;
     },
   ) => Promise<string | null>;
   onUpdateWeekNote: (

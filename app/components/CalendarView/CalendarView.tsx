@@ -41,6 +41,7 @@ interface CalendarViewProps {
             text?: string;
             startTime?: string;
             endTime?: string;
+            projectId?: string;
         },
     ) => void;
     onRemoveNote: (id: string) => void;
@@ -83,6 +84,7 @@ interface CalendarViewProps {
             text?: string;
             startTime?: string;
             endTime?: string;
+            projectId?: string;
         },
     ) => Promise<string | null>;
     onUpdateWeekNote?: (
@@ -540,8 +542,15 @@ export function CalendarView({
                 applyLocal(scheduleDialog.noteId, { text: draft.text });
             }
 
-            if (scheduleDialogNote?.isCheckbox && draft.completed !== scheduleDialogNote.completed) {
-                applyLocal(scheduleDialog.noteId, { completed: draft.completed });
+            if (draft.projectId !== (scheduleDialogNote?.projectId ?? "")) {
+                applyLocal(scheduleDialog.noteId, { projectId: draft.projectId });
+            }
+
+            if (scheduleDialogNote && draft.completed !== scheduleDialogNote.completed) {
+                applyLocal(scheduleDialog.noteId, {
+                    completed: draft.completed,
+                    ...(scheduleDialogNote.isCheckbox ? {} : { isCheckbox: true }),
+                });
             }
         },
         [
