@@ -4,7 +4,7 @@ Passo-a-passo das mudanças mais comuns, rastreado em casos reais. Gate: `npm ru
 
 Âncoras apontam para arquivo e símbolo (`arquivo#Simbolo`), não para número de linha — resolva com grep.
 
-Regras globais (`scripts/check-arch.mjs#rules`): `@api/client` só em `app/api/*`; `shared` não importa `api/core/features/layouts`; `layouts/mobile` não importa `features/*/store/*`; superfície mobile via `interactionActions`; rota top-level sem `@api/*`/`fetch`/`localStorage`; `features` sem `mapDb*`/`toDb*`; estrutura padrão de `store/` por feature (exceções allowlist). Provider montado em `FeatureProviders.tsx` é verificado por `tests/feature-providers-composition.test.js`.
+Regras globais (`scripts/check-arch.mjs#rules`): `@api/client` só em `app/api/*`; `shared` não importa `api/core/features/layouts`; `layouts/mobile` não importa `features/*/store/*`; superfície mobile via `interactionActions`; rota top-level sem `@api/*`/`fetch`/`localStorage`; `features` sem `mapDb*`/`toDb*` nem mappers de payload/realtime (mappers em `app/api`); estrutura padrão de `store/` por feature (exceções allowlist). Provider montado em `FeatureProviders.tsx` é verificado por `tests/feature-providers-composition.test.js`.
 
 ## 1. Feature slice
 
@@ -51,7 +51,7 @@ export interface DayMoodState {
 **Verificar:** `npm run check:arch`, `npm run typecheck:fast`, `npm run test:file -- --test tests/feature-providers-composition.test.js`, `npm run test:file -- --test tests/feature-stores.test.js`.
 
 **Armadilhas:**
-- **`composition.ts` não é runtime.** Registrar na ordem sem envolver o provider não monta nada; o teste de composição falha se o componente não estiver montado, mas não valida a ordem exata da árvore JSX.
+- **`composition.ts` não é runtime.** Registrar na ordem sem envolver o provider não monta nada; o teste de composição falha se o componente não estiver montado ou se o aninhamento JSX divergir de `FEATURE_PROVIDER_ORDER`.
 - **Dependência = contexto de leitura.** `notes` depende de `calendar`+`routines`, `celebration` dos três, `data-maintenance` de `routines`+`backlog`+`projects` (`app/features/providers/composition.ts#FEATURE_PROVIDER_DEPENDENCIES`).
 - **`useFeatureRuntime()` lança fora do provider** (`app/features/providers/FeatureRuntime.tsx#useFeatureRuntime`). `estatisticas.tsx` e `lunacoes.tsx` montam providers próprios via `app/routes/StandaloneShell.tsx#StandaloneFeatureProviders` (`FeatureRuntimeProvider` + `UiSettingsProvider` + `DayMoodProvider` + `MobileProvider`); provider que use feedback e fique só no `FeatureProviders` não é montado nessas rotas.
 - **Logoff/login duplica dados** se gravar estado remoto no `localStorage` na troca de identidade: `useIdentityReset` antes de `useAuthGatedInit` (`app/features/metas/store/context.tsx#MetasProvider`) + `useLocalFallbackSync` (`app/shared/hooks/useLocalFallbackSync.ts#useLocalFallbackSync`).
@@ -151,7 +151,7 @@ case "agenda_add_task": {
 **Armadilhas:**
 - **O teste valida schema, não runtime.** Esquecer `requireWrite(args.confirm)` passa no teste e a ferramenta escreve sem confirmação (`confirm === true`).
 - **`columns` é allowlist de query**: fora dela, filtro lança "Filtro inválido" (`assertColumns`/`buildQuery`) e busca rejeita. `searchable` ⊆ `columns`.
-- **`routines` já inclui `order`** em `columns`/`writable`, mas a base de produção pode não ter a coluna: o fallback está em `app/api/routines.ts`, não no MCP. Só adicione coluna nova após a migração aplicada em todo ambiente.
+- **`routines` já inclui `order`** em `columns`/`writable`, mas a base de produção pode não ter a coluna: há fallback no app (`app/api/routines.ts`) e no MCP (`restWrite` repete sem `order`). Só adicione coluna nova após a migração aplicada em todo ambiente.
 - **Não quebre o guard de import**: o servidor stdio só sobe via `IS_MAIN`; mantenha `TABLES`, `TOOLS`, `callTool`, `tableDef`, `buildQuery` e `encodeFilter` exportados.
 - **Escrita bypassa RLS** (service role): o escopo é só `scopedFilters` + `user_id` injetado — por isso `user_id` não é gravável.
 - **Delete em notes cascateia filhos manualmente** até 20 níveis (`callTool`); outras tabelas não têm cascata.

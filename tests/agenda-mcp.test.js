@@ -7,6 +7,7 @@ import {
   assertColumns,
   buildNoteTree,
   buildQuery,
+  buildSearchOr,
   callTool,
   computeProjectProgress,
   describeSchema,
@@ -130,6 +131,15 @@ test("read tools declare readOnlyHint and write tools declare destructive only o
   }
   assert.equal(byName.get("agenda_delete").annotations?.destructiveHint, true);
   assert.equal(byName.get("agenda_create").annotations?.destructiveHint, false);
+});
+
+test("buildSearchOr keeps special characters inside quoted ilike values", () => {
+  assert.equal(buildSearchOr(["text"], "reunião"), '(text.ilike."*reunião*")');
+  assert.equal(
+    buildSearchOr(["text", "note"], 'a,b)("x"\n'),
+    '(text.ilike."*a,b)(\\"x\\"*",note.ilike."*a,b)(\\"x\\"*")',
+  );
+  assert.equal(buildSearchOr(["text"], "a\nb"), '(text.ilike."*a b*")');
 });
 
 test("describeSchema exposes columns, writable and notes per table", () => {

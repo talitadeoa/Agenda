@@ -30,10 +30,12 @@ import {
   fetchRoutinesByUser,
   insertRoutine,
   loadLocalRoutines,
+  mapDbRoutineRow,
   resolveRoutineStartDate,
   routineFieldsFromFrequencyConfig,
   updateRoutineById,
   updateRoutineOrders,
+  type DbRoutineRow,
 } from "@api/routines";
 
 export interface RoutinesProviderProps {
@@ -57,18 +59,6 @@ export interface RoutinesContextValue {
 const RoutinesContext = createContext<RoutinesContextValue | undefined>(
   undefined,
 );
-
-function mapRoutineFromPayload(row: Record<string, unknown>): Routine {
-  return sanitizeRoutine({
-    id: String(row.id ?? ""),
-    text: String(row.text ?? ""),
-    type: String(row.type ?? "daily") as Routine["type"],
-    startDate: String(row.start_date ?? ""),
-    subtasks: row.subtasks as Routine["subtasks"],
-    order: typeof row.order === "number" ? row.order : undefined,
-    ...routineFieldsFromFrequencyConfig(row.frequency_config),
-  });
-}
 
 export function RoutinesProvider({ children }: RoutinesProviderProps) {
   const { user, authReady } = useAuth();
@@ -134,7 +124,7 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
       const next = reduceRealtimeEvent(
         previous,
         payload,
-        mapRoutineFromPayload,
+        (row) => mapDbRoutineRow(row as Partial<DbRoutineRow>),
         {
           dedupeOnInsert: true,
           sort: (a, b) => (a.order ?? 0) - (b.order ?? 0),

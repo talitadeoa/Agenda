@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import {
   applyRealtimePageEvent,
   sanitizePagesCollection,
-  toPageFromRealtimeRow,
 } from "../app/features/pages/store/pageSyncService.ts";
+import { toPageFromRealtimeRow } from "../app/api/pages.ts";
 
 const PAGE_A_ID = "11111111-1111-4111-8111-111111111111";
 const PAGE_B_ID = "22222222-2222-4222-8222-222222222222";

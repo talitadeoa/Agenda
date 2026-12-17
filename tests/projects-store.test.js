@@ -7,7 +7,7 @@ import {
   sanitizeProject,
 } from "../app/shared/utils/validation.ts";
 import { toDbProjectRow, mapDbProjectRow } from "../app/api/projects.ts";
-import { toProjectFromRealtimeRow } from "../app/features/projects/store/projectSyncService.ts";
+import { toProjectFromRealtimeRow } from "../app/api/projects.ts";
 import {
   projectsReducer,
 } from "../app/features/projects/store/reducer.ts";

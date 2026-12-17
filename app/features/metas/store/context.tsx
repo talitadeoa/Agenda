@@ -25,8 +25,10 @@ import {
   fetchMetasByUser,
   insertMeta,
   loadLocalMetas,
+  mapDbMetaRow,
   updateMetaById,
   updateMetaOrders,
+  type DbMetaRow,
 } from "@api/metas";
 
 export interface MetasProviderProps {
@@ -47,20 +49,6 @@ export interface MetasContextValue {
 }
 
 const MetasContext = createContext<MetasContextValue | undefined>(undefined);
-
-function mapMetaFromPayload(row: Record<string, unknown>): Meta {
-  return sanitizeMeta({
-    id: String(row.id ?? ""),
-    text: String(row.text ?? ""),
-    period: row.period as MetaPeriod | undefined,
-    startDate: row.start_date ? String(row.start_date) : undefined,
-    endDate: row.end_date ? String(row.end_date) : undefined,
-    months: Array.isArray(row.months) ? (row.months as number[]) : undefined,
-    texture: row.texture ? String(row.texture) : undefined,
-    active: typeof row.active === "boolean" ? row.active : undefined,
-    order: typeof row.order === "number" ? row.order : undefined,
-  });
-}
 
 export function MetasProvider({ children }: MetasProviderProps) {
   const { user, authReady } = useAuth();
@@ -126,7 +114,7 @@ export function MetasProvider({ children }: MetasProviderProps) {
       const next = reduceRealtimeEvent(
         previous,
         payload,
-        mapMetaFromPayload,
+        (row) => mapDbMetaRow(row as Partial<DbMetaRow>),
         {
           dedupeOnInsert: true,
           sort: (a, b) => (a.order ?? 0) - (b.order ?? 0),
