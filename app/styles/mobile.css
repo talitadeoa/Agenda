@@ -1434,12 +1434,21 @@
       min-width: 0;
     }
 
+    .page-pin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+
     .pages-mobile-sheet-pin {
       position: absolute;
-      top: 14px;
-      right: 14px;
+      top: 10px;
+      right: 10px;
       z-index: 2;
-      padding: 10px;
+      padding: 0;
     }
 
     .pages-mobile-sheet-item-title {

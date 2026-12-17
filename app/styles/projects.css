@@ -878,6 +878,11 @@
     background: var(--color-theme-surface-muted);
   }
 
+  .project-task-check {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
   .project-task-checkbox {
     flex-shrink: 0;
     margin-top: 2px;
@@ -1185,18 +1190,22 @@
     font-size: 0.8rem;
   }
 
+  .project-date-popover {
+    width: min(340px, calc(100vw - 16px));
+  }
+
   .project-date-nav {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .project-date-day {
-    min-height: 38px;
+    min-height: 44px;
     font-size: 0.9rem;
   }
 
   .project-date-foot-btn {
-    min-height: 40px;
+    min-height: 44px;
     padding: 6px 8px;
     font-size: 0.85rem;
   }
@@ -1244,11 +1253,23 @@
     padding: 12px 8px;
   }
 
+  /* A caixa desenhada continua 22px, mas o label dá um alvo real de 44px
+     sem empurrar o texto (margem negativa devolve o tamanho de layout). */
+  .project-task-check {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -11px;
+    cursor: pointer;
+  }
+
   .project-task-row .project-task-checkbox {
     width: 22px;
     height: 22px;
     min-width: 22px;
     min-height: 22px;
+    margin-top: 0;
   }
 
   .project-empty {
