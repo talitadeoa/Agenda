@@ -796,14 +796,7 @@
   min-width: 0;
 }
 
-.panel-pending-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-
-.panel-pending-column {
+.panel-pending-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1806,10 +1799,6 @@
   .panel-body {
     gap: 18px;
     padding: 14px;
-  }
-
-  .panel-pending-columns {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .panel-week-nav {

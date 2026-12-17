@@ -5,7 +5,7 @@ import {
   buildPanelActiveProjects,
   buildPanelDayTasks,
   buildPanelMood,
-  buildPanelPendingColumns,
+  buildPanelPending,
   buildPanelRoutines,
   buildPanelWeekDays,
   resolvePanelGreeting,
@@ -539,34 +539,31 @@ test("pendências: só soltas (tarefas de projeto ficam de fora), ordena e divid
     { id: "blank", text: "   ", completed: false, projectId: "p1" },
   ];
 
-  const state = buildPanelPendingColumns({ backlog, projects });
+  const state = buildPanelPending({ backlog, projects });
 
   assert.equal(state.totalCount, 3);
   assert.equal(state.openCount, 2);
-  assert.equal(state.columns[0].length, 2);
-  assert.equal(state.columns[1].length, 1);
-
-  const all = [...state.columns[0], ...state.columns[1]];
+  assert.equal(state.items.length, 3);
   assert.deepEqual(
-    all.map((item) => item.id),
+    state.items.map((item) => item.id),
     ["open-plain", "open-imp", "done-plain"],
   );
 
-  assert.equal(all.every((item) => item.projectName === null), true);
-  assert.equal(all.every((item) => item.projectColor === null), true);
+  assert.equal(state.items.every((item) => item.projectName === null), true);
+  assert.equal(state.items.every((item) => item.projectColor === null), true);
 });
 
-test("pendências: lista vazia devolve colunas vazias e contadores zerados", () => {
-  const state = buildPanelPendingColumns({ backlog: [], projects: [] });
+test("pendências: lista vazia devolve lista vazia e contadores zerados", () => {
+  const state = buildPanelPending({ backlog: [], projects: [] });
   assert.deepEqual(state, {
-    columns: [[], []],
+    items: [],
     openCount: 0,
     totalCount: 0,
   });
 });
 
 test("pendências: rascunho vazio em foco continua visível e ordem é preservada", () => {
-  const state = buildPanelPendingColumns({
+  const state = buildPanelPending({
     backlog: [
       { id: "draft", text: "", completed: false },
       {
@@ -582,12 +579,8 @@ test("pendências: rascunho vazio em foco continua visível e ordem é preservad
   });
 
   assert.deepEqual(
-    state.columns[0].map((item) => item.id),
-    ["draft", "with-subtask"],
-  );
-  assert.deepEqual(
-    state.columns[1].map((item) => item.id),
-    ["plain"],
+    state.items.map((item) => item.id),
+    ["draft", "with-subtask", "plain"],
   );
   assert.equal(state.openCount, 3);
   assert.equal(state.totalCount, 3);
