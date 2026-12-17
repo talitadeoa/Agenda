@@ -41,6 +41,19 @@ export function PanelActiveProjects({
   onAddTask,
   onSelectTaskDate,
 }: PanelActiveProjectsProps) {
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   return (
     <PanelSection
       title="Projetos"
@@ -57,65 +70,129 @@ export function PanelActiveProjects({
         <p className="panel-empty">Nenhuma tarefa de projeto em aberto.</p>
       ) : (
         <ul className="panel-active-projects">
-          {projects.map((project) => (
-            <li
-              key={project.id}
-              className="panel-active-project"
-              data-project-color={project.color}
-            >
-              <div className="panel-active-project-head">
-                <span className="panel-project-dot" aria-hidden="true" />
-                <Link
-                  className="panel-active-project-name"
-                  to={buildProjectsPath(project.id)}
-                  title={`Abrir projeto ${project.name}`}
-                >
-                  {project.name}
-                </Link>
-                {project.area && (
-                  <span className="panel-active-project-area">
-                    {project.area}
-                  </span>
-                )}
-              </div>
-              {project.tasks.length > 0 && (
-                <ul className="panel-active-project-tasks">
-                  {project.tasks.map((task) => (
-                    <PanelProjectTaskRow
-                      key={task.id}
-                      projectId={project.id}
-                      task={task}
-                      checkboxStyle={checkboxStyle}
-                      focusedTaskId={focusedTaskId}
-                      onFocusedTask={onFocusedTask}
-                      onToggleTask={onToggleTask}
-                      onUpdateTask={onUpdateTask}
-                      onRemoveTask={onRemoveTask}
-                      onToggleSubtask={onToggleSubtask}
-                      onAddTask={onAddTask}
-                      onSelectTaskDate={onSelectTaskDate}
+          {projects.map((project) => {
+            const isExpanded = expandedIds.has(project.id);
+            const tasksId = `panel-project-tasks-${project.id}`;
+            const percentage =
+              project.totalTasks > 0
+                ? Math.round(
+                    (project.completedTasks / project.totalTasks) * 100,
+                  )
+                : 0;
+
+            return (
+              <li
+                key={project.id}
+                className="panel-active-project"
+                data-project-color={project.color}
+              >
+                <div className="panel-active-project-head">
+                  <span className="panel-project-dot" aria-hidden="true" />
+                  <Link
+                    className="panel-active-project-name"
+                    to={buildProjectsPath(project.id)}
+                    title={`Abrir projeto ${project.name}`}
+                  >
+                    {project.name}
+                  </Link>
+                  {project.area && (
+                    <span className="panel-active-project-area">
+                      {project.area}
+                    </span>
+                  )}
+                </div>
+                <div className="panel-project-progress-row">
+                  <span
+                    className="panel-progress-track panel-project-progress-track"
+                    role="progressbar"
+                    aria-label={`Progresso de ${project.name}`}
+                    aria-valuemin={0}
+                    aria-valuemax={project.totalTasks}
+                    aria-valuenow={project.completedTasks}
+                  >
+                    <span
+                      className="panel-progress-fill"
+                      style={{ width: `${percentage}%` }}
                     />
-                  ))}
-                </ul>
-              )}
-              {project.totalTasks > project.tasks.length && (
-                <span className="panel-active-project-more">
-                  +{project.totalTasks - project.tasks.length} tarefa
-                  {project.totalTasks - project.tasks.length === 1 ? "" : "s"}
-                </span>
-              )}
-              <div className="panel-active-project-add-row">
-                <button
-                  type="button"
-                  className="panel-text-btn panel-project-add-task"
-                  onClick={() => onAddTask(project.id)}
-                  title={`Adicionar tarefa em ${project.name}`}
-                >
-                  + Tarefa
-                </button>
-              </div>
-            </li>
-          ))}
+                  </span>
+                  <button
+                    type="button"
+                    className="panel-project-toggle"
+                    aria-expanded={isExpanded}
+                    aria-controls={tasksId}
+                    title={
+                      isExpanded
+                        ? `Recolher tarefas de ${project.name}`
+                        : `Mostrar tarefas de ${project.name}`
+                    }
+                    aria-label={
+                      isExpanded
+                        ? `Recolher tarefas de ${project.name}`
+                        : `Mostrar tarefas de ${project.name}`
+                    }
+                    onClick={() => toggleExpanded(project.id)}
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`panel-project-chevron${isExpanded ? " is-expanded" : ""}`}
+                    >
+                      <polyline points="9 6 15 12 9 18" />
+                    </svg>
+                  </button>
+                </div>
+                {isExpanded && (
+                  <div className="panel-active-project-body" id={tasksId}>
+                    {project.tasks.length > 0 && (
+                      <ul className="panel-active-project-tasks">
+                        {project.tasks.map((task) => (
+                          <PanelProjectTaskRow
+                            key={task.id}
+                            projectId={project.id}
+                            task={task}
+                            checkboxStyle={checkboxStyle}
+                            focusedTaskId={focusedTaskId}
+                            onFocusedTask={onFocusedTask}
+                            onToggleTask={onToggleTask}
+                            onUpdateTask={onUpdateTask}
+                            onRemoveTask={onRemoveTask}
+                            onToggleSubtask={onToggleSubtask}
+                            onAddTask={onAddTask}
+                            onSelectTaskDate={onSelectTaskDate}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                    {project.totalTasks > project.tasks.length && (
+                      <span className="panel-active-project-more">
+                        +{project.totalTasks - project.tasks.length} tarefa
+                        {project.totalTasks - project.tasks.length === 1
+                          ? ""
+                          : "s"}
+                      </span>
+                    )}
+                    <div className="panel-active-project-add-row">
+                      <button
+                        type="button"
+                        className="panel-text-btn panel-project-add-task"
+                        onClick={() => onAddTask(project.id)}
+                        title={`Adicionar tarefa em ${project.name}`}
+                      >
+                        + Tarefa
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </PanelSection>

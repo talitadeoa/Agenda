@@ -24,7 +24,7 @@ páginas fixadas.
 | Hoje usa `useNotes`; outros dias usam `useWeekNotes` | O overlay das notas vivas de hoje sobrescreveria escritas feitas só no cache semanal. Mutações de hoje vão para o store do dia; as das outras datas vão para o cache semanal (`addNoteOnDate`/`updateNoteOnDate`/`removeNoteOnDate`). |
 | Tarefas editáveis inline | `TaggedEditableCell` + checkbox do tema preservam conclusão, edição, subtarefas e criação (Enter/adicionar) sem duplicar o editor. |
 | Pendências incluem itens de projeto | O botão expande a área de tarefas horizontalmente; a nova coluna mostra o backlog em duas colunas, com chip do projeto (cor + nome). Itens de projeto são agendados no dia sem sair do projeto; itens soltos são movidos para o dia. |
-| Projetos ativos derivados das notas do dia | Só projetos não arquivados com tarefas abertas agendadas para a data selecionada, com prévia das tarefas. |
+| Projetos ativos derivados das notas do dia | Só projetos não arquivados com tarefas abertas agendadas para a data selecionada; recolhidos mostram progresso e seta para expandir as tarefas. |
 | Humor preservado | Card compacto na coluna de contexto, mantendo `buildPanelMood` e os dados de 30 dias. |
 | Progresso de projeto **derivado**, nunca persistido | Continua no domínio de projetos; o painel não cria segunda lista de tarefas. |
 | Casca compartilhada com Estatísticas/Lunações | `StandaloneShell.tsx` unifica shell + providers das rotas top-level. |
@@ -34,11 +34,11 @@ páginas fixadas.
 | Área | Mostra | Fonte |
 |---|---|---|
 | **Rotinas** (topo da coluna esquerda) | rotinas previstas no dia selecionado, horário, subtarefas e conclusão rápida; dias sem ocorrência materializada aparecem como previsão | `useRoutines` + `useNotes`/`useWeekNotes` + `buildPanelRoutines` |
-| **Tarefas do dia** (centro) | tarefas da data selecionada, abertas (#importante primeiro), concluídas recolhidas, subtarefas, edição inline, concluir, adicionar e link para abrir o dia | `useWeekNotes`/`useNotes` + `buildPanelDayTasks` |
+| **Tarefas do dia** (centro) | tarefas da data selecionada, abertas (#importante primeiro), concluídas recolhidas, subtarefas, edição inline, concluir, + Tarefa abaixo da última tarefa e seta diagonal para abrir o dia | `useWeekNotes`/`useNotes` + `buildPanelDayTasks` |
 | **Pendências** (botão no rodapé da coluna esquerda) | expansão horizontal com duas colunas de pendências (soltas e de projeto), concluir/editar/subtarefas/mover ou agendar para o dia selecionado | `useBacklog` + `useProjects` + `buildPanelPendingColumns` |
 | **Saudação** (coluna direita) | bom dia/boa tarde/boa noite + nome + data de hoje | `useAuth` + `resolvePanelGreeting` |
 | **Calendário semanal** | 7 dias, semana anterior/próxima, Hoje, destaque de hoje e do selecionado | `buildPanelWeekDays` + `shiftPanelWeek` |
-| **Projetos ativos** | projetos não arquivados com tarefas abertas na data, nome/cor/área e prévia | `useProjects` + notas do dia + `buildPanelActiveProjects` |
+| **Projetos ativos** | projetos não arquivados com tarefas abertas na data, nome/cor/área, barra de progresso e seta que expande/recolhe as tarefas | `useProjects` + notas do dia + `buildPanelActiveProjects` |
 | **Humor** | emoji/nota de hoje e emoji mais frequente em 30 dias | `useDayMood` + `useDayMoodStats` + `buildPanelMood` |
 | **Páginas fixadas** | links discretos no rodapé para páginas `pinned` | `usePages` + `selectPanelPinnedPages` |
 
@@ -63,8 +63,9 @@ app/shared/utils/dayProgress.ts        regra única do progresso
 app/styles/painel.css                  estilos (tokens de tema)
 ```
 
-Navegação: ícone na `VerticalNav`, aba no `Header`, item no `UserMenu`
-(aparece no drawer mobile). Nenhum deles é `AgendaTab` — o painel é link.
+Navegação: ícone na `VerticalNav` (desktop, sempre vertical) e item no
+`UserMenu` (aparece no drawer mobile). Nenhum deles é `AgendaTab` — o painel é
+link.
 
 ## 5. Riscos e cuidados
 

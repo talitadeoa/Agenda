@@ -52,29 +52,26 @@ export function PanelDayTasks({
           </span>
         </div>
         <div className="panel-tasks-actions">
-          <button
-            type="button"
-            className="panel-add-btn"
-            onClick={() => onAddTask()}
-            disabled={!loaded}
-            title="Adicionar tarefa"
+          <Link
+            className="panel-open-day-link"
+            to={openDayPath}
+            title="Abrir dia"
+            aria-label="Abrir dia"
           >
             <svg
-              width="14"
-              height="14"
+              width="16"
+              height="16"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               aria-hidden="true"
             >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
             </svg>
-            <span>Tarefa</span>
-          </button>
-          <Link className="panel-section-link" to={openDayPath}>
-            Abrir dia
           </Link>
         </div>
       </header>
@@ -152,6 +149,30 @@ export function PanelDayTasks({
           )}
         </div>
       )}
+
+      <div className="panel-tasks-add-row">
+        <button
+          type="button"
+          className="panel-add-btn"
+          onClick={() => onAddTask()}
+          disabled={!loaded}
+          title="Adicionar tarefa"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Tarefa</span>
+        </button>
+      </div>
     </section>
   );
 }
