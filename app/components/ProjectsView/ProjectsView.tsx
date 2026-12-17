@@ -864,13 +864,15 @@ function ProjectTaskRow({
 
   return (
     <div className={`project-task-row ${task.completed ? "completed" : ""}`}>
-      <input
-        type="checkbox"
-        className={`project-task-checkbox checkbox-input checkbox-${checkboxStyle}`}
-        checked={task.completed}
-        aria-label={task.text || "Tarefa"}
-        onChange={(event) => onUpdate({ completed: event.target.checked })}
-      />
+      <label className="project-task-check">
+        <input
+          type="checkbox"
+          className={`project-task-checkbox checkbox-input checkbox-${checkboxStyle}`}
+          checked={task.completed}
+          aria-label={task.text || "Tarefa"}
+          onChange={(event) => onUpdate({ completed: event.target.checked })}
+        />
+      </label>
       <EditableCell
         text={task.text}
         onTextChange={(text) => onUpdate({ text })}

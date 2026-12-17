@@ -304,25 +304,43 @@ export function PagesView({
           {selectedPage ? (
             <>
               <div className="flex justify-between items-start gap-3">
-                {editingTitle ? (
-                  <input
-                    ref={titleInputRef}
-                    type="text"
-                    className="page-title-input"
-                    value={selectedPage.title}
-                    onChange={(e) => onUpdatePage(selectedPage.id, { title: e.target.value })}
-                    onBlur={handleTitleBlur}
-                    onKeyDown={handleTitleKeyDown}
-                  />
-                ) : (
-                  <h1
-                    className="page-title"
-                    onDoubleClick={handleTitleDoubleClick}
-                    title="Clique duas vezes para editar"
-                  >
-                    {selectedPage.title}
-                  </h1>
-                )}
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  {editingTitle ? (
+                    <input
+                      ref={titleInputRef}
+                      type="text"
+                      className="page-title-input min-w-0 flex-1"
+                      value={selectedPage.title}
+                      onChange={(e) => onUpdatePage(selectedPage.id, { title: e.target.value })}
+                      onBlur={handleTitleBlur}
+                      onKeyDown={handleTitleKeyDown}
+                    />
+                  ) : (
+                    <>
+                      <h1
+                        className="page-title min-w-0 flex-1"
+                        onDoubleClick={handleTitleDoubleClick}
+                        title="Clique duas vezes para editar"
+                      >
+                        {selectedPage.title}
+                      </h1>
+                      {isMobile && (
+                        <button
+                          type="button"
+                          className="page-title-edit-btn"
+                          onClick={() => setEditingTitle(true)}
+                          aria-label="Editar título da página"
+                          title="Editar título"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                          </svg>
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
                 <button
                   type="button"
                   className="page-to-backlog-btn"
