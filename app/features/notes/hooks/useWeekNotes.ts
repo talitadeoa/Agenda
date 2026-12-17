@@ -144,6 +144,7 @@ export function useWeekNotes({
       afterId?: string,
       isCheckbox = false,
       initial?: {
+        id?: string;
         text?: string;
         completed?: boolean;
         completedAt?: string;
@@ -160,7 +161,7 @@ export function useWeekNotes({
         : undefined;
       const parentId = initial?.parentId ?? afterNote?.parentId;
       const newNote = sanitizeNoteBlock({
-        id: generateId(),
+        id: initial?.id ?? generateId(),
         text: initial?.text ?? "",
         isCheckbox,
         completed: initial?.completed ?? false,

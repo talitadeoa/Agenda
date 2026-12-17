@@ -102,6 +102,7 @@ export interface NotesContextValue {
     afterId?: string,
     isCheckbox?: boolean,
     initial?: {
+      id?: string;
       text?: string;
       completed?: boolean;
       completedAt?: string;
@@ -703,6 +704,7 @@ export function NotesProvider({
       afterId?: string,
       isCheckbox = false,
       initial?: {
+        id?: string;
         text?: string;
         completed?: boolean;
         completedAt?: string;
@@ -728,7 +730,7 @@ export function NotesProvider({
         : undefined;
       const parentId = initial?.parentId ?? afterNote?.parentId;
       const newNote = sanitizeNoteBlock({
-        id: generateId(),
+        id: initial?.id ?? generateId(),
         text: initial?.text ?? "",
         isCheckbox,
         completed: initial?.completed ?? false,
