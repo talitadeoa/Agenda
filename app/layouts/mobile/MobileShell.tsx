@@ -349,6 +349,20 @@ export function MobileShell({
     openMobileCalendar();
   }, [openMobileCalendar]);
 
+  /** Fechar o calendário aberto pela semana devolve para a grade, não às notas. */
+  const handleCloseMobileCalendar = useCallback(() => {
+    const returnToWeek = calendarFromWeek;
+    closeMobileCalendar();
+    if (!returnToWeek) return;
+    setMobileWeekLayout("time-blocking");
+    openMobileWeek();
+  }, [
+    calendarFromWeek,
+    closeMobileCalendar,
+    openMobileWeek,
+    setMobileWeekLayout,
+  ]);
+
   const handleMobileCalendarSelect = useCallback(
     (date: Date) => {
       navigateToDate(date);
@@ -508,7 +522,7 @@ export function MobileShell({
         onToggleCalendarMode: handleToggleCalendarMode,
         onCalendarSwipePrevious,
         onCalendarSwipeNext,
-        closeMobileCalendar,
+        closeMobileCalendar: handleCloseMobileCalendar,
         mobileCalendarContent,
         mobileBacklogHeight,
         closeMobileBacklog,
@@ -555,6 +569,7 @@ export function MobileShell({
       handleNavigateFromWeek,
       handleNavigateDaysInWeek,
       handleOpenCalendarFromWeek,
+      handleCloseMobileCalendar,
       closeMobileCalendar,
       openMobileWeek,
       closeMobileWeek,
