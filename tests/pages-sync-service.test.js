@@ -31,6 +31,8 @@ test("toPageFromRealtimeRow maps snake_case realtime row fields to domain page",
   assert.equal(page.createdAt, "2026-02-26T10:00:00.000Z");
   assert.equal(page.updatedAt, "2026-02-26T10:05:00.000Z");
   assert.equal(page.user_id, "user-1");
+  assert.equal(page.pinned, false);
+  assert.equal(toPageFromRealtimeRow(realtimeRow({ pinned: true })).pinned, true);
 });
 
 test("sanitizePagesCollection sanitizes rows from list-based sources", () => {

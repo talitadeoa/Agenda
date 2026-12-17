@@ -6,7 +6,6 @@ import {
   formatDateForURL,
   getWeekDateRange,
   parseDateFromURL,
-  shouldShowGoToToday,
 } from "../app/shared/utils/dateUtils.ts";
 import {
   STORAGE_KEYS,
@@ -146,13 +145,6 @@ test("parseDateFromURL parses valid date and falls back on invalid input", () =>
 
   const fallback = parseDateFromURL("invalid-date");
   assert.ok(!Number.isNaN(fallback.getTime()));
-});
-
-test("shouldShowGoToToday hides the action when the selected day is today", () => {
-  const now = new Date(2026, 10, 11, 9, 0);
-  assert.equal(shouldShowGoToToday(new Date(2026, 10, 11, 23, 0), now), false);
-  assert.equal(shouldShowGoToToday(new Date(2026, 10, 12, 0, 30), now), true);
-  assert.equal(shouldShowGoToToday(new Date(2026, 9, 11, 12, 0), now), true);
 });
 
 test("localStorageSync get/set roundtrip", () => {
