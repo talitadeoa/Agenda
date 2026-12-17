@@ -14,7 +14,7 @@ import { PainelView } from "./painel/PainelView";
 
 export function meta() {
   return [
-    { title: "Agenda - Painel" },
+    { title: "Agenda de Usuário" },
     {
       name: "description",
       content: "Central de organização do dia: rotinas, tarefas, pendências, projetos, humor e páginas fixadas",
