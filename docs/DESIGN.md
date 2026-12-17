@@ -425,7 +425,11 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   pendência. Sem a linha "X abertas de Y". No fechado o corpo fica `inert` e
   `aria-hidden`.
 - **Coluna direita**: Saudação dinâmica por horário com citação diária e arte
-  (sol e luzes sempre amarelos em todos os temas), Calendário semanal de 7 dias (semana
+  que acompanha o período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
+  `night` — sol/lua, nuvens, estrelas, pássaros e colinas variam por
+  `resolvePanelTimePeriod`; sol e luzes sempre amarelos em todos os temas,
+  com animação ambiente suave desligada em `prefers-reduced-motion`),
+  Calendário semanal de 7 dias (semana
   anterior/próxima, Hoje; dia atual com borda/ponto de acento e dia selecionado
   preenchido com acento; no mobile o título abre a semana em lista da agenda),
   Projetos sem contagem no cabeçalho (título e **Ver projetos** abrem

@@ -1,60 +1,85 @@
+import type { PanelTimePeriod } from "./panelViewModel";
+
 interface PanelGreetingArtProps {
-  night: boolean;
+  period: PanelTimePeriod;
 }
+
+// O centro original do sol/lua é (338, 50); cada período reposiciona o
+// conjunto (halo, anéis, disco e brilho) sem alterar os tokens de cor.
+const SKY_TRANSFORMS: Record<PanelTimePeriod, string> = {
+  dawn: "translate(296 106) scale(0.84) translate(-338 -50)",
+  morning: "translate(338 40) scale(0.94) translate(-338 -50)",
+  afternoon: "translate(326 30) scale(1.04) translate(-338 -50)",
+  dusk: "translate(344 110) scale(1.06) translate(-338 -50)",
+  night: "translate(334 42) scale(0.78) translate(-338 -50)",
+};
 
 /**
  * Ilustração decorativa do cartão de saudação: sol/lua no horizonte, colinas
- * suaves, estrelas e pássaros. Tudo em SVG com cores vindas de tokens do tema
- * (nenhuma cor fixa) e sem capturar toque/clique.
+ * suaves, estrelas, nuvens e pássaros. Tudo em SVG com cores vindas de tokens
+ * do tema (nenhuma cor fixa) e sem capturar toque/clique. O posicionamento e a
+ * visibilidade dos elementos mudam conforme o período do dia.
  */
-export function PanelGreetingArt({ night }: PanelGreetingArtProps) {
+export function PanelGreetingArt({ period }: PanelGreetingArtProps) {
   return (
-    <div
-      className="panel-greeting-art"
-      data-time={night ? "night" : "day"}
-      aria-hidden="true"
-    >
+    <div className="panel-greeting-art" data-time={period} aria-hidden="true">
       <svg
         viewBox="0 0 420 190"
         preserveAspectRatio="xMaxYMax slice"
         focusable="false"
       >
-        <circle
-          className="panel-greeting-art-halo-soft"
-          cx="338"
-          cy="50"
-          r="78"
-        />
-        <circle
-          className="panel-greeting-art-halo"
-          cx="338"
-          cy="50"
-          r="50"
-        />
-        <circle
-          className="panel-greeting-art-ring panel-greeting-art-ring--outer"
-          cx="338"
-          cy="50"
-          r="88"
-        />
-        <circle
-          className="panel-greeting-art-ring"
-          cx="338"
-          cy="50"
-          r="60"
-        />
-        <circle
-          className="panel-greeting-art-sun"
-          cx="338"
-          cy="50"
-          r="27"
-        />
-        <circle
-          className="panel-greeting-art-sun-shine"
-          cx="329"
-          cy="41"
-          r="9"
-        />
+        <g
+          className="panel-greeting-art-sky"
+          transform={SKY_TRANSFORMS[period]}
+        >
+          <circle
+            className="panel-greeting-art-halo-soft"
+            cx="338"
+            cy="50"
+            r="78"
+          />
+          <circle
+            className="panel-greeting-art-halo"
+            cx="338"
+            cy="50"
+            r="50"
+          />
+          <circle
+            className="panel-greeting-art-ring panel-greeting-art-ring--outer"
+            cx="338"
+            cy="50"
+            r="88"
+          />
+          <circle
+            className="panel-greeting-art-ring"
+            cx="338"
+            cy="50"
+            r="60"
+          />
+          <circle
+            className="panel-greeting-art-sun"
+            cx="338"
+            cy="50"
+            r="27"
+          />
+          <circle
+            className="panel-greeting-art-sun-shine"
+            cx="329"
+            cy="41"
+            r="9"
+          />
+        </g>
+
+        <g className="panel-greeting-art-clouds">
+          <path
+            className="panel-greeting-art-cloud"
+            d="M70 76c0-7 6-12 13-12 3-8 11-13 20-13 10 0 18 7 20 16 8 0 14 4 14 9H70z"
+          />
+          <path
+            className="panel-greeting-art-cloud"
+            d="M206 106c0-6 5-10 11-10 3-7 9-11 17-11 8 0 15 5 17 13 7 0 12 3 12 8h-57z"
+          />
+        </g>
 
         <g className="panel-greeting-art-stars">
           <circle className="panel-greeting-art-star" cx="84" cy="36" r="1.6" />
