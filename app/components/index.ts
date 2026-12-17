@@ -23,6 +23,7 @@ export * from "./LunarPhaseSelector";
 export * from "./BacklogSidebar";
 export * from "./FABMenu";
 export * from "./Celebration";
+export * from "./Christmas";
 export * from "./UserAvatar";
 export * from "./StatisticsView";
 export * from "./LunationsView";

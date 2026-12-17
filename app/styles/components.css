@@ -319,16 +319,24 @@
     }
   }
 
+  .user-avatar-shell {
+    @apply relative inline-flex items-center justify-center rounded-full;
+    flex-shrink: 0;
+  }
+
   .user-avatar {
-    @apply flex items-center justify-center w-8 h-8 rounded-full border overflow-hidden;
-    background: transparent;
-    border: 1px solid var(--color-theme-border, rgba(148, 163, 184, 0.4));
+    @apply inline-flex items-center justify-center w-8 h-8 rounded-full;
+    flex-shrink: 0;
+  }
+
+  .user-avatar-face {
+    @apply flex items-center justify-center w-full h-full rounded-full overflow-hidden;
     contain: layout style paint;
     flex-shrink: 0;
   }
 
-  .user-avatar svg,
-  .user-avatar canvas {
+  .user-avatar-face svg,
+  .user-avatar-face canvas {
     width: 100%;
     height: 100%;
     display: block;

@@ -125,6 +125,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 import { AuthProvider } from "@core/auth";
 import { usePreventPageZoom } from "@shared/hooks";
+import { ChristmasSeasonOverlay } from "~/components/Christmas";
 
 
 export default function App() {
@@ -133,6 +134,7 @@ export default function App() {
   return (
     <AuthProvider>
       <Outlet />
+      <ChristmasSeasonOverlay />
     </AuthProvider>
   );
 }

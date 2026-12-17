@@ -434,13 +434,12 @@
     }
 
     .mobile-user-avatar {
-      @apply flex items-center justify-center rounded-full overflow-hidden;
+      @apply flex items-center justify-center rounded-full;
       width: 40px;
       height: 40px;
       margin-right: 4px;
       box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
       background: transparent;
-      contain: layout style paint;
       flex-shrink: 0;
     }
 
