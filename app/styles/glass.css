@@ -796,6 +796,9 @@ html[data-surface="glass"]:is(
 [data-surface="glass"] .layout-desktop .pages-sidebar,
 [data-surface="glass"] .layout-desktop .page-content,
 [data-surface="glass"] .layout-desktop .pages-view,
+[data-surface="glass"] .layout-desktop .projects-view,
+[data-surface="glass"] .layout-desktop .projects-sidebar,
+[data-surface="glass"] .layout-desktop .project-detail,
 [data-surface="glass"] .layout-desktop .notes-container {
   background: transparent;
   background-color: transparent;
@@ -808,4 +811,31 @@ html[data-surface="glass"]:is(
 
 [data-surface="glass"] .layout-desktop .sidebar-right > div {
   border-left-color: transparent;
+}
+
+
+/* As setas de mover tarefa (dia -> pendências e vice-versa) ficam só com o
+   ícone: sem o quadradinho de vidro em volta. */
+[data-surface="glass"] .note-action-btn--to-backlog,
+[data-surface="glass"] .note-action-btn--to-notes {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-surface="glass"] .note-action-btn--to-backlog:hover,
+[data-surface="glass"] .note-action-btn--to-backlog:active,
+[data-surface="glass"] .note-action-btn--to-notes:hover,
+[data-surface="glass"] .note-action-btn--to-notes:active {
+  border: 0;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: var(--color-theme-accent-strong);
 }
