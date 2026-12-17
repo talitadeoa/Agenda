@@ -485,7 +485,7 @@
   border: 1px solid var(--glass-border-medium);
   border-radius: 9999px;
 }
-[data-surface="glass"] .user-avatar {
+[data-surface="glass"] .user-avatar .user-avatar-face {
   background: var(--glass-surface-bg, rgba(255, 255, 255, 0.58));
   border: 1px solid var(--glass-border-light);
   box-shadow:

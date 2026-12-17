@@ -1,5 +1,7 @@
 import { Facehash } from "facehash";
 import type { CSSProperties } from "react";
+import { isChristmasSeason } from "@shared/utils/christmas";
+import { SantaHat } from "../Christmas/SantaHat";
 
 interface UserAvatarProps {
     user?: {
@@ -38,10 +40,13 @@ export function UserAvatar({
     const seed = user?.user_metadata?.full_name || user?.email || user?.id || "guest";
     const avatarUrl = user?.user_metadata?.avatar_url;
     const avatarColor = user?.user_metadata?.avatar_color;
+    const showChristmasHat = !showSkeleton && isChristmasSeason();
 
-    const baseClass = "inline-flex items-center justify-center rounded-full overflow-hidden";
+    const baseClass = "user-avatar-face inline-flex items-center justify-center rounded-full overflow-hidden";
     const flipClass = flipProp === true ? "transform scale-x-[-1]" : "";
-    const combinedClass = `${baseClass} ${flipClass} ${className}`.trim();
+    const faceClass = `${baseClass} ${flipClass}`.trim();
+    const shellClass = `user-avatar-shell relative inline-flex shrink-0 items-center justify-center ${className}`.trim();
+    const shellStyle: CSSProperties = { width: size, height: size };
 
     const fallbackBackground: CSSProperties = background
         ? {
@@ -52,45 +57,35 @@ export function UserAvatar({
           }
         : {};
 
-    // Show skeleton while loading
-    if (showSkeleton) {
-        return (
-            <div
-                className={`${combinedClass} animate-pulse bg-gray-300 dark:bg-gray-600`}
-                style={{ width: size, height: size, ...style }}
-            />
-        );
-    }
-
-    // Show custom avatar URL if provided
-    if (avatarUrl) {
-        return (
-            <div
-                className={combinedClass}
-                style={{ width: size, height: size, ...fallbackBackground, ...style }}
-            >
-                <img
-                    src={avatarUrl}
-                    alt="Avatar"
-                    style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                        display: "block",
-                    }}
-                    onError={(e) => {
-                        // Fallback to FaceHash if image fails to load
-                        (e.target as HTMLImageElement).style.display = "none";
-                    }}
-                />
-            </div>
-        );
-    }
-
-    return (
+    const content = showSkeleton ? (
         <div
-            className={combinedClass}
-            style={{ width: size, height: size, filter: "none", ...fallbackBackground, ...style }}
+            className={`${faceClass} animate-pulse bg-gray-300 dark:bg-gray-600`}
+            style={{ width: "100%", height: "100%", ...style }}
+        />
+    ) : avatarUrl ? (
+        <div
+            className={faceClass}
+            style={{ width: "100%", height: "100%", ...fallbackBackground, ...style }}
+        >
+            <img
+                src={avatarUrl}
+                alt="Avatar"
+                style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                }}
+                onError={(e) => {
+                    // Fallback to FaceHash if image fails to load
+                    (e.target as HTMLImageElement).style.display = "none";
+                }}
+            />
+        </div>
+    ) : (
+        <div
+            className={faceClass}
+            style={{ width: "100%", height: "100%", filter: "none", ...fallbackBackground, ...style }}
         >
             <Facehash
                 name={seed}
@@ -100,5 +95,12 @@ export function UserAvatar({
                 colors={avatarColor ? [avatarColor] : colors}
             />
         </div>
+    );
+
+    return (
+        <span className={shellClass} style={shellStyle}>
+            {content}
+            {showChristmasHat && <SantaHat />}
+        </span>
     );
 }

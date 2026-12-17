@@ -1,0 +1,190 @@
+/* ============================================================================
+   Natal — enfeites sazonais (25/10 a 25/12).
+   Cores nos tokens `--color-christmas-*` de themes.css; tudo é decorativo e
+   pointer-events: none para nunca bloquear a interface.
+   ========================================================================= */
+
+/* ── Gorro no avatar ─────────────────────────────────────────────── */
+
+.christmas-santa-hat {
+  position: absolute;
+  top: -44%;
+  right: -18%;
+  z-index: 2;
+  width: 74%;
+  height: 74%;
+  pointer-events: none;
+  transform-origin: 78% 88%;
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.25));
+  animation: christmas-santa-hat-sway 3.6s ease-in-out infinite alternate;
+}
+
+.christmas-santa-hat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes christmas-santa-hat-sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+/* ── Pisca-pisca no topo ─────────────────────────────────────────── */
+
+.christmas-lights {
+  position: fixed;
+  top: var(--mobile-safe-top, 0px);
+  right: 0;
+  left: 0;
+  z-index: 65;
+  height: 30px;
+  pointer-events: none;
+}
+
+.christmas-lights-wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 18px;
+  overflow: visible;
+}
+
+.christmas-light {
+  position: absolute;
+  top: var(--light-top);
+  left: var(--light-x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  transform-origin: top center;
+  animation: christmas-light-sway 3.2s ease-in-out infinite alternate;
+  animation-delay: var(--light-delay);
+}
+
+.christmas-light-cap {
+  width: 5px;
+  height: 4px;
+  border-radius: 1px 1px 2px 2px;
+  background: var(--color-christmas-green-deep);
+}
+
+.christmas-light-bulb {
+  width: 8px;
+  height: 11px;
+  border-radius: 50% 50% 55% 55% / 45% 45% 60% 60%;
+  background: var(--light-color);
+  box-shadow:
+    0 0 5px var(--light-color),
+    0 0 10px var(--light-color);
+  animation: christmas-light-twinkle 1.8s ease-in-out infinite;
+  animation-delay: var(--light-delay);
+}
+
+@keyframes christmas-light-sway {
+  from {
+    transform: translateX(-50%) rotate(-3deg);
+  }
+
+  to {
+    transform: translateX(-50%) rotate(3deg);
+  }
+}
+
+@keyframes christmas-light-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+    box-shadow: 0 0 3px var(--light-color);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+    box-shadow:
+      0 0 8px var(--light-color),
+      0 0 14px var(--light-color);
+  }
+}
+
+/* ── Nevezinha de entrada ────────────────────────────────────────── */
+
+.christmas-snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-snowflake {
+  position: absolute;
+  top: -12vh;
+  left: var(--snow-x);
+  color: var(--color-christmas-snow);
+  font-size: var(--snow-size);
+  line-height: 1;
+  opacity: 0;
+  text-shadow:
+    0 1px 4px rgba(15, 23, 42, 0.35),
+    0 0 8px rgba(147, 197, 253, 0.55);
+  animation: christmas-snow-fall var(--snow-duration) linear var(--snow-delay) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes christmas-snow-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: var(--snow-opacity, 0.8);
+  }
+
+  80% {
+    opacity: var(--snow-opacity, 0.8);
+  }
+
+  100% {
+    transform: translate3d(var(--snow-drift), 112vh, 0) rotate(var(--snow-spin));
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .christmas-lights {
+    height: 26px;
+  }
+
+  .christmas-light-bulb {
+    width: 7px;
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-santa-hat,
+  .christmas-light,
+  .christmas-light-bulb {
+    animation: none;
+  }
+
+  .christmas-light-bulb {
+    opacity: 1;
+  }
+
+  .christmas-snowfall {
+    display: none;
+  }
+}
