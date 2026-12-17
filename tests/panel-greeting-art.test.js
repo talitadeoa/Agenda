@@ -33,3 +33,49 @@ test("sol e luzes da arte da saudação usam o amarelo fixo do tema", () => {
     );
   }
 });
+
+test("arte da saudação anima em movimento suave e desliga com reduced motion", () => {
+  const css = read("app/styles/painel.css");
+
+  for (const keyframes of [
+    "panel-greeting-breathe",
+    "panel-greeting-orbit",
+    "panel-greeting-shine",
+    "panel-greeting-cloud-drift",
+    "panel-greeting-star-twinkle",
+    "panel-greeting-bird-glide",
+  ]) {
+    assert.match(
+      css,
+      new RegExp(`@keyframes ${keyframes}\\b`),
+      `keyframes ${keyframes} ausentes`,
+    );
+  }
+
+  const reducedMotionBlock = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  assert.match(
+    reducedMotionBlock,
+    /\.panel-greeting-art-star[\s\S]*?animation:\s*none/,
+    "arte da saudação continua animando com reduced motion",
+  );
+});
+
+test("arte da saudação tem variações de CSS para todos os períodos do dia", () => {
+  const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+
+  for (const period of ["dawn", "morning", "afternoon", "dusk", "night"]) {
+    assert.match(
+      tsx,
+      new RegExp(`${period}:\\s*"translate`),
+      `período ${period} sem transformação do sol/lua`,
+    );
+    assert.match(
+      css,
+      new RegExp(`\\.panel-greeting-art\\[data-time="${period}"\\]`),
+      `período ${period} sem regra de arte no CSS`,
+    );
+  }
+});

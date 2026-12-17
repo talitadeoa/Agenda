@@ -10,6 +10,7 @@ import {
   buildPanelWeekDays,
   resolvePanelDocumentTitle,
   resolvePanelGreeting,
+  resolvePanelTimePeriod,
   selectPanelPinnedPages,
   selectPanelRecentPages,
   shiftPanelWeek,
@@ -109,6 +110,23 @@ test("saudação: faixas de horário e normalização de horas fora de 0..23", (
   assert.equal(resolvePanelGreeting(24), "Boa noite");
   assert.equal(resolvePanelGreeting(25), "Boa noite");
   assert.equal(resolvePanelGreeting(29), "Bom dia");
+});
+
+test("arte da saudação: período do dia por faixa de horário", () => {
+  assert.equal(resolvePanelTimePeriod(4), "night");
+  assert.equal(resolvePanelTimePeriod(5), "dawn");
+  assert.equal(resolvePanelTimePeriod(6), "dawn");
+  assert.equal(resolvePanelTimePeriod(7), "morning");
+  assert.equal(resolvePanelTimePeriod(11), "morning");
+  assert.equal(resolvePanelTimePeriod(12), "afternoon");
+  assert.equal(resolvePanelTimePeriod(16), "afternoon");
+  assert.equal(resolvePanelTimePeriod(17), "dusk");
+  assert.equal(resolvePanelTimePeriod(18), "dusk");
+  assert.equal(resolvePanelTimePeriod(19), "night");
+  assert.equal(resolvePanelTimePeriod(23), "night");
+  assert.equal(resolvePanelTimePeriod(24), "night");
+  assert.equal(resolvePanelTimePeriod(29), "dawn");
+  assert.equal(resolvePanelTimePeriod(Number.NaN), "night");
 });
 
 test("rotinas: ocorrência materializada vs previsão, filtro, ordem e horários", () => {

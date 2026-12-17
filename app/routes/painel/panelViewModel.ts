@@ -52,15 +52,38 @@ export function shiftPanelWeek(selectedDateStr: string, weeks: number): string {
   return shiftDateString(selectedDateStr, weeks * 7);
 }
 
+function normalizePanelHour(hour: number): number {
+  return Number.isFinite(hour)
+    ? ((Math.floor(hour) % 24) + 24) % 24
+    : 0;
+}
+
 // 5 <= hora < 12 => "Bom dia"; 12 <= hora < 18 => "Boa tarde"; caso contrário "Boa noite".
 export function resolvePanelGreeting(hour: number): string {
-  const normalized =
-    Number.isFinite(hour)
-      ? ((Math.floor(hour) % 24) + 24) % 24
-      : 0;
+  const normalized = normalizePanelHour(hour);
   if (normalized >= 5 && normalized < 12) return "Bom dia";
   if (normalized >= 12 && normalized < 18) return "Boa tarde";
   return "Boa noite";
+}
+
+export type PanelTimePeriod =
+  | "dawn"
+  | "morning"
+  | "afternoon"
+  | "dusk"
+  | "night";
+
+/**
+ * Período visual da arte da saudação:
+ * 5–7 amanhecer, 7–12 manhã, 12–17 tarde, 17–19 entardecer, resto noite.
+ */
+export function resolvePanelTimePeriod(hour: number): PanelTimePeriod {
+  const normalized = normalizePanelHour(hour);
+  if (normalized >= 5 && normalized < 7) return "dawn";
+  if (normalized >= 7 && normalized < 12) return "morning";
+  if (normalized >= 12 && normalized < 17) return "afternoon";
+  if (normalized >= 17 && normalized < 19) return "dusk";
+  return "night";
 }
 
 export interface PanelRoutineSubtask {
