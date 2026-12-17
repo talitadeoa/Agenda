@@ -5,10 +5,11 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import type { BacklogItem, NoteBlock } from "@shared/types";
 import { useResizablePanel } from "@shared/hooks";
 import { Celebration, ResizeDivider } from "~/components";
+import { MobileDrawer } from "~/layouts";
 import { useCelebration } from "@features/celebration";
 import {
   formatDateForURL,
@@ -38,6 +39,7 @@ import { buildCalendarPath, buildPagesPath } from "../agenda/navigation";
 import { PanelActiveProjects } from "./PanelActiveProjects";
 import { PanelDayTasks } from "./PanelDayTasks";
 import { PanelGreeting } from "./PanelGreeting";
+import { PanelMobileTopbar } from "./PanelMobileTopbar";
 import { PanelMood } from "./PanelMood";
 import { PanelPending } from "./PanelPending";
 import { PanelPinnedPages } from "./PanelPinnedPages";
@@ -58,7 +60,6 @@ import {
 
 interface PainelViewProps {
   today: Date;
-  onBack: () => void;
 }
 
 const MOOD_WINDOW_DAYS = 30;
@@ -74,6 +75,10 @@ type NewNoteInitial = {
   sourceId?: string;
 };
 
+function ignoreSearchChange(_query: string): void {
+  // O painel não tem busca própria; o campo fica oculto no drawer mobile.
+}
+
 function addToIdSet(ids: Set<string>, id: string): Set<string> {
   if (ids.has(id)) return ids;
   const next = new Set(ids);
@@ -88,7 +93,7 @@ function removeFromIdSet(ids: Set<string>, id: string): Set<string> {
   return next;
 }
 
-export function PainelView({ today, onBack }: PainelViewProps) {
+export function PainelView({ today }: PainelViewProps) {
   const navigate = useNavigate();
   const { displayName, user } = useAuth();
   const { checkboxStyle } = useTheme();
@@ -99,7 +104,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     trackCompletion,
     claimCelebration,
   } = useCelebration();
-  const { isMobile } = useMobileUI();
+  const { isMobile, isMobileMenuOpen } = useMobileUI();
   const { ensureDates } = useLunarData();
   const accountName =
     displayName?.trim() || user?.email?.split("@")[0]?.trim() || null;
@@ -625,6 +630,14 @@ export function PainelView({ today, onBack }: PainelViewProps) {
     month: "2-digit",
   });
 
+  const openRoutinesFromPanel = useCallback(() => {
+    navigate(`/${todayStr}`, { state: { openRoutines: true } });
+  }, [navigate, todayStr]);
+
+  const openMetasFromPanel = useCallback(() => {
+    navigate(`/${todayStr}`, { state: { openMetas: true } });
+  }, [navigate, todayStr]);
+
   return (
     <>
       <Celebration
@@ -632,46 +645,17 @@ export function PainelView({ today, onBack }: PainelViewProps) {
         label={celebrationLabel}
         claim={claimCelebration}
       />
-      <div className="panel-page">
-      {isMobile && (
-        <header className="panel-header">
-          <button
-            type="button"
-            className="panel-back"
-            onClick={onBack}
-            aria-label="Voltar"
-            title="Voltar"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-          <div className="panel-heading">
-            <h1 className="panel-title">Painel</h1>
-          </div>
-          <Link
-            className="panel-section-link panel-header-action"
-            to="/estatisticas"
-          >
-            Estatísticas
-          </Link>
-        </header>
-      )}
+      <div
+        className="panel-page"
+        data-mobile-surface={isMobileMenuOpen ? "menu" : undefined}
+      >
+        {isMobile && (
+          <PanelMobileTopbar selectedDateStr={selectedDateStr} />
+        )}
 
-      <div className="panel-body">
+        <div className="panel-body">
         <div
           className="panel-layout"
-          data-pending-open={pendingOpen ? "true" : "false"}
           data-resizing={contextPanel.isResizing ? "true" : "false"}
           style={
             {
@@ -689,10 +673,7 @@ export function PainelView({ today, onBack }: PainelViewProps) {
               }
             />
 
-            <div
-              className="panel-day-area"
-              data-pending-open={pendingOpen ? "true" : "false"}
-            >
+            <div className="panel-day-area">
               <div className="panel-day-left">
                 <PanelDayTasks
                   selectedDate={selectedDate}
@@ -709,55 +690,21 @@ export function PainelView({ today, onBack }: PainelViewProps) {
                   onMoveToBacklog={handleMoveNoteToBacklog}
                 />
 
-                <div className="panel-day-footer">
-                  <button
-                    type="button"
-                    className="panel-pending-toggle"
-                    aria-expanded={pendingOpen}
-                    aria-controls="panel-pending-panel"
-                    onClick={() => setPendingOpen((value) => !value)}
-                  >
-                    <span className="panel-pending-toggle-main">
-                      <span className="panel-pending-toggle-label">
-                        Pendências
-                      </span>
-                      <span className="panel-pending-toggle-count">
-                        {backlogLoaded ? pending.openCount : "…"}
-                      </span>
-                    </span>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      className={`panel-pending-toggle-chevron${
-                        pendingOpen ? " is-expanded" : ""
-                      }`}
-                    >
-                      <polyline points="9 6 15 12 9 18" />
-                    </svg>
-                  </button>
-                </div>
+                <PanelPending
+                  pending={pending}
+                  loaded={backlogLoaded}
+                  checkboxStyle={checkboxStyle}
+                  isOpen={pendingOpen}
+                  onToggle={() => setPendingOpen((value) => !value)}
+                  moveTargetLabel={moveTargetLabel}
+                  focusedBacklogId={focusedBacklogId}
+                  onFocusedBacklog={setFocusedBacklogId}
+                  onUpdateBacklog={handleUpdateBacklog}
+                  onMoveToSelectedDate={handleMoveBacklogToSelectedDate}
+                  onAddBacklog={handleAddBacklog}
+                  onRemoveBacklog={handleRemoveBacklog}
+                />
               </div>
-
-              <PanelPending
-                pending={pending}
-                loaded={backlogLoaded}
-                checkboxStyle={checkboxStyle}
-                isOpen={pendingOpen}
-                moveTargetLabel={moveTargetLabel}
-                focusedBacklogId={focusedBacklogId}
-                onFocusedBacklog={setFocusedBacklogId}
-                onUpdateBacklog={handleUpdateBacklog}
-                onMoveToSelectedDate={handleMoveBacklogToSelectedDate}
-                onAddBacklog={handleAddBacklog}
-                onRemoveBacklog={handleRemoveBacklog}
-              />
             </div>
           </div>
 
@@ -814,7 +761,18 @@ export function PainelView({ today, onBack }: PainelViewProps) {
           addingPage={addingPage}
           onAddPage={handleAddPage}
         />
-      </div>
+        </div>
+
+        {isMobile && (
+          <MobileDrawer
+            onOpenRoutines={openRoutinesFromPanel}
+            onOpenMetas={openMetasFromPanel}
+            searchQuery=""
+            onSearchChange={ignoreSearchChange}
+            showSearch={false}
+            todayPath={buildCalendarPath(todayStr)}
+          />
+        )}
       </div>
     </>
   );

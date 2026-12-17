@@ -8,6 +8,10 @@ interface MobileDrawerProps {
   onOpenMetas: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  /** No painel a busca da agenda não se aplica; esconde o acordeão. */
+  showSearch?: boolean;
+  /** Atalho para o dia de hoje da agenda (o painel é a home do mobile). */
+  todayPath?: string;
 }
 
 export function MobileDrawer({
@@ -15,6 +19,8 @@ export function MobileDrawer({
   onOpenMetas,
   searchQuery,
   onSearchChange,
+  showSearch = true,
+  todayPath,
 }: MobileDrawerProps) {
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -95,59 +101,82 @@ export function MobileDrawer({
 
         <div className="mobile-menu-section">
           <div className="mobile-menu-actions-stack">
-            <div className="mobile-menu-search-accordion">
-              <button
-                className={`mobile-menu-item mobile-menu-item-search ${searchOpen ? "active" : ""}`}
-                type="button"
-                onClick={() => setSearchOpen((open) => !open)}
-                aria-expanded={searchOpen}
-                aria-controls="mobile-search-panel"
+            {showSearch && (
+              <div className="mobile-menu-search-accordion">
+                <button
+                  className={`mobile-menu-item mobile-menu-item-search ${searchOpen ? "active" : ""}`}
+                  type="button"
+                  onClick={() => setSearchOpen((open) => !open)}
+                  aria-expanded={searchOpen}
+                  aria-controls="mobile-search-panel"
+                >
+                  <div className="mobile-menu-icon" aria-hidden>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                      <circle cx="11" cy="11" r="7" />
+                      <line x1="16.65" y1="16.65" x2="21" y2="21" />
+                    </svg>
+                  </div>
+                  <div className="mobile-menu-item-copy">
+                    <strong>Pesquisar</strong>
+                    <span>Filtrar notas e pendências</span>
+                  </div>
+                  <span className={`mobile-menu-chevron ${searchOpen ? "open" : ""}`} aria-hidden>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </span>
+                </button>
+
+                {searchOpen && (
+                  <div id="mobile-search-panel" className="mobile-search-panel">
+                    <input
+                      type="text"
+                      className="mobile-search-input"
+                      placeholder="Pesquisar..."
+                      value={searchQuery}
+                      onChange={(e) => onSearchChange(e.target.value)}
+                      autoFocus
+                      aria-label="Pesquisar notas e pendências"
+                    />
+                    {searchQuery.length > 0 && (
+                      <button
+                        type="button"
+                        className="mobile-search-clear"
+                        onClick={() => onSearchChange("")}
+                        aria-label="Limpar pesquisa"
+                        title="Limpar pesquisa"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                          <line x1="6" y1="6" x2="18" y2="18" />
+                          <line x1="18" y1="6" x2="6" y2="18" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {todayPath && (
+              <Link
+                className="mobile-menu-item"
+                to={todayPath}
+                onClick={onClose}
               >
                 <div className="mobile-menu-icon" aria-hidden>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                    <circle cx="11" cy="11" r="7" />
-                    <line x1="16.65" y1="16.65" x2="21" y2="21" />
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                    <line x1="8" y1="3" x2="8" y2="7" />
+                    <line x1="16" y1="3" x2="16" y2="7" />
                   </svg>
                 </div>
                 <div className="mobile-menu-item-copy">
-                  <strong>Pesquisar</strong>
-                  <span>Filtrar notas e pendências</span>
+                  <strong>Hoje</strong>
+                  <span>Notas e time blocking do dia</span>
                 </div>
-                <span className={`mobile-menu-chevron ${searchOpen ? "open" : ""}`} aria-hidden>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </button>
-
-              {searchOpen && (
-                <div id="mobile-search-panel" className="mobile-search-panel">
-                  <input
-                    type="text"
-                    className="mobile-search-input"
-                    placeholder="Pesquisar..."
-                    value={searchQuery}
-                    onChange={(e) => onSearchChange(e.target.value)}
-                    autoFocus
-                    aria-label="Pesquisar notas e pendências"
-                  />
-                  {searchQuery.length > 0 && (
-                    <button
-                      type="button"
-                      className="mobile-search-clear"
-                      onClick={() => onSearchChange("")}
-                      aria-label="Limpar pesquisa"
-                      title="Limpar pesquisa"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+              </Link>
+            )}
 
             <Link
               className="mobile-menu-item"

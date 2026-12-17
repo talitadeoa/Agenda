@@ -5,14 +5,15 @@ export function buildCalendarPath(dateStr: string): string {
 }
 
 /**
- * Tela inicial: no desktop o painel é a home; no mobile continua sendo o dia
- * de hoje da agenda.
+ * Tela inicial: o painel é a home em qualquer largura — no mobile ele também
+ * substitui o dia da agenda como ponto de entrada. `options` é mantido para
+ * compatibilidade com chamadas existentes (rota raiz e volta do standalone).
  */
-export function resolveHomePath(options: {
+export function resolveHomePath(_options: {
   isMobile: boolean;
   todayStr: string;
 }): string {
-  return options.isMobile ? buildCalendarPath(options.todayStr) : PANEL_PATH;
+  return PANEL_PATH;
 }
 
 export function buildPagesPath(pageId?: string | null): string {

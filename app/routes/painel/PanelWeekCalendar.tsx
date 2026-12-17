@@ -63,6 +63,10 @@ export function PanelWeekCalendar({
           </svg>
         </button>
 
+        <span className="panel-week-nav-label" aria-hidden="true">
+          {rangeLabel}
+        </span>
+
         <div className="panel-week-days" role="group" aria-label="Dias da semana">
           {days.map((day) => (
             <button

@@ -407,21 +407,23 @@ Como funciona (`.note-block` em `components.css`):
    esta em edicao o card do swipe troca para `overflow: visible` para nao cortar
    o crescimento (o raio da linha volta a ser o do card).
 
-### 6.9 Painel (central diária)
+### 6.9 Painel (central diária e home mobile)
 
 Rota `/painel` (fora do `agenda-shell`): central de organização diária em duas
-colunas no desktop e empilhada em telas menores (breakpoint 1024px).
+colunas no desktop e empilhada em telas menores (breakpoint 1024px). É a home
+em qualquer largura — no mobile, `/` redireciona para o painel
+(`resolveHomePath`).
 
 - **Coluna esquerda**: Rotinas compactas no topo (subtarefas expansíveis);
   Tarefas do dia como área principal (checkbox, edição inline por
   `EditableCell`, subtarefas, concluir, **+ Tarefa** abaixo da última tarefa,
-  seta diagonal para abrir o dia e seta para Pendências); botão **Pendências**
-  no rodapé.
-- **Pendências**: ao expandir, a área de tarefas ganha uma segunda coluna ao
-  lado (`grid-template-columns` animado, 280ms; estado em
-  `data-pending-open`). A área mostra o backlog solto em duas colunas
-  equilibradas (tarefas de projeto ficam no painel de Projetos) e reutiliza
-  `BacklogItemComponent`. No fechado o painel fica `inert` e `aria-hidden`.
+  seta diagonal para abrir o dia e seta para Pendências); cartão de
+  **Pendências** logo abaixo.
+- **Pendências**: cartão próprio com cabeçalho recolhível (contagem de abertas
+  e ação **+ Nova** sempre visível). Ao expandir, o corpo cresce no fluxo com
+  `grid-template-rows` animado (estado em `data-open`); mostra o backlog solto
+  (tarefas de projeto ficam no painel de Projetos) e reutiliza
+  `BacklogItemComponent`. No fechado o corpo fica `inert` e `aria-hidden`.
 - **Coluna direita**: Saudação dinâmica por horário com citação diária,
   Calendário semanal de 7 dias (semana anterior/próxima, Hoje; dia atual com
   borda/ponto de acento e dia selecionado preenchido com acento), Projetos
@@ -429,6 +431,15 @@ colunas no desktop e empilhada em telas menores (breakpoint 1024px).
   (check e subtarefas expansíveis quando aberto) e Humor editável inline
   (emoji/nota de hoje + top em 30 dias).
 - **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
+- **Mobile (home)**: topbar própria no padrão da topbar do dia
+  (`PanelMobileTopbar`): avatar à esquerda abre o `MobileDrawer` (com atalho
+  **Hoje** para a agenda), pílula central com o dia selecionado (atalho para
+  abrir o dia na agenda; inclui fase da lua quando ligada) e ação de páginas à
+  direita. Não existe mais header com voltar/Estatísticas. O conteúdo vira uma
+  coluna única na ordem saudação → calendário semanal → rotinas → tarefas e
+  pendências → projetos → humor → páginas, com o calendário compacto
+  (setas + intervalo numa linha, dias em faixa própria e os 7 dias visíveis
+  mesmo em 360px) e as linhas de tarefa com ações em alvo de 44px.
 - **Dados**: a data selecionada é estado local; hoje usa `useNotes` (notas
   vivas) e os demais dias usam `useWeekNotes`; trocar de dia sincroniza
   tarefas, rotinas e projetos sem reload. Regras puras em

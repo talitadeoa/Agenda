@@ -3,7 +3,7 @@ import { formatDateForURL } from "@shared/utils/dateUtils";
 import { isMobileViewport } from "@shared/utils/viewport";
 import { resolveHomePath } from "./agenda/navigation";
 
-// Redirect to the panel on desktop or today's date on mobile (clientLoader for SPA mode)
+// Redirect to the panel (home on desktop and mobile) — clientLoader for SPA mode
 export function clientLoader() {
   return redirect(
     resolveHomePath({

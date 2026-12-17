@@ -73,68 +73,80 @@ export function PanelTaskRow({
           onChange={(completed) => onUpdateNote(task.id, { completed })}
         />
 
-        <EditableCell
-          text={task.text}
-          onTextChange={(text) => onUpdateNote(task.id, { text })}
-          onEnter={() => onAddTask(task.id)}
-          onBackspaceEmpty={() => onRemoveNote(task.id)}
-          shouldFocus={focusedNoteId === task.id}
-          onFocused={() => onFocused(null)}
-          placeholder="Nova tarefa"
-          className="panel-task-text"
-          completed={task.completed}
-        />
+        <div className="panel-task-main">
+          <EditableCell
+            text={task.text}
+            onTextChange={(text) => onUpdateNote(task.id, { text })}
+            onEnter={() => onAddTask(task.id)}
+            onBackspaceEmpty={() => onRemoveNote(task.id)}
+            shouldFocus={focusedNoteId === task.id}
+            onFocused={() => onFocused(null)}
+            placeholder="Nova tarefa"
+            className="panel-task-text"
+            completed={task.completed}
+          />
 
-        {timeLabel && <span className="panel-task-time">{timeLabel}</span>}
+          {(timeLabel || hasSubtasks) && (
+            <div className="panel-task-meta">
+              {timeLabel && (
+                <span className="panel-task-time">{timeLabel}</span>
+              )}
 
-        {hasSubtasks && (
+              {hasSubtasks && (
+                <button
+                  type="button"
+                  className="panel-task-subtoggle"
+                  aria-expanded={expanded}
+                  title={
+                    expanded ? "Recolher subtarefas" : "Mostrar subtarefas"
+                  }
+                  onClick={() => setExpanded((value) => !value)}
+                >
+                  <span>
+                    {task.subtaskCompleted}/{task.subtaskTotal}
+                  </span>
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    aria-hidden="true"
+                    className={`panel-task-chevron${expanded ? " is-expanded" : ""}`}
+                  >
+                    <polyline points="9 6 15 12 9 18" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="panel-task-actions">
           <button
             type="button"
-            className="panel-task-subtoggle"
-            aria-expanded={expanded}
-            title={expanded ? "Recolher subtarefas" : "Mostrar subtarefas"}
-            onClick={() => setExpanded((value) => !value)}
+            className="panel-task-to-backlog"
+            title="Mover para Pendências"
+            aria-label={`Mover ${task.text} para Pendências`}
+            onClick={() => onMoveToBacklog(task.id)}
           >
-            <span>
-              {task.subtaskCompleted}/{task.subtaskTotal}
-            </span>
             <svg
-              width="12"
-              height="12"
+              width="14"
+              height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               aria-hidden="true"
-              className={`panel-task-chevron${expanded ? " is-expanded" : ""}`}
             >
-              <polyline points="9 6 15 12 9 18" />
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
             </svg>
           </button>
-        )}
-
-        <button
-          type="button"
-          className="panel-task-to-backlog"
-          title="Mover para Pendências"
-          aria-label={`Mover ${task.text} para Pendências`}
-          onClick={() => onMoveToBacklog(task.id)}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-            <path d="m13 6 6 6-6 6" />
-          </svg>
-        </button>
+        </div>
       </div>
 
       {hasSubtasks && expanded && (

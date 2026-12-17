@@ -18,9 +18,9 @@ test("buildCalendarPath prefixes date with slash", () => {
   assert.equal(buildCalendarPath("2026-02-25"), "/2026-02-25");
 });
 
-test("resolveHomePath usa o painel no desktop e o dia de hoje no mobile", () => {
+test("resolveHomePath usa o painel como home no desktop e no mobile", () => {
   assert.equal(resolveHomePath({ isMobile: false, todayStr: "2026-02-25" }), "/painel");
-  assert.equal(resolveHomePath({ isMobile: true, todayStr: "2026-02-25" }), "/2026-02-25");
+  assert.equal(resolveHomePath({ isMobile: true, todayStr: "2026-02-25" }), "/painel");
 });
 
 test("buildPagesPath returns index route when no page id", () => {
