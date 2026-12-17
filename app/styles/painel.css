@@ -275,6 +275,26 @@
   text-decoration: underline;
 }
 
+.panel-open-day-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: -3px -6px -3px 0;
+  border-radius: 8px;
+  color: var(--color-theme-text-secondary);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.panel-open-day-link:hover {
+  background-color: var(--color-theme-surface-muted);
+  color: var(--color-theme-accent-strong);
+}
+
 .panel-empty,
 .panel-loading {
   margin: 2px 0;
@@ -573,6 +593,12 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.panel-tasks-add-row {
+  display: flex;
+  align-items: center;
+  margin-top: -6px;
 }
 
 .panel-task-list {
@@ -1223,6 +1249,58 @@
   color: var(--color-theme-text-muted);
 }
 
+.panel-project-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.panel-project-progress-track {
+  flex: 1;
+  min-width: 0;
+  height: 5px;
+}
+
+.panel-project-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-theme-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.panel-project-toggle:hover {
+  background-color: var(--color-theme-surface-muted);
+  color: var(--color-theme-accent-strong);
+}
+
+.panel-project-chevron {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.panel-project-chevron.is-expanded {
+  transform: rotate(90deg);
+}
+
+.panel-active-project-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
 .panel-active-project-tasks {
   display: flex;
   flex-direction: column;
@@ -1631,6 +1709,7 @@
 
 .panel-back:focus-visible,
 .panel-section-link:focus-visible,
+.panel-open-day-link:focus-visible,
 .panel-add-btn:focus-visible,
 .panel-text-btn:focus-visible,
 .panel-quote-refresh:focus-visible,
@@ -1645,6 +1724,7 @@
 .panel-pending-toggle:focus-visible,
 .panel-active-project-name:focus-visible,
 .panel-active-project-task-text:focus-visible,
+.panel-project-toggle:focus-visible,
 .panel-project-add-task:focus-visible,
 .panel-pinned-link:focus-visible,
 .panel-task-text:focus-visible,
@@ -1721,6 +1801,9 @@
   }
 
   .panel-mood-note-button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     font-size: 1rem;
   }
 
@@ -1728,9 +1811,29 @@
     font-size: 1rem;
   }
 
+  .panel-section-link,
+  .panel-text-btn,
+  .panel-active-project-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
   .panel-add-btn {
     min-height: 44px;
     padding: 8px 12px;
+  }
+
+  .panel-open-day-link {
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px -8px 0;
+  }
+
+  .panel-project-toggle {
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px -10px 0;
   }
 
   .panel-week-nav-btn {
@@ -1876,6 +1979,9 @@
   .panel-mood-emoji-button,
   .panel-mood-note-button,
   .panel-task-chevron,
+  .panel-project-chevron,
+  .panel-project-toggle,
+  .panel-open-day-link,
   .panel-task-to-backlog,
   .panel-task-add-subtask,
   .panel-task-subtoggle,

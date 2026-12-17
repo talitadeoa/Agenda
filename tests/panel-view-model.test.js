@@ -485,6 +485,7 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
         subtaskTotal: 0,
       },
     ],
+    completedTasks: 1,
     totalTasks: 3,
   });
 
@@ -492,6 +493,8 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
     active[1].tasks.map((task) => task.id),
     ["s5"],
   );
+  assert.equal(active[1].completedTasks, 0);
+  assert.equal(active[1].totalTasks, 1);
 
   const otherDay = buildPanelActiveProjects({
     projects,
@@ -516,13 +519,15 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
     limit: 1,
   });
   assert.equal(limited[0].tasks.length, 1);
+  assert.equal(limited[0].completedTasks, 1);
   assert.equal(limited[0].totalTasks, 3);
   assert.equal(limited[0].tasks[0].id, "s3");
   assert.equal(limited[1].tasks.length, 1);
+  assert.equal(limited[1].completedTasks, 0);
   assert.equal(limited[1].totalTasks, 1);
 });
 
-test("pendências: só soltas (tarefas de projeto ficam de fora), ordena e divide em 2 colunas", () => {
+test("pendências: só soltas (tarefas de projeto ficam de fora), ordena em lista única", () => {
   const projects = [
     project({ id: "p1", name: "Reforma", color: 2 }),
     project({ id: "p2", name: "Viagem", color: 4 }),

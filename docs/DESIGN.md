@@ -414,8 +414,9 @@ colunas no desktop e empilhada em telas menores (breakpoint 1024px).
 
 - **Coluna esquerda**: Rotinas compactas no topo (subtarefas expansíveis);
   Tarefas do dia como área principal (checkbox, edição inline por
-  `EditableCell`, subtarefas, concluir, adicionar e seta para Pendências);
-  botão **Pendências** no rodapé.
+  `EditableCell`, subtarefas, concluir, **+ Tarefa** abaixo da última tarefa,
+  seta diagonal para abrir o dia e seta para Pendências); botão **Pendências**
+  no rodapé.
 - **Pendências**: ao expandir, a área de tarefas ganha uma segunda coluna ao
   lado (`grid-template-columns` animado, 280ms; estado em
   `data-pending-open`). A área mostra o backlog solto em duas colunas
@@ -424,9 +425,9 @@ colunas no desktop e empilhada em telas menores (breakpoint 1024px).
 - **Coluna direita**: Saudação dinâmica por horário com citação diária,
   Calendário semanal de 7 dias (semana anterior/próxima, Hoje; dia atual com
   borda/ponto de acento e dia selecionado preenchido com acento), Projetos
-  com tarefas marcadas para a data selecionada (check e subtarefas expansíveis
-  direto no painel) e Humor editável inline (emoji/nota de hoje + top em 30
-  dias).
+  com barra de progresso e seta para expandir/recolher as tarefas do projeto
+  (check e subtarefas expansíveis quando aberto) e Humor editável inline
+  (emoji/nota de hoje + top em 30 dias).
 - **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
 - **Dados**: a data selecionada é estado local; hoje usa `useNotes` (notas
   vivas) e os demais dias usam `useWeekNotes`; trocar de dia sincroniza
@@ -441,9 +442,9 @@ colunas no desktop e empilhada em telas menores (breakpoint 1024px).
 ## 7. Layout e responsividade
 
 - **Desktop** (`app/layouts/desktop/DesktopShell.tsx`): barra vertical de
-  navegacao (72px), sidebar esquerda (328px; 352px no modo lunar), conteudo,
-  backlog a direita (320px). A barra superior pode auto-ocultar
-  (`.auto-hide-bar-*`).
+  navegacao (72px) como unica barra, sempre vertical (sem versao horizontal),
+  sidebar esquerda (328px; 352px no modo lunar), conteudo e backlog a direita
+  (320px). A barra vertical pode auto-ocultar (`.auto-hide-bar-*`).
 - **Mobile** (`app/layouts/mobile/MobileShell.tsx`): topbar fixa, FAB, sheets e
   drawers. Um unico `SurfaceHost` decide qual superficie esta visivel.
 - **Semana no mobile**: o toque na data abre a folha da semana em **Time
@@ -460,7 +461,9 @@ colunas no desktop e empilhada em telas menores (breakpoint 1024px).
 ### 7.1 Barra auto-oculta (desktop)
 
 Preferencia do usuario (`Agenda_auto_hide_bar`, ligada por padrao), consumida por
-`app/shared/hooks/useAutoHideBar.ts`. Com a preferencia ligada:
+`app/shared/hooks/useAutoHideBar.ts`. No desktop a barra e sempre vertical
+(`barOrientation` foi removido); o hook mantem suporte interno as duas
+orientacoes. Com a preferencia ligada:
 
 | Orientacao | O que anima | Conteudo escondido |
 |---|---|---|

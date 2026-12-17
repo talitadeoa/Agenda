@@ -238,6 +238,7 @@ export interface PanelActiveProject {
   color: number;
   area: string;
   tasks: PanelProjectTaskPreview[];
+  completedTasks: number;
   totalTasks: number;
 }
 
@@ -334,6 +335,7 @@ export function buildPanelActiveProjects(params: {
             subtaskTotal: subtasks.length,
           };
         }),
+        completedTasks: orderedTasks.filter((task) => task.completed).length,
         totalTasks: orderedTasks.length,
       };
     });
