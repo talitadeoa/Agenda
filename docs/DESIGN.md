@@ -268,9 +268,11 @@ semana alterna, e a escolha fica em `localStorage` (`Agenda_week_layout`).
 - Abrir um cartão edita o que ele representa: **rotina** abre o menu de rotinas
   completo (recorrência, horário por dia e subtarefas do template) e **tarefa
   com subtarefas** mostra as subtarefas do dia (concluir, editar, remover,
-  adicionar). O diálogo é o mesmo no desktop e no mobile: cabeçalho fixo, uma
-  única área de rolagem e ações no fim; no mobile as ações empilham com alvos de
-  44 px.
+  adicionar), o check da tarefa principal e o projeto opcional. O horário é
+  escolhido num menu próprio (`TimeBlockingTimePicker`) com os tokens do tema,
+  em vez do picker nativo do navegador. O diálogo é o mesmo no desktop e no
+  mobile: cabeçalho fixo, uma única área de rolagem e ações no fim; no mobile as
+  ações empilham com alvos de 44 px.
 - Persistência: `notes.start_time` / `notes.end_time` (`time`, nullable) e
   `notes.date` ao trocar de coluna. Tarefas sem horário continuam na régua
   "Sem horário" do rodapé.

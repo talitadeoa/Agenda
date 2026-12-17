@@ -583,7 +583,7 @@ export function NotesProvider({
           ? { parentId: updates.parentId }
           : {}),
         ...(typeof updates.projectId === "string"
-          ? { projectId: updates.projectId }
+          ? { projectId: updates.projectId.trim() || undefined }
           : {}),
         ...(typeof updates.sourceId === "string"
           ? { sourceId: updates.sourceId }

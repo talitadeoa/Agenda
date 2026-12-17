@@ -62,6 +62,7 @@ interface WeekSheetProps {
       text?: string;
       startTime?: string;
       endTime?: string;
+      projectId?: string;
     },
   ) => Promise<string | null>;
   onUpdateWeekNote: (

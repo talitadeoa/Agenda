@@ -128,7 +128,12 @@ interface TimeBlockingViewProps {
   onMoveNote: (fromDate: string, noteId: string, target: ScheduleTarget) => void;
   onAddNote: (
     dateStr: string,
-    initial: { text: string; startTime: string; endTime: string },
+    initial: {
+      text: string;
+      startTime: string;
+      endTime: string;
+      projectId?: string;
+    },
   ) => void;
   onRemoveNote: (dateStr: string, noteId: string) => void;
   /**
@@ -716,6 +721,7 @@ export function TimeBlockingView({
         text: draft.text.trim() || "Novo bloco",
         startTime: draft.startTime,
         endTime: draft.endTime,
+        ...(draft.projectId ? { projectId: draft.projectId } : {}),
       });
     },
     [onAddNote],
@@ -737,6 +743,7 @@ export function TimeBlockingView({
         ...(config.lastDayOfMonth ? { lastDayOfMonth: true } : {}),
         ...(config.moonPhase ? { moonPhase: config.moonPhase } : {}),
         ...(config.subtasks ? { subtasks: config.subtasks } : {}),
+        ...(config.projectId ? { projectId: config.projectId } : {}),
         startTime: draft.startTime,
         endTime: draft.endTime,
       });
@@ -771,6 +778,16 @@ export function TimeBlockingView({
       }
 
       const textChanged = draft.text !== (dialogNote?.text ?? "");
+      const projectChanged = draft.projectId !== (dialogNote?.projectId ?? "");
+      const completedChanged = Boolean(
+        dialogNote && draft.completed !== dialogNote.completed,
+      );
+      const completedUpdate = completedChanged
+        ? {
+            completed: draft.completed,
+            ...(dialogNote?.isCheckbox ? {} : { isCheckbox: true }),
+          }
+        : {};
 
       if (draft.date !== dialog.date) {
         onMoveNote(dialog.date, dialog.noteId, {
@@ -781,17 +798,21 @@ export function TimeBlockingView({
         if (textChanged) {
           onUpdateNote(draft.date, dialog.noteId, { text: draft.text });
         }
-        if (dialogNote?.isCheckbox && draft.completed !== dialogNote.completed) {
-          onUpdateNote(draft.date, dialog.noteId, { completed: draft.completed });
+        if (projectChanged) {
+          onUpdateNote(draft.date, dialog.noteId, { projectId: draft.projectId });
+        }
+        if (completedChanged) {
+          onUpdateNote(draft.date, dialog.noteId, completedUpdate);
         }
         return;
       }
 
       onUpdateNote(dialog.date, dialog.noteId, {
         ...(textChanged ? { text: draft.text } : {}),
+        ...(projectChanged ? { projectId: draft.projectId } : {}),
         startTime: draft.startTime,
         endTime: draft.endTime,
-        ...(dialogNote?.isCheckbox ? { completed: draft.completed } : {}),
+        ...completedUpdate,
       });
     },
     [dialog, dialogNote, dialogRoutine, onMoveNote, onUpdateNote, onScheduleRoutine, onUpdateRoutineText],
