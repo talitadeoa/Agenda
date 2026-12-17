@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatDayTitle } from "@shared/utils/dateUtils";
 import { resolvePanelQuote } from "./dailyQuote";
+import { PanelGreetingArt } from "./PanelGreetingArt";
 import { resolvePanelGreeting } from "./panelViewModel";
 
 interface PanelGreetingProps {
@@ -55,6 +56,7 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
 
   return (
     <section className="panel-greeting" aria-label="Saudação">
+      <PanelGreetingArt night={greeting === "Boa noite"} />
       <p className="panel-greeting-title">
         {greeting}
         {firstName ? `, ${firstName}` : ""}

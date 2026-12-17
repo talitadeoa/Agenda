@@ -67,8 +67,10 @@ Navegação: ícone na `VerticalNav` (desktop, sempre vertical), item no
 `UserMenu` e home em qualquer largura (`resolveHomePath` devolve `/painel` no
 desktop e no mobile). No mobile o painel usa a topbar com avatar (abre o
 drawer), a pílula do dia selecionado (atalho para o dia na agenda) e o atalho
-de páginas; o drawer ganha o item **Hoje** para voltar às notas do dia.
-Nenhum deles é `AgendaTab` — o painel é link.
+de páginas, que abre a `PagesSheet` padrão do dia (lista) em vez de navegar
+para `/paginas`; páginas abertas a partir do painel carregam `returnTo` no
+state para o voltar retornar ao painel. O drawer ganha o item **Hoje** para
+voltar às notas do dia. Nenhum deles é `AgendaTab` — o painel é link.
 
 ## 5. Riscos e cuidados
 

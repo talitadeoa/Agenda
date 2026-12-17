@@ -435,11 +435,15 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   (`PanelMobileTopbar`): avatar à esquerda abre o `MobileDrawer` (com atalho
   **Hoje** para a agenda), pílula central com o dia selecionado (atalho para
   abrir o dia na agenda; inclui fase da lua quando ligada) e ação de páginas à
-  direita. Não existe mais header com voltar/Estatísticas. O conteúdo vira uma
-  coluna única na ordem saudação → calendário semanal → rotinas → tarefas e
-  pendências → projetos → humor → páginas, com o calendário compacto
-  (setas + intervalo numa linha, dias em faixa própria e os 7 dias visíveis
-  mesmo em 360px) e as linhas de tarefa com ações em alvo de 44px.
+  direita. O botão de páginas (e **Ver páginas** no rodapé) abre a mesma
+  `PagesSheet` em lista usada no dia mobile, sem cair na rota `/paginas`; ao
+  abrir uma página a partir do painel, o `returnTo` no state leva o voltar de
+  volta ao painel, não ao dia. Não existe mais header com voltar/Estatísticas.
+  O conteúdo vira uma coluna única na ordem saudação → rotinas → tarefas e
+  pendências → calendário semanal → projetos → humor → páginas, com o
+  calendário compacto (setas + intervalo numa linha, dias em faixa própria e
+  os 7 dias visíveis mesmo em 360px) e as linhas de tarefa com ações em alvo
+  de 44px.
 - **Dados**: a data selecionada é estado local; hoje usa `useNotes` (notas
   vivas) e os demais dias usam `useWeekNotes`; trocar de dia sincroniza
   tarefas, rotinas e projetos sem reload. Regras puras em
