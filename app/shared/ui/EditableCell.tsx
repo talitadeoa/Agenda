@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   type KeyboardEvent,
 } from "react";
@@ -90,7 +91,9 @@ export function EditableCell({
     }
   }, [text]);
 
-  useEffect(() => {
+  // Layout effect: no mobile o foco precisa acontecer dentro do gesto que
+  // criou a tarefa para o teclado virtual abrir.
+  useLayoutEffect(() => {
     if (readOnly || !shouldFocus) return;
     const editor = editorRef.current;
     if (!editor) return;

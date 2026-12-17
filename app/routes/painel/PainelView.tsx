@@ -13,6 +13,7 @@ import { MobileDrawer, PagesSheet } from "~/layouts";
 import { useCelebration } from "@features/celebration";
 import {
   formatDateForURL,
+  generateId,
   parseDateFromURL,
   shiftDateString,
 } from "@shared/utils/dateUtils";
@@ -69,6 +70,7 @@ interface PainelViewProps {
 const MOOD_WINDOW_DAYS = 30;
 
 type NewNoteInitial = {
+  id?: string;
   text?: string;
   completed?: boolean;
   completedAt?: string;
@@ -298,30 +300,45 @@ export function PainelView({ today }: PainelViewProps) {
     [isTodaySelected, selectedDateStr, removeNote, removeNoteOnDate],
   );
 
-  const handleAddTask = useCallback(
-    (afterId?: string) => {
+  /**
+   * Cria a nota já focada no mesmo gesto do toque. O id é gerado no painel
+   * para a linha vazia aparecer e receber foco antes da persistência (no
+   * mobile, esperar o insert remoto tirava o foco da ativação do usuário e o
+   * teclado não abria). Falhou a persistência: o rascunho é descartado.
+   */
+  const createDraftOnSelectedDate = useCallback(
+    (afterId: string | undefined, initial: NewNoteInitial) => {
+      const draftId = generateId();
+      const noteInitial = { ...initial, id: draftId };
+      setDraftNoteIds((previous) => addToIdSet(previous, draftId));
+      setFocusedNoteId(draftId);
+
       void (async () => {
-        const id = await createNoteOnSelectedDate(afterId, true);
-        if (!id) return;
-        setDraftNoteIds((previous) => addToIdSet(previous, id));
-        setFocusedNoteId(id);
+        const id = await createNoteOnSelectedDate(
+          afterId,
+          true,
+          noteInitial,
+        );
+        if (id) return;
+        setDraftNoteIds((previous) => removeFromIdSet(previous, draftId));
+        setFocusedNoteId((current) => (current === draftId ? null : current));
       })();
     },
     [createNoteOnSelectedDate],
   );
 
+  const handleAddTask = useCallback(
+    (afterId?: string) => {
+      createDraftOnSelectedDate(afterId, {});
+    },
+    [createDraftOnSelectedDate],
+  );
+
   const handleAddSubtask = useCallback(
     (parentId: string) => {
-      void (async () => {
-        const id = await createNoteOnSelectedDate(parentId, true, {
-          parentId,
-        });
-        if (!id) return;
-        setDraftNoteIds((previous) => addToIdSet(previous, id));
-        setFocusedNoteId(id);
-      })();
+      createDraftOnSelectedDate(parentId, { parentId });
     },
-    [createNoteOnSelectedDate],
+    [createDraftOnSelectedDate],
   );
 
   const handleUpdateBacklog = useCallback(
