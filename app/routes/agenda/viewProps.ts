@@ -141,7 +141,10 @@ interface ProjectsViewBasePropsParams {
   onUpdateProject: (
     id: string,
     updates: Partial<
-      Pick<Project, "name" | "description" | "area" | "color" | "archived">
+      Pick<
+        Project,
+        "name" | "description" | "area" | "color" | "imageUrl" | "archived"
+      >
     >,
   ) => Promise<void>;
   onAddProjectTask: (

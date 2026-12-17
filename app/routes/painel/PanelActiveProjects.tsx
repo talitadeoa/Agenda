@@ -2,7 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { BacklogItem, CheckboxStyle } from "@shared/types";
 import { EditableCell } from "@shared/ui";
-import { ProjectDatePicker } from "~/components/ProjectsView";
+import {
+  ProjectDatePicker,
+  ProjectThumbnail,
+} from "~/components/ProjectsView";
 import { buildProjectsPath, PANEL_PATH } from "../agenda/navigation";
 import { PanelSection } from "./PanelSection";
 import type {
@@ -59,15 +62,45 @@ export function PanelActiveProjects({
   return (
     <PanelSection
       title="Projetos"
+      icon={
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+        </svg>
+      }
+      showTitleArrow={false}
       onTitleClick={onOpenProjects}
       titleClickLabel="Abrir projetos"
       action={
         <Link
-          className="panel-section-link"
+          className="panel-section-link panel-projects-link"
           to={buildProjectsPath()}
           state={{ returnTo: PANEL_PATH }}
         >
-          Ver projetos
+          <span>Ver todos</span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
         </Link>
       }
       className="panel-card panel-projects-section"
@@ -87,6 +120,14 @@ export function PanelActiveProjects({
                     (project.completedTasks / project.totalTasks) * 100,
                   )
                 : 0;
+            const activeTasks = Math.max(
+              project.totalTasks - project.completedTasks,
+              0,
+            );
+            const activeLabel =
+              activeTasks === 0 && project.totalTasks > 0
+                ? "Tudo concluído"
+                : `${activeTasks} tarefa${activeTasks === 1 ? "" : "s"} ativa${activeTasks === 1 ? "" : "s"} hoje`;
 
             return (
               <li
@@ -94,68 +135,94 @@ export function PanelActiveProjects({
                 className="panel-active-project"
                 data-project-color={project.color}
               >
-                <div className="panel-active-project-head">
-                  <span className="panel-project-dot" aria-hidden="true" />
+                <div className="panel-active-project-row">
                   <Link
-                    className="panel-active-project-name"
+                    className="panel-active-project-thumb-link"
                     to={buildProjectsPath(project.id)}
                     state={{ returnTo: PANEL_PATH }}
                     title={`Abrir projeto ${project.name}`}
+                    aria-label={`Abrir projeto ${project.name}`}
                   >
-                    {project.name}
-                  </Link>
-                  {project.area && (
-                    <span className="panel-active-project-area">
-                      {project.area}
-                    </span>
-                  )}
-                </div>
-                <div className="panel-project-progress-row">
-                  <span
-                    className="panel-progress-track panel-project-progress-track"
-                    role="progressbar"
-                    aria-label={`Progresso de ${project.name}`}
-                    aria-valuemin={0}
-                    aria-valuemax={project.totalTasks}
-                    aria-valuenow={project.completedTasks}
-                  >
-                    <span
-                      className="panel-progress-fill"
-                      style={{ width: `${percentage}%` }}
+                    <ProjectThumbnail
+                      src={project.imageUrl}
+                      name={project.name}
+                      color={project.color}
                     />
-                  </span>
-                  <button
-                    type="button"
-                    className="panel-project-toggle"
-                    aria-expanded={isExpanded}
-                    aria-controls={tasksId}
-                    title={
-                      isExpanded
-                        ? `Recolher tarefas de ${project.name}`
-                        : `Mostrar tarefas de ${project.name}`
-                    }
-                    aria-label={
-                      isExpanded
-                        ? `Recolher tarefas de ${project.name}`
-                        : `Mostrar tarefas de ${project.name}`
-                    }
-                    onClick={() => toggleExpanded(project.id)}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      className={`panel-project-chevron${isExpanded ? " is-expanded" : ""}`}
-                    >
-                      <polyline points="9 6 15 12 9 18" />
-                    </svg>
-                  </button>
+                  </Link>
+                  <div className="panel-active-project-main">
+                    <div className="panel-active-project-head">
+                      <span className="panel-project-dot" aria-hidden="true" />
+                      <Link
+                        className="panel-active-project-name"
+                        to={buildProjectsPath(project.id)}
+                        state={{ returnTo: PANEL_PATH }}
+                        title={`Abrir projeto ${project.name}`}
+                      >
+                        {project.name}
+                      </Link>
+                      {project.area && (
+                        <span className="panel-active-project-area">
+                          {project.area}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className="panel-project-toggle"
+                        aria-expanded={isExpanded}
+                        aria-controls={tasksId}
+                        title={
+                          isExpanded
+                            ? `Recolher tarefas de ${project.name}`
+                            : `Mostrar tarefas de ${project.name}`
+                        }
+                        aria-label={
+                          isExpanded
+                            ? `Recolher tarefas de ${project.name}`
+                            : `Mostrar tarefas de ${project.name}`
+                        }
+                        onClick={() => toggleExpanded(project.id)}
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className={`panel-project-chevron${isExpanded ? " is-expanded" : ""}`}
+                        >
+                          <polyline points="9 6 15 12 9 18" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div className="panel-project-meta-row">
+                      <span className="panel-project-meta">
+                        <span
+                          className="panel-project-dot panel-project-dot--small"
+                          aria-hidden="true"
+                        />
+                        <span>{activeLabel}</span>
+                      </span>
+                      <span className="panel-project-progress-row">
+                        <span
+                          className="panel-progress-track panel-project-progress-track"
+                          role="progressbar"
+                          aria-label={`Progresso de ${project.name}`}
+                          aria-valuemin={0}
+                          aria-valuemax={project.totalTasks}
+                          aria-valuenow={project.completedTasks}
+                        >
+                          <span
+                            className="panel-progress-fill panel-project-progress-fill"
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </span>
+                      </span>
+                    </div>
+                  </div>
                 </div>
                 {isExpanded && (
                   <div className="panel-active-project-body" id={tasksId}>

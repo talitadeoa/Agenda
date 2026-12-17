@@ -329,6 +329,7 @@ export interface Database {
           description: string;
           area: string;
           color: number;
+          image_url: string;
           archived: boolean;
           order: number;
           created_at: string;
@@ -341,6 +342,7 @@ export interface Database {
           description?: string;
           area?: string;
           color?: number;
+          image_url?: string;
           archived?: boolean;
           order?: number;
           created_at?: string;
@@ -353,6 +355,7 @@ export interface Database {
           description?: string;
           area?: string;
           color?: number;
+          image_url?: string;
           archived?: boolean;
           order?: number;
           created_at?: string;

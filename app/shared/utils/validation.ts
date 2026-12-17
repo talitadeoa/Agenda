@@ -355,6 +355,7 @@ export const PROJECT_NAME_MAX_LENGTH = 120;
 export const PROJECT_DESCRIPTION_MAX_LENGTH = 2000;
 export const PROJECT_AREA_MAX_LENGTH = 40;
 export const PROJECT_SECTION_MAX_LENGTH = 60;
+export const PROJECT_IMAGE_URL_MAX_LENGTH = 2048;
 export const PROJECT_COLOR_COUNT = 6;
 
 /** Seção livre da tarefa ("Esta semana", "Em breve"...). Vazia desaparece. */
@@ -369,6 +370,21 @@ function sanitizeProjectColor(value: unknown): Project["color"] {
   if (typeof value !== "number" || !Number.isInteger(value)) return 0;
   if (value < 0 || value >= PROJECT_COLOR_COUNT) return 0;
   return value as Project["color"];
+}
+
+/** Aceita só link http(s) de imagem; qualquer outro valor vira capa padrão. */
+export function sanitizeProjectImageUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > PROJECT_IMAGE_URL_MAX_LENGTH) return "";
+  if (/[\s\u0000-\u001f]/.test(trimmed)) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return trimmed;
+  } catch {
+    return "";
+  }
 }
 
 /** Aceita o índice cru (vindo do banco) e normaliza para a faixa válida. */
@@ -390,6 +406,7 @@ export function sanitizeProject(input: ProjectSanitizeInput): Project {
     description: description.slice(0, PROJECT_DESCRIPTION_MAX_LENGTH),
     area: area.slice(0, PROJECT_AREA_MAX_LENGTH),
     color: sanitizeProjectColor(input.color),
+    imageUrl: sanitizeProjectImageUrl(input.imageUrl),
     archived: input.archived === true,
     ...(Number.isFinite(input.order) ? { order: Number(input.order) } : {}),
     createdAt: typeof input.createdAt === "string" ? input.createdAt : now,

@@ -40,6 +40,7 @@ export const CSV_COLUMNS = [
   "projectDescription",
   "projectArea",
   "projectColor",
+  "projectImageUrl",
   "projectArchived",
   "sourceId",
 ] as const;
@@ -225,6 +226,7 @@ export function buildDatabaseExportCsv({
         projectDescription: project.description,
         projectArea: project.area,
         projectColor: String(project.color ?? 0),
+        projectImageUrl: project.imageUrl ?? "",
         projectArchived: project.archived ? "true" : "false",
       }),
     );
@@ -449,6 +451,7 @@ export function parseDatabaseImportCsv(text: string): DatabaseImportResult {
         color: (Number.isInteger(color) && color >= 0 && color < 6
           ? color
           : 0) as Project["color"],
+        imageUrl: getCell(row, "projectImageUrl"),
         archived: parseBoolean(getCell(row, "projectArchived")),
         createdAt: "",
         updatedAt: "",

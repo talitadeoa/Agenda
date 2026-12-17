@@ -47,8 +47,31 @@ test("sanitizeProject aplica defaults e trima os textos", () => {
   assert.equal(safe.description, "trocar piso");
   assert.equal(safe.area, "Casa");
   assert.equal(safe.color, 0);
+  assert.equal(safe.imageUrl, "");
   assert.equal(safe.archived, false);
   assert.ok(safe.id);
+});
+
+test("sanitizeProject aceita link http(s) de imagem e descarta outros valores", () => {
+  assert.equal(
+    sanitizeProject({ imageUrl: "  https://cdn.exemplo.com/capa.jpg?x=1 " })
+      .imageUrl,
+    "https://cdn.exemplo.com/capa.jpg?x=1",
+  );
+  assert.equal(
+    sanitizeProject({ imageUrl: "http://exemplo.com/foto.png" }).imageUrl,
+    "http://exemplo.com/foto.png",
+  );
+  assert.equal(
+    sanitizeProject({ imageUrl: "javascript:alert(1)" }).imageUrl,
+    "",
+  );
+  assert.equal(
+    sanitizeProject({ imageUrl: "data:image/png;base64,abc" }).imageUrl,
+    "",
+  );
+  assert.equal(sanitizeProject({ imageUrl: "não é link" }).imageUrl, "");
+  assert.equal(sanitizeProject({ imageUrl: "   " }).imageUrl, "");
 });
 
 test("sanitizeProject cai para o nome padrão quando falta nome", () => {
@@ -64,7 +87,14 @@ test("sanitizeProject normaliza cor fora da faixa e absorve número cru", () => 
 
 test("toDbProjectRow mapeia domínio para colunas e injeta user_id", () => {
   const db = toDbProjectRow(
-    project({ name: "Blog", area: "Trabalho", color: 2, archived: true, order: 4 }),
+    project({
+      name: "Blog",
+      area: "Trabalho",
+      color: 2,
+      imageUrl: "https://cdn.exemplo.com/blog.jpg",
+      archived: true,
+      order: 4,
+    }),
     USER_ID,
   );
 
@@ -75,6 +105,7 @@ test("toDbProjectRow mapeia domínio para colunas e injeta user_id", () => {
     description: "",
     area: "Trabalho",
     color: 2,
+    image_url: "https://cdn.exemplo.com/blog.jpg",
     archived: true,
     order: 4,
     created_at: "2026-12-01T10:00:00.000Z",
@@ -90,6 +121,7 @@ test("mapDbProjectRow lê colunas snake_case do banco", () => {
     description: null,
     area: null,
     color: 2,
+    image_url: "https://cdn.exemplo.com/blog.jpg",
     archived: true,
     order: 1,
     created_at: "2026-12-01T10:00:00.000Z",
@@ -100,6 +132,7 @@ test("mapDbProjectRow lê colunas snake_case do banco", () => {
   assert.equal(mapped.description, "");
   assert.equal(mapped.area, "");
   assert.equal(mapped.color, 2);
+  assert.equal(mapped.imageUrl, "https://cdn.exemplo.com/blog.jpg");
   assert.equal(mapped.archived, true);
   assert.equal(mapped.order, 1);
   assert.equal(mapped.updatedAt, "2026-12-02T10:00:00.000Z");
@@ -111,6 +144,7 @@ test("toProjectFromRealtimeRow mapeia o payload e preserva a ordem", () => {
     name: "Casa",
     area: "Casa",
     color: 1,
+    image_url: "https://cdn.exemplo.com/casa.png",
     archived: false,
     order: 7,
     created_at: "2026-12-01T10:00:00.000Z",
@@ -120,6 +154,7 @@ test("toProjectFromRealtimeRow mapeia o payload e preserva a ordem", () => {
   assert.equal(mapped.id, PROJECT_ID);
   assert.equal(mapped.area, "Casa");
   assert.equal(mapped.color, 1);
+  assert.equal(mapped.imageUrl, "https://cdn.exemplo.com/casa.png");
   assert.equal(mapped.order, 7);
 });
 

@@ -138,6 +138,7 @@ create table projects (
   description text not null default '',
   area text not null default '',
   color integer not null default 0,
+  image_url text not null default '',
   archived boolean not null default false,
   "order" integer not null default 0,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
