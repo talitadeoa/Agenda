@@ -78,6 +78,9 @@ export function routineFieldsFromFrequencyConfig(
     fields.projectId = projectId.trim();
   }
 
+  // Pausa também vive no frequency_config para não exigir migração da tabela.
+  if (raw.paused === true) fields.paused = true;
+
   return fields;
 }
 
@@ -196,6 +199,7 @@ function routineTimeConfig(routine: Routine): Record<string, Json> {
     ...(routine.startTime && routine.endTime ? { endTime: routine.endTime } : {}),
     ...(Object.keys(weekdayConfig).length > 0 ? { weekdayTimes: weekdayConfig } : {}),
     ...(routine.projectId ? { projectId: routine.projectId } : {}),
+    ...(routine.paused ? { paused: true } : {}),
   };
 }
 

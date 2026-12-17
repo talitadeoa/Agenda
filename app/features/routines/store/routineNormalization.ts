@@ -14,6 +14,8 @@ export function normalizeRoutineForType(input: Routine): Routine {
     startTime: input.startTime,
     endTime: input.endTime,
     weekdayTimes: input.weekdayTimes,
+    projectId: input.projectId,
+    paused: input.paused,
   };
 
   if (input.type === "daily") {
@@ -59,6 +61,8 @@ export function buildFrequencyConfig(routine: Routine): Record<string, unknown> 
     ...(routine.startTime ? { startTime: routine.startTime } : {}),
     ...(routine.startTime && routine.endTime ? { endTime: routine.endTime } : {}),
     ...(routine.weekdayTimes ? { weekdayTimes: routine.weekdayTimes } : {}),
+    ...(routine.projectId ? { projectId: routine.projectId } : {}),
+    ...(routine.paused ? { paused: true } : {}),
   };
 
   if (routine.type === "daily") {

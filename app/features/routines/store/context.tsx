@@ -289,6 +289,7 @@ export function RoutinesProvider({ children }: RoutinesProviderProps) {
 
   const shouldShowRoutine = useCallback(
     (routine: Routine, checkDate: Date): boolean => {
+      if (routine.paused) return false;
       if (routine.type === "lunar") {
         return matchesLunarRoutine(routine, checkDate, lunarData.lunarData);
       }

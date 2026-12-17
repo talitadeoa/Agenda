@@ -1679,6 +1679,43 @@
     border: 1px solid color-mix(in srgb, var(--color-theme-accent-primary) 38%, transparent);
   }
 
+  .routine-paused-chip {
+    @apply inline-flex items-center shrink-0 rounded-full text-xs font-semibold whitespace-nowrap;
+    padding: 3px 10px;
+    line-height: 1.2;
+    background: color-mix(in srgb, var(--color-theme-accent-secondary) 14%, transparent);
+    color: var(--color-theme-accent-secondary);
+    border: 1px solid color-mix(in srgb, var(--color-theme-accent-secondary) 42%, transparent);
+  }
+
+  .routine-pause-btn {
+    @apply inline-flex items-center gap-1.5 shrink-0 rounded-full text-xs font-semibold whitespace-nowrap transition-colors;
+    padding: 5px 10px;
+    min-height: 30px;
+    background: transparent;
+    color: var(--color-theme-text-secondary);
+    border: 1px solid var(--color-theme-border);
+    cursor: pointer;
+  }
+
+  .routine-pause-btn:hover,
+  .routine-pause-btn:focus-visible {
+    color: var(--color-theme-accent-primary);
+    border-color: var(--color-theme-accent-primary);
+  }
+
+  .routine-pause-btn.is-paused {
+    color: var(--color-theme-accent-primary);
+    border-color: color-mix(in srgb, var(--color-theme-accent-primary) 45%, transparent);
+    background: color-mix(in srgb, var(--color-theme-accent-primary) 10%, transparent);
+  }
+
+  .routine-row[data-paused="true"] .routine-title,
+  .routine-row[data-paused="true"] .routine-cadence-chip,
+  .routine-row[data-paused="true"] .routine-time-chip {
+    opacity: 0.62;
+  }
+
   .routine-title {
     @apply font-medium text-theme-text-primary text-sm md:text-base;
     min-width: 6rem;
@@ -3391,6 +3428,11 @@
 
     .routine-row-actions {
       gap: 4px;
+    }
+
+    .routine-pause-btn {
+      min-height: 44px;
+      padding-inline: 14px;
     }
 
     .routine-subtask-remove {
