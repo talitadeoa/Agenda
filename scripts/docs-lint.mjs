@@ -2,10 +2,11 @@
 /**
  * Gate contra drift de documentacao.
  *
- * Varre README.md e docs/ ** / *.md e falha quando:
+ * Varre README.md, AGENTS.md, CLAUDE.md e docs/ ** / *.md e falha quando:
  *  a) um link relativo para .md ou imagem nao resolve no disco;
  *  b) um caminho de repo entre backticks (app/, docs/, scripts/, data/,
- *     config/, tests/) nao existe;
+ *     config/, tests/) nao existe — inclusive `arquivo.ts#Simbolo`: o arquivo
+ *     precisa existir e o simbolo precisa aparecer no conteudo;
  *  c) docs/adrs/README.md nao lista todos os docs/adrs/ADR-*.md.
  *
  * Excecoes:
@@ -89,28 +90,54 @@ function hasAllowMissingMarker(file) {
   }
 }
 
+function splitSymbolAnchor(token) {
+  const hash = token.indexOf("#");
+  if (hash === -1) return { path: token, symbol: "" };
+  return { path: token.slice(0, hash), symbol: token.slice(hash + 1) };
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function fileDeclaresSymbol(absolutePath, symbol) {
+  try {
+    if (!statSync(absolutePath).isFile()) return true;
+    const content = readFileSync(absolutePath, "utf8");
+    return new RegExp(`\\b${escapeRegExp(symbol)}\\b`).test(content);
+  } catch {
+    return true;
+  }
+}
+
 function checkRepoPathToken(file, line, rawToken, allowMissingPaths) {
   let token = rawToken.trim();
   if (!token) return;
   token = stripLineLocator(token);
   if (token.endsWith("/")) return; // referencia de diretorio
   if (isPlaceholder(token)) return;
-  if (!REPO_PATH_PREFIXES.some((prefix) => token.startsWith(prefix))) return;
+  const { path: tokenPath, symbol } = splitSymbolAnchor(token);
+  if (!REPO_PATH_PREFIXES.some((prefix) => tokenPath.startsWith(prefix))) return;
 
-  const absolute = join(ROOT, token);
-  if (existsSync(absolute)) return;
+  const absolute = join(ROOT, tokenPath);
+  if (!existsSync(absolute)) {
+    // Documento historico pode citar arquivo de outro estado do repo.
+    if (allowMissingPaths) return;
 
-  // Documento historico pode citar arquivo de outro estado do repo.
-  if (allowMissingPaths) return;
+    // Registro de algo removido: se a propria linha (ou, em plano/ADR/incidente,
+    // o contexto proximo) diz que saiu do repo, continua sendo documentacao certa.
+    if (isRemovedRegistration(file, line)) {
+      historyHits.push(`${repoPath(file)}:${line} — ${tokenPath}`);
+      return;
+    }
 
-  // Registro de algo removido: se a propria linha (ou, em plano/ADR/incidente,
-  // o contexto proximo) diz que saiu do repo, continua sendo documentacao certa.
-  if (isRemovedRegistration(file, line)) {
-    historyHits.push(`${repoPath(file)}:${line} — ${token}`);
+    addProblem(file, line, `caminho citado nao existe: ${tokenPath}`);
     return;
   }
 
-  addProblem(file, line, `caminho citado nao existe: ${token}`);
+  if (symbol && !fileDeclaresSymbol(absolute, symbol)) {
+    addProblem(file, line, `simbolo citado nao existe em ${tokenPath}: ${symbol}`);
+  }
 }
 
 function hasRemovedHintNearby(file, line) {
@@ -215,9 +242,12 @@ function checkAdrIndex() {
 }
 
 function main() {
-  const targets = [join(ROOT, "README.md"), ...listMarkdownFiles(join(ROOT, "docs"))].filter((file) =>
-    existsSync(file) && statSync(file).isFile(),
-  );
+  const targets = [
+    join(ROOT, "README.md"),
+    join(ROOT, "AGENTS.md"),
+    join(ROOT, "CLAUDE.md"),
+    ...listMarkdownFiles(join(ROOT, "docs")),
+  ].filter((file) => existsSync(file) && statSync(file).isFile());
 
   for (const file of targets) {
     checkFile(file);
