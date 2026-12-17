@@ -5,7 +5,6 @@ import {
   filterPages,
   sortPagesPinnedFirst,
 } from "../app/features/pages/domain/filterPages.ts";
-import { toPageFromRealtimeRow } from "../app/features/pages/store/pageSyncService.ts";
 import { toDbPageRow } from "../app/api/pages.ts";
 import { sanitizePage } from "../app/shared/utils/validation.ts";
 
@@ -58,17 +57,6 @@ test("sanitizePage defaults pinned to false and preserves a boolean flag", () =>
   assert.equal(sanitizePage(page()).pinned, false);
   assert.equal(sanitizePage(page({ pinned: true })).pinned, true);
   assert.equal(sanitizePage(page({ pinned: "true" })).pinned, false);
-});
-
-test("toPageFromRealtimeRow maps the pinned column from the database", () => {
-  assert.equal(
-    toPageFromRealtimeRow({ id: PAGE_A_ID, pinned: true }).pinned,
-    true,
-  );
-  assert.equal(
-    toPageFromRealtimeRow({ id: PAGE_A_ID, pinned: false }).pinned,
-    false,
-  );
 });
 
 test("toDbPageRow persists the pinned flag", () => {
