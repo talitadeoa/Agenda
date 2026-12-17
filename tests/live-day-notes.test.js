@@ -37,6 +37,23 @@ test("selectLiveDayNotes drops empty notes and routines when excluded", () => {
   );
 });
 
+test("selectLiveDayNotes mantém rascunho vazio visível depois que o foco sai", () => {
+  const notes = [
+    note({ id: "keep", text: "Nota" }),
+    note({ id: "draft", text: "" }),
+    note({ id: "hidden", text: "   " }),
+  ];
+
+  assert.deepEqual(
+    selectLiveDayNotes(notes, {
+      includeRoutines: true,
+      focusedNoteId: null,
+      draftNoteIds: new Set(["draft"]),
+    }).map((n) => n.id),
+    ["keep", "draft"],
+  );
+});
+
 test("overlayLiveDayNotes keeps cached data while the day is still loading", () => {
   const cached = {
     "2026-02-20": [note({ id: "cached-20" })],

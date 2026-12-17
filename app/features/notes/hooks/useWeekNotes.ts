@@ -26,6 +26,7 @@ interface UseWeekNotesOptions {
    */
   currentDayNotesLoaded?: boolean;
   focusedNoteId?: string | null;
+  draftNoteIds?: ReadonlySet<string>;
   includeRoutines?: boolean;
 }
 
@@ -36,6 +37,7 @@ export function useWeekNotes({
   currentDateStr,
   currentDayNotesLoaded = true,
   focusedNoteId = null,
+  draftNoteIds,
   includeRoutines = false,
 }: UseWeekNotesOptions) {
   const { user } = useAuth();
@@ -474,6 +476,7 @@ export function useWeekNotes({
         liveNotes: selectLiveDayNotes(currentDayNotes, {
           includeRoutines,
           focusedNoteId,
+          draftNoteIds,
         }),
         liveNotesLoaded: currentDayNotesLoaded,
       }),
@@ -483,6 +486,7 @@ export function useWeekNotes({
       currentDateStr,
       currentDayNotesLoaded,
       focusedNoteId,
+      draftNoteIds,
       includeRoutines,
     ],
   );

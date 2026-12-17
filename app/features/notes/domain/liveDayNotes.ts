@@ -4,6 +4,11 @@ interface LiveDayNotesOptions {
   includeRoutines?: boolean;
   /** Nota recém-criada ainda vazia precisa continuar visível para receber foco. */
   focusedNoteId?: string | null;
+  /**
+   * Rascunhos criados pelo painel: continuam visíveis mesmo depois que o foco
+   * sai do editor, até ganharem texto ou serem removidos.
+   */
+  draftNoteIds?: ReadonlySet<string>;
 }
 
 /**
@@ -12,12 +17,18 @@ interface LiveDayNotesOptions {
  */
 export function selectLiveDayNotes(
   notes: NoteBlock[],
-  { includeRoutines = false, focusedNoteId = null }: LiveDayNotesOptions = {},
+  {
+    includeRoutines = false,
+    focusedNoteId = null,
+    draftNoteIds,
+  }: LiveDayNotesOptions = {},
 ): NoteBlock[] {
   return notes.filter(
     (note) =>
       (includeRoutines || !note.routineId) &&
-      (note.text.trim().length > 0 || note.id === focusedNoteId),
+      (note.text.trim().length > 0 ||
+        note.id === focusedNoteId ||
+        draftNoteIds?.has(note.id) === true),
   );
 }
 
