@@ -223,6 +223,10 @@ export interface PanelProjectTaskPreview {
   id: string;
   text: string;
   completed: boolean;
+  /** Data agendada da tarefa (nota ligada por `sourceId`), quando houver. */
+  scheduledDate?: string;
+  /** Agendada para hoje: sobe para o topo e ganha destaque no painel. */
+  isToday: boolean;
   subtasks: PanelSubtask[];
   subtaskCompleted: number;
   subtaskTotal: number;
@@ -238,31 +242,36 @@ export interface PanelActiveProject {
 }
 
 /**
- * Projetos com tarefas agendadas para o dia selecionado. A data é a data da
- * própria nota do dia (estrutura existente); o check no painel atualiza a nota
- * e o item do backlog ligado por `sourceId`.
+ * Projetos ativos do painel. As tarefas vivem no backlog (`projectId`); a data
+ * vem do mapa de notas agendadas (`sourceId`). O painel mostra só as tarefas
+ * sem data e as agendadas para hoje — as de outros dias ficam para o dia
+ * correspondente. As de hoje aparecem primeiro e destacadas.
  */
 export function buildPanelActiveProjects(params: {
   projects: Project[];
-  notes: NoteBlock[];
+  tasks: BacklogItem[];
+  scheduleByTaskId?: Record<string, { date: string } | undefined>;
+  todayStr?: string;
   limit?: number;
 }): PanelActiveProject[] {
-  const { projects, notes, limit } = params;
+  const {
+    projects,
+    tasks,
+    scheduleByTaskId = {},
+    todayStr = "",
+    limit,
+  } = params;
 
-  const tasksByProject = new Map<string, NoteBlock[]>();
-  for (const note of notes) {
-    if (
-      !note.projectId ||
-      !note.isCheckbox ||
-      note.parentId ||
-      note.routineId ||
-      note.text.trim().length === 0
-    ) {
-      continue;
-    }
-    const list = tasksByProject.get(note.projectId);
-    if (list) list.push(note);
-    else tasksByProject.set(note.projectId, [note]);
+  const tasksByProject = new Map<string, BacklogItem[]>();
+  for (const task of tasks) {
+    if (!task.projectId) continue;
+    const scheduledDate = scheduleByTaskId[task.id]?.date;
+    const isToday = Boolean(todayStr && scheduledDate === todayStr);
+    if (scheduledDate && !isToday) continue;
+
+    const list = tasksByProject.get(task.projectId);
+    if (list) list.push(task);
+    else tasksByProject.set(task.projectId, [task]);
   }
 
   return projects
@@ -272,41 +281,52 @@ export function buildPanelActiveProjects(params: {
         (a.order ?? 0) - (b.order ?? 0) ||
         a.name.localeCompare(b.name, "pt-BR"),
     )
-    .flatMap((project): PanelActiveProject[] => {
-      const projectTasks = tasksByProject.get(project.id) ?? [];
-      if (projectTasks.length === 0) return [];
+    .map((project): PanelActiveProject => {
+      const projectTasks = [...(tasksByProject.get(project.id) ?? [])].sort(
+        (a, b) => (a.order ?? 0) - (b.order ?? 0),
+      );
+      const todayTasks: BacklogItem[] = [];
+      const undatedTasks: BacklogItem[] = [];
+      for (const task of projectTasks) {
+        const scheduledDate = scheduleByTaskId[task.id]?.date;
+        if (scheduledDate === todayStr && todayStr) todayTasks.push(task);
+        else undatedTasks.push(task);
+      }
+      const orderedTasks = [...todayTasks, ...undatedTasks];
       const visible =
-        typeof limit === "number" ? projectTasks.slice(0, limit) : projectTasks;
-      return [
-        {
-          id: project.id,
-          name: project.name,
-          color: project.color,
-          area: project.area,
-          tasks: visible.map((note) => {
-            const subtasks: PanelSubtask[] = notes
-              .filter(
-                (child) =>
-                  child.parentId === note.id && child.text.trim().length > 0,
-              )
-              .map((child) => ({
-                id: child.id,
-                text: child.text.trim(),
-                completed: child.completed,
-              }));
-            return {
-              id: note.id,
-              text: note.text.trim(),
-              completed: note.completed,
-              subtasks,
-              subtaskCompleted: subtasks.filter((subtask) => subtask.completed)
-                .length,
-              subtaskTotal: subtasks.length,
-            };
-          }),
-          totalTasks: projectTasks.length,
-        },
-      ];
+        typeof limit === "number"
+          ? orderedTasks.slice(0, limit)
+          : orderedTasks;
+
+      return {
+        id: project.id,
+        name: project.name,
+        color: project.color,
+        area: project.area,
+        tasks: visible.map((task) => {
+          const scheduledDate = scheduleByTaskId[task.id]?.date;
+          const isToday = Boolean(todayStr && scheduledDate === todayStr);
+          const subtasks: PanelSubtask[] = (task.subtasks ?? [])
+            .filter((child) => child.text.trim().length > 0)
+            .map((child) => ({
+              id: child.id,
+              text: child.text.trim(),
+              completed: child.completed,
+            }));
+          return {
+            id: task.id,
+            text: task.text.trim(),
+            completed: task.completed,
+            ...(scheduledDate ? { scheduledDate } : {}),
+            isToday,
+            subtasks,
+            subtaskCompleted: subtasks.filter((subtask) => subtask.completed)
+              .length,
+            subtaskTotal: subtasks.length,
+          };
+        }),
+        totalTasks: orderedTasks.length,
+      };
     });
 }
 

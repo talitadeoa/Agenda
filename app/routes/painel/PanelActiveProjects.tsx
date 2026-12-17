@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import type { CheckboxStyle } from "@shared/types";
+import type { BacklogItem, CheckboxStyle } from "@shared/types";
+import { EditableCell } from "@shared/ui";
+import { ProjectDatePicker } from "~/components/ProjectsView";
 import { buildProjectsPath } from "../agenda/navigation";
 import { PanelSection } from "./PanelSection";
 import type {
@@ -12,16 +14,32 @@ interface PanelActiveProjectsProps {
   projects: PanelActiveProject[];
   loaded: boolean;
   checkboxStyle: CheckboxStyle;
-  onToggleTask: (noteId: string, completed: boolean) => void;
-  onToggleSubtask: (noteId: string, completed: boolean) => void;
+  focusedTaskId: string | null;
+  onFocusedTask: (id: string | null) => void;
+  onToggleTask: (taskId: string, completed: boolean) => void;
+  onUpdateTask: (taskId: string, updates: Partial<BacklogItem>) => void;
+  onRemoveTask: (taskId: string) => void;
+  onToggleSubtask: (
+    taskId: string,
+    subtaskId: string,
+    completed: boolean,
+  ) => void;
+  onAddTask: (projectId: string) => void;
+  onSelectTaskDate: (taskId: string, dateStr: string | undefined) => void;
 }
 
 export function PanelActiveProjects({
   projects,
   loaded,
   checkboxStyle,
+  focusedTaskId,
+  onFocusedTask,
   onToggleTask,
+  onUpdateTask,
+  onRemoveTask,
   onToggleSubtask,
+  onAddTask,
+  onSelectTaskDate,
 }: PanelActiveProjectsProps) {
   return (
     <PanelSection
@@ -36,9 +54,7 @@ export function PanelActiveProjects({
       {!loaded ? (
         <p className="panel-loading">Carregando projetos…</p>
       ) : projects.length === 0 ? (
-        <p className="panel-empty">
-          Nenhuma tarefa de projeto marcada para este dia.
-        </p>
+        <p className="panel-empty">Nenhum projeto ativo.</p>
       ) : (
         <ul className="panel-active-projects">
           {projects.map((project) => (
@@ -62,23 +78,42 @@ export function PanelActiveProjects({
                   </span>
                 )}
               </div>
-              <ul className="panel-active-project-tasks">
-                {project.tasks.map((task) => (
-                  <PanelProjectTaskRow
-                    key={task.id}
-                    task={task}
-                    checkboxStyle={checkboxStyle}
-                    onToggleTask={onToggleTask}
-                    onToggleSubtask={onToggleSubtask}
-                  />
-                ))}
-              </ul>
+              {project.tasks.length > 0 && (
+                <ul className="panel-active-project-tasks">
+                  {project.tasks.map((task) => (
+                    <PanelProjectTaskRow
+                      key={task.id}
+                      projectId={project.id}
+                      task={task}
+                      checkboxStyle={checkboxStyle}
+                      focusedTaskId={focusedTaskId}
+                      onFocusedTask={onFocusedTask}
+                      onToggleTask={onToggleTask}
+                      onUpdateTask={onUpdateTask}
+                      onRemoveTask={onRemoveTask}
+                      onToggleSubtask={onToggleSubtask}
+                      onAddTask={onAddTask}
+                      onSelectTaskDate={onSelectTaskDate}
+                    />
+                  ))}
+                </ul>
+              )}
               {project.totalTasks > project.tasks.length && (
                 <span className="panel-active-project-more">
                   +{project.totalTasks - project.tasks.length} tarefa
                   {project.totalTasks - project.tasks.length === 1 ? "" : "s"}
                 </span>
               )}
+              <div className="panel-active-project-add-row">
+                <button
+                  type="button"
+                  className="panel-text-btn panel-project-add-task"
+                  onClick={() => onAddTask(project.id)}
+                  title={`Adicionar tarefa em ${project.name}`}
+                >
+                  + Tarefa
+                </button>
+              </div>
             </li>
           ))}
         </ul>
@@ -88,15 +123,33 @@ export function PanelActiveProjects({
 }
 
 function PanelProjectTaskRow({
+  projectId,
   task,
   checkboxStyle,
+  focusedTaskId,
+  onFocusedTask,
   onToggleTask,
+  onUpdateTask,
+  onRemoveTask,
   onToggleSubtask,
+  onAddTask,
+  onSelectTaskDate,
 }: {
+  projectId: string;
   task: PanelProjectTaskPreview;
   checkboxStyle: CheckboxStyle;
-  onToggleTask: (noteId: string, completed: boolean) => void;
-  onToggleSubtask: (noteId: string, completed: boolean) => void;
+  focusedTaskId: string | null;
+  onFocusedTask: (id: string | null) => void;
+  onToggleTask: (taskId: string, completed: boolean) => void;
+  onUpdateTask: (taskId: string, updates: Partial<BacklogItem>) => void;
+  onRemoveTask: (taskId: string) => void;
+  onToggleSubtask: (
+    taskId: string,
+    subtaskId: string,
+    completed: boolean,
+  ) => void;
+  onAddTask: (projectId: string) => void;
+  onSelectTaskDate: (taskId: string, dateStr: string | undefined) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const hasSubtasks = task.subtasks.length > 0;
@@ -105,6 +158,7 @@ function PanelProjectTaskRow({
     <li
       className="panel-active-project-task"
       data-completed={task.completed ? "true" : "false"}
+      data-today={task.isToday ? "true" : "false"}
     >
       <div className="panel-active-project-task-row">
         <input
@@ -118,7 +172,22 @@ function PanelProjectTaskRow({
           }
           onChange={(event) => onToggleTask(task.id, event.target.checked)}
         />
-        <span className="panel-active-project-task-text">{task.text}</span>
+        <EditableCell
+          text={task.text}
+          onTextChange={(text) => onUpdateTask(task.id, { text })}
+          onEnter={() => onAddTask(projectId)}
+          onBackspaceEmpty={() => onRemoveTask(task.id)}
+          shouldFocus={focusedTaskId === task.id}
+          onFocused={() => onFocusedTask(null)}
+          placeholder="Nova tarefa"
+          className="panel-active-project-task-text"
+          completed={task.completed}
+        />
+        <ProjectDatePicker
+          value={task.scheduledDate}
+          taskTitle={task.text}
+          onSelect={(dateStr) => onSelectTaskDate(task.id, dateStr)}
+        />
         {hasSubtasks && (
           <button
             type="button"
@@ -163,7 +232,7 @@ function PanelProjectTaskRow({
                     : `Concluir ${subtask.text}`
                 }
                 onChange={(event) =>
-                  onToggleSubtask(subtask.id, event.target.checked)
+                  onToggleSubtask(task.id, subtask.id, event.target.checked)
                 }
               />
               <span className="panel-subtask-text">{subtask.text}</span>

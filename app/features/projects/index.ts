@@ -1,5 +1,9 @@
 export { useProjects } from "./hooks/useProjects";
 export { useProjectSummaries, useProjectTasks } from "./hooks/useProjectTasks";
+export {
+  useProjectTaskSchedule,
+  useProjectTaskSchedules,
+} from "./hooks/useProjectTaskSchedule";
 export { ProjectsProvider } from "./store";
 export {
   buildProjectProgressSummaries,

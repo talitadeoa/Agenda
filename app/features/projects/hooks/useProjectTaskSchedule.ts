@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BacklogItem } from "@shared/types";
 import { generateId } from "@shared/utils/dateUtils";
 import { sanitizeNoteBlock } from "@shared/utils/validation";
@@ -51,15 +51,18 @@ function buildScheduleMap(
 }
 
 /**
- * Data de uma tarefa de projeto usando a estrutura existente: a tarefa vive
- * no backlog e, ao ganhar um dia, vira uma nota do dia ligada por `sourceId`
+ * Datas das tarefas de projeto usando a estrutura existente: a tarefa vive no
+ * backlog e, ao ganhar um dia, vira uma nota do dia ligada por `sourceId`
  * (e `projectId`). Assim a data é a da nota, sem campo novo no backlog.
+ * Aceita vários projetos para o painel montar o mapa de uma vez.
  */
-export function useProjectTaskSchedule(projectId: string | null | undefined) {
+export function useProjectTaskSchedules(projectIds: readonly string[]) {
   const { user } = useAuth();
   const { notifyFeedback } = useFeatureRuntime();
   const [scheduleByTaskId, setScheduleByTaskId] = useState<ScheduleMap>({});
+  const [isLoaded, setIsLoaded] = useState(false);
   const scheduleRef = useRef<ScheduleMap>({});
+  const projectKey = projectIds.join("\u0000");
 
   const updateScheduleState = useCallback(
     (updater: (previous: ScheduleMap) => ScheduleMap) => {
@@ -74,26 +77,31 @@ export function useProjectTaskSchedule(projectId: string | null | undefined) {
 
   useEffect(() => {
     let active = true;
-    if (!projectId) {
+    const ids = projectKey ? projectKey.split("\u0000") : [];
+    if (ids.length === 0) {
       updateScheduleState(() => ({}));
+      setIsLoaded(true);
       return;
     }
 
+    setIsLoaded(false);
     (async () => {
-      let notes;
-      if (user?.id && remoteAdapter.isAvailable()) {
-        notes = await fetchProjectScheduledNotes(user.id, projectId);
-      } else {
-        notes = loadLocalProjectScheduledNotes(projectId);
-      }
+      const lists = await Promise.all(
+        ids.map((projectId) =>
+          user?.id && remoteAdapter.isAvailable()
+            ? fetchProjectScheduledNotes(user.id, projectId)
+            : loadLocalProjectScheduledNotes(projectId),
+        ),
+      );
       if (!active) return;
-      updateScheduleState(() => buildScheduleMap(notes));
+      updateScheduleState(() => buildScheduleMap(lists.flat()));
+      setIsLoaded(true);
     })();
 
     return () => {
       active = false;
     };
-  }, [projectId, user?.id, updateScheduleState]);
+  }, [projectKey, user?.id, updateScheduleState]);
 
   const scheduleTaskOnDate = useCallback(
     async (task: BacklogItem, dateStr: string): Promise<boolean> => {
@@ -250,8 +258,14 @@ export function useProjectTaskSchedule(projectId: string | null | undefined) {
 
   return {
     scheduleByTaskId,
+    isLoaded,
     scheduleTaskOnDate,
     clearTaskSchedule,
     syncTaskCompletion,
   };
+}
+
+export function useProjectTaskSchedule(projectId: string | null | undefined) {
+  const ids = useMemo(() => (projectId ? [projectId] : []), [projectId]);
+  return useProjectTaskSchedules(ids);
 }

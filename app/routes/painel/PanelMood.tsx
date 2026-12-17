@@ -9,11 +9,10 @@ import type { PanelMood as PanelMoodData } from "./panelViewModel";
 interface PanelMoodProps {
   mood: PanelMoodData;
   loaded: boolean;
-  meta: string;
   dateStr: string;
 }
 
-export function PanelMood({ mood, loaded, meta, dateStr }: PanelMoodProps) {
+export function PanelMood({ mood, loaded, dateStr }: PanelMoodProps) {
   const { recentEmojis, saveDayMood } = useDayMood();
   const { notifyFeedback } = useFeatureRuntime();
   const [emoji, setEmoji] = useState(mood.todayEmoji ?? "");
@@ -167,7 +166,7 @@ export function PanelMood({ mood, loaded, meta, dateStr }: PanelMoodProps) {
   return (
     <PanelSection
       title="Humor"
-      meta={pendingSaves > 0 ? "Salvando…" : meta}
+      meta={pendingSaves > 0 ? "Salvando…" : undefined}
       className="panel-card panel-mood-section"
     >
       <div className="panel-mood" ref={rootRef}>

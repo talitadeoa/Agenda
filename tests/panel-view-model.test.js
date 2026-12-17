@@ -383,7 +383,7 @@ test("tarefas: nota vazia em foco continua visível para receber edição", () =
   ]);
 });
 
-test("projetos no painel: tarefas de projeto das notas do dia, check e subtarefas", () => {
+test("projetos no painel: todos os ativos, só sem data e de hoje (hoje no topo), check e subtarefas", () => {
   const projects = [
     project({ id: "later", name: "Zeladoria", order: 2, color: 3, area: "Casa" }),
     project({ id: "p1", name: "Reforma", order: 1, color: 2, area: "Casa" }),
@@ -391,48 +391,85 @@ test("projetos no painel: tarefas de projeto das notas do dia, check e subtarefa
     project({ id: "old", name: "Arquivado", order: 0, archived: true }),
   ];
 
-  const notes = [
-    note({
-      id: "t1",
+  const tasks = [
+    {
+      id: "s1",
       text: " Tarefa 1 ",
+      completed: false,
       projectId: "p1",
-      sourceId: "s1",
-    }),
-    note({
-      id: "t2",
+      order: 1,
+      subtasks: [
+        { id: "t3", text: "Sub 1", completed: true },
+        { id: "t4", text: "Sub 2", completed: false },
+        { id: "t5", text: "   ", completed: false },
+      ],
+    },
+    {
+      id: "s2",
       text: "Tarefa 2",
       completed: true,
       projectId: "p1",
-      sourceId: "s2",
-    }),
-    note({ id: "t3", text: "Sub 1", parentId: "t1", completed: true }),
-    note({ id: "t4", text: "Sub 2", parentId: "t1", completed: false }),
-    note({ id: "t5", text: "   ", parentId: "t1" }),
-    note({ id: "t6", text: "   ", projectId: "p1" }),
-    note({ id: "t7", text: "Rotina", projectId: "p1", routineId: "r" }),
-    note({ id: "t8", text: "Nota", projectId: "p1", isCheckbox: false }),
-    note({ id: "t9", text: "Arquivado tarefa", projectId: "old" }),
-    note({ id: "t10", text: "Zeladoria 1", projectId: "later" }),
-    note({ id: "loose", text: "Tarefa solta" }),
+      order: 2,
+    },
+    {
+      id: "s3",
+      text: "Hoje",
+      completed: false,
+      projectId: "p1",
+      order: 3,
+    },
+    {
+      id: "s4",
+      text: "Outro dia",
+      completed: false,
+      projectId: "p1",
+      order: 0,
+    },
+    { id: "s5", text: "Zeladoria 1", completed: false, projectId: "later" },
+    { id: "s6", text: "Arquivado tarefa", completed: false, projectId: "old" },
+    { id: "loose", text: "Tarefa solta", completed: false },
   ];
 
-  const active = buildPanelActiveProjects({ projects, notes });
+  const scheduleByTaskId = {
+    s3: { date: "2026-12-16" },
+    s4: { date: "2026-12-17" },
+  };
+
+  const active = buildPanelActiveProjects({
+    projects,
+    tasks,
+    scheduleByTaskId,
+    todayStr: "2026-12-16",
+  });
 
   assert.deepEqual(
     active.map((item) => item.id),
-    ["p1", "later"],
+    ["empty", "p1", "later"],
   );
+  assert.deepEqual(active[0].tasks, []);
+  assert.equal(active[0].totalTasks, 0);
 
-  assert.deepEqual(active[0], {
+  assert.deepEqual(active[1], {
     id: "p1",
     name: "Reforma",
     color: 2,
     area: "Casa",
     tasks: [
       {
-        id: "t1",
+        id: "s3",
+        text: "Hoje",
+        completed: false,
+        scheduledDate: "2026-12-16",
+        isToday: true,
+        subtasks: [],
+        subtaskCompleted: 0,
+        subtaskTotal: 0,
+      },
+      {
+        id: "s1",
         text: "Tarefa 1",
         completed: false,
+        isToday: false,
         subtasks: [
           { id: "t3", text: "Sub 1", completed: true },
           { id: "t4", text: "Sub 2", completed: false },
@@ -441,23 +478,35 @@ test("projetos no painel: tarefas de projeto das notas do dia, check e subtarefa
         subtaskTotal: 2,
       },
       {
-        id: "t2",
+        id: "s2",
         text: "Tarefa 2",
         completed: true,
+        isToday: false,
         subtasks: [],
         subtaskCompleted: 0,
         subtaskTotal: 0,
       },
     ],
-    totalTasks: 2,
+    totalTasks: 3,
   });
 
-  const limited = buildPanelActiveProjects({ projects, notes, limit: 1 });
-  assert.equal(limited[0].tasks.length, 1);
-  assert.equal(limited[0].totalTasks, 2);
-  assert.equal(limited[0].tasks[0].id, "t1");
+  assert.deepEqual(
+    active[2].tasks.map((task) => task.id),
+    ["s5"],
+  );
+
+  const limited = buildPanelActiveProjects({
+    projects,
+    tasks,
+    scheduleByTaskId,
+    todayStr: "2026-12-16",
+    limit: 1,
+  });
   assert.equal(limited[1].tasks.length, 1);
-  assert.equal(limited[1].totalTasks, 1);
+  assert.equal(limited[1].totalTasks, 3);
+  assert.equal(limited[1].tasks[0].id, "s3");
+  assert.equal(limited[2].tasks.length, 1);
+  assert.equal(limited[2].totalTasks, 1);
 });
 
 test("pendências: só soltas (tarefas de projeto ficam de fora), ordena e divide em 2 colunas", () => {
