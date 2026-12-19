@@ -78,6 +78,45 @@ const STARS = [
   { x: 0.06, y: 42, r: 1.1 },
 ];
 const SPARKLE = { x: 0.462, y: 66 };
+const SHORE_PATH =
+  "M0 153C60 147 110 149 168 155c62 6 116-8 176-4 34 2 58 6 76 10";
+const SHORE_INNER_PATH =
+  "M0 156C60 150 110 152 168 158c62 6 116-8 176-4 34 2 58 6 76 10";
+const WAVE_ROWS = [
+  {
+    name: "far",
+    line: "M-20 135Q0 131 20 135T60 135T100 135T140 135T180 135T220 135T260 135T300 135T340 135T380 135T420 135T460 135",
+    band: "M-20 135Q0 131 20 135T60 135T100 135T140 135T180 135T220 135T260 135T300 135T340 135T380 135T420 135T460 135V162H-20Z",
+  },
+  {
+    name: "mid",
+    line: "M-20 142Q-5 138 10 142T40 142T70 142T100 142T130 142T160 142T190 142T220 142T250 142T280 142T310 142T340 142T370 142T400 142T430 142T460 142",
+    band: "M-20 142Q-5 138 10 142T40 142T70 142T100 142T130 142T160 142T190 142T220 142T250 142T280 142T310 142T340 142T370 142T400 142T430 142T460 142V164H-20Z",
+  },
+  {
+    name: "near",
+    line: "M-20 149Q-2.5 145 15 149T50 149T85 149T120 149T155 149T190 149T225 149T260 149T295 149T330 149T365 149T400 149T435 149T470 149",
+    band: "M-20 149Q-2.5 145 15 149T50 149T85 149T120 149T155 149T190 149T225 149T260 149T295 149T330 149T365 149T400 149T435 149T470 149V166H-20Z",
+  },
+];
+const GLINTS = [
+  { cx: 72, cy: 139, rx: 6, ry: 0.8 },
+  { cx: 166, cy: 141, rx: 4.5, ry: 0.7 },
+  { cx: 258, cy: 138, rx: 5, ry: 0.8 },
+  { cx: 336, cy: 143, rx: 6.5, ry: 0.8 },
+  { cx: 118, cy: 146, rx: 5, ry: 0.8 },
+  { cx: 300, cy: 148, rx: 5.5, ry: 0.8 },
+  { cx: 388, cy: 147, rx: 4, ry: 0.7 },
+];
+const FOAM_BUBBLES = [
+  { cx: 28, cy: 157, r: 1.6 },
+  { cx: 102, cy: 153, r: 1.2 },
+  { cx: 152, cy: 158, r: 1.8 },
+  { cx: 222, cy: 161, r: 1.3 },
+  { cx: 286, cy: 153, r: 1.6 },
+  { cx: 352, cy: 154, r: 1.2 },
+  { cx: 398, cy: 160, r: 1.5 },
+];
 
 function useArtWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -380,28 +419,61 @@ export function PanelGreetingArt({
             d="M0 127H420"
           />
           <g className="panel-greeting-art-waves">
-            <path
-              className="panel-greeting-art-wave"
-              d="M0 134Q30 130 60 134T120 134T180 134T240 134T300 134T360 134T420 134"
-            />
-            <path
-              className="panel-greeting-art-wave"
-              d="M0 142Q35 138 70 142T140 142T210 142T280 142T350 142T420 142"
-            />
-            <path
-              className="panel-greeting-art-wave"
-              d="M0 149Q28 145 56 149T112 149T168 149T224 149T280 149T336 149T392 149T448 149"
-            />
+            {WAVE_ROWS.map((row) => (
+              <g
+                key={row.name}
+                className={`panel-greeting-art-wave-row panel-greeting-art-wave-row--${row.name}`}
+              >
+                <path
+                  className="panel-greeting-art-wave-band"
+                  d={row.band}
+                />
+                <path
+                  className="panel-greeting-art-wave-line"
+                  d={row.line}
+                />
+              </g>
+            ))}
+          </g>
+          <g className="panel-greeting-art-glints">
+            {GLINTS.map((glint, index) => (
+              <ellipse
+                key={index}
+                className="panel-greeting-art-glint"
+                cx={glint.cx}
+                cy={glint.cy}
+                rx={glint.rx}
+                ry={glint.ry}
+              />
+            ))}
           </g>
           <path
             className="panel-greeting-art-sand"
-            d="M0 156C60 150 110 152 168 158c62 6 116-8 176-4 34 2 58 6 76 10v26H0z"
+            d={SHORE_INNER_PATH + "V190H0z"}
             fill="url(#panel-greeting-sand-gradient)"
           />
-          <path
-            className="panel-greeting-art-surf"
-            d="M0 153C60 147 110 149 168 155c62 6 116-8 176-4 34 2 58 6 76 10"
-          />
+          <g className="panel-greeting-art-surf-group">
+            <path
+              className="panel-greeting-art-surf-glow"
+              d={SHORE_PATH}
+            />
+            <path className="panel-greeting-art-surf" d={SHORE_PATH} />
+            <path
+              className="panel-greeting-art-surf panel-greeting-art-surf--dotted"
+              d={SHORE_INNER_PATH}
+            />
+          </g>
+          <g className="panel-greeting-art-bubbles">
+            {FOAM_BUBBLES.map((bubble, index) => (
+              <circle
+                key={index}
+                className="panel-greeting-art-bubble"
+                cx={bubble.cx}
+                cy={bubble.cy}
+                r={bubble.r}
+              />
+            ))}
+          </g>
           <g className="panel-greeting-art-shells">
             <ellipse
               cx="58"
