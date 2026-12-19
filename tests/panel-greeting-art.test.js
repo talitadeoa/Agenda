@@ -22,7 +22,11 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
     "--panel-art-moon-cool",
     "--panel-art-star",
     "--panel-art-cloud",
-    "--panel-art-hill-far",
+    "--panel-art-sea-top",
+    "--panel-art-sea-bottom",
+    "--panel-art-sand-top",
+    "--panel-art-sand-bottom",
+    "--panel-art-foam",
   ]) {
     assert.match(paletteBlock, new RegExp(`${token}:\\s*#`), `token ${token} sem cor fixa`);
   }
@@ -41,6 +45,14 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
 
   assert.match(tsx, /id="panel-greeting-sun-gradient"/);
   assert.match(tsx, /id="panel-greeting-moon-gradient"/);
+  assert.match(tsx, /id="panel-greeting-sea-gradient"/);
+  assert.match(tsx, /id="panel-greeting-sand-gradient"/);
+  assert.match(tsx, /panel-greeting-art-sea/);
+  assert.match(tsx, /panel-greeting-art-sand/);
+  assert.match(tsx, /panel-greeting-art-wave/);
+  assert.match(tsx, /panel-greeting-art-surf/);
+  assert.match(tsx, /previousWidthRef/);
+  assert.match(tsx, /transition:\s*"none"/);
   assert.match(css, /\.panel-greeting-art-moon-lit\s*\{[^}]*fill:\s*url\(#panel-greeting-moon-gradient\)/);
   assert.doesNotMatch(css, /var\(--color-theme-sun\)/);
 });
@@ -91,6 +103,8 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
     "panel-greeting-bird-glide",
     "panel-greeting-float",
     "panel-greeting-arc-flow",
+    "panel-greeting-wave-roll",
+    "panel-greeting-surf",
     "panel-greeting-shooting-star",
   ]) {
     assert.match(
@@ -116,6 +130,8 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
     ".panel-greeting-art-stars",
     ".panel-greeting-art-shooting-star",
     ".panel-greeting-art-arc-line",
+    ".panel-greeting-art-wave",
+    ".panel-greeting-art-surf",
   ]) {
     assert.match(
       reducedMotionBlock,

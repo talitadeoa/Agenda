@@ -119,6 +119,12 @@ export function PanelGreetingArt({
   moonWaxing,
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
+  const previousWidthRef = useRef(skyWidth);
+  const widthChanged = previousWidthRef.current !== skyWidth;
+  useLayoutEffect(() => {
+    previousWidthRef.current = skyWidth;
+  }, [skyWidth]);
+  const instantStyle = widthChanged ? { transition: "none" } : undefined;
   const hours =
     now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   const sky = resolvePanelSkyState(hours, skyWidth);
@@ -183,6 +189,38 @@ export function PanelGreetingArt({
           <clipPath id="panel-greeting-moon-lit-clip">
             <path d={moonPath} />
           </clipPath>
+          <linearGradient
+            id="panel-greeting-sea-gradient"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop
+              offset="0%"
+              className="panel-greeting-art-sea-stop-top"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-sea-stop-bottom"
+            />
+          </linearGradient>
+          <linearGradient
+            id="panel-greeting-sand-gradient"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop
+              offset="0%"
+              className="panel-greeting-art-sand-stop-top"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-sand-stop-bottom"
+            />
+          </linearGradient>
         </defs>
 
         <g className="panel-greeting-art-sky" aria-hidden="true">
@@ -229,6 +267,7 @@ export function PanelGreetingArt({
           <g
             className="panel-greeting-art-astro panel-greeting-art-astro--sun"
             style={{
+              ...instantStyle,
               transform: `translate(${sky.sun.point.x}px, ${sky.sun.point.y}px)`,
               opacity: sky.sun.opacity,
             }}
@@ -269,6 +308,7 @@ export function PanelGreetingArt({
           <g
             className="panel-greeting-art-astro panel-greeting-art-astro--moon"
             style={{
+              ...instantStyle,
               transform: `translate(${sky.moon.point.x}px, ${sky.moon.point.y}px)`,
               opacity: sky.moon.opacity,
             }}
@@ -327,18 +367,52 @@ export function PanelGreetingArt({
         </g>
 
         <g transform={`scale(${horizonScale} 1)`}>
-          <path
-            className="panel-greeting-art-hill panel-greeting-art-hill--far"
-            d="M0 130C54 104 98 112 150 120c54 8 94-24 148-18 40 4 86 20 122 28v60H0z"
+          <rect
+            className="panel-greeting-art-sea"
+            x="0"
+            y="127"
+            width="420"
+            height="63"
+            fill="url(#panel-greeting-sea-gradient)"
           />
           <path
-            className="panel-greeting-art-hill panel-greeting-art-hill--mid"
-            d="M0 150c60-20 112-12 172-6 60 6 100-20 156-14 38 4 68 14 92 20v40H0z"
+            className="panel-greeting-art-horizon"
+            d="M0 127H420"
+          />
+          <g className="panel-greeting-art-waves">
+            <path
+              className="panel-greeting-art-wave"
+              d="M0 134Q30 130 60 134T120 134T180 134T240 134T300 134T360 134T420 134"
+            />
+            <path
+              className="panel-greeting-art-wave"
+              d="M0 142Q35 138 70 142T140 142T210 142T280 142T350 142T420 142"
+            />
+            <path
+              className="panel-greeting-art-wave"
+              d="M0 149Q28 145 56 149T112 149T168 149T224 149T280 149T336 149T392 149T448 149"
+            />
+          </g>
+          <path
+            className="panel-greeting-art-sand"
+            d="M0 156C60 150 110 152 168 158c62 6 116-8 176-4 34 2 58 6 76 10v26H0z"
+            fill="url(#panel-greeting-sand-gradient)"
           />
           <path
-            className="panel-greeting-art-hill panel-greeting-art-hill--near"
-            d="M0 170c52-12 102-8 156-2 60 8 108-10 162-8 42 2 76 8 102 12v18H0z"
+            className="panel-greeting-art-surf"
+            d="M0 153C60 147 110 149 168 155c62 6 116-8 176-4 34 2 58 6 76 10"
           />
+          <g className="panel-greeting-art-shells">
+            <ellipse
+              cx="58"
+              cy="176"
+              rx="4"
+              ry="2.2"
+              transform="rotate(-12 58 176)"
+            />
+            <circle cx="366" cy="180" r="2.4" />
+            <path d="M194 168l2.3 5.2 5.6.6-4.2 3.8 1.2 5.6-4.9-2.9-4.9 2.9 1.2-5.6-4.2-3.8 5.6-.6z" />
+          </g>
         </g>
       </svg>
     </div>
