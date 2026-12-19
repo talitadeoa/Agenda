@@ -25,10 +25,17 @@ export const PANEL_SKY_WIDTH = 420;
 const ARC_START_Y = 130;
 const ARC_CONTROL_Y = -70;
 const ARC_END_Y = 130;
+// Recuo lateral para o disco do sol/lua nascer e pousar inteiro nas bordas.
+const ARC_EDGE_INSET = 28;
+
+function resolveArcInset(width: number): number {
+  return Math.min(ARC_EDGE_INSET, width / 4);
+}
 
 export function resolvePanelSkyArcPath(width = PANEL_SKY_WIDTH): string {
   const safeWidth = Number.isFinite(width) && width > 0 ? width : PANEL_SKY_WIDTH;
-  return `M 0 ${ARC_START_Y} Q ${safeWidth / 2} ${ARC_CONTROL_Y} ${safeWidth} ${ARC_END_Y}`;
+  const inset = resolveArcInset(safeWidth);
+  return `M ${inset} ${ARC_START_Y} Q ${safeWidth / 2} ${ARC_CONTROL_Y} ${safeWidth - inset} ${ARC_END_Y}`;
 }
 
 function clamp01(value: number): number {
@@ -53,12 +60,14 @@ export function pointOnPanelSkyArc(
   const t = clamp01(progress);
   const safeWidth =
     Number.isFinite(width) && width > 0 ? width : PANEL_SKY_WIDTH;
-  const inverse = 1 - t;
+  const inset = resolveArcInset(safeWidth);
+  const startX = inset;
+  const endX = safeWidth - inset;
   return {
-    x: (2 * inverse * t * (safeWidth / 2) + t * t * safeWidth),
+    x: startX + (endX - startX) * t,
     y:
-      inverse * inverse * ARC_START_Y +
-      2 * inverse * t * ARC_CONTROL_Y +
+      (1 - t) * (1 - t) * ARC_START_Y +
+      2 * (1 - t) * t * ARC_CONTROL_Y +
       t * t * ARC_END_Y,
   };
 }

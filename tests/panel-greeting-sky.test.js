@@ -54,12 +54,12 @@ test("céu da saudação: arco mais alto no meio e hora normalizada", () => {
   assert.ok(start.y > middle.y, "meio do arco deve ficar mais alto");
   assert.ok(end.y > middle.y, "fim do arco deve descer ao horizonte");
   assert.ok(start.x < middle.x && middle.x < end.x, "arco da esquerda para a direita");
-  assertClose(start.x, 0);
-  assertClose(end.x, 420);
+  assertClose(start.x, 28);
+  assertClose(end.x, 392);
   assertClose(middle.x, 210);
   assertClose(middle.y, 30);
-  assert.equal(resolvePanelSkyArcPath(), "M 0 130 Q 210 -70 420 130");
-  assert.equal(resolvePanelSkyArcPath(840), "M 0 130 Q 420 -70 840 130");
+  assert.equal(resolvePanelSkyArcPath(), "M 28 130 Q 210 -70 392 130");
+  assert.equal(resolvePanelSkyArcPath(840), "M 28 130 Q 420 -70 812 130");
 
   // Em painel largo o arco acompanha a largura real do viewBox.
   const wideMiddle = pointOnPanelSkyArc(0.5, 840);
@@ -67,7 +67,7 @@ test("céu da saudação: arco mais alto no meio e hora normalizada", () => {
   assertClose(wideMiddle.y, 30);
   const wideNoon = resolvePanelSkyState(12, 840);
   assertClose(wideNoon.sun.point.x, 420);
-  assert.equal(resolvePanelSkyArcPath(0), "M 0 130 Q 210 -70 420 130");
+  assert.equal(resolvePanelSkyArcPath(0), "M 28 130 Q 210 -70 392 130");
 
   assert.equal(normalizePanelClock(24), 0);
   assert.equal(normalizePanelClock(-6), 18);
