@@ -1,6 +1,9 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import type { PanelTimePeriod } from "./panelViewModel";
 import {
+  PANEL_SKY_WIDTH,
   resolvePanelMoonPath,
+  resolvePanelSkyArcPath,
   resolvePanelSkyState,
 } from "./panelGreetingSky";
 
@@ -11,14 +14,103 @@ interface PanelGreetingArtProps {
   moonWaxing: boolean;
 }
 
+const VIEWBOX_HEIGHT = 190;
 const SUN_RAYS = Array.from({ length: 12 }, (_, index) => index * 30);
-const MOON_RADIUS = 21;
+const MOON_RADIUS = 23;
+const SKY_PERIODS: PanelTimePeriod[] = [
+  "dawn",
+  "morning",
+  "afternoon",
+  "dusk",
+  "night",
+];
+// Céu próprio da arte: cores fixas por período, sem acompanhar o tema do app.
+const SKY_GRADIENT_STOPS: Record<
+  PanelTimePeriod,
+  Array<[string, string]>
+> = {
+  dawn: [
+    ["0%", "#33427f"],
+    ["40%", "#7d63a4"],
+    ["72%", "#e59aa0"],
+    ["100%", "#ffcf9e"],
+  ],
+  morning: [
+    ["0%", "#5f9fe0"],
+    ["45%", "#9ccbf4"],
+    ["78%", "#d6edfc"],
+    ["100%", "#f4fbff"],
+  ],
+  afternoon: [
+    ["0%", "#3f8ad8"],
+    ["45%", "#7ebdee"],
+    ["78%", "#c8e8fb"],
+    ["100%", "#eaf7ff"],
+  ],
+  dusk: [
+    ["0%", "#2c2b66"],
+    ["38%", "#744a87"],
+    ["68%", "#d66c7c"],
+    ["100%", "#ffb36b"],
+  ],
+  night: [
+    ["0%", "#080f26"],
+    ["42%", "#111d3d"],
+    ["76%", "#1d2a55"],
+    ["100%", "#313c72"],
+  ],
+};
+
+const STARS = [
+  { x: 0.2, y: 36, r: 1.6 },
+  { x: 0.3, y: 62, r: 1.1 },
+  { x: 0.41, y: 30, r: 1.4 },
+  { x: 0.524, y: 52, r: 1 },
+  { x: 0.605, y: 84, r: 1.2 },
+  { x: 0.719, y: 18, r: 1.3 },
+  { x: 0.914, y: 28, r: 1.2 },
+  { x: 0.943, y: 98, r: 1.5 },
+  { x: 0.352, y: 88, r: 0.9 },
+  { x: 0.133, y: 78, r: 1 },
+  { x: 0.819, y: 58, r: 1.1 },
+  { x: 0.871, y: 108, r: 1.2 },
+  { x: 0.66, y: 96, r: 0.9 },
+  { x: 0.06, y: 42, r: 1.1 },
+];
+const SPARKLE = { x: 0.462, y: 66 };
+
+function useArtWidth(): [React.RefObject<HTMLDivElement | null>, number] {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(PANEL_SKY_WIDTH);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const measure = () => {
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const next = (rect.width / rect.height) * VIEWBOX_HEIGHT;
+      setWidth((current) =>
+        Math.abs(current - next) > 0.5 ? Math.round(next * 10) / 10 : current,
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, width];
+}
 
 /**
  * Ilustração decorativa do cartão de saudação: sol e lua percorrem o mesmo
  * arco do céu conforme a hora atual (sol de dia, lua à noite com a fase do
  * dia), com nuvens, estrelas, pássaros e colinas. As cores são próprias da
- * ilustração (paleta fixa no CSS), sem depender do tema.
+ * ilustração (paleta fixa no CSS), sem depender do tema, e o viewBox acompanha
+ * a largura real do cartão para o arco cruzar todo o horizonte.
  */
 export function PanelGreetingArt({
   period,
@@ -26,23 +118,48 @@ export function PanelGreetingArt({
   moonIllumination,
   moonWaxing,
 }: PanelGreetingArtProps) {
+  const [containerRef, skyWidth] = useArtWidth();
   const hours =
     now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-  const sky = resolvePanelSkyState(hours);
+  const sky = resolvePanelSkyState(hours, skyWidth);
+  const arcPath = resolvePanelSkyArcPath(skyWidth);
   const moonPath = resolvePanelMoonPath(
     MOON_RADIUS,
     moonIllumination,
     moonWaxing,
   );
+  const horizonScale = skyWidth / PANEL_SKY_WIDTH;
+  const cloudOffsetA = skyWidth * 0.24 - 103;
+  const cloudOffsetB = skyWidth * 0.56 - 235;
+  const birdsOffset = skyWidth * 0.58 - 260;
 
   return (
-    <div className="panel-greeting-art" data-time={period} aria-hidden="true">
+    <div
+      ref={containerRef}
+      className="panel-greeting-art"
+      data-time={period}
+      aria-hidden="true"
+    >
       <svg
-        viewBox="0 0 420 190"
-        preserveAspectRatio="xMidYMax slice"
+        viewBox={`0 0 ${skyWidth} ${VIEWBOX_HEIGHT}`}
+        preserveAspectRatio="xMidYMid slice"
         focusable="false"
       >
         <defs>
+          {SKY_PERIODS.map((skyPeriod) => (
+            <linearGradient
+              key={skyPeriod}
+              id={`panel-greeting-sky-${skyPeriod}`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              {SKY_GRADIENT_STOPS[skyPeriod].map(([offset, color]) => (
+                <stop key={offset} offset={offset} stopColor={color} />
+              ))}
+            </linearGradient>
+          ))}
           <radialGradient
             id="panel-greeting-sun-gradient"
             cx="34%"
@@ -68,37 +185,41 @@ export function PanelGreetingArt({
           </clipPath>
         </defs>
 
+        <g className="panel-greeting-art-sky" aria-hidden="true">
+          {SKY_PERIODS.map((skyPeriod) => (
+            <rect
+              key={skyPeriod}
+              className={`panel-greeting-art-sky-layer panel-greeting-art-sky-layer--${skyPeriod}`}
+              width={skyWidth}
+              height={VIEWBOX_HEIGHT}
+              fill={`url(#panel-greeting-sky-${skyPeriod})`}
+            />
+          ))}
+        </g>
+
         <g className="panel-greeting-art-arc">
-          <path
-            className="panel-greeting-art-arc-glow"
-            d="M 168 126 Q 282 -66 404 126"
-          />
-          <path
-            className="panel-greeting-art-arc-line"
-            d="M 168 126 Q 282 -66 404 126"
-          />
+          <path className="panel-greeting-art-arc-glow" d={arcPath} />
+          <path className="panel-greeting-art-arc-line" d={arcPath} />
         </g>
 
         <g className="panel-greeting-art-stars">
-          <circle className="panel-greeting-art-star" cx="84" cy="36" r="1.6" />
-          <circle className="panel-greeting-art-star" cx="126" cy="62" r="1.1" />
-          <circle className="panel-greeting-art-star" cx="172" cy="30" r="1.4" />
-          <circle className="panel-greeting-art-star" cx="220" cy="52" r="1" />
-          <circle className="panel-greeting-art-star" cx="254" cy="84" r="1.2" />
-          <circle className="panel-greeting-art-star" cx="302" cy="18" r="1.3" />
-          <circle className="panel-greeting-art-star" cx="384" cy="28" r="1.2" />
-          <circle className="panel-greeting-art-star" cx="396" cy="98" r="1.5" />
-          <circle className="panel-greeting-art-star" cx="148" cy="88" r="0.9" />
-          <circle className="panel-greeting-art-star" cx="56" cy="78" r="1" />
-          <circle className="panel-greeting-art-star" cx="344" cy="58" r="1.1" />
-          <circle className="panel-greeting-art-star" cx="366" cy="108" r="1.2" />
+          {STARS.map((star, index) => (
+            <circle
+              key={index}
+              className="panel-greeting-art-star"
+              cx={skyWidth * star.x}
+              cy={star.y}
+              r={star.r}
+            />
+          ))}
           <path
             className="panel-greeting-art-star panel-greeting-art-star--sparkle"
-            d="M194 66l2.2 6.2 6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2-6.2-2.2 6.2-2.2z"
+            transform={`translate(${skyWidth * SPARKLE.x} ${SPARKLE.y})`}
+            d="M0 0l2.2 6.2 6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2-6.2-2.2 6.2-2.2z"
           />
         </g>
 
-        <g transform="translate(350 24)">
+        <g transform={`translate(${skyWidth * 0.84} 24)`}>
           <g className="panel-greeting-art-shooting-star">
             <line x1="0" y1="0" x2="-34" y2="-15" />
           </g>
@@ -112,28 +233,28 @@ export function PanelGreetingArt({
               opacity: sky.sun.opacity,
             }}
           >
-            <circle className="panel-greeting-art-halo-soft" r="64" />
-            <circle className="panel-greeting-art-halo" r="42" />
+            <circle className="panel-greeting-art-halo-soft" r="68" />
+            <circle className="panel-greeting-art-halo" r="46" />
             <circle
               className="panel-greeting-art-ring panel-greeting-art-ring--outer"
-              r="39"
+              r="43"
             />
-            <circle className="panel-greeting-art-ring" r="31" />
+            <circle className="panel-greeting-art-ring" r="34" />
             <g className="panel-greeting-art-sun-rays">
               {SUN_RAYS.map((angle) => (
                 <line
                   key={angle}
                   className="panel-greeting-art-sun-ray"
                   x1="0"
-                  y1="-23"
+                  y1="-25"
                   x2="0"
-                  y2="-29"
+                  y2="-31"
                   transform={`rotate(${angle})`}
                 />
               ))}
             </g>
             <g className="panel-greeting-art-sun-body">
-              <circle className="panel-greeting-art-sun" r="19" />
+              <circle className="panel-greeting-art-sun" r="22" />
               <circle
                 className="panel-greeting-art-sun-shine"
                 cx="-6.5"
@@ -152,8 +273,8 @@ export function PanelGreetingArt({
               opacity: sky.moon.opacity,
             }}
           >
-            <circle className="panel-greeting-art-moon-glow" r="58" />
-            <circle className="panel-greeting-art-moon-ring" r="31" />
+            <circle className="panel-greeting-art-moon-glow" r="62" />
+            <circle className="panel-greeting-art-moon-ring" r="34" />
             <g className="panel-greeting-art-moon-body">
               <circle
                 className="panel-greeting-art-moon-shadow"
@@ -164,10 +285,10 @@ export function PanelGreetingArt({
                 className="panel-greeting-art-moon-craters"
                 clipPath="url(#panel-greeting-moon-lit-clip)"
               >
-                <circle cx="-6" cy="-6" r="3.4" />
-                <circle cx="5" cy="4" r="2.6" />
-                <circle cx="-3" cy="8" r="2" />
-                <circle cx="9" cy="-7" r="1.8" />
+                <circle cx="-6.5" cy="-6.5" r="3.8" />
+                <circle cx="5.5" cy="4.5" r="2.9" />
+                <circle cx="-3.5" cy="9" r="2.2" />
+                <circle cx="10" cy="-7.5" r="2" />
               </g>
               <circle
                 className="panel-greeting-art-moon-outline"
@@ -178,39 +299,47 @@ export function PanelGreetingArt({
         ) : null}
 
         <g className="panel-greeting-art-clouds">
-          <path
-            className="panel-greeting-art-cloud"
-            d="M70 76c0-7 6-12 13-12 3-8 11-13 20-13 10 0 18 7 20 16 8 0 14 4 14 9H70z"
-          />
-          <path
-            className="panel-greeting-art-cloud"
-            d="M206 106c0-6 5-10 11-10 3-7 9-11 17-11 8 0 15 5 17 13 7 0 12 3 12 8h-57z"
-          />
+          <g transform={`translate(${cloudOffsetA} 0)`}>
+            <path
+              className="panel-greeting-art-cloud"
+              d="M70 76c0-7 6-12 13-12 3-8 11-13 20-13 10 0 18 7 20 16 8 0 14 4 14 9H70z"
+            />
+          </g>
+          <g transform={`translate(${cloudOffsetB} 0)`}>
+            <path
+              className="panel-greeting-art-cloud"
+              d="M206 106c0-6 5-10 11-10 3-7 9-11 17-11 8 0 15 5 17 13 7 0 12 3 12 8h-57z"
+            />
+          </g>
         </g>
 
         <g className="panel-greeting-art-birds">
-          <path
-            className="panel-greeting-art-bird"
-            d="M242 66q7-6 14 0q7-6 14 0"
-          />
-          <path
-            className="panel-greeting-art-bird"
-            d="M274 50q6-5 12 0q6-5 12 0"
-          />
+          <g transform={`translate(${birdsOffset} 0)`}>
+            <path
+              className="panel-greeting-art-bird"
+              d="M242 66q7-6 14 0q7-6 14 0"
+            />
+            <path
+              className="panel-greeting-art-bird"
+              d="M274 50q6-5 12 0q6-5 12 0"
+            />
+          </g>
         </g>
 
-        <path
-          className="panel-greeting-art-hill panel-greeting-art-hill--far"
-          d="M0 130C54 104 98 112 150 120c54 8 94-24 148-18 40 4 86 20 122 28v60H0z"
-        />
-        <path
-          className="panel-greeting-art-hill panel-greeting-art-hill--mid"
-          d="M0 150c60-20 112-12 172-6 60 6 100-20 156-14 38 4 68 14 92 20v40H0z"
-        />
-        <path
-          className="panel-greeting-art-hill panel-greeting-art-hill--near"
-          d="M0 170c52-12 102-8 156-2 60 8 108-10 162-8 42 2 76 8 102 12v18H0z"
-        />
+        <g transform={`scale(${horizonScale} 1)`}>
+          <path
+            className="panel-greeting-art-hill panel-greeting-art-hill--far"
+            d="M0 130C54 104 98 112 150 120c54 8 94-24 148-18 40 4 86 20 122 28v60H0z"
+          />
+          <path
+            className="panel-greeting-art-hill panel-greeting-art-hill--mid"
+            d="M0 150c60-20 112-12 172-6 60 6 100-20 156-14 38 4 68 14 92 20v40H0z"
+          />
+          <path
+            className="panel-greeting-art-hill panel-greeting-art-hill--near"
+            d="M0 170c52-12 102-8 156-2 60 8 108-10 162-8 42 2 76 8 102 12v18H0z"
+          />
+        </g>
       </svg>
     </div>
   );

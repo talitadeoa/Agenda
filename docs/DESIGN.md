@@ -431,10 +431,13 @@ em qualquer largura — no mobile, `/` redireciona para o painel
 - **Coluna direita**: Saudação dinâmica por horário com citação diária e arte
   que acompanha o período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
   `night` — nuvens, estrelas, pássaros e colinas variam por
-  `resolvePanelTimePeriod`). O sol percorre um arco no céu entre 6h e 18h e a
-  lua faz o mesmo trajeto à noite com a fase do dia (`resolvePanelSkyState`,
-  `resolvePanelMoonPath`), em paleta própria fixa da ilustração e com animação
-  ambiente suave desligada em `prefers-reduced-motion`),
+  `resolvePanelTimePeriod`). O sol percorre um arco que cruza todo o horizonte
+  entre 6h e 18h e a lua faz o mesmo trajeto à noite com a fase do dia
+  (`resolvePanelSkyState`, `resolvePanelMoonPath`); o viewBox acompanha a
+  largura real do cartão para não cortar os astros. O céu tem paleta própria
+  fixa por período (não segue o tema claro/escuro do app) e o texto da saudação
+  troca de contraste junto, com animação ambiente suave desligada em
+  `prefers-reduced-motion`),
   Calendário semanal de 7 dias (semana
   anterior/próxima, Hoje; dia atual com borda/ponto de acento e dia selecionado
   preenchido com acento; no mobile o título abre a semana em lista da agenda),

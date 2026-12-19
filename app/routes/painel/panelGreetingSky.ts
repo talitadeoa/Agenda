@@ -19,9 +19,17 @@ export interface PanelSkyState {
   moon: PanelSkyBody;
 }
 
-const ARC_START: PanelSkyPoint = { x: 168, y: 126 };
-const ARC_CONTROL: PanelSkyPoint = { x: 282, y: -66 };
-const ARC_END: PanelSkyPoint = { x: 404, y: 126 };
+// Largura de referência do viewBox; a arte ajusta a largura real do contêiner
+// para o arco cruzar todo o horizonte sem cortar o topo.
+export const PANEL_SKY_WIDTH = 420;
+const ARC_START_Y = 130;
+const ARC_CONTROL_Y = -70;
+const ARC_END_Y = 130;
+
+export function resolvePanelSkyArcPath(width = PANEL_SKY_WIDTH): string {
+  const safeWidth = Number.isFinite(width) && width > 0 ? width : PANEL_SKY_WIDTH;
+  return `M 0 ${ARC_START_Y} Q ${safeWidth / 2} ${ARC_CONTROL_Y} ${safeWidth} ${ARC_END_Y}`;
+}
 
 function clamp01(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -38,18 +46,20 @@ export function normalizePanelClock(hours: number): number {
 }
 
 /** Ponto (em unidades do viewBox) sobre o arco parabólico do céu. */
-export function pointOnPanelSkyArc(progress: number): PanelSkyPoint {
+export function pointOnPanelSkyArc(
+  progress: number,
+  width = PANEL_SKY_WIDTH,
+): PanelSkyPoint {
   const t = clamp01(progress);
+  const safeWidth =
+    Number.isFinite(width) && width > 0 ? width : PANEL_SKY_WIDTH;
   const inverse = 1 - t;
   return {
-    x:
-      inverse * inverse * ARC_START.x +
-      2 * inverse * t * ARC_CONTROL.x +
-      t * t * ARC_END.x,
+    x: (2 * inverse * t * (safeWidth / 2) + t * t * safeWidth),
     y:
-      inverse * inverse * ARC_START.y +
-      2 * inverse * t * ARC_CONTROL.y +
-      t * t * ARC_END.y,
+      inverse * inverse * ARC_START_Y +
+      2 * inverse * t * ARC_CONTROL_Y +
+      t * t * ARC_END_Y,
   };
 }
 
@@ -58,7 +68,10 @@ export function pointOnPanelSkyArc(progress: number): PanelSkyPoint {
  * O sol percorre o arco das 6h às 18h; a lua, das 18h às 6h. Nos 30 minutos
  * de transição nos extremos os dois aparecem em lados opostos do horizonte.
  */
-export function resolvePanelSkyState(hours: number): PanelSkyState {
+export function resolvePanelSkyState(
+  hours: number,
+  width = PANEL_SKY_WIDTH,
+): PanelSkyState {
   const hour = normalizePanelClock(hours);
 
   let sunProgress = (hour - 6) / 12;
@@ -96,12 +109,12 @@ export function resolvePanelSkyState(hours: number): PanelSkyState {
     sun: {
       progress: sunProgressClamped,
       opacity: sunOpacity,
-      point: pointOnPanelSkyArc(sunProgressClamped),
+      point: pointOnPanelSkyArc(sunProgressClamped, width),
     },
     moon: {
       progress: moonProgressClamped,
       opacity: moonOpacity,
-      point: pointOnPanelSkyArc(moonProgressClamped),
+      point: pointOnPanelSkyArc(moonProgressClamped, width),
     },
   };
 }
