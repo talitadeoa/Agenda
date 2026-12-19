@@ -49,8 +49,12 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
   assert.match(tsx, /id="panel-greeting-sand-gradient"/);
   assert.match(tsx, /panel-greeting-art-sea/);
   assert.match(tsx, /panel-greeting-art-sand/);
-  assert.match(tsx, /panel-greeting-art-wave/);
+  assert.match(tsx, /panel-greeting-art-wave-row/);
+  assert.match(tsx, /panel-greeting-art-wave-band/);
+  assert.match(tsx, /panel-greeting-art-wave-line/);
+  assert.match(tsx, /panel-greeting-art-glint/);
   assert.match(tsx, /panel-greeting-art-surf/);
+  assert.match(tsx, /panel-greeting-art-bubble/);
   assert.match(tsx, /previousWidthRef/);
   assert.match(tsx, /transition:\s*"none"/);
   assert.match(css, /\.panel-greeting-art-moon-lit\s*\{[^}]*fill:\s*url\(#panel-greeting-moon-gradient\)/);
@@ -104,6 +108,7 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
     "panel-greeting-float",
     "panel-greeting-arc-flow",
     "panel-greeting-wave-roll",
+    "panel-greeting-glint",
     "panel-greeting-surf",
     "panel-greeting-shooting-star",
   ]) {
@@ -130,8 +135,10 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
     ".panel-greeting-art-stars",
     ".panel-greeting-art-shooting-star",
     ".panel-greeting-art-arc-line",
-    ".panel-greeting-art-wave",
+    ".panel-greeting-art-wave-row",
+    ".panel-greeting-art-glint",
     ".panel-greeting-art-surf",
+    ".panel-greeting-art-bubble",
   ]) {
     assert.match(
       reducedMotionBlock,
