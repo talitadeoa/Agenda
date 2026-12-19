@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { formatDayTitle } from "@shared/utils/dateUtils";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { computeLunarDay } from "@api/lunar";
+import { formatDateForURL, formatDayTitle } from "@shared/utils/dateUtils";
 import { resolvePanelQuote } from "./dailyQuote";
 import { PanelGreetingArt } from "./PanelGreetingArt";
 import {
@@ -35,15 +36,30 @@ function storeQuoteIndex(index: number): void {
 }
 
 export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
-  const [hour, setHour] = useState(() => new Date().getHours());
+  const [now, setNow] = useState(() => new Date());
   const [quoteIndex, setQuoteIndex] = useState(() => readQuoteIndex());
 
   useEffect(() => {
     const interval = window.setInterval(() => {
-      setHour(new Date().getHours());
-    }, 60_000);
+      setNow(new Date());
+    }, 30_000);
     return () => window.clearInterval(interval);
   }, []);
+
+  const dateStr = formatDateForURL(date);
+  const moon = useMemo(() => {
+    try {
+      const info = computeLunarDay(dateStr);
+      return {
+        illumination: info.phaseFraction ?? 0.5,
+        waxing: info.waxing ?? true,
+      };
+    } catch {
+      return { illumination: 0.5, waxing: true };
+    }
+  }, [dateStr]);
+
+  const hour = now.getHours();
 
   const handleRefreshQuote = useCallback(() => {
     setQuoteIndex((current) => {
@@ -64,7 +80,12 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
       data-time={period}
       aria-label="Saudação"
     >
-      <PanelGreetingArt period={period} />
+      <PanelGreetingArt
+        period={period}
+        now={now}
+        moonIllumination={moon.illumination}
+        moonWaxing={moon.waxing}
+      />
       <p className="panel-greeting-title">
         {greeting}
         {firstName ? `, ${firstName}` : ""}

@@ -1078,6 +1078,18 @@
 }
 
 .panel-greeting-art {
+  --panel-art-sun: #fbbf24;
+  --panel-art-sun-soft: #fde68a;
+  --panel-art-sun-rim: #f59e0b;
+  --panel-art-moon: #e2e8f0;
+  --panel-art-moon-cool: #bfdbfe;
+  --panel-art-star: #fcd34d;
+  --panel-art-star-cool: #93c5fd;
+  --panel-art-cloud: #a8b7cf;
+  --panel-art-arc: #94a3b8;
+  --panel-art-hill-far: #9aa9c7;
+  --panel-art-hill-mid: #7b8cae;
+  --panel-art-hill-near: #5f7092;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -1090,9 +1102,33 @@
   height: 100%;
 }
 
+.panel-greeting-art-astro {
+  transition:
+    transform 30s linear,
+    opacity 900ms var(--ease-out);
+  will-change: transform;
+}
+
+.panel-greeting-art-arc-glow {
+  fill: none;
+  stroke: var(--panel-art-arc);
+  stroke-width: 4;
+  opacity: 0.08;
+}
+
+.panel-greeting-art-arc-line {
+  fill: none;
+  stroke: var(--panel-art-arc);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 2 8;
+  opacity: 0.32;
+  animation: panel-greeting-arc-flow 14s linear infinite;
+}
+
 .panel-greeting-art-halo {
-  fill: var(--color-theme-sun);
-  opacity: 0.14;
+  fill: var(--panel-art-sun);
+  opacity: 0.16;
   transform-box: fill-box;
   transform-origin: center;
   transition: opacity var(--duration-normal) var(--ease-out);
@@ -1100,8 +1136,8 @@
 }
 
 .panel-greeting-art-halo-soft {
-  fill: var(--color-theme-sun);
-  opacity: 0.08;
+  fill: var(--panel-art-sun-soft);
+  opacity: 0.09;
   transform-box: fill-box;
   transform-origin: center;
   transition: opacity var(--duration-normal) var(--ease-out);
@@ -1110,11 +1146,11 @@
 
 .panel-greeting-art-ring {
   fill: none;
-  stroke: var(--color-theme-sun);
+  stroke: var(--panel-art-sun);
   stroke-width: 1;
   stroke-linecap: round;
   stroke-dasharray: 2 6;
-  opacity: 0.24;
+  opacity: 0.26;
   transform-box: fill-box;
   transform-origin: center;
   transition: opacity var(--duration-normal) var(--ease-out);
@@ -1122,31 +1158,100 @@
 }
 
 .panel-greeting-art-ring--outer {
-  stroke: var(--color-theme-sun);
+  stroke: var(--panel-art-sun);
   opacity: 0.14;
   animation-duration: 110s;
   animation-direction: reverse;
 }
 
-.panel-greeting-art-sun {
-  fill: var(--color-theme-sun);
-  opacity: 0.92;
+.panel-greeting-art-sun-ray {
+  stroke: var(--panel-art-sun-soft);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.panel-greeting-art-sun-rays {
+  opacity: 0.72;
   transform-box: fill-box;
   transform-origin: center;
-  transition: opacity var(--duration-normal) var(--ease-out);
+  animation: panel-greeting-orbit 42s linear infinite;
+}
+
+.panel-greeting-art-sun-body {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: panel-greeting-breathe 5.5s var(--ease-in-out) infinite;
 }
 
+.panel-greeting-art-sun {
+  fill: url(#panel-greeting-sun-gradient);
+  stroke: var(--panel-art-sun-rim);
+  stroke-width: 0.8;
+  stroke-opacity: 0.55;
+}
+
 .panel-greeting-art-sun-shine {
-  fill: color-mix(in srgb, var(--color-theme-bg-primary) 46%, transparent);
-  opacity: 0.42;
+  fill: #fffbeb;
+  opacity: 0.58;
   transform-box: fill-box;
   transform-origin: center;
   animation: panel-greeting-shine 4.2s var(--ease-in-out) infinite alternate;
 }
 
+.panel-greeting-art-moon-glow {
+  fill: var(--panel-art-moon-cool);
+  opacity: 0.15;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--duration-normal) var(--ease-out);
+  animation: panel-greeting-breathe 8.5s var(--ease-in-out) infinite;
+}
+
+.panel-greeting-art-moon-ring {
+  fill: none;
+  stroke: var(--panel-art-moon-cool);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  opacity: 0.25;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--duration-normal) var(--ease-out);
+  animation: panel-greeting-orbit 96s linear infinite reverse;
+}
+
+.panel-greeting-art-moon-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: panel-greeting-float 6.5s var(--ease-in-out) infinite alternate;
+}
+
+.panel-greeting-art-moon-shadow {
+  fill: #1e293b;
+  opacity: 0.42;
+}
+
+.panel-greeting-art-moon-lit {
+  fill: url(#panel-greeting-moon-gradient);
+  stroke: var(--panel-art-moon);
+  stroke-width: 0.6;
+  stroke-opacity: 0.4;
+}
+
+.panel-greeting-art-moon-craters {
+  fill: var(--panel-art-arc);
+  opacity: 0.38;
+}
+
+.panel-greeting-art-moon-outline {
+  fill: none;
+  stroke: var(--panel-art-moon);
+  stroke-width: 0.8;
+  opacity: 0.38;
+}
+
 .panel-greeting-art-cloud {
-  fill: var(--color-theme-text-secondary);
+  fill: var(--panel-art-cloud);
   transition: opacity var(--duration-normal) var(--ease-out);
   animation: panel-greeting-cloud-drift 16s var(--ease-in-out) infinite alternate;
 }
@@ -1160,64 +1265,86 @@
   opacity: 0.12;
 }
 
+.panel-greeting-art-shooting-star {
+  opacity: 0;
+}
+
+.panel-greeting-art-shooting-star line {
+  stroke: #f8fafc;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.panel-greeting-art[data-time="night"] .panel-greeting-art-shooting-star {
+  animation: panel-greeting-shooting-star 11s var(--ease-out) 2s infinite;
+}
+
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-halo {
-  opacity: 0.2;
+  opacity: 0.22;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-halo-soft {
-  opacity: 0.13;
-}
-
-.panel-greeting-art[data-time="dawn"] .panel-greeting-art-ring {
-  opacity: 0.3;
-}
-
-.panel-greeting-art[data-time="dawn"] .panel-greeting-art-clouds {
-  opacity: 0.18;
-}
-
-.panel-greeting-art[data-time="morning"] .panel-greeting-art-clouds {
   opacity: 0.14;
 }
 
+.panel-greeting-art[data-time="dawn"] .panel-greeting-art-ring {
+  opacity: 0.32;
+}
+
+.panel-greeting-art[data-time="dawn"] .panel-greeting-art-clouds {
+  opacity: 0.2;
+}
+
+.panel-greeting-art[data-time="morning"] .panel-greeting-art-clouds {
+  opacity: 0.16;
+}
+
 .panel-greeting-art[data-time="afternoon"] .panel-greeting-art-clouds {
-  opacity: 0.1;
+  opacity: 0.12;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-halo {
-  opacity: 0.24;
+  opacity: 0.26;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-halo-soft {
-  opacity: 0.16;
+  opacity: 0.17;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-ring {
-  opacity: 0.36;
+  opacity: 0.38;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-clouds {
-  opacity: 0.16;
+  opacity: 0.18;
+}
+
+.panel-greeting-art[data-time="dusk"] .panel-greeting-art-moon-glow {
+  opacity: 0.2;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-halo {
-  opacity: 0.09;
+  opacity: 0.1;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-halo-soft {
-  opacity: 0.05;
+  opacity: 0.06;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-ring {
-  opacity: 0.15;
+  opacity: 0.16;
 }
 
-.panel-greeting-art[data-time="night"] .panel-greeting-art-sun {
-  opacity: 0.86;
+.panel-greeting-art[data-time="night"] .panel-greeting-art-moon-glow {
+  opacity: 0.24;
+}
+
+.panel-greeting-art[data-time="night"] .panel-greeting-art-moon-ring {
+  opacity: 0.32;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-clouds {
-  opacity: 0.08;
+  opacity: 0.09;
 }
 
 .panel-greeting-art-hill {
@@ -1225,63 +1352,55 @@
 }
 
 .panel-greeting-art-hill--far {
-  fill: color-mix(
-    in srgb,
-    var(--color-theme-accent-secondary) 24%,
-    var(--color-theme-bg-secondary)
-  );
-  opacity: 0.32;
+  fill: var(--panel-art-hill-far);
+  opacity: 0.26;
 }
 
 .panel-greeting-art-hill--mid {
-  fill: color-mix(
-    in srgb,
-    var(--color-theme-accent-primary) 20%,
-    var(--color-theme-bg-secondary)
-  );
-  opacity: 0.38;
+  fill: var(--panel-art-hill-mid);
+  opacity: 0.28;
 }
 
 .panel-greeting-art-hill--near {
-  fill: color-mix(
-    in srgb,
-    var(--color-theme-accent-tertiary) 18%,
-    var(--color-theme-bg-secondary)
-  );
-  opacity: 0.32;
+  fill: var(--panel-art-hill-near);
+  opacity: 0.22;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-hill--far {
-  opacity: 0.42;
+  opacity: 0.34;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-hill--mid {
-  opacity: 0.46;
+  opacity: 0.36;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-hill--far {
-  opacity: 0.4;
+  opacity: 0.32;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-hill--mid {
-  opacity: 0.44;
+  opacity: 0.34;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-hill--far {
-  opacity: 0.26;
+  opacity: 0.22;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-hill--mid {
-  opacity: 0.3;
+  opacity: 0.24;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-hill--near {
-  opacity: 0.26;
+  opacity: 0.2;
+}
+
+.panel-greeting-art-stars {
+  animation: panel-greeting-star-drift 24s var(--ease-in-out) infinite alternate;
 }
 
 .panel-greeting-art-star {
   --panel-star-opacity: 0.3;
-  fill: var(--color-theme-accent-primary);
+  fill: var(--panel-art-star);
   opacity: var(--panel-star-opacity);
   transition: opacity var(--duration-normal) var(--ease-out);
   animation: panel-greeting-star-twinkle 4.8s var(--ease-in-out) infinite alternate;
@@ -1299,15 +1418,15 @@
 
 .panel-greeting-art-star--sparkle {
   --panel-star-opacity: 0.42;
-  fill: var(--color-theme-accent-secondary);
+  fill: var(--panel-art-star-cool);
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-star {
-  --panel-star-opacity: 0.14;
+  --panel-star-opacity: 0.16;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-star--sparkle {
-  --panel-star-opacity: 0.18;
+  --panel-star-opacity: 0.2;
 }
 
 .panel-greeting-art[data-time="morning"] .panel-greeting-art-star {
@@ -1327,24 +1446,24 @@
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-star {
-  --panel-star-opacity: 0.36;
+  --panel-star-opacity: 0.38;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-star--sparkle {
-  --panel-star-opacity: 0.44;
+  --panel-star-opacity: 0.46;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-star {
-  --panel-star-opacity: 0.62;
+  --panel-star-opacity: 0.66;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-star--sparkle {
-  --panel-star-opacity: 0.74;
+  --panel-star-opacity: 0.78;
 }
 
 .panel-greeting-art-bird {
   fill: none;
-  stroke: var(--color-theme-text-secondary);
+  stroke: var(--panel-art-arc);
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1418,6 +1537,16 @@
   }
 }
 
+@keyframes panel-greeting-star-drift {
+  from {
+    translate: -3px 0;
+  }
+
+  to {
+    translate: 3px -1px;
+  }
+}
+
 @keyframes panel-greeting-bird-glide {
   from {
     translate: -4px 2px;
@@ -1425,6 +1554,40 @@
 
   to {
     translate: 4px -2px;
+  }
+}
+
+@keyframes panel-greeting-float {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -2.5px;
+  }
+}
+
+@keyframes panel-greeting-arc-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+@keyframes panel-greeting-shooting-star {
+  0%,
+  72% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  76% {
+    opacity: 0.9;
+  }
+
+  86%,
+  100% {
+    opacity: 0;
+    translate: -110px 49px;
   }
 }
 
@@ -2905,14 +3068,22 @@
   .panel-pinned-link,
   .panel-tasks-done .collapsible-section-header,
   .panel-tasks-done .collapsible-section-chevron,
+  .panel-greeting-art-astro,
+  .panel-greeting-art-arc-line,
   .panel-greeting-art-halo,
   .panel-greeting-art-halo-soft,
   .panel-greeting-art-ring,
-  .panel-greeting-art-sun,
+  .panel-greeting-art-sun-rays,
+  .panel-greeting-art-sun-body,
   .panel-greeting-art-sun-shine,
+  .panel-greeting-art-moon-glow,
+  .panel-greeting-art-moon-ring,
+  .panel-greeting-art-moon-body,
   .panel-greeting-art-clouds,
   .panel-greeting-art-cloud,
+  .panel-greeting-art-stars,
   .panel-greeting-art-star,
+  .panel-greeting-art-shooting-star,
   .panel-greeting-art-bird,
   .panel-greeting-art-hill {
     transition: none;
