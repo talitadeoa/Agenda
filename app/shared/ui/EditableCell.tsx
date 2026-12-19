@@ -79,6 +79,8 @@ export function EditableCell({
   extraKeyDown,
 }: EditableCellProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef(text);
+  textRef.current = text;
   const touchStateRef = useRef<{ x: number; y: number; moved: boolean } | null>(
     null,
   );
@@ -98,6 +100,12 @@ export function EditableCell({
     const editor = editorRef.current;
     if (!editor) return;
 
+    // O efeito de sincronização de texto ignora o editor focado; ao focar uma
+    // nota recém-criada com texto (ex.: pendência movida para o dia) é aqui
+    // que o conteúdo precisa entrar antes do foco, senão a linha fica vazia.
+    if (editor.textContent !== textRef.current) {
+      editor.textContent = textRef.current;
+    }
     editor.focus();
     moveCaretToEnd(editor);
     onFocused?.();
