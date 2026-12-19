@@ -430,9 +430,11 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   `aria-hidden`.
 - **Coluna direita**: Saudação dinâmica por horário com citação diária e arte
   que acompanha o período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
-  `night` — sol/lua, nuvens, estrelas, pássaros e colinas variam por
-  `resolvePanelTimePeriod`; sol e luzes sempre amarelos em todos os temas,
-  com animação ambiente suave desligada em `prefers-reduced-motion`),
+  `night` — nuvens, estrelas, pássaros e colinas variam por
+  `resolvePanelTimePeriod`). O sol percorre um arco no céu entre 6h e 18h e a
+  lua faz o mesmo trajeto à noite com a fase do dia (`resolvePanelSkyState`,
+  `resolvePanelMoonPath`), em paleta própria fixa da ilustração e com animação
+  ambiente suave desligada em `prefers-reduced-motion`),
   Calendário semanal de 7 dias (semana
   anterior/próxima, Hoje; dia atual com borda/ponto de acento e dia selecionado
   preenchido com acento; no mobile o título abre a semana em lista da agenda),
