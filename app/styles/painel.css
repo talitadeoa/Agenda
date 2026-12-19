@@ -610,7 +610,7 @@
   min-width: 0;
   font-size: 0.9rem;
   line-height: 1.45;
-  color: var(--color-theme-text-primary);
+  color: var(--panel-greeting-ink);
   overflow-wrap: anywhere;
 }
 
@@ -982,6 +982,12 @@
 /* ---------------------------------------------------------------- greeting */
 
 .panel-greeting {
+  --panel-greeting-ink: #0c2138;
+  --panel-greeting-ink-soft: #1f4261;
+  --panel-greeting-ink-muted: #376080;
+  --panel-greeting-rule: rgba(12, 33, 56, 0.18);
+  --panel-greeting-hover: rgba(12, 33, 56, 0.08);
+  --panel-greeting-fallback: #d6edfc;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -989,92 +995,57 @@
   flex-direction: column;
   gap: 3px;
   padding: 16px 18px;
-  border: 1px solid var(--color-theme-border);
+  border: 1px solid color-mix(in srgb, var(--panel-greeting-ink) 22%, transparent);
   border-radius: 14px;
-  background-image:
-    radial-gradient(
-      115% 130% at 100% 0%,
-      color-mix(in srgb, var(--color-theme-accent-secondary) 17%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-theme-accent-primary) 13%, var(--color-theme-bg-secondary)),
-      var(--color-theme-bg-secondary) 64%
-    );
+  background-color: var(--panel-greeting-fallback);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-theme-bg-primary) 16%, transparent),
-    0 10px 24px -20px color-mix(in srgb, var(--color-theme-accent-primary) 55%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px -20px rgba(12, 24, 48, 0.55);
 }
 
 .panel-greeting[data-time="dawn"] {
-  background-image:
-    radial-gradient(
-      115% 130% at 100% 0%,
-      color-mix(in srgb, var(--color-theme-accent-quaternary) 22%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-theme-accent-quaternary) 15%, var(--color-theme-bg-secondary)),
-      var(--color-theme-bg-secondary) 64%
-    );
+  --panel-greeting-ink: #fff6ee;
+  --panel-greeting-ink-soft: #ffe4d6;
+  --panel-greeting-ink-muted: #f0c9cc;
+  --panel-greeting-rule: rgba(255, 246, 238, 0.24);
+  --panel-greeting-hover: rgba(255, 255, 255, 0.16);
+  --panel-greeting-fallback: #ffcf9e;
 }
 
 .panel-greeting[data-time="morning"] {
-  background-image:
-    radial-gradient(
-      115% 130% at 100% 0%,
-      color-mix(in srgb, var(--color-theme-accent-secondary) 19%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-theme-accent-primary) 13%, var(--color-theme-bg-secondary)),
-      var(--color-theme-bg-secondary) 64%
-    );
+  --panel-greeting-ink: #0f2540;
+  --panel-greeting-ink-soft: #244a6b;
+  --panel-greeting-ink-muted: #3e6485;
+  --panel-greeting-rule: rgba(15, 37, 64, 0.18);
+  --panel-greeting-hover: rgba(15, 37, 64, 0.08);
+  --panel-greeting-fallback: #d6edfc;
 }
 
 .panel-greeting[data-time="afternoon"] {
-  background-image:
-    radial-gradient(
-      115% 130% at 100% 0%,
-      color-mix(in srgb, var(--color-theme-accent-primary) 16%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-theme-accent-secondary) 12%, var(--color-theme-bg-secondary)),
-      var(--color-theme-bg-secondary) 64%
-    );
+  --panel-greeting-ink: #0c2138;
+  --panel-greeting-ink-soft: #1f4261;
+  --panel-greeting-ink-muted: #376080;
+  --panel-greeting-rule: rgba(12, 33, 56, 0.18);
+  --panel-greeting-hover: rgba(12, 33, 56, 0.08);
+  --panel-greeting-fallback: #c8e8fb;
 }
 
 .panel-greeting[data-time="dusk"] {
-  background-image:
-    radial-gradient(
-      115% 130% at 100% 0%,
-      color-mix(in srgb, var(--color-theme-accent-quaternary) 24%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-theme-accent-tertiary) 15%, var(--color-theme-bg-secondary)),
-      var(--color-theme-bg-secondary) 64%
-    );
+  --panel-greeting-ink: #fff4e8;
+  --panel-greeting-ink-soft: #ffe0c7;
+  --panel-greeting-ink-muted: #efc2b8;
+  --panel-greeting-rule: rgba(255, 244, 232, 0.24);
+  --panel-greeting-hover: rgba(255, 255, 255, 0.16);
+  --panel-greeting-fallback: #ffb36b;
 }
 
 .panel-greeting[data-time="night"] {
-  background-image:
-    radial-gradient(
-      115% 130% at 100% 0%,
-      color-mix(in srgb, var(--color-theme-accent-tertiary) 20%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-theme-accent-tertiary) 12%, var(--color-theme-bg-secondary)),
-      var(--color-theme-bg-secondary) 64%
-    );
+  --panel-greeting-ink: #eef4ff;
+  --panel-greeting-ink-soft: #c7d5f2;
+  --panel-greeting-ink-muted: #9fb0d4;
+  --panel-greeting-rule: rgba(226, 236, 255, 0.22);
+  --panel-greeting-hover: rgba(255, 255, 255, 0.14);
+  --panel-greeting-fallback: #1d2a55;
 }
 
 .panel-greeting-art {
@@ -1100,6 +1071,53 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.panel-greeting-art-sky {
+  pointer-events: none;
+}
+
+.panel-greeting-art-sky-layer {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.panel-greeting-art[data-time="dawn"] .panel-greeting-art-sky-layer--dawn,
+.panel-greeting-art[data-time="morning"] .panel-greeting-art-sky-layer--morning,
+.panel-greeting-art[data-time="afternoon"] .panel-greeting-art-sky-layer--afternoon,
+.panel-greeting-art[data-time="dusk"] .panel-greeting-art-sky-layer--dusk,
+.panel-greeting-art[data-time="night"] .panel-greeting-art-sky-layer--night {
+  opacity: 1;
+}
+
+.panel-greeting-art[data-time="dawn"] {
+  --panel-art-hill-far: #8a6f9f;
+  --panel-art-hill-mid: #6c5685;
+  --panel-art-hill-near: #4d3c63;
+}
+
+.panel-greeting-art[data-time="morning"] {
+  --panel-art-hill-far: #93b7d9;
+  --panel-art-hill-mid: #6f9ac0;
+  --panel-art-hill-near: #4d7aa1;
+}
+
+.panel-greeting-art[data-time="afternoon"] {
+  --panel-art-hill-far: #8db4cf;
+  --panel-art-hill-mid: #638fae;
+  --panel-art-hill-near: #416f91;
+}
+
+.panel-greeting-art[data-time="dusk"] {
+  --panel-art-hill-far: #6e4f83;
+  --panel-art-hill-mid: #553b6b;
+  --panel-art-hill-near: #3a294f;
+}
+
+.panel-greeting-art[data-time="night"] {
+  --panel-art-hill-far: #3b4b7a;
+  --panel-art-hill-mid: #2a3760;
+  --panel-art-hill-near: #1b2547;
 }
 
 .panel-greeting-art-astro {
@@ -1604,13 +1622,13 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  color: var(--color-theme-text-primary);
+  color: var(--panel-greeting-ink);
 }
 
 .panel-greeting-date {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--color-theme-text-secondary);
+  color: var(--panel-greeting-ink-soft);
 }
 
 .panel-quote {
@@ -1620,7 +1638,7 @@
   gap: 10px;
   margin: 10px 0 0;
   padding-top: 10px;
-  border-top: 1px solid var(--color-theme-border);
+  border-top: 1px solid var(--panel-greeting-rule);
   animation: panel-quote-in 220ms var(--ease-out);
 }
 
@@ -1636,13 +1654,13 @@
   font-size: 0.84rem;
   font-style: italic;
   line-height: 1.45;
-  color: var(--color-theme-text-primary);
+  color: var(--panel-greeting-ink);
   overflow-wrap: anywhere;
 }
 
 .panel-quote-author {
   font-size: 0.74rem;
-  color: var(--color-theme-text-muted);
+  color: var(--panel-greeting-ink-muted);
 }
 
 .panel-quote-refresh {
@@ -1657,7 +1675,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--color-theme-text-muted);
+  color: var(--panel-greeting-ink-muted);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
@@ -1665,8 +1683,8 @@
 }
 
 .panel-quote-refresh:hover {
-  background-color: var(--color-theme-surface-muted);
-  color: var(--color-theme-accent-strong);
+  background-color: var(--panel-greeting-hover);
+  color: var(--panel-greeting-ink);
 }
 
 .panel-quote-refresh svg {
@@ -2265,7 +2283,7 @@
 .panel-mood-note {
   font-size: 0.86rem;
   line-height: 1.45;
-  color: var(--color-theme-text-primary);
+  color: var(--panel-greeting-ink);
   overflow-wrap: anywhere;
 }
 
@@ -3068,6 +3086,7 @@
   .panel-pinned-link,
   .panel-tasks-done .collapsible-section-header,
   .panel-tasks-done .collapsible-section-chevron,
+  .panel-greeting-art-sky-layer,
   .panel-greeting-art-astro,
   .panel-greeting-art-arc-line,
   .panel-greeting-art-halo,

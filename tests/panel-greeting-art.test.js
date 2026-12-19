@@ -45,6 +45,39 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
   assert.doesNotMatch(css, /var\(--color-theme-sun\)/);
 });
 
+test("céu da arte é próprio de cada período e não segue o tema", () => {
+  const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+
+  assert.match(tsx, /id=\{`panel-greeting-sky-\$\{skyPeriod\}`\}/);
+  assert.match(tsx, /panel-greeting-art-sky-layer--\$\{skyPeriod\}/);
+  assert.match(tsx, /SKY_GRADIENT_STOPS/);
+  assert.match(tsx, /ResizeObserver/);
+  assert.match(tsx, /viewBox=\{`0 0 \$\{skyWidth\} \$\{VIEWBOX_HEIGHT\}`\}/);
+  assert.match(css, /\.panel-greeting-art-sky-layer\s*\{[^}]*opacity:\s*0/);
+  for (const period of ["dawn", "morning", "afternoon", "dusk", "night"]) {
+    assert.match(
+      css,
+      new RegExp(
+        `\\.panel-greeting-art\\[data-time="${period}"\\] \\.panel-greeting-art-sky-layer--${period}`,
+      ),
+      `camada de céu ${period} não aparece no período`,
+    );
+    assert.match(
+      css,
+      new RegExp(
+        `\\.panel-greeting\\[data-time="${period}"\\]\\s*\\{[^}]*--panel-greeting-ink:`,
+      ),
+      `período ${period} sem cor de texto própria`,
+    );
+  }
+  assert.match(
+    css,
+    /\.panel-greeting\s*\{[^}]*background-color:\s*var\(--panel-greeting-fallback\)/,
+    "cartão da saudação ainda depende do fundo do tema",
+  );
+});
+
 test("arte da saudação anima em movimento suave e desliga com reduced motion", () => {
   const css = read("app/styles/painel.css");
 
@@ -76,6 +109,7 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
     "arte da saudação continua animando com reduced motion",
   );
   for (const selector of [
+    ".panel-greeting-art-sky-layer",
     ".panel-greeting-art-astro",
     ".panel-greeting-art-sun-rays",
     ".panel-greeting-art-moon-body",
@@ -95,7 +129,7 @@ test("arte da saudação tem variações de CSS para todos os períodos do dia",
   const css = read("app/styles/painel.css");
   const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
 
-  assert.match(tsx, /className="panel-greeting-art" data-time=\{period\}/);
+  assert.match(tsx, /className="panel-greeting-art"[\s\S]*?data-time=\{period\}/);
   assert.match(tsx, /panel-greeting-art-astro--sun/);
   assert.match(tsx, /panel-greeting-art-astro--moon/);
 

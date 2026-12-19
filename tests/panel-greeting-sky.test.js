@@ -5,6 +5,7 @@ import {
   normalizePanelClock,
   pointOnPanelSkyArc,
   resolvePanelMoonPath,
+  resolvePanelSkyArcPath,
   resolvePanelSkyState,
 } from "../app/routes/painel/panelGreetingSky.ts";
 
@@ -53,8 +54,20 @@ test("céu da saudação: arco mais alto no meio e hora normalizada", () => {
   assert.ok(start.y > middle.y, "meio do arco deve ficar mais alto");
   assert.ok(end.y > middle.y, "fim do arco deve descer ao horizonte");
   assert.ok(start.x < middle.x && middle.x < end.x, "arco da esquerda para a direita");
-  assertClose(middle.x, 284);
+  assertClose(start.x, 0);
+  assertClose(end.x, 420);
+  assertClose(middle.x, 210);
   assertClose(middle.y, 30);
+  assert.equal(resolvePanelSkyArcPath(), "M 0 130 Q 210 -70 420 130");
+  assert.equal(resolvePanelSkyArcPath(840), "M 0 130 Q 420 -70 840 130");
+
+  // Em painel largo o arco acompanha a largura real do viewBox.
+  const wideMiddle = pointOnPanelSkyArc(0.5, 840);
+  assertClose(wideMiddle.x, 420);
+  assertClose(wideMiddle.y, 30);
+  const wideNoon = resolvePanelSkyState(12, 840);
+  assertClose(wideNoon.sun.point.x, 420);
+  assert.equal(resolvePanelSkyArcPath(0), "M 0 130 Q 210 -70 420 130");
 
   assert.equal(normalizePanelClock(24), 0);
   assert.equal(normalizePanelClock(-6), 18);
