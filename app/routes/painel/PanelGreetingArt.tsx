@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PanelTimePeriod } from "./panelViewModel";
 import {
   PANEL_SKY_WIDTH,
@@ -164,7 +164,7 @@ function useArtWidth(): [React.RefObject<HTMLDivElement | null>, number] {
  * no CSS), sem depender do tema, e o viewBox acompanha a largura real do
  * cartão para o arco cruzar todo o horizonte.
  */
-export function PanelGreetingArt({
+export const PanelGreetingArt = memo(function PanelGreetingArt({
   period,
   now,
   moonIllumination,
@@ -172,6 +172,20 @@ export function PanelGreetingArt({
   moonRoute,
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
+
+  // Fora da viewport a arte não precisa gastar frames repintando o SVG.
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      element.classList.toggle(
+        "panel-greeting-art--paused",
+        !entry.isIntersecting,
+      );
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [containerRef]);
   const previousWidthRef = useRef(skyWidth);
   const widthChanged = previousWidthRef.current !== skyWidth;
   useLayoutEffect(() => {
@@ -562,4 +576,4 @@ export function PanelGreetingArt({
       </svg>
     </div>
   );
-}
+});

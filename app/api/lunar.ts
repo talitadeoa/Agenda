@@ -77,6 +77,18 @@ export interface MoonSkyWindow {
 
 const HOUR_MS = 3_600_000;
 
+const MOON_ROUTE_CACHE_LIMIT = 32;
+const moonRouteCache = new Map<string, MoonSkyWindow[]>();
+
+function cacheMoonRoute(isoDate: string, windows: MoonSkyWindow[]): MoonSkyWindow[] {
+  if (moonRouteCache.size >= MOON_ROUTE_CACHE_LIMIT) {
+    const oldest = moonRouteCache.keys().next().value;
+    if (oldest !== undefined) moonRouteCache.delete(oldest);
+  }
+  moonRouteCache.set(isoDate, windows);
+  return windows;
+}
+
 /**
  * Janelas em que a lua fica acima do horizonte no dia local informado.
  * A rota lunar muda de dia para dia (e de fase para fase): a lua pode
@@ -86,6 +98,9 @@ const HOUR_MS = 3_600_000;
  */
 export function computeMoonSkyRoute(dateString: string): MoonSkyWindow[] {
   const isoDate = dateString.replace(/\//g, "-");
+  const cached = moonRouteCache.get(isoDate);
+  if (cached) return cached;
+
   const midnight = localMidnightUtc(isoDate);
   const midnightMs = midnight.getTime();
   if (!Number.isFinite(midnightMs)) return [];
@@ -117,7 +132,7 @@ export function computeMoonSkyRoute(dateString: string): MoonSkyWindow[] {
       }
     }
   } catch {
-    return [];
+    return cacheMoonRoute(isoDate, []);
   }
 
   events.sort((a, b) => a.at - b.at);
@@ -136,7 +151,7 @@ export function computeMoonSkyRoute(dateString: string): MoonSkyWindow[] {
     }
   }
 
-  return windows;
+  return cacheMoonRoute(isoDate, windows);
 }
 
 // ── Core: computeLunarDay ─────────────────────────────────────────────
@@ -149,8 +164,14 @@ export function moonStageForDate(dateString: string): MoonStage {
   return moonStageForIso(dateString.replace(/\//g, "-"));
 }
 
+const LUNAR_DAY_CACHE_LIMIT = 96;
+const lunarDayCache = new Map<string, LunarDayInfo>();
+
 export function computeLunarDay(dateString: string): LunarDayInfo {
   const isoDate = dateString.replace(/\//g, "-");
+  const cached = lunarDayCache.get(isoDate);
+  if (cached) return cached;
+
   const noon = localNoonUtc(isoDate);
 
   const illumInfo = Astronomy.Illumination(Astronomy.Body.Moon, noon);
@@ -167,7 +188,7 @@ export function computeLunarDay(dateString: string): LunarDayInfo {
 
   const { moonrise, moonset } = computeMoonTimes(localMidnightUtc(isoDate), DEFAULT_OBSERVER);
 
-  return {
+  const result: LunarDayInfo = {
     date: isoDate,
     phase: label,
     illumination,
@@ -183,6 +204,13 @@ export function computeLunarDay(dateString: string): LunarDayInfo {
     seasonEvent: getSeasonEventForDate(isoDate),
     error: false,
   };
+
+  if (lunarDayCache.size >= LUNAR_DAY_CACHE_LIMIT) {
+    const oldest = lunarDayCache.keys().next().value;
+    if (oldest !== undefined) lunarDayCache.delete(oldest);
+  }
+  lunarDayCache.set(isoDate, result);
+  return result;
 }
 
 const PRINCIPAL_PHASE_TARGETS: Array<{ angle: number; stage: MoonStage }> = [

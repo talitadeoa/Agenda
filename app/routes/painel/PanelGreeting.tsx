@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { computeLunarDay, computeMoonSkyRoute } from "@api/lunar";
+import {
+  computeLunarDay,
+  computeMoonSkyRoute,
+  type MoonSkyWindow,
+} from "@api/lunar";
 import { formatDateForURL, formatDayTitle } from "@shared/utils/dateUtils";
 import { resolvePanelQuote } from "./dailyQuote";
 import { PanelGreetingArt } from "./PanelGreetingArt";
@@ -38,25 +42,51 @@ function storeQuoteIndex(index: number): void {
 export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
   const [now, setNow] = useState(() => new Date());
   const [quoteIndex, setQuoteIndex] = useState(() => readQuoteIndex());
+  const [moonRoute, setMoonRoute] = useState<readonly MoonSkyWindow[] | null>(
+    null,
+  );
+  const dateStr = formatDateForURL(date);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
       setNow(new Date());
-    }, 30_000);
+    }, 60_000);
     return () => window.clearInterval(interval);
   }, []);
 
-  const dateStr = formatDateForURL(date);
+  useEffect(() => {
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      setMoonRoute(computeMoonSkyRoute(dateStr));
+    };
+
+    // Deixa o primeiro frame pintar antes de calcular a rota lunar: a busca
+    // astronômica custa dezenas de ms na primeira data; o cache responde nas
+    // visitas seguintes.
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(run, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const id = window.setTimeout(run, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [dateStr]);
+
   const moon = useMemo(() => {
     try {
       const info = computeLunarDay(dateStr);
       return {
         illumination: info.phaseFraction ?? 0.5,
         waxing: info.waxing ?? true,
-        route: computeMoonSkyRoute(dateStr),
       };
     } catch {
-      return { illumination: 0.5, waxing: true, route: [] };
+      return { illumination: 0.5, waxing: true };
     }
   }, [dateStr]);
 
@@ -86,7 +116,7 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
         now={now}
         moonIllumination={moon.illumination}
         moonWaxing={moon.waxing}
-        moonRoute={moon.route}
+        moonRoute={moonRoute}
       />
       <p className="panel-greeting-title">
         {greeting}
