@@ -497,6 +497,11 @@ os mesmos dados, ações e componentes do painel v1 (`PainelView` com
   `--color-theme-*` / `--glass-*` / `color-mix`; em `<= 1024px` o padding e os
   alvos de toque seguem o layer mobile do painel (≥44px) e transições desligam em
   `prefers-reduced-motion`.
+- **Modo noite (temas escuros)**: em `dark`, `catppuccin`, `obsidian-forge`,
+  `midnight` e `dracula-night` o painel v2 troca para o vidro "aurora noturna":
+  blur maior (`26px`), camada de acento fria no topo/base de cada cartão, borda
+  com mistura do acento e halo interno mais luminoso — sempre derivado dos
+  tokens do tema, sem cor fixa.
 
 ## 7. Layout e responsividade
 
