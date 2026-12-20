@@ -34,7 +34,6 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
   for (const className of [
     "panel-greeting-art-halo",
     "panel-greeting-art-halo-soft",
-    "panel-greeting-art-ring",
   ]) {
     assert.match(
       css,
@@ -99,54 +98,32 @@ test("céu da arte é próprio de cada período e não segue o tema", () => {
   );
 });
 
-test("arte da saudação anima em movimento suave e desliga com reduced motion", () => {
+test("arte da saudação é estática, sem pontilhados nem loops de animação", () => {
   const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+  const artCss = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-title,"),
+  );
 
-  for (const keyframes of [
-    "panel-greeting-breathe",
-    "panel-greeting-orbit",
-    "panel-greeting-shine",
-    "panel-greeting-cloud-drift",
-    "panel-greeting-star-twinkle",
-    "panel-greeting-star-drift",
-    "panel-greeting-bird-glide",
-    "panel-greeting-float",
-    "panel-greeting-arc-flow",
-    "panel-greeting-wave-roll",
-    "panel-greeting-glint",
-    "panel-greeting-reflection-shimmer",
-    "panel-greeting-surf",
-    "panel-greeting-shooting-star",
-  ]) {
-    assert.match(
-      css,
-      new RegExp(`@keyframes ${keyframes}\\b`),
-      `keyframes ${keyframes} ausentes`,
-    );
-  }
+  // Nada de traços pontilhados (arco, anéis, espuma) nem animações em loop:
+  // a arte não pode forçar repintura contínua do SVG.
+  assert.doesNotMatch(artCss, /stroke-dasharray/);
+  assert.doesNotMatch(artCss, /animation:\s*panel-greeting/);
+  assert.doesNotMatch(artCss, /@keyframes panel-greeting/);
+  assert.doesNotMatch(
+    tsx,
+    /arc-line|shooting-star|surf--dotted|art-ring|arc-glow/,
+  );
 
   const reducedMotionBlock = css.slice(
     css.indexOf("@media (prefers-reduced-motion: reduce)"),
   );
-  assert.match(
-    reducedMotionBlock,
-    /\.panel-greeting-art-star[\s\S]*?animation:\s*none/,
-    "arte da saudação continua animando com reduced motion",
-  );
   for (const selector of [
     ".panel-greeting-art-sky-layer",
     ".panel-greeting-art-astro",
-    ".panel-greeting-art-sun-rays",
-    ".panel-greeting-art-moon-body",
-    ".panel-greeting-art-stars",
-    ".panel-greeting-art-shooting-star",
-    ".panel-greeting-art-arc-line",
-    ".panel-greeting-art-wave-row",
-    ".panel-greeting-art-glint",
     ".panel-greeting-art-reflection",
-    ".panel-greeting-art-reflection-row",
-    ".panel-greeting-art-surf",
-    ".panel-greeting-art-bubble",
+    ".panel-greeting-art-cloud",
   ]) {
     assert.match(
       reducedMotionBlock,
@@ -154,6 +131,7 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
       `${selector} sem desligamento no reduced motion`,
     );
   }
+  assert.match(reducedMotionBlock, /transition:\s*none/);
 });
 
 test("arte da saudação tem variações de CSS para todos os períodos do dia", () => {
