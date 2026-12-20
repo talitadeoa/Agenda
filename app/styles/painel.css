@@ -1077,6 +1077,10 @@
   height: 100%;
 }
 
+.panel-greeting-art--paused * {
+  animation-play-state: paused !important;
+}
+
 .panel-greeting-art-sky {
   pointer-events: none;
 }
@@ -1141,9 +1145,8 @@
 
 .panel-greeting-art-astro {
   transition:
-    transform 30s linear,
+    transform 1.2s linear,
     opacity 900ms var(--ease-out);
-  will-change: transform;
 }
 
 .panel-greeting-art-arc-glow {
@@ -1452,29 +1455,19 @@
 
 .panel-greeting-art-glints {
   transition: opacity var(--duration-normal) var(--ease-out);
+  animation: panel-greeting-glint 6.4s var(--ease-in-out) infinite alternate;
+  animation-delay: -1.8s;
 }
 
 .panel-greeting-art-glint {
   fill: var(--panel-art-foam);
   opacity: 0.2;
-  animation: panel-greeting-glint 5s var(--ease-in-out) infinite alternate;
-}
-
-.panel-greeting-art-glint:nth-child(2n) {
-  animation-duration: 6.4s;
-  animation-delay: -1.8s;
-}
-
-.panel-greeting-art-glint:nth-child(3n) {
-  animation-duration: 7.6s;
-  animation-delay: -3.2s;
 }
 
 .panel-greeting-art-reflection {
   transition:
-    transform 30s linear,
+    transform 1.2s linear,
     opacity 900ms var(--ease-out);
-  will-change: transform, opacity;
 }
 
 .panel-greeting-art-reflection--sun .panel-greeting-art-reflection-row {
@@ -1500,6 +1493,12 @@
 .panel-greeting-art-reflection-row:nth-child(3n) {
   animation-duration: 7.1s;
   animation-delay: -2.4s;
+}
+
+/* Só as três faixas de cima tremulam; as de baixo ficam estáticas. */
+.panel-greeting-art-reflection-row:nth-child(n + 4) {
+  animation: none;
+  opacity: 0.28;
 }
 
 .panel-greeting-art-sand {
@@ -1536,22 +1535,13 @@
 
 .panel-greeting-art-bubbles {
   transition: opacity var(--duration-normal) var(--ease-out);
+  animation: panel-greeting-glint 7.6s var(--ease-in-out) infinite alternate;
+  animation-delay: -4s;
 }
 
 .panel-greeting-art-bubble {
   fill: var(--panel-art-foam);
   opacity: 0.4;
-  animation: panel-greeting-glint 5.6s var(--ease-in-out) infinite alternate;
-}
-
-.panel-greeting-art-bubble:nth-child(2n) {
-  animation-duration: 7s;
-  animation-delay: -2s;
-}
-
-.panel-greeting-art-bubble:nth-child(3n) {
-  animation-duration: 8.2s;
-  animation-delay: -4s;
 }
 
 .panel-greeting-art-shells {
@@ -1593,7 +1583,7 @@
 }
 
 .panel-greeting-art-stars {
-  animation: panel-greeting-star-drift 24s var(--ease-in-out) infinite alternate;
+  animation: none;
 }
 
 .panel-greeting-art-star {
@@ -1601,7 +1591,19 @@
   fill: var(--panel-art-star);
   opacity: var(--panel-star-opacity);
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-star-twinkle 4.8s var(--ease-in-out) infinite alternate;
+  animation: none;
+}
+
+/* Estrelas só piscam quando aparecem (crepúsculo/noite); de dia ficam paradas. */
+.panel-greeting-art[data-time="dusk"] .panel-greeting-art-stars,
+.panel-greeting-art[data-time="night"] .panel-greeting-art-stars {
+  animation: panel-greeting-star-drift 24s var(--ease-in-out) infinite alternate;
+}
+
+.panel-greeting-art[data-time="dusk"] .panel-greeting-art-star--sparkle,
+.panel-greeting-art[data-time="night"] .panel-greeting-art-star:nth-child(3n + 1),
+.panel-greeting-art[data-time="night"] .panel-greeting-art-star--sparkle {
+  animation: panel-greeting-star-twinkle 6.4s var(--ease-in-out) infinite alternate;
 }
 
 .panel-greeting-art-star:nth-child(2n) {
