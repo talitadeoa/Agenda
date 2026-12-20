@@ -1,6 +1,7 @@
 /**
- * Geometria pura do céu da saudação: sol de dia, lua à noite e os dois
- * deslizando pelo mesmo arco, com uma breve transição no amanhecer/anoitecer.
+ * Geometria pura do céu da saudação: sol de dia e lua seguindo sua rota
+ * real de nascer/pôr pelo mesmo arco. Sem rota informada, cai no arco
+ * noturno padrão (18h–6h) para manter a arte estável.
  */
 
 export interface PanelSkyPoint {
@@ -17,6 +18,13 @@ export interface PanelSkyBody {
 export interface PanelSkyState {
   sun: PanelSkyBody;
   moon: PanelSkyBody;
+}
+
+export interface PanelMoonSkyWindow {
+  /** Hora local fracionária do nascer (pode ser negativa). */
+  rise: number;
+  /** Hora local fracionária do pôr (pode passar de 24). */
+  set: number;
 }
 
 // Largura de referência do viewBox; a arte ajusta a largura real do contêiner
@@ -72,29 +80,60 @@ export function pointOnPanelSkyArc(
   };
 }
 
-/**
- * Estado do céu em uma hora fracionária (0–24, normalizada).
- * O sol percorre o arco das 6h às 18h; a lua, das 18h às 6h. Nos 30 minutos
- * de transição nos extremos os dois aparecem em lados opostos do horizonte.
- */
-export function resolvePanelSkyState(
-  hours: number,
-  width = PANEL_SKY_WIDTH,
-): PanelSkyState {
-  const hour = normalizePanelClock(hours);
+function isFiniteWindow(window: PanelMoonSkyWindow): boolean {
+  return (
+    Number.isFinite(window.rise) &&
+    Number.isFinite(window.set) &&
+    window.set > window.rise
+  );
+}
 
-  let sunProgress = (hour - 6) / 12;
-  let sunOpacity = 0;
-  if (hour >= 5.5 && hour < 6) {
-    sunProgress = 0;
-    sunOpacity = smoothstep((hour - 5.5) / 0.5);
-  } else if (hour >= 6 && hour <= 18) {
-    sunOpacity = 1;
-  } else if (hour > 18 && hour <= 18.5) {
-    sunProgress = 1;
-    sunOpacity = 1 - smoothstep((hour - 18) / 0.5);
+/**
+ * Posição da lua na rota real: escolhe a janela acima do horizonte que
+ * contém a hora, aceitando arcos que cruzam a meia-noite (horas somadas ou
+ * subtraídas de 24). Devolve também a opacidade, esmaecendo perto do
+ * horizonte e durante o dia (lua diurna aparece mais discreta).
+ */
+function resolveRealMoonBody(
+  hour: number,
+  sunOpacity: number,
+  width: number,
+  windows: readonly PanelMoonSkyWindow[],
+): PanelSkyBody {
+  const validWindows = windows.filter(isFiniteWindow);
+  if (validWindows.length === 0) {
+    return resolveDefaultMoonBody(hour, width);
   }
 
+  const candidates = [hour, hour + 24, hour - 24];
+  for (const candidate of candidates) {
+    for (const window of validWindows) {
+      if (candidate < window.rise || candidate > window.set) continue;
+      const span = window.set - window.rise;
+      const progress = clamp01((candidate - window.rise) / span);
+      // Fade suave perto do nascer/pôr (~25 min num arco de 12h).
+      const horizonEdge = 0.035;
+      const horizonFade =
+        smoothstep(progress / horizonEdge) *
+        smoothstep((1 - progress) / horizonEdge);
+      // Lua de dia existe no céu, mas aparece mais fraca que à noite.
+      const dayDim = 1 - 0.62 * sunOpacity;
+      return {
+        progress,
+        opacity: horizonFade * dayDim,
+        point: pointOnPanelSkyArc(progress, width),
+      };
+    }
+  }
+
+  return {
+    progress: 0,
+    opacity: 0,
+    point: pointOnPanelSkyArc(0, width),
+  };
+}
+
+function resolveDefaultMoonBody(hour: number, width: number): PanelSkyBody {
   let moonProgress = 0;
   let moonOpacity = 0;
   if (hour >= 17.5 && hour < 18) {
@@ -111,8 +150,43 @@ export function resolvePanelSkyState(
     moonOpacity = 1 - smoothstep((hour - 6) / 0.5);
   }
 
-  const sunProgressClamped = clamp01(sunProgress);
   const moonProgressClamped = clamp01(moonProgress);
+  return {
+    progress: moonProgressClamped,
+    opacity: moonOpacity,
+    point: pointOnPanelSkyArc(moonProgressClamped, width),
+  };
+}
+
+/**
+ * Estado do céu em uma hora fracionária (0–24, normalizada).
+ * O sol percorre o arco das 6h às 18h. A lua usa `moonRoute` (janelas reais
+ * de nascer/pôr do dia) quando disponível; sem rota, percorre 18h–6h.
+ */
+export function resolvePanelSkyState(
+  hours: number,
+  width = PANEL_SKY_WIDTH,
+  moonRoute?: readonly PanelMoonSkyWindow[] | null,
+): PanelSkyState {
+  const hour = normalizePanelClock(hours);
+
+  let sunProgress = (hour - 6) / 12;
+  let sunOpacity = 0;
+  if (hour >= 5.5 && hour < 6) {
+    sunProgress = 0;
+    sunOpacity = smoothstep((hour - 5.5) / 0.5);
+  } else if (hour >= 6 && hour <= 18) {
+    sunOpacity = 1;
+  } else if (hour > 18 && hour <= 18.5) {
+    sunProgress = 1;
+    sunOpacity = 1 - smoothstep((hour - 18) / 0.5);
+  }
+
+  const sunProgressClamped = clamp01(sunProgress);
+  const moon =
+    moonRoute && moonRoute.length > 0
+      ? resolveRealMoonBody(hour, sunOpacity, width, moonRoute)
+      : resolveDefaultMoonBody(hour, width);
 
   return {
     sun: {
@@ -120,11 +194,7 @@ export function resolvePanelSkyState(
       opacity: sunOpacity,
       point: pointOnPanelSkyArc(sunProgressClamped, width),
     },
-    moon: {
-      progress: moonProgressClamped,
-      opacity: moonOpacity,
-      point: pointOnPanelSkyArc(moonProgressClamped, width),
-    },
+    moon,
   };
 }
 

@@ -59,6 +59,11 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
   assert.match(tsx, /transition:\s*"none"/);
   assert.match(css, /\.panel-greeting-art-moon-lit\s*\{[^}]*fill:\s*url\(#panel-greeting-moon-gradient\)/);
   assert.doesNotMatch(css, /var\(--color-theme-sun\)/);
+
+  assert.match(read("app/routes/painel/PanelGreeting.tsx"), /computeMoonSkyRoute/);
+  assert.match(tsx, /resolvePanelSkyState\(hours, skyWidth, moonRoute\)/);
+  assert.match(tsx, /panel-greeting-art-reflection--sun/);
+  assert.match(tsx, /panel-greeting-art-reflection--moon/);
 });
 
 test("céu da arte é próprio de cada período e não segue o tema", () => {
@@ -109,6 +114,7 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
     "panel-greeting-arc-flow",
     "panel-greeting-wave-roll",
     "panel-greeting-glint",
+    "panel-greeting-reflection-shimmer",
     "panel-greeting-surf",
     "panel-greeting-shooting-star",
   ]) {
@@ -137,6 +143,8 @@ test("arte da saudação anima em movimento suave e desliga com reduced motion",
     ".panel-greeting-art-arc-line",
     ".panel-greeting-art-wave-row",
     ".panel-greeting-art-glint",
+    ".panel-greeting-art-reflection",
+    ".panel-greeting-art-reflection-row",
     ".panel-greeting-art-surf",
     ".panel-greeting-art-bubble",
   ]) {
