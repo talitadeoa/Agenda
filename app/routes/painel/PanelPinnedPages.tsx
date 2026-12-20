@@ -7,18 +7,28 @@ interface PanelPinnedPagesProps {
   recentPages: Page[];
   loading: boolean;
   addingPage?: boolean;
+  /** Para onde voltar ao abrir uma página (painel v1 ou v2). */
+  returnTo?: string;
   onAddPage: () => void;
   /** No mobile abre a folha padrão de páginas em vez de navegar para /paginas. */
   onOpenPages?: () => void;
 }
 
-function PageLink({ page, icon }: { page: Page; icon: "pin" | "recent" }) {
+function PageLink({
+  page,
+  icon,
+  returnTo,
+}: {
+  page: Page;
+  icon: "pin" | "recent";
+  returnTo: string;
+}) {
   return (
     <li>
       <Link
         className="panel-pinned-link"
         to={buildPagesPath(page.id)}
-        state={{ returnTo: PANEL_PATH }}
+        state={{ returnTo }}
         title={`Abrir página ${page.title || "Sem título"}`}
       >
         {icon === "pin" ? (
@@ -65,6 +75,7 @@ export function PanelPinnedPages({
   recentPages,
   loading,
   addingPage = false,
+  returnTo = PANEL_PATH,
   onAddPage,
   onOpenPages,
 }: PanelPinnedPagesProps) {
@@ -123,7 +134,12 @@ export function PanelPinnedPages({
               <h3 className="panel-pages-subtitle">Fixadas</h3>
               <ul className="panel-pinned-list">
                 {pages.map((page) => (
-                  <PageLink key={page.id} page={page} icon="pin" />
+                  <PageLink
+                    key={page.id}
+                    page={page}
+                    icon="pin"
+                    returnTo={returnTo}
+                  />
                 ))}
               </ul>
             </section>
@@ -133,7 +149,12 @@ export function PanelPinnedPages({
               <h3 className="panel-pages-subtitle">Recentes</h3>
               <ul className="panel-pinned-list panel-recent-list">
                 {recentPages.map((page) => (
-                  <PageLink key={page.id} page={page} icon="recent" />
+                  <PageLink
+                    key={page.id}
+                    page={page}
+                    icon="recent"
+                    returnTo={returnTo}
+                  />
                 ))}
               </ul>
             </section>

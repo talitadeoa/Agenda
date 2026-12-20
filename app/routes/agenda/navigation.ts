@@ -1,4 +1,5 @@
 export const PANEL_PATH = "/painel";
+export const PANEL_V2_PATH = "/painel-v2";
 
 export function buildCalendarPath(dateStr: string): string {
   return `/${dateStr}`;

@@ -40,7 +40,7 @@ Documentos relacionados:
 | `app/styles/glass.css` | Camada de vidro: ~97 regras, todas escopadas em `[data-surface="glass"]` (fora isso, so um `:root` com as texturas `--glass-button-texture` / `--glass-nav-texture`) |
 | `app/styles/components.css` | Classes de componente legadas (`btn`, `input`, `modal`, `icon-btn`, `tab`, `note-block`, ...) — o maior arquivo, dividir ao mexer |
 | `app/styles/mobile.css` | Uma unica media query de 1024px com todo o layer mobile |
-| `app/styles/statistics.css`, `lunations.css`, `time-blocking.css`, `projects.css`, `painel.css`, `christmas.css` | CSS por feature, carregado ao final |
+| `app/styles/statistics.css`, `lunations.css`, `time-blocking.css`, `projects.css`, `painel.css`, `painel-v2.css`, `christmas.css` | CSS por feature, carregado ao final |
 | `app/shared/ui/` | Primitives reutilizaveis (`UIButton`, `UIInput`, `UITextarea`, `UIDialog`, `ConfirmDialog`, `SwipeToDeleteRow`, `EditableCell`) |
 | `app/shared/ui/tokens.ts` | Nomes de classe que as primitives aplicam (`btn`, `btn-primary`, `input`, `modal`) |
 | `config/styles/tailwind.config.ts` | Config JS historica: **nao entra no build** (ver §9) |
@@ -58,6 +58,7 @@ Ordem de import em `app/app.css` (a ordem e a cascata — nao reordene):
 @import "./styles/time-blocking.css";
 @import "./styles/projects.css";
 @import "./styles/painel.css";
+@import "./styles/painel-v2.css";
 @import "./styles/christmas.css";
 @import "./styles/mobile.css" screen and (max-width: 1024px);
 ```
@@ -473,6 +474,29 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   `color-mix` para estados suaves. Movimento 150–280ms;
   `prefers-reduced-motion` desliga transições; no mobile alvos ≥44px. Detalhes
   de produto em [plans/2026-12-16-painel-design.md](./plans/2026-12-16-painel-design.md).
+
+### 6.10 Painel v2 (variante glass)
+
+Rota `/painel-v2` (`app/routes/painel-v2.tsx`), acessível pela barra vertical no
+desktop e pelo menu lateral no mobile (`VerticalNav` / `MobileDrawer`). Reutiliza
+os mesmos dados, ações e componentes do painel v1 (`PainelView` com
+`variant="v2"`); a diferença é só a camada visual, escopada em `.panel-v2`.
+
+- **Um cartão, uma receita**: `app/styles/painel-v2.css` define
+  `--panel-v2-surface` (degraus de vidro + brilho radial), borda
+  `--glass-border-soft`, raio `--radius-glass-card`, sombra
+  `--glass-shadow-rest` e `--glass-backdrop`. Todas as seções (rotinas, tarefas,
+  pendências, calendário, projetos, humor, páginas) usam a mesma receita.
+- **Tipografia padronizada**: uma única família (`--font-body`, com
+  `--font-display` na saudação), títulos de cartão em micro-caixa alta
+  (`0.72rem`, `letter-spacing: 0.12em`), corpo `0.93rem/1.5` no desktop e
+  `1rem` no mobile; horários usam `--font-mono` com números tabulares.
+- **Controles**: botões e links em pílula de vidro, dias da semana em azulejo de
+  vidro e selecionado com o gradiente de acento; foco usa `--glass-focus-ring`.
+- **Escopo**: regras só sob `.panel-v2` (sem alterar `/painel`), só tokens
+  `--color-theme-*` / `--glass-*` / `color-mix`; em `<= 1024px` o padding e os
+  alvos de toque seguem o layer mobile do painel (≥44px) e transições desligam em
+  `prefers-reduced-motion`.
 
 ## 7. Layout e responsividade
 

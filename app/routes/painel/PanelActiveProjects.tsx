@@ -18,6 +18,8 @@ interface PanelActiveProjectsProps {
   loaded: boolean;
   checkboxStyle: CheckboxStyle;
   focusedTaskId: string | null;
+  /** Para onde voltar ao abrir um projeto (painel v1 ou v2). */
+  returnTo?: string;
   onOpenProjects: () => void;
   onFocusedTask: (id: string | null) => void;
   onToggleTask: (taskId: string, completed: boolean) => void;
@@ -37,6 +39,7 @@ export function PanelActiveProjects({
   loaded,
   checkboxStyle,
   focusedTaskId,
+  returnTo = PANEL_PATH,
   onOpenProjects,
   onFocusedTask,
   onToggleTask,
@@ -84,7 +87,7 @@ export function PanelActiveProjects({
         <Link
           className="panel-section-link panel-projects-link"
           to={buildProjectsPath()}
-          state={{ returnTo: PANEL_PATH }}
+          state={{ returnTo }}
         >
           <span>Ver todos</span>
           <svg
@@ -139,7 +142,7 @@ export function PanelActiveProjects({
                   <Link
                     className="panel-active-project-thumb-link"
                     to={buildProjectsPath(project.id)}
-                    state={{ returnTo: PANEL_PATH }}
+                    state={{ returnTo }}
                     title={`Abrir projeto ${project.name}`}
                     aria-label={`Abrir projeto ${project.name}`}
                   >
@@ -155,7 +158,7 @@ export function PanelActiveProjects({
                       <Link
                         className="panel-active-project-name"
                         to={buildProjectsPath(project.id)}
-                        state={{ returnTo: PANEL_PATH }}
+                        state={{ returnTo }}
                         title={`Abrir projeto ${project.name}`}
                       >
                         {project.name}

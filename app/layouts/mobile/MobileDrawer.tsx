@@ -101,6 +101,20 @@ export function MobileDrawer({
         </span>
       </Link>
 
+      <Link className="mobile-menu-item" to="/painel-v2" onClick={onClose}>
+        <span className="mobile-menu-icon" aria-hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m12 3 8 4.5-8 4.5-8-4.5z" />
+            <path d="m4 12 8 4.5 8-4.5" />
+            <path d="m4 16.5 8 4.5 8-4.5" />
+          </svg>
+        </span>
+        <span className="mobile-menu-item-copy">
+          <strong>Painel v2</strong>
+          <span>Painel em vidro com cards padronizados</span>
+        </span>
+      </Link>
+
       <Link className="mobile-menu-item" to="/projetos" onClick={onClose}>
         <span className="mobile-menu-icon" aria-hidden>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
