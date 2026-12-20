@@ -798,6 +798,148 @@
   box-shadow: 0 0 0 7px var(--glass-focus-ring);
 }
 
+/* ------------------------------------------------------ tema escuro (noite) */
+
+/* Nos temas escuros o vidro do painel vira "aurora noturna": mais profundo,
+   com blur maior e um halo frio de acento nas bordas e no topo. Os tokens
+   continuam vindo do tema, então cada escuro mantém a própria cor de acento. */
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-page.panel-v2 {
+  --glass-backdrop: blur(26px) saturate(175%);
+  --panel-v2-surface:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-theme-accent-primary) 9%, var(--glass-surface-top)) 0%,
+      var(--glass-surface-mid) 42%,
+      var(--glass-surface-bottom) 100%
+    ),
+    radial-gradient(
+      120% 100% at 100% 0%,
+      color-mix(in srgb, var(--color-theme-accent-secondary) 22%, transparent) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      120% 100% at 0% 100%,
+      color-mix(in srgb, var(--color-theme-accent-tertiary) 18%, transparent) 0%,
+      transparent 60%
+    );
+  --panel-v2-surface-shadow:
+    0 24px 56px
+      color-mix(in srgb, var(--color-theme-bg-primary) 72%, transparent),
+    inset 0 1px 0
+      color-mix(in srgb, var(--color-theme-accent-secondary) 46%, transparent),
+    inset 0 0 0 1px
+      color-mix(in srgb, var(--color-theme-accent-primary) 10%, transparent),
+    inset 0 -1px 0 var(--glass-inner-shadow);
+  --panel-v2-inset:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glass-surface-top) 80%, var(--color-theme-accent-secondary) 20%) 0%,
+      var(--glass-surface-fade) 100%
+    );
+  --panel-v2-subtle-bg: color-mix(
+    in srgb,
+    var(--color-theme-bg-tertiary) 58%,
+    transparent
+  );
+  --panel-v2-subtle-border: color-mix(
+    in srgb,
+    var(--color-theme-accent-secondary) 22%,
+    var(--glass-border-soft)
+  );
+  --panel-v2-divider: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 12%,
+    var(--color-theme-border)
+  );
+  background-image:
+    radial-gradient(
+      58% 42% at 10% 0%,
+      color-mix(in srgb, var(--color-theme-accent-tertiary) 16%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      52% 40% at 92% 8%,
+      color-mix(in srgb, var(--color-theme-accent-secondary) 14%, transparent) 0%,
+      transparent 74%
+    );
+  background-repeat: no-repeat;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  :is(.panel-card, .panel-pending-card, .panel-pinned) {
+  border-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-secondary) 26%,
+    var(--glass-border-soft)
+  );
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  :is(.panel-add-btn, .panel-open-day-link, .panel-week-nav-btn, .panel-pinned-link) {
+  border-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-secondary) 24%,
+    var(--glass-border-soft)
+  );
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  :is(.panel-add-btn, .panel-open-day-link, .panel-week-nav-btn, .panel-pinned-link):hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-secondary) 52%,
+    var(--glass-border-bright)
+  );
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-greeting {
+  border-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-secondary) 34%,
+    var(--glass-border-bright)
+  );
+  box-shadow:
+    var(--glass-shadow-lg),
+    inset 0 1px 0
+      color-mix(in srgb, var(--color-theme-accent-secondary) 42%, transparent);
+}
+
 /* ---------------------------------------------------------------- responsivo */
 
 @media (max-width: 1024px) {
