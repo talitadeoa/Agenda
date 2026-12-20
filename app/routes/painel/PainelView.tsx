@@ -41,6 +41,7 @@ import {
   buildPagesPath,
   buildProjectsPath,
   PANEL_PATH,
+  PANEL_V2_PATH,
 } from "../agenda/navigation";
 import { PanelActiveProjects } from "./PanelActiveProjects";
 import { PanelDayTasks } from "./PanelDayTasks";
@@ -64,8 +65,11 @@ import {
   shiftPanelWeek,
 } from "./panelViewModel";
 
+export type PanelVariant = "v1" | "v2";
+
 interface PainelViewProps {
   today: Date;
+  variant?: PanelVariant;
 }
 
 const MOOD_WINDOW_DAYS = 30;
@@ -100,8 +104,10 @@ function removeFromIdSet(ids: Set<string>, id: string): Set<string> {
   return next;
 }
 
-export function PainelView({ today }: PainelViewProps) {
+export function PainelView({ today, variant = "v1" }: PainelViewProps) {
   const navigate = useNavigate();
+  const isV2 = variant === "v2";
+  const panelPath = isV2 ? PANEL_V2_PATH : PANEL_PATH;
   const { displayName, user } = useAuth();
   const { checkboxStyle } = useTheme();
   const { notifyFeedback } = useFeatureRuntime();
@@ -605,23 +611,23 @@ export function PainelView({ today }: PainelViewProps) {
         const page = await addPage();
         if (page?.id) {
           navigate(buildPagesPath(page.id), {
-            state: { returnTo: PANEL_PATH },
+            state: { returnTo: panelPath },
           });
         }
       } finally {
         setAddingPage(false);
       }
     })();
-  }, [addingPage, addPage, navigate]);
+  }, [addingPage, addPage, navigate, panelPath]);
 
   const handleSelectPageFromSheet = useCallback(
     (pageId: string) => {
       closeMobilePageSheet();
       navigate(buildPagesPath(pageId), {
-        state: { returnTo: PANEL_PATH },
+        state: { returnTo: panelPath },
       });
     },
-    [closeMobilePageSheet, navigate],
+    [closeMobilePageSheet, navigate, panelPath],
   );
 
   const dayMood = moodByDate[todayStr] ?? null;
@@ -685,8 +691,8 @@ export function PainelView({ today }: PainelViewProps) {
   }, [navigate, selectedDateStr]);
 
   const openProjectsFromPanel = useCallback(() => {
-    navigate(buildProjectsPath(), { state: { returnTo: PANEL_PATH } });
-  }, [navigate]);
+    navigate(buildProjectsPath(), { state: { returnTo: panelPath } });
+  }, [navigate, panelPath]);
 
   return (
     <>
@@ -696,7 +702,7 @@ export function PainelView({ today }: PainelViewProps) {
         claim={claimCelebration}
       />
       <div
-        className="panel-page"
+        className={isV2 ? "panel-page panel-v2" : "panel-page"}
         data-mobile-surface={
           isMobileMenuOpen ? "menu" : mobilePageSheetOpen ? "pages" : undefined
         }
@@ -790,6 +796,7 @@ export function PainelView({ today }: PainelViewProps) {
               loaded={projectsReady}
               checkboxStyle={checkboxStyle}
               focusedTaskId={focusedProjectTaskId}
+              returnTo={panelPath}
               onOpenProjects={openProjectsFromPanel}
               onFocusedTask={setFocusedProjectTaskId}
               onToggleTask={handleToggleProjectTask}
@@ -813,6 +820,7 @@ export function PainelView({ today }: PainelViewProps) {
           recentPages={recentPages}
           loading={pagesLoading}
           addingPage={addingPage}
+          returnTo={panelPath}
           onAddPage={handleAddPage}
           onOpenPages={isMobile ? openMobilePageSheet : undefined}
         />

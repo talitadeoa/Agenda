@@ -87,6 +87,22 @@ export function VerticalNav({
                 </Link>
             </div>
 
+            {/* Painel v2: mesma central diária com superfícies de vidro e cards padronizados. */}
+            <div className="vertical-nav-panel-link">
+                <Link
+                    className="vertical-nav-btn"
+                    to="/painel-v2"
+                    title="Painel v2"
+                    aria-label="Painel v2"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m12 3 8 4.5-8 4.5-8-4.5z" />
+                        <path d="m4 12 8 4.5 8-4.5" />
+                        <path d="m4 16.5 8 4.5 8-4.5" />
+                    </svg>
+                </Link>
+            </div>
+
             <div className="vertical-nav-search relative" ref={searchMenuRef}>
                 <button
                     type="button"
