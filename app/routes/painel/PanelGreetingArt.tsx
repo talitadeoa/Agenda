@@ -1,9 +1,8 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import type { PanelTimePeriod } from "./panelViewModel";
 import {
   PANEL_SKY_WIDTH,
   resolvePanelMoonPath,
-  resolvePanelSkyArcPath,
   resolvePanelSkyState,
   type PanelMoonSkyWindow,
 } from "./panelGreetingSky";
@@ -172,20 +171,6 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
   moonRoute,
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
-
-  // Fora da viewport a arte não precisa gastar frames repintando o SVG.
-  useEffect(() => {
-    const element = containerRef.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      element.classList.toggle(
-        "panel-greeting-art--paused",
-        !entry.isIntersecting,
-      );
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [containerRef]);
   const previousWidthRef = useRef(skyWidth);
   const widthChanged = previousWidthRef.current !== skyWidth;
   useLayoutEffect(() => {
@@ -195,7 +180,6 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
   const hours =
     now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   const sky = resolvePanelSkyState(hours, skyWidth, moonRoute);
-  const arcPath = resolvePanelSkyArcPath(skyWidth);
   const moonPath = resolvePanelMoonPath(
     MOON_RADIUS,
     moonIllumination,
@@ -315,11 +299,6 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
           ))}
         </g>
 
-        <g className="panel-greeting-art-arc">
-          <path className="panel-greeting-art-arc-glow" d={arcPath} />
-          <path className="panel-greeting-art-arc-line" d={arcPath} />
-        </g>
-
         <g className="panel-greeting-art-stars">
           {STARS.map((star, index) => (
             <circle
@@ -337,12 +316,6 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
           />
         </g>
 
-        <g transform={`translate(${skyWidth * 0.84} 24)`}>
-          <g className="panel-greeting-art-shooting-star">
-            <line x1="0" y1="0" x2="-34" y2="-15" />
-          </g>
-        </g>
-
         {sky.sun.opacity > 0 ? (
           <g
             className="panel-greeting-art-astro panel-greeting-art-astro--sun"
@@ -354,11 +327,6 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
           >
             <circle className="panel-greeting-art-halo-soft" r="68" />
             <circle className="panel-greeting-art-halo" r="46" />
-            <circle
-              className="panel-greeting-art-ring panel-greeting-art-ring--outer"
-              r="43"
-            />
-            <circle className="panel-greeting-art-ring" r="34" />
             <g className="panel-greeting-art-sun-rays">
               {SUN_RAYS.map((angle) => (
                 <line
@@ -398,7 +366,6 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               r="62"
               style={{ opacity: moonGlowOpacity }}
             />
-            <circle className="panel-greeting-art-moon-ring" r="34" />
             <g className="panel-greeting-art-moon-body">
               <circle
                 className="panel-greeting-art-moon-shadow"
@@ -545,10 +512,6 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               d={SHORE_PATH}
             />
             <path className="panel-greeting-art-surf" d={SHORE_PATH} />
-            <path
-              className="panel-greeting-art-surf panel-greeting-art-surf--dotted"
-              d={SHORE_INNER_PATH}
-            />
           </g>
           <g className="panel-greeting-art-bubbles">
             {FOAM_BUBBLES.map((bubble, index) => (

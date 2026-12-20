@@ -1077,10 +1077,6 @@
   height: 100%;
 }
 
-.panel-greeting-art--paused * {
-  animation-play-state: paused !important;
-}
-
 .panel-greeting-art-sky {
   pointer-events: none;
 }
@@ -1149,59 +1145,16 @@
     opacity 900ms var(--ease-out);
 }
 
-.panel-greeting-art-arc-glow {
-  fill: none;
-  stroke: var(--panel-art-arc);
-  stroke-width: 4;
-  opacity: 0.08;
-}
-
-.panel-greeting-art-arc-line {
-  fill: none;
-  stroke: var(--panel-art-arc);
-  stroke-width: 1;
-  stroke-linecap: round;
-  stroke-dasharray: 2 8;
-  opacity: 0.32;
-  animation: panel-greeting-arc-flow 14s linear infinite;
-}
-
 .panel-greeting-art-halo {
   fill: var(--panel-art-sun);
   opacity: 0.16;
-  transform-box: fill-box;
-  transform-origin: center;
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-breathe 6.5s var(--ease-in-out) infinite;
 }
 
 .panel-greeting-art-halo-soft {
   fill: var(--panel-art-sun-soft);
   opacity: 0.09;
-  transform-box: fill-box;
-  transform-origin: center;
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-breathe 8s var(--ease-in-out) -2.5s infinite;
-}
-
-.panel-greeting-art-ring {
-  fill: none;
-  stroke: var(--panel-art-sun);
-  stroke-width: 1;
-  stroke-linecap: round;
-  stroke-dasharray: 2 6;
-  opacity: 0.26;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-orbit 70s linear infinite;
-}
-
-.panel-greeting-art-ring--outer {
-  stroke: var(--panel-art-sun);
-  opacity: 0.14;
-  animation-duration: 110s;
-  animation-direction: reverse;
 }
 
 .panel-greeting-art-sun-ray {
@@ -1212,15 +1165,6 @@
 
 .panel-greeting-art-sun-rays {
   opacity: 0.72;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: panel-greeting-orbit 42s linear infinite;
-}
-
-.panel-greeting-art-sun-body {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: panel-greeting-breathe 5.5s var(--ease-in-out) infinite;
 }
 
 .panel-greeting-art-sun {
@@ -1233,37 +1177,12 @@
 .panel-greeting-art-sun-shine {
   fill: #fffbeb;
   opacity: 0.58;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: panel-greeting-shine 4.2s var(--ease-in-out) infinite alternate;
 }
 
 .panel-greeting-art-moon-glow {
   fill: var(--panel-art-moon-cool);
   opacity: 0.15;
-  transform-box: fill-box;
-  transform-origin: center;
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-breathe 8.5s var(--ease-in-out) infinite;
-}
-
-.panel-greeting-art-moon-ring {
-  fill: none;
-  stroke: var(--panel-art-moon-cool);
-  stroke-width: 1;
-  stroke-linecap: round;
-  stroke-dasharray: 2 7;
-  opacity: 0.25;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-orbit 96s linear infinite reverse;
-}
-
-.panel-greeting-art-moon-body {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: panel-greeting-float 6.5s var(--ease-in-out) infinite alternate;
 }
 
 .panel-greeting-art-moon-shadow {
@@ -1293,30 +1212,10 @@
 .panel-greeting-art-cloud {
   fill: var(--panel-art-cloud);
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-cloud-drift 16s var(--ease-in-out) infinite alternate;
-}
-
-.panel-greeting-art-cloud:nth-child(2) {
-  animation-duration: 21s;
-  animation-delay: -6s;
 }
 
 .panel-greeting-art-clouds {
   opacity: 0.12;
-}
-
-.panel-greeting-art-shooting-star {
-  opacity: 0;
-}
-
-.panel-greeting-art-shooting-star line {
-  stroke: #f8fafc;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-
-.panel-greeting-art[data-time="night"] .panel-greeting-art-shooting-star {
-  animation: panel-greeting-shooting-star 11s var(--ease-out) 2s infinite;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-halo {
@@ -1325,10 +1224,6 @@
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-halo-soft {
   opacity: 0.14;
-}
-
-.panel-greeting-art[data-time="dawn"] .panel-greeting-art-ring {
-  opacity: 0.32;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-clouds {
@@ -1351,10 +1246,6 @@
   opacity: 0.17;
 }
 
-.panel-greeting-art[data-time="dusk"] .panel-greeting-art-ring {
-  opacity: 0.38;
-}
-
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-clouds {
   opacity: 0.18;
 }
@@ -1365,14 +1256,6 @@
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-halo-soft {
   opacity: 0.06;
-}
-
-.panel-greeting-art[data-time="night"] .panel-greeting-art-ring {
-  opacity: 0.16;
-}
-
-.panel-greeting-art[data-time="night"] .panel-greeting-art-moon-ring {
-  opacity: 0.32;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-clouds {
@@ -1410,20 +1293,6 @@
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 
-.panel-greeting-art-wave-row {
-  animation: panel-greeting-wave-roll 11s var(--ease-in-out) infinite alternate;
-}
-
-.panel-greeting-art-wave-row--mid {
-  animation-duration: 14s;
-  animation-delay: -3s;
-}
-
-.panel-greeting-art-wave-row--near {
-  animation-duration: 17s;
-  animation-delay: -6s;
-}
-
 .panel-greeting-art-wave-band {
   fill: var(--panel-art-wave);
   opacity: 0.08;
@@ -1455,8 +1324,6 @@
 
 .panel-greeting-art-glints {
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-glint 6.4s var(--ease-in-out) infinite alternate;
-  animation-delay: -1.8s;
 }
 
 .panel-greeting-art-glint {
@@ -1480,33 +1347,18 @@
 
 .panel-greeting-art-reflection-row {
   opacity: 0.34;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: panel-greeting-reflection-shimmer 4.8s var(--ease-in-out) infinite alternate;
 }
 
 .panel-greeting-art-reflection-row:nth-child(2n) {
-  animation-duration: 5.9s;
-  animation-delay: -1.2s;
+  opacity: 0.22;
 }
 
 .panel-greeting-art-reflection-row:nth-child(3n) {
-  animation-duration: 7.1s;
-  animation-delay: -2.4s;
-}
-
-/* Só as três faixas de cima tremulam; as de baixo ficam estáticas. */
-.panel-greeting-art-reflection-row:nth-child(n + 4) {
-  animation: none;
-  opacity: 0.28;
+  opacity: 0.42;
 }
 
 .panel-greeting-art-sand {
   fill: url(#panel-greeting-sand-gradient);
-}
-
-.panel-greeting-art-surf-group {
-  animation: panel-greeting-surf 7s var(--ease-in-out) infinite alternate;
 }
 
 .panel-greeting-art-surf-glow {
@@ -1527,16 +1379,8 @@
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 
-.panel-greeting-art-surf--dotted {
-  stroke-width: 1.8;
-  stroke-dasharray: 1.5 6;
-  opacity: 0.42;
-}
-
 .panel-greeting-art-bubbles {
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-glint 7.6s var(--ease-in-out) infinite alternate;
-  animation-delay: -4s;
 }
 
 .panel-greeting-art-bubble {
@@ -1566,10 +1410,6 @@
   opacity: 0.5;
 }
 
-.panel-greeting-art[data-time="night"] .panel-greeting-art-surf--dotted {
-  opacity: 0.28;
-}
-
 .panel-greeting-art[data-time="night"] .panel-greeting-art-glints {
   opacity: 0.62;
 }
@@ -1582,38 +1422,11 @@
   opacity: 0.16;
 }
 
-.panel-greeting-art-stars {
-  animation: none;
-}
-
 .panel-greeting-art-star {
   --panel-star-opacity: 0.3;
   fill: var(--panel-art-star);
   opacity: var(--panel-star-opacity);
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: none;
-}
-
-/* Estrelas só piscam quando aparecem (crepúsculo/noite); de dia ficam paradas. */
-.panel-greeting-art[data-time="dusk"] .panel-greeting-art-stars,
-.panel-greeting-art[data-time="night"] .panel-greeting-art-stars {
-  animation: panel-greeting-star-drift 24s var(--ease-in-out) infinite alternate;
-}
-
-.panel-greeting-art[data-time="dusk"] .panel-greeting-art-star--sparkle,
-.panel-greeting-art[data-time="night"] .panel-greeting-art-star:nth-child(3n + 1),
-.panel-greeting-art[data-time="night"] .panel-greeting-art-star--sparkle {
-  animation: panel-greeting-star-twinkle 6.4s var(--ease-in-out) infinite alternate;
-}
-
-.panel-greeting-art-star:nth-child(2n) {
-  animation-duration: 5.8s;
-  animation-delay: -1.4s;
-}
-
-.panel-greeting-art-star:nth-child(3n) {
-  animation-duration: 6.6s;
-  animation-delay: -2.7s;
 }
 
 .panel-greeting-art-star--sparkle {
@@ -1669,11 +1482,6 @@
   stroke-linejoin: round;
   opacity: 0.34;
   transition: opacity var(--duration-normal) var(--ease-out);
-  animation: panel-greeting-bird-glide 7s var(--ease-in-out) infinite alternate;
-}
-
-.panel-greeting-art-bird:nth-child(2) {
-  animation-delay: -2.5s;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-bird {
@@ -1686,159 +1494,6 @@
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-birds {
   display: none;
-}
-
-@keyframes panel-greeting-breathe {
-  0%,
-  100% {
-    scale: 1;
-  }
-
-  50% {
-    scale: 1.06;
-  }
-}
-
-@keyframes panel-greeting-orbit {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@keyframes panel-greeting-shine {
-  from {
-    opacity: 0.32;
-    scale: 0.9;
-  }
-
-  to {
-    opacity: 0.58;
-    scale: 1.08;
-  }
-}
-
-@keyframes panel-greeting-cloud-drift {
-  from {
-    translate: -12px 3px;
-  }
-
-  to {
-    translate: 12px -3px;
-  }
-}
-
-@keyframes panel-greeting-star-twinkle {
-  from {
-    opacity: var(--panel-star-opacity);
-  }
-
-  to {
-    opacity: calc(var(--panel-star-opacity) * 1.5);
-  }
-}
-
-@keyframes panel-greeting-star-drift {
-  from {
-    translate: -3px 0;
-  }
-
-  to {
-    translate: 3px -1px;
-  }
-}
-
-@keyframes panel-greeting-bird-glide {
-  from {
-    translate: -4px 2px;
-  }
-
-  to {
-    translate: 4px -2px;
-  }
-}
-
-@keyframes panel-greeting-float {
-  from {
-    translate: 0 0;
-  }
-
-  to {
-    translate: 0 -2.5px;
-  }
-}
-
-@keyframes panel-greeting-arc-flow {
-  to {
-    stroke-dashoffset: -40;
-  }
-}
-
-@keyframes panel-greeting-wave-roll {
-  from {
-    translate: -7px 1px;
-  }
-
-  to {
-    translate: 7px -1px;
-  }
-}
-
-@keyframes panel-greeting-surf {
-  from {
-    translate: 0 1.5px;
-  }
-
-  to {
-    translate: 0 -1.5px;
-  }
-}
-
-@keyframes panel-greeting-glint {
-  from {
-    opacity: 0.1;
-    translate: -2px 0;
-  }
-
-  to {
-    opacity: 0.5;
-    translate: 2px 0;
-  }
-}
-
-@keyframes panel-greeting-reflection-shimmer {
-  from {
-    opacity: 0.16;
-    scale: 0.82 1;
-    translate: -1.5px 0;
-  }
-
-  50% {
-    opacity: 0.48;
-  }
-
-  to {
-    opacity: 0.28;
-    scale: 1.12 1;
-    translate: 1.5px 0;
-  }
-}
-
-@keyframes panel-greeting-shooting-star {
-  0%,
-  72% {
-    opacity: 0;
-    translate: 0 0;
-  }
-
-  76% {
-    opacity: 0.9;
-  }
-
-  86%,
-  100% {
-    opacity: 0;
-    translate: -110px 49px;
-  }
 }
 
 .panel-greeting-title,
@@ -3321,33 +2976,18 @@
   .panel-tasks-done .collapsible-section-chevron,
   .panel-greeting-art-sky-layer,
   .panel-greeting-art-astro,
-  .panel-greeting-art-arc-line,
   .panel-greeting-art-halo,
   .panel-greeting-art-halo-soft,
-  .panel-greeting-art-ring,
-  .panel-greeting-art-sun-rays,
-  .panel-greeting-art-sun-body,
-  .panel-greeting-art-sun-shine,
   .panel-greeting-art-moon-glow,
-  .panel-greeting-art-moon-ring,
-  .panel-greeting-art-moon-body,
-  .panel-greeting-art-clouds,
   .panel-greeting-art-cloud,
-  .panel-greeting-art-stars,
   .panel-greeting-art-star,
-  .panel-greeting-art-shooting-star,
   .panel-greeting-art-bird,
   .panel-greeting-art-waves,
-  .panel-greeting-art-wave-row,
   .panel-greeting-art-glints,
-  .panel-greeting-art-glint,
   .panel-greeting-art-reflection,
-  .panel-greeting-art-reflection-row,
-  .panel-greeting-art-surf-group,
   .panel-greeting-art-surf-glow,
   .panel-greeting-art-surf,
   .panel-greeting-art-bubbles,
-  .panel-greeting-art-bubble,
   .panel-greeting-art-shells {
     transition: none;
     animation: none;
