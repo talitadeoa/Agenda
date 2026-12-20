@@ -5,6 +5,7 @@ import {
   resolvePanelMoonPath,
   resolvePanelSkyArcPath,
   resolvePanelSkyState,
+  type PanelMoonSkyWindow,
 } from "./panelGreetingSky";
 
 interface PanelGreetingArtProps {
@@ -12,6 +13,7 @@ interface PanelGreetingArtProps {
   now: Date;
   moonIllumination: number;
   moonWaxing: boolean;
+  moonRoute?: readonly PanelMoonSkyWindow[] | null;
 }
 
 const VIEWBOX_HEIGHT = 190;
@@ -117,6 +119,16 @@ const FOAM_BUBBLES = [
   { cx: 352, cy: 154, r: 1.2 },
   { cx: 398, cy: 160, r: 1.5 },
 ];
+// Coluna de reflexo do sol/lua sobre a água: faixas curtas empilhadas que
+// tremulam em tempos diferentes, acompanhando o x do astro.
+const REFLECTION_ROWS = [
+  { cy: 131.5, rx: 10, ry: 1.1 },
+  { cy: 134.6, rx: 7.4, ry: 1 },
+  { cy: 137.8, rx: 5.6, ry: 0.9 },
+  { cy: 140.9, rx: 8, ry: 1 },
+  { cy: 144.1, rx: 4.8, ry: 0.85 },
+  { cy: 147.2, rx: 6.2, ry: 0.9 },
+];
 
 function useArtWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -146,16 +158,18 @@ function useArtWidth(): [React.RefObject<HTMLDivElement | null>, number] {
 
 /**
  * Ilustração decorativa do cartão de saudação: sol e lua percorrem o mesmo
- * arco do céu conforme a hora atual (sol de dia, lua à noite com a fase do
- * dia), com nuvens, estrelas, pássaros e colinas. As cores são próprias da
- * ilustração (paleta fixa no CSS), sem depender do tema, e o viewBox acompanha
- * a largura real do cartão para o arco cruzar todo o horizonte.
+ * arco do céu conforme a hora atual (sol de dia, lua na rota real de
+ * nascer/pôr do dia com a fase iluminada), com nuvens, estrelas, pássaros,
+ * reflexo na água e a praia. As cores são próprias da ilustração (paleta fixa
+ * no CSS), sem depender do tema, e o viewBox acompanha a largura real do
+ * cartão para o arco cruzar todo o horizonte.
  */
 export function PanelGreetingArt({
   period,
   now,
   moonIllumination,
   moonWaxing,
+  moonRoute,
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
   const previousWidthRef = useRef(skyWidth);
@@ -166,7 +180,7 @@ export function PanelGreetingArt({
   const instantStyle = widthChanged ? { transition: "none" } : undefined;
   const hours =
     now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-  const sky = resolvePanelSkyState(hours, skyWidth);
+  const sky = resolvePanelSkyState(hours, skyWidth, moonRoute);
   const arcPath = resolvePanelSkyArcPath(skyWidth);
   const moonPath = resolvePanelMoonPath(
     MOON_RADIUS,
@@ -177,6 +191,19 @@ export function PanelGreetingArt({
   const cloudOffsetA = skyWidth * 0.24 - 103;
   const cloudOffsetB = skyWidth * 0.56 - 235;
   const birdsOffset = skyWidth * 0.58 - 260;
+
+  const moonGlowOpacity = 0.08 + 0.2 * moonIllumination;
+  const sunReflectionOpacity =
+    sky.sun.opacity *
+    (0.32 + 0.46 * Math.sin(Math.PI * sky.sun.progress));
+  const moonReflectionOpacity =
+    sky.moon.opacity *
+    (0.12 + 0.58 * moonIllumination) *
+    (0.5 + 0.5 * Math.sin(Math.PI * sky.moon.progress));
+  // O reflexo vive dentro do grupo escalado na horizontal; divide o x pelo
+  // mesmo fator para continuar alinhado ao astro em qualquer largura.
+  const sunReflectionX = sky.sun.point.x / horizonScale;
+  const moonReflectionX = sky.moon.point.x / horizonScale;
 
   return (
     <div
@@ -352,7 +379,11 @@ export function PanelGreetingArt({
               opacity: sky.moon.opacity,
             }}
           >
-            <circle className="panel-greeting-art-moon-glow" r="62" />
+            <circle
+              className="panel-greeting-art-moon-glow"
+              r="62"
+              style={{ opacity: moonGlowOpacity }}
+            />
             <circle className="panel-greeting-art-moon-ring" r="34" />
             <g className="panel-greeting-art-moon-body">
               <circle
@@ -447,6 +478,48 @@ export function PanelGreetingArt({
               />
             ))}
           </g>
+          {sunReflectionOpacity > 0.01 ? (
+            <g
+              className="panel-greeting-art-reflection panel-greeting-art-reflection--sun"
+              style={{
+                ...instantStyle,
+                transform: `translate(${sunReflectionX}px, 0px)`,
+                opacity: sunReflectionOpacity,
+              }}
+            >
+              {REFLECTION_ROWS.map((row, index) => (
+                <ellipse
+                  key={index}
+                  className="panel-greeting-art-reflection-row"
+                  cx="0"
+                  cy={row.cy}
+                  rx={row.rx}
+                  ry={row.ry}
+                />
+              ))}
+            </g>
+          ) : null}
+          {moonReflectionOpacity > 0.01 ? (
+            <g
+              className="panel-greeting-art-reflection panel-greeting-art-reflection--moon"
+              style={{
+                ...instantStyle,
+                transform: `translate(${moonReflectionX}px, 0px)`,
+                opacity: moonReflectionOpacity,
+              }}
+            >
+              {REFLECTION_ROWS.map((row, index) => (
+                <ellipse
+                  key={index}
+                  className="panel-greeting-art-reflection-row"
+                  cx="0"
+                  cy={row.cy}
+                  rx={row.rx}
+                  ry={row.ry}
+                />
+              ))}
+            </g>
+          ) : null}
           <path
             className="panel-greeting-art-sand"
             d={SHORE_INNER_PATH + "V190H0z"}

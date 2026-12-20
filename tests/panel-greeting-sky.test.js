@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import { computeMoonSkyRoute } from "../app/api/lunar.ts";
 import {
   normalizePanelClock,
   pointOnPanelSkyArc,
@@ -73,6 +74,76 @@ test("céu da saudação: arco mais alto no meio e hora normalizada", () => {
   assert.equal(normalizePanelClock(-6), 18);
   assert.equal(normalizePanelClock(Number.NaN), 0);
   assert.equal(resolvePanelSkyState(30).sun.progress, resolvePanelSkyState(6).sun.progress);
+});
+
+test("céu da saudação: lua segue a rota real de nascer/pôr", () => {
+  const fullMoonRoute = [{ rise: 18, set: 30 }];
+  const evening = resolvePanelSkyState(21, undefined, fullMoonRoute);
+  assert.equal(evening.sun.opacity, 0);
+  assert.equal(evening.moon.opacity, 1);
+  assertClose(evening.moon.progress, 0.25);
+
+  const midnight = resolvePanelSkyState(0, undefined, fullMoonRoute);
+  assertClose(midnight.moon.progress, 0.5);
+  const beforeDawn = resolvePanelSkyState(3, undefined, fullMoonRoute);
+  assertClose(beforeDawn.moon.progress, 0.75);
+  assert.equal(resolvePanelSkyState(12, undefined, fullMoonRoute).moon.opacity, 0);
+
+  // Crescente: nasce de manhã, se põe à noite. De dia aparece mais discreta.
+  const crescentRoute = [{ rise: 9, set: 21 }];
+  const afternoon = resolvePanelSkyState(15, undefined, crescentRoute);
+  assertClose(afternoon.moon.progress, 0.5);
+  assert.ok(
+    afternoon.moon.opacity > 0.3 && afternoon.moon.opacity < 0.45,
+    `lua diurna deveria ficar discreta, recebeu ${afternoon.moon.opacity}`,
+  );
+  const atNight = resolvePanelSkyState(20, undefined, crescentRoute);
+  assertClose(atNight.moon.opacity, 1);
+  assert.equal(resolvePanelSkyState(23, undefined, crescentRoute).moon.opacity, 0);
+
+  // Arco que cruza a meia-noite aceita hora + 24.
+  const crossing = resolvePanelSkyState(1, undefined, [{ rise: 22, set: 34 }]);
+  assertClose(crossing.moon.progress, 0.25);
+  assertClose(crossing.moon.opacity, 1);
+});
+
+test("rota lunar real muda de horário conforme o dia e a fase", () => {
+  const full = computeMoonSkyRoute("2026-12-24");
+  const fresh = computeMoonSkyRoute("2027-01-07");
+  assert.ok(full.length > 0, "lua cheia sem janela acima do horizonte");
+  assert.ok(fresh.length > 0, "lua nova sem janela acima do horizonte");
+
+  const fullNight = full.find(
+    (window) => window.rise > 15 && window.rise < 24 && window.set > 24,
+  );
+  assert.ok(fullNight, "lua cheia deveria nascer à noite e se pôr na manhã seguinte");
+  const fullAt23 = resolvePanelSkyState(23, 420, full);
+  assert.ok(
+    fullAt23.moon.opacity > 0.5 &&
+      fullAt23.moon.progress > 0.15 &&
+      fullAt23.moon.progress < 0.6,
+    "lua cheia deveria estar no céu às 23h",
+  );
+
+  const freshDay = fresh.find(
+    (window) => window.rise > 0 && window.rise < 12 && window.set > 12 && window.set < 24,
+  );
+  assert.ok(freshDay, "lua nova deveria nascer de manhã e se pôr no fim da tarde");
+  assert.equal(
+    resolvePanelSkyState(23, 420, fresh).moon.opacity,
+    0,
+    "lua nova não aparece à noite",
+  );
+
+  const nextDay = computeMoonSkyRoute("2026-12-25");
+  const fullNightNext = nextDay.find(
+    (window) => window.rise > 15 && window.rise < 24 && window.set > 24,
+  );
+  assert.ok(fullNightNext, "dia seguinte sem janela noturna da lua");
+  assert.ok(
+    fullNightNext.rise - fullNight.rise > 0.5,
+    "a lua deve nascer mais tarde (~50 min) de um dia para o outro",
+  );
 });
 
 test("fase da lua: desenha crescente, cheia e quarto nos lados certos", () => {

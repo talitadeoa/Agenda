@@ -432,9 +432,10 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   que acompanha o período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
   `night` — nuvens, estrelas, pássaros, mar com ondas, espuma e areia da praia
   variam por `resolvePanelTimePeriod`). O sol percorre um arco que cruza todo o horizonte
-  entre 6h e 18h e a lua faz o mesmo trajeto à noite com a fase do dia
-  (`resolvePanelSkyState`, `resolvePanelMoonPath`); o viewBox acompanha a
-  largura real do cartão para não cortar os astros. O céu tem paleta própria
+  entre 6h e 18h e a lua segue a rota real de nascer/pôr do dia selecionado
+  (`computeMoonSkyRoute` + `resolvePanelSkyState`, com a fase de
+  `resolvePanelMoonPath` e reflexo na água acompanhando o astro); o viewBox
+  acompanha a largura real do cartão para não cortar os astros. O céu tem paleta própria
   fixa por período (não segue o tema claro/escuro do app) e o texto da saudação
   troca de contraste junto, com animação ambiente suave desligada em
   `prefers-reduced-motion`),

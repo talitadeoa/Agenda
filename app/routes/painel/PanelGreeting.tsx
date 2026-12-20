@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { computeLunarDay } from "@api/lunar";
+import { computeLunarDay, computeMoonSkyRoute } from "@api/lunar";
 import { formatDateForURL, formatDayTitle } from "@shared/utils/dateUtils";
 import { resolvePanelQuote } from "./dailyQuote";
 import { PanelGreetingArt } from "./PanelGreetingArt";
@@ -53,9 +53,10 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
       return {
         illumination: info.phaseFraction ?? 0.5,
         waxing: info.waxing ?? true,
+        route: computeMoonSkyRoute(dateStr),
       };
     } catch {
-      return { illumination: 0.5, waxing: true };
+      return { illumination: 0.5, waxing: true, route: [] };
     }
   }, [dateStr]);
 
@@ -85,6 +86,7 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
         now={now}
         moonIllumination={moon.illumination}
         moonWaxing={moon.waxing}
+        moonRoute={moon.route}
       />
       <p className="panel-greeting-title">
         {greeting}

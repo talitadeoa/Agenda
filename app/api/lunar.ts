@@ -68,6 +68,77 @@ function computeMoonTimes(
   return { moonrise, moonset };
 }
 
+export interface MoonSkyWindow {
+  /** Hora local fracionária em que a lua nasce (pode ser negativa se veio do dia anterior). */
+  rise: number;
+  /** Hora local fracionária em que a lua se põe (pode passar de 24 se termina no dia seguinte). */
+  set: number;
+}
+
+const HOUR_MS = 3_600_000;
+
+/**
+ * Janelas em que a lua fica acima do horizonte no dia local informado.
+ * A rota lunar muda de dia para dia (e de fase para fase): a lua pode
+ * nascer de manhã, à tarde, na virada da noite ou só aparecer de madrugada.
+ * As janelas são relativas à meia-noite local e podem começar antes de 0h
+ * ou terminar depois de 24h para representar um arco que cruza a meia-noite.
+ */
+export function computeMoonSkyRoute(dateString: string): MoonSkyWindow[] {
+  const isoDate = dateString.replace(/\//g, "-");
+  const midnight = localMidnightUtc(isoDate);
+  const midnightMs = midnight.getTime();
+  if (!Number.isFinite(midnightMs)) return [];
+
+  const windowStart = new Date(midnightMs - 36 * HOUR_MS);
+  const windowEndMs = midnightMs + 48 * HOUR_MS;
+  const events: Array<{ at: number; kind: "rise" | "set" }> = [];
+
+  try {
+    for (const [direction, kind] of [
+      [+1, "rise"],
+      [-1, "set"],
+    ] as const) {
+      let cursor = windowStart;
+      for (let guard = 0; guard < 6; guard++) {
+        const event = Astronomy.SearchRiseSet(
+          Astronomy.Body.Moon,
+          DEFAULT_OBSERVER,
+          direction,
+          cursor,
+          2,
+        );
+        if (!event) break;
+        const at = event.date.getTime();
+        if (at > windowEndMs) break;
+        events.push({ at, kind });
+        // Avança um minuto para não encontrar o mesmo evento de novo.
+        cursor = new Date(at + 60_000);
+      }
+    }
+  } catch {
+    return [];
+  }
+
+  events.sort((a, b) => a.at - b.at);
+  const windows: MoonSkyWindow[] = [];
+  let openRise: number | null = null;
+
+  for (const event of events) {
+    if (event.kind === "rise") {
+      if (openRise === null) openRise = event.at;
+    } else if (openRise !== null) {
+      windows.push({
+        rise: (openRise - midnightMs) / HOUR_MS,
+        set: (event.at - midnightMs) / HOUR_MS,
+      });
+      openRise = null;
+    }
+  }
+
+  return windows;
+}
+
 // ── Core: computeLunarDay ─────────────────────────────────────────────
 
 function moonStageForIso(isoDate: string): MoonStage {

@@ -1356,10 +1356,6 @@
   opacity: 0.18;
 }
 
-.panel-greeting-art[data-time="dusk"] .panel-greeting-art-moon-glow {
-  opacity: 0.2;
-}
-
 .panel-greeting-art[data-time="night"] .panel-greeting-art-halo {
   opacity: 0.1;
 }
@@ -1370,10 +1366,6 @@
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-ring {
   opacity: 0.16;
-}
-
-.panel-greeting-art[data-time="night"] .panel-greeting-art-moon-glow {
-  opacity: 0.24;
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-moon-ring {
@@ -1476,6 +1468,38 @@
 .panel-greeting-art-glint:nth-child(3n) {
   animation-duration: 7.6s;
   animation-delay: -3.2s;
+}
+
+.panel-greeting-art-reflection {
+  transition:
+    transform 30s linear,
+    opacity 900ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.panel-greeting-art-reflection--sun .panel-greeting-art-reflection-row {
+  fill: var(--panel-art-sun-soft);
+}
+
+.panel-greeting-art-reflection--moon .panel-greeting-art-reflection-row {
+  fill: var(--panel-art-moon);
+}
+
+.panel-greeting-art-reflection-row {
+  opacity: 0.34;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: panel-greeting-reflection-shimmer 4.8s var(--ease-in-out) infinite alternate;
+}
+
+.panel-greeting-art-reflection-row:nth-child(2n) {
+  animation-duration: 5.9s;
+  animation-delay: -1.2s;
+}
+
+.panel-greeting-art-reflection-row:nth-child(3n) {
+  animation-duration: 7.1s;
+  animation-delay: -2.4s;
 }
 
 .panel-greeting-art-sand {
@@ -1776,6 +1800,24 @@
   to {
     opacity: 0.5;
     translate: 2px 0;
+  }
+}
+
+@keyframes panel-greeting-reflection-shimmer {
+  from {
+    opacity: 0.16;
+    scale: 0.82 1;
+    translate: -1.5px 0;
+  }
+
+  50% {
+    opacity: 0.48;
+  }
+
+  to {
+    opacity: 0.28;
+    scale: 1.12 1;
+    translate: 1.5px 0;
   }
 }
 
@@ -3297,6 +3339,8 @@
   .panel-greeting-art-wave-row,
   .panel-greeting-art-glints,
   .panel-greeting-art-glint,
+  .panel-greeting-art-reflection,
+  .panel-greeting-art-reflection-row,
   .panel-greeting-art-surf-group,
   .panel-greeting-art-surf-glow,
   .panel-greeting-art-surf,
