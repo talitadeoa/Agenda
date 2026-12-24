@@ -73,6 +73,16 @@ interface PainelViewProps {
 }
 
 const MOOD_WINDOW_DAYS = 30;
+const PENDING_OPEN_STORAGE_KEY = "Agenda_panel_pending_open";
+
+function readPendingOpenPreference(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(PENDING_OPEN_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 type NewNoteInitial = {
   id?: string;
@@ -184,7 +194,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
     side: "right",
   });
   const [selectedDateStr, setSelectedDateStr] = useState(todayStr);
-  const [pendingOpen, setPendingOpen] = useState(false);
+  const [pendingOpen, setPendingOpen] = useState(readPendingOpenPreference);
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
   const [draftNoteIds, setDraftNoteIds] = useState<Set<string>>(
     () => new Set(),
@@ -198,11 +208,21 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
 
   useEffect(() => {
     setSelectedDateStr(todayStr);
-    setPendingOpen(false);
     setFocusedNoteId(null);
     setDraftNoteIds(new Set());
     setDraftBacklogIds(new Set());
   }, [todayStr]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        PENDING_OPEN_STORAGE_KEY,
+        pendingOpen ? "true" : "false",
+      );
+    } catch {
+      // ignore localStorage failures
+    }
+  }, [pendingOpen]);
 
   const weekDays = useMemo(
     () => buildPanelWeekDays(selectedDateStr, todayStr),
