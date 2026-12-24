@@ -149,12 +149,12 @@ a função `api/mcp.js`; o caminho direto `/api/mcp` também funciona).
   `MCP_AUTH_TOKEN` configurado, tudo retorna 503 (falha fechada); token
   ausente/errado retorna 401 com `WWW-Authenticate: Bearer`.
 - As tools, o schema e os resources são os mesmos do stdio (os docs vão no bundle
-  copiados por `scripts/build-vercel-mcp.mjs`). Em serverless, o log de escritas
-  vai para o console (logs da Vercel) em vez de arquivo local.
-- O preset React Router da Vercel gera `.vercel/output` e não compila a pasta
-  `api/` da raiz; por isso o `buildCommand` em `vercel.json` roda
-  `scripts/build-vercel-mcp.mjs` depois do build para empacotar a função em
-  `.vercel/output/functions/api/mcp.func` (esbuild + docs + `.vc-config.json`).
+  via `functions.includeFiles` em `vercel.json`). Em serverless, o log de
+  escritas vai para o console (logs da Vercel) em vez de arquivo local.
+- `vercel.json` usa `framework: null` e `outputDirectory: build/client`: o preset
+  React Router da Vercel gera `.vercel/output` e ignora a pasta `api/` da raiz,
+  então o projeto roda como SPA estática + `api/mcp.js` compilada como função
+  Node pela própria Vercel (com rewrite de SPA para `/index.html`).
 
 ### Configurar na Vercel
 

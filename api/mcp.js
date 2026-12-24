@@ -1,7 +1,20 @@
 import { handleMcpRequest } from "../scripts/agenda-mcp-http.mjs";
 
+function bodyToBuffer(body) {
+  if (body === undefined || body === null) return undefined;
+  if (Buffer.isBuffer(body)) return body.length > 0 ? body : undefined;
+  if (typeof body === "string") return body.length > 0 ? Buffer.from(body) : undefined;
+  if (body instanceof Uint8Array) {
+    const buffer = Buffer.from(body);
+    return buffer.length > 0 ? buffer : undefined;
+  }
+  return Buffer.from(JSON.stringify(body));
+}
+
 async function readBody(req) {
   if (req.method === "GET" || req.method === "HEAD") return undefined;
+  // A Vercel pode entregar o corpo já parseado (helpers do runtime Node).
+  if (req.body !== undefined) return bodyToBuffer(req.body);
   const chunks = [];
   for await (const chunk of req) {
     chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
@@ -13,10 +26,9 @@ async function readBody(req) {
 /**
  * Entrada da função serverless na Vercel (Node.js).
  *
- * O preset React Router da Vercel não compila a pasta `api/`; o build
- * (`scripts/build-vercel-mcp.mjs`) empacota este arquivo em
- * `.vercel/output/functions/api/mcp.func`. Converte a requisição Node em
- * `Request` Web Standard e delega ao handler MCP.
+ * `vercel.json` usa `framework: null` para a Vercel compilar `api/mcp.js` como
+ * função Node (o preset React Router ignorava a pasta `api/`). Converte a
+ * requisição Node em `Request` Web Standard e delega ao handler MCP.
  */
 export default async function handler(req, res) {
   try {
