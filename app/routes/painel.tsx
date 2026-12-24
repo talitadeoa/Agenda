@@ -10,7 +10,7 @@ import {
 
 export function meta() {
   return [
-    { title: "Agenda de Usuário" },
+    { title: "Agenda" },
     {
       name: "description",
       content: "Painel principal em vidro: central de organização do dia com rotinas, tarefas, pendências, projetos, humor e páginas fixadas",
