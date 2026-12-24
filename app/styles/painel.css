@@ -729,6 +729,22 @@
   color: var(--color-theme-accent-strong);
 }
 
+/* O botão de subtarefa fica no canto direito da tarefa e só aparece enquanto
+   o texto da tarefa está em edição. */
+.panel-task-add-subtask {
+  display: none;
+}
+
+.panel-task:has([contenteditable="true"]:focus) .panel-task-add-subtask {
+  display: inline-flex;
+}
+
+@supports not selector(:has(*)) {
+  .panel-task:focus-within .panel-task-add-subtask {
+    display: inline-flex;
+  }
+}
+
 .panel-subtasks {
   display: flex;
   flex-direction: column;
@@ -2738,7 +2754,8 @@
     padding: 6px;
   }
 
-  .panel-task-to-backlog {
+  .panel-task-to-backlog,
+  .panel-task-add-subtask {
     width: 44px;
     height: 44px;
     margin-top: -8px;

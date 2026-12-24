@@ -43,6 +43,14 @@ export function BacklogItemComponent({
     onUpdate({ subtasks: updateSubtask(subtasks, subtaskId, updates) });
   };
 
+  const handleAddSubtask = () => {
+    const next = addSubtask(subtasks);
+    const created = next[next.length - 1];
+    onUpdate({ subtasks: next });
+    setFocusedSubtaskId(created?.id ?? null);
+    setIsExpanded(true);
+  };
+
   const handleSubtaskEnter = (subtaskId: string) => {
     const index = subtasks.findIndex((subtask) => subtask.id === subtaskId);
     const created = addSubtask([])[0];
@@ -102,6 +110,19 @@ export function BacklogItemComponent({
           completed={item.completed}
         />
         <div className="note-actions">
+          <button
+            type="button"
+            className="note-action-btn note-action-btn--subtask"
+            title="Adicionar subtarefa"
+            aria-label="Adicionar subtarefa"
+            onMouseDown={(e) => e.preventDefault()}
+            onTouchEnd={(e) => { e.preventDefault(); handleAddSubtask(); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAddSubtask(); }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
           <button
             type="button"
             className="note-action-btn note-action-btn--to-notes"
