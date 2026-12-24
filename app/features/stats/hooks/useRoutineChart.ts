@@ -9,6 +9,8 @@ import {
   computeRoutineBucketSeries,
   computeRoutineSubtaskBucketSeries,
   resolveRoutineChartWindow,
+  routineChartBucketGranularity,
+  type Granularity,
   type RoutineBucketSeries,
   type RoutineChartMode,
   type RoutineSubtaskSeries,
@@ -27,8 +29,8 @@ export interface RoutineChartData {
   error: string | null;
   startDate: string;
   endDate: string;
-  /** Granularidade usada nos buckets: `day` na semana, `week` no range. */
-  bucketGranularity: "day" | "week";
+  /** Granularidade dos buckets: dia na semana, semana ou mês no range. */
+  bucketGranularity: Granularity;
   bucketLabels: string[];
   series: RoutineBucketSeries[];
   /** Uma série por subtarefa concluída (mesmos buckets de `series`). */
@@ -107,11 +109,12 @@ export function useRoutineChart({
 
   return useMemo(() => {
     const routineNotes = notes.filter((note) => note.routineId);
-    const bucketGranularity = mode === "range" ? "week" : "day";
+    const bucketGranularity = routineChartBucketGranularity(mode, rangeWeeks);
     const buckets = buildRoutineChartBuckets(
       mode,
       window.startDate,
       window.endDate,
+      rangeWeeks,
     );
     const series = computeRoutineBucketSeries(
       routineNotes,
@@ -137,5 +140,14 @@ export function useRoutineChart({
       subtaskSeries,
       hasData: series.length > 0 || subtaskSeries.length > 0,
     };
-  }, [notes, routines, loading, error, mode, window.startDate, window.endDate]);
+  }, [
+    notes,
+    routines,
+    loading,
+    error,
+    mode,
+    rangeWeeks,
+    window.startDate,
+    window.endDate,
+  ]);
 }

@@ -10,7 +10,13 @@ import { MAX_SUBTASK_SERIES, routineColor, subtaskColor } from "./palette";
 
 /** Acima disso as cores passam a se repetir e a legenda fica ilegível. */
 const MAX_SERIES = 5;
-const RANGE_OPTIONS = [4, 8, 12];
+const RANGE_OPTIONS = [
+  { weeks: 4, label: "4 sem", windowLabel: "4 semanas" },
+  { weeks: 8, label: "8 sem", windowLabel: "8 semanas" },
+  { weeks: 12, label: "12 sem", windowLabel: "12 semanas" },
+  { weeks: 26, label: "6 meses", windowLabel: "6 meses" },
+  { weeks: 52, label: "12 meses", windowLabel: "12 meses" },
+];
 
 type RoutineMetric = "parents" | "subtasks";
 
@@ -133,7 +139,10 @@ export function RoutineChart() {
   const windowLabel = useMemo(() => {
     const base = `${formatShort(chart.startDate)} – ${formatShort(chart.endDate)}`;
     if (mode === "week") return base;
-    return `${rangeWeeks} semanas · ${base}`;
+    const rangeLabel =
+      RANGE_OPTIONS.find((option) => option.weeks === rangeWeeks)?.windowLabel ??
+      `${rangeWeeks} semanas`;
+    return `${rangeLabel} · ${base}`;
   }, [mode, rangeWeeks, chart.startDate, chart.endDate]);
 
   const hasMetricData = series.length > 0;
@@ -170,15 +179,15 @@ export function RoutineChart() {
             role="group"
             aria-label="Tamanho do range"
           >
-            {RANGE_OPTIONS.map((weeks) => (
+            {RANGE_OPTIONS.map((option) => (
               <button
-                key={weeks}
+                key={option.weeks}
                 type="button"
-                className={`routine-segment-btn ${rangeWeeks === weeks ? "active" : ""}`}
-                aria-pressed={rangeWeeks === weeks}
-                onClick={() => handleRangeChange(weeks)}
+                className={`routine-segment-btn ${rangeWeeks === option.weeks ? "active" : ""}`}
+                aria-pressed={rangeWeeks === option.weeks}
+                onClick={() => handleRangeChange(option.weeks)}
               >
-                {weeks} sem
+                {option.label}
               </button>
             ))}
           </div>

@@ -468,15 +468,34 @@ export function resolveRoutineChartWindow(
 }
 
 /**
- * Buckets do gráfico por rotina: dias (seg→dom) na semana ou uma entrada por
- * semana no range.
+ * Granularidade dos buckets do gráfico por rotina: dias na semana, semanas em
+ * ranges curtos e meses em ranges longos (acima de 12 semanas).
+ */
+export function routineChartBucketGranularity(
+  mode: RoutineChartMode,
+  rangeWeeks: number,
+): Granularity {
+  if (mode === "week") return "day";
+  return rangeWeeks > 12 ? "month" : "week";
+}
+
+/**
+ * Buckets do gráfico por rotina: dias (seg→dom) na semana, uma entrada por
+ * semana em ranges curtos ou uma entrada por mês em ranges longos.
  */
 export function buildRoutineChartBuckets(
   mode: RoutineChartMode,
   startDate: string,
   endDate: string,
+  rangeWeeks = 1,
 ): BucketSpec[] {
-  if (mode === "range") return buildBuckets("week", startDate, endDate);
+  if (mode === "range") {
+    return buildBuckets(
+      routineChartBucketGranularity(mode, rangeWeeks),
+      startDate,
+      endDate,
+    );
+  }
 
   const buckets: BucketSpec[] = [];
   forEachDayInRange(parseDateFromURL(startDate), parseDateFromURL(endDate), (cursor) => {

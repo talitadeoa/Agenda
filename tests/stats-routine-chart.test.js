@@ -174,6 +174,34 @@ test("buildRoutineChartBuckets usa uma entrada por semana no modo range", async 
   assert.equal(buckets[3].key, "2026-11-23");
 });
 
+test("buildRoutineChartBuckets agrega por mês em ranges acima de 12 semanas", async (t) => {
+  const mod = await loadComputeStats();
+  if (!mod) {
+    t.skip("computeStats indisponível neste ambiente");
+    return;
+  }
+
+  const window = mod.resolveRoutineChartWindow(
+    "range",
+    0,
+    52,
+    new Date("2026-11-25T12:00:00"),
+  );
+  const buckets = mod.buildRoutineChartBuckets(
+    "range",
+    window.startDate,
+    window.endDate,
+    52,
+  );
+
+  assert.equal(mod.routineChartBucketGranularity("week", 1), "day");
+  assert.equal(mod.routineChartBucketGranularity("range", 12), "week");
+  assert.equal(mod.routineChartBucketGranularity("range", 52), "month");
+  assert.ok(buckets.length >= 12 && buckets.length <= 14);
+  assert.match(buckets[0].key, /^\d{4}-\d{2}$/);
+  assert.match(buckets[buckets.length - 1].key, /^\d{4}-\d{2}$/);
+});
+
 test("computeRoutineBucketSeries separa pai e subtarefas por bucket", async (t) => {
   const mod = await loadComputeStats();
   if (!mod) {

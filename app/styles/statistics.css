@@ -395,6 +395,16 @@
 .stats-routine-chart-ranges {
   flex: 0 0 auto;
   flex-wrap: nowrap;
+  max-width: 100%;
+}
+
+.stats-routine-chart-ranges {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stats-routine-chart-ranges::-webkit-scrollbar {
+  display: none;
 }
 
 .stats-routine-chart-modes .routine-segment-btn,
@@ -675,36 +685,7 @@
 
 /* ── Humor do dia ───────────────────────────────────────────────────── */
 
-.stats-mood-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.stats-mood-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 108px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-theme-border);
-  border-radius: 10px;
-  background-color: var(--color-theme-surface-muted);
-}
-
-.stats-mood-metric-value {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-theme-text-primary);
-}
-
-.stats-mood-metric-label {
-  font-size: 0.7rem;
-  color: var(--color-theme-text-muted);
-}
-
-.stats-mood-notes,
-.stats-mood-timeline {
+.stats-mood-notes {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -748,71 +729,4 @@
   overflow-wrap: anywhere;
 }
 
-.stats-mood-timeline-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--color-theme-border);
-  font-size: 0.78rem;
-}
 
-.stats-mood-timeline-row:last-child {
-  border-bottom: none;
-}
-
-.stats-mood-timeline-emoji {
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.stats-mood-timeline-date {
-  font-weight: 600;
-  text-transform: capitalize;
-  color: var(--color-theme-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stats-mood-timeline-note {
-  color: var(--color-theme-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stats-mood-timeline-time {
-  font-size: 0.7rem;
-  color: var(--color-theme-text-muted);
-  white-space: nowrap;
-}
-
-.stats-mood-more {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 6px 12px;
-  border-radius: 9999px;
-  border: 1px solid var(--color-theme-border);
-  background-color: var(--color-theme-surface-muted);
-  color: var(--color-theme-text-primary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.stats-mood-more:hover {
-  background-color: var(--color-theme-hover);
-}
-
-@media (max-width: 640px) {
-  .stats-mood-timeline-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .stats-mood-timeline-note {
-    display: none;
-  }
-}
