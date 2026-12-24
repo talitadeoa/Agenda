@@ -362,7 +362,8 @@
 /* --------------------------------------------------------------- pendências -- */
 
 .panel-v2 .panel-pending-head {
-  margin-inline: -14px;
+  margin-top: -13px;
+  margin-inline: -15px;
   padding: 0;
 }
 

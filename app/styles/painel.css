@@ -827,11 +827,13 @@
 }
 
 /* O botão da pendência sangra até perto da borda como as linhas de tarefa,
-   mas o texto começa no mesmo x do título de Tarefas do dia. */
+   mas o texto começa no mesmo x/y do título de Tarefas do dia (compensa o
+   padding e o border de 1px do próprio botão). */
 .panel-pending-head {
   display: flex;
   align-items: center;
-  margin-inline: -12px;
+  margin-top: -11px;
+  margin-inline: -13px;
   padding: 0;
 }
 
@@ -907,15 +909,16 @@
 
 .panel-pending-card .backlog-item {
   margin-bottom: 0;
-  padding: 8px 34px 8px 6px;
+  margin-left: -1px;
+  padding: 8px 34px 8px 0;
   border-radius: 10px;
   font-size: 0.84rem;
   line-height: 1.4;
 }
 
 .panel-pending-card .backlog-item:focus-within {
-  margin-inline: 0;
-  padding-inline: 6px 34px;
+  margin-inline: -1px 0;
+  padding-inline: 0 34px;
 }
 
 /* Pendência no painel não vira cartão ao passar o mouse ou editar: mantém
@@ -2580,7 +2583,8 @@
   }
 
   .panel-pending-head {
-    margin-inline: -14px;
+    margin-top: -13px;
+    margin-inline: -15px;
   }
 
   /* Saudação compacta para dividir a dobra com o calendário. */
@@ -2844,19 +2848,19 @@
 
   .panel-pending-card .backlog-item {
     min-height: 56px;
-    padding: 12px 52px 12px 8px;
+    padding: 12px 52px 12px 0;
     border-radius: 12px;
     font-size: 1rem;
     line-height: 1.4;
   }
 
   .panel-pending-card .backlog-item > .flex {
-    gap: 6px;
+    gap: 8px;
   }
 
   .panel-pending-card .backlog-item:focus-within {
-    margin-inline: -4px;
-    padding-inline: 12px 52px;
+    margin-inline: -1px 0;
+    padding-inline: 0 52px;
   }
 
   .panel-pending-card .backlog-disclosure-slot {
