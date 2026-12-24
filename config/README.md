@@ -11,14 +11,17 @@ for editar o arquivo errado.
 | `vite.config.ts` | Vite dev/build |
 | `react-router.config.ts` | React Router build (`ssr: false`) |
 | `vercel.json` | Vercel (headers, build) |
-| `capacitor.config.ts` | `npx cap sync/open` |
+| `capacitor.config.ts` | `pnpm exec cap sync/open` |
+
+O gerenciador de pacotes é o **pnpm 12** (`packageManager` no `package.json` e
+`pnpm-lock.yaml` na raiz). Instale com `pnpm install --frozen-lockfile`.
 
 ## O que ainda mora aqui
 
 | Pasta | Conteúdo |
 |---|---|
 | `build/`, `deploy/` | **Cópias históricas.** Não são lidas por nada; a fonte é a raiz. |
-| `styles/` | Config que é usada de fato: `.stylelintrc.cjs` (`npm run css:lint`) e `tailwind.config.ts` (histórico — Tailwind 4 é configurado via CSS, ver `docs/DESIGN.md` §9) |
+| `styles/` | Config que é usada de fato: `.stylelintrc.cjs` (`pnpm run css:lint`) e `tailwind.config.ts` (histórico — Tailwind 4 é configurado via CSS, ver `docs/DESIGN.md` §9) |
 | `env/` | `.env.example`, o modelo para copiar (veja abaixo) |
 
 ## Ambiente

@@ -17,7 +17,7 @@
  * 10. db row mappers live in `app/api` (features cannot define `mapDb*`/`toDb*`; legacy payload/realtime mappers are allowlisted)
  * 11. feature stores keep the standard files (state/actions/reducer/selectors/context/index; exceptions allowlisted)
  *
- * Run: npm run check:arch
+ * Run: pnpm run check:arch
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';

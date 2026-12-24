@@ -34,10 +34,10 @@ Toda tabela do app tem `user_id` + RLS + policy `for all using (auth.uid() = use
 ## Verificar
 
 ```bash
-npm run typecheck:fast
-npm run test:file -- --test tests/api-mappers.test.js
-npm run test:file -- --test tests/agenda-mcp.test.js
-npm run check:arch
+pnpm run typecheck:fast
+pnpm run test:file --test tests/api-mappers.test.js
+pnpm run test:file --test tests/agenda-mcp.test.js
+pnpm run check:arch
 ```
 
-Rode a query de conferência do fim da migração. No fim: `npm run validate`.
+Rode a query de conferência do fim da migração. No fim: `pnpm run validate`.

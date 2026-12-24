@@ -47,6 +47,6 @@ store; manter o render anterior enquanto o dia novo carrega.
 ## Regras
 - TDD: teste falhando primeiro; cobrir o store
   em `tests/feature-stores.test.js` e a decisão pura num módulo de domínio.
-- `npm run validate` verde antes de concluir.
+- `pnpm run validate` verde antes de concluir.
 - Commits pequenos: (a) label de loading no card, (b) cache por data + testes.
 - Não mexer no que já está verde dos commits anteriores.

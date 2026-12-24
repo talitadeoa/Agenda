@@ -3,37 +3,37 @@
 ## Desenvolvimento local
 
 ```bash
-# Instalar dependencias (exato do lock; nao use --omit=dev por causa do MCP)
-npm ci
+# Instalar dependencias (exato do lock; nao use --prod por causa do MCP)
+pnpm install --frozen-lockfile
 
 # Configurar ambiente (o app e o MCP leem .env na raiz)
 cp config/env/.env.example .env
 
 # Rodar app local
-npm run dev
+pnpm run dev
 
 # Build de producao
-npm run build
+pnpm run build
 
 # Rodar testes
-npm test
+pnpm test
 
 # Loop rapido: um arquivo (~5 s) e tipos com cache (~12 s)
-npm run test:file -- --test tests/<arquivo>.test.js
-npm run typecheck:fast
+pnpm run test:file --test tests/<arquivo>.test.js
+pnpm run typecheck:fast
 
 # Typecheck completo
-npm run typecheck
-npm run lint
+pnpm run typecheck
+pnpm run lint
 
 # Verificar arquitetura (fronteiras entre camadas)
-npm run check:arch
+pnpm run check:arch
 
 # Verificar links e caminhos citados na documentacao
-npm run docs:lint
+pnpm run docs:lint
 
 # Validacao completa (gate)
-npm run validate
+pnpm run validate
 ```
 
 ## Mobile (Capacitor)
@@ -42,10 +42,10 @@ O config canonico e `capacitor.config.ts` **na raiz** (o CLI nao procura em
 `config/`). Veja `config/README.md`.
 
 ```bash
-npm run cap:sync          # build + copia os assets para android/ios
-npm run cap:open:ios
-npm run cap:open:android
-npm run build:cap         # = npm run build && npx cap sync
+pnpm run cap:sync          # build + copia os assets para android/ios
+pnpm run cap:open:ios
+pnpm run cap:open:android
+pnpm run build:cap         # = pnpm run build && pnpm exec cap sync
 ```
 
 ## Banco / seguranca
@@ -69,7 +69,7 @@ git log --oneline -20
 ## Vercel (deploy manual, opcional)
 
 ```bash
-npx vercel pull --yes --environment=production
-npx vercel build --prod
-npx vercel deploy --prebuilt --prod
+pnpm dlx vercel pull --yes --environment=production
+pnpm dlx vercel build --prod
+pnpm dlx vercel deploy --prebuilt --prod
 ```

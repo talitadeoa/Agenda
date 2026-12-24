@@ -20,16 +20,16 @@ Receita completa: `docs/AGENT_RECIPES.md` seção 4. O app é SPA (`ssr: false` 
 - `@api/client` é proibido em rotas.
 - Rota fora do layout não tem `FeatureProviders`: use `StandaloneFeatureProviders` (`app/routes/StandaloneShell.tsx`) e, se precisar de stores de dados, monte como `app/routes/painel.tsx#PainelRoute`.
 - Caminhos em `routes.ts` são relativos a `app/` (`routes/pages.tsx`).
-- `./+types/<rota>` só existe após o typegen (`npm run typecheck`).
+- `./+types/<rota>` só existe após o typegen (`pnpm run typecheck`).
 - Contrato de shell: `tests/auto-hide-bar.test.js` exige as duas `AutoHideBar` no `StandaloneShell.tsx` e que `estatisticas.tsx`, `lunacoes.tsx` e `painel.tsx` usem `StandaloneShell`.
 - Celebration pertence só à rota do dia (`app/routes/Agenda.tsx`).
 
 ## Verificar
 
 ```bash
-npm run typecheck:fast
-npm run check:arch
-npm run test:file -- --test tests/navigation.test.js
+pnpm run typecheck:fast
+pnpm run check:arch
+pnpm run test:file --test tests/navigation.test.js
 ```
 
-No fim: `npm run validate`.
+No fim: `pnpm run validate`.

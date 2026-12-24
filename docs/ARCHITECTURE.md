@@ -191,7 +191,7 @@ Regra:
 
 ## Regras Arquiteturais Automatizadas
 
-`npm run check:arch` valida:
+`pnpm run check:arch` valida:
 - `shared` nao importa `api`
 - `shared` nao importa `core`
 - `shared` nao importa `features`
@@ -257,14 +257,14 @@ Diretriz atual:
 Comandos principais:
 
 ```bash
-npm run check:arch
-npm run typecheck
-npm run build
-npm test
-npm run validate
+pnpm run check:arch
+pnpm run typecheck
+pnpm run build
+pnpm test
+pnpm run validate
 ```
 
-`npm run validate` e o gate padrao local (arquitetura + docs + tipos + css +
+`pnpm run validate` e o gate padrao local (arquitetura + docs + tipos + css +
 build + testes).
 
 ## Refatoracao por Partes
@@ -279,7 +279,7 @@ O codebase foi dividido em fatias com inventario de divida por parte
 - [docs/adrs/](./adrs/) — decisoes arquiteturais (camadas, API client, stores, UI)
 
 Rodadas de refatoracao devem seguir o mapa parte a parte, com
-`npm run validate` como gate.
+`pnpm run validate` como gate.
 
 ## Relacao com o Plano V3
 

@@ -52,7 +52,7 @@ O servidor também expõe resources MCP com o estado atual do repo/schema:
    ```bash
    git clone https://github.com/<seu-usuario>/agenda.git
    cd agenda
-   npm ci
+   pnpm install --frozen-lockfile
    ```
 
 2. Crie o `.env` a partir do exemplo e preencha os valores reais:
@@ -82,7 +82,7 @@ O servidor também expõe resources MCP com o estado atual do repo/schema:
 3. Smoke test de leitura:
 
    ```bash
-   npm run mcp:check   # = node scripts/agenda-mcp.mjs --check
+   pnpm run mcp:check   # = node scripts/agenda-mcp.mjs --check
    ```
 
    Saída esperada: JSON com `"configurado": true`, a data de hoje e a contagem
@@ -91,8 +91,8 @@ O servidor também expõe resources MCP com o estado atual do repo/schema:
 4. Gere o `.mcp.json` local com caminho absoluto:
 
    ```bash
-   npm run mcp:install          # cria/atualiza a entrada "agenda"
-   npm run mcp:install -- --force   # reescreve se já existir
+   pnpm run mcp:install          # cria/atualiza a entrada "agenda"
+   pnpm run mcp:install -- --force   # reescreve se já existir
    ```
 
    O `.mcp.json` não é versionado (é por máquina), mas `.mcp.json.example` é:
@@ -195,7 +195,7 @@ camada OAuth.
 ### Testar localmente
 
 ```bash
-MCP_AUTH_TOKEN=dev-token npm run mcp:http
+MCP_AUTH_TOKEN=dev-token pnpm run mcp:http
 # em outro terminal:
 curl -sS -X POST http://localhost:8787/mcp \
   -H 'Authorization: Bearer dev-token' \
@@ -204,14 +204,14 @@ curl -sS -X POST http://localhost:8787/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
 ```
 
-Sem `MCP_AUTH_TOKEN` o handler responde 503 (falha fechada). `npm run mcp:http`
+Sem `MCP_AUTH_TOKEN` o handler responde 503 (falha fechada). `pnpm run mcp:http`
 também lê o `.env` para as chaves do Supabase quando as tools forem chamadas.
 
 ## Migração
 
 - Copiar o `.env` de outra máquina: sim, é o único arquivo necessário.
 - Trocar de cliente: a entrada é a mesma, muda só o formato do arquivo de config.
-- O SDK do MCP é `devDependency`: instale com `npm ci` (**sem** `--omit=dev`).
+- O SDK do MCP é `devDependency`: instale com `pnpm install --frozen-lockfile` (**sem** `--prod`).
   Num ambiente só de produção o servidor não sobe, porque o SDK não é instalado.
   Na Vercel o build instala devDependencies antes de empacotar a função.
 

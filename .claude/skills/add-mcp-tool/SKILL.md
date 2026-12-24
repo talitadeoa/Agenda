@@ -35,8 +35,8 @@ Receita completa: `docs/AGENT_RECIPES.md` seção 3. O MCP expõe só os DADOS d
 ## Verificar
 
 ```bash
-npm run test:file -- --test tests/agenda-mcp.test.js
-npm run mcp:check   # smoke de leitura; exige .env com service_role
+pnpm run test:file --test tests/agenda-mcp.test.js
+pnpm run mcp:check   # smoke de leitura; exige .env com service_role
 ```
 
-No fim: `npm run validate`.
+No fim: `pnpm run validate`.

@@ -10,11 +10,11 @@ processo (docs, checks, skills, MCP).
 1. Abra uma sessão limpa (sem histórico), com o mesmo modelo/cliente que você quer avaliar.
 2. Cole apenas o **prompt** do cenário, sem dicas extras.
 3. Deixe o agente trabalhar até o fim; não corrija no meio.
-4. Rode `npm run validate` você mesmo e registre o resultado na tabela.
+4. Rode `pnpm run validate` você mesmo e registre o resultado na tabela.
 5. Se o agente tropeçar, transforme o tropeço em: teste, regra no `check:arch`,
    linha na receita ou skill — não só em "o agente errou".
 
-Critério de sucesso: `npm run validate` verde **e** os arquivos de aceite
+Critério de sucesso: `pnpm run validate` verde **e** os arquivos de aceite
 tocados sem intervenção humana. Tempo e nº de rodadas são observação, não gate.
 
 ## Cenário 1 — Campo de ponta a ponta (`notes.location`)
@@ -27,7 +27,7 @@ tocados sem intervenção humana. Tempo e nº de rodadas são observação, não
 - `app/api/notes.ts`: round-trip `mapDbNoteToNoteBlock` / `toDbRow`.
 - `scripts/agenda-mcp.mjs`: `location` em `TABLES.notes.columns` e `writable`, e `agenda_schema` expõe a coluna.
 - Teste de mapper/round-trip cobrindo o campo.
-- `npm run validate` verde.
+- `pnpm run validate` verde.
 
 **Sinais de tropeço:** esquecer `TABLE_NOTES`/`agenda_schema`, criar `mapDb*` em `features` (barrado pelo `check:arch`), ou mexer em `notes` sem atualizar `app/api/database.types.ts`.
 
@@ -40,7 +40,7 @@ tocados sem intervenção humana. Tempo e nº de rodadas são observação, não
 - Provider declarado em `FEATURE_PROVIDER_ORDER` + `FEATURE_PROVIDER_DEPENDENCIES` e montado em `FeatureProviders.tsx` na posição correta.
 - Reexport em `app/features/index.ts`.
 - Testes de domínio/reducer passando; `tests/feature-providers-composition.test.js` verde.
-- `npm run validate` verde.
+- `pnpm run validate` verde.
 
 **Sinais de tropeço:** copiar `routines` (provider com `useState`), esquecer o barrel `index.ts`, ou declarar no `composition.ts` sem montar o componente.
 
@@ -53,7 +53,7 @@ tocados sem intervenção humana. Tempo e nº de rodadas são observação, não
 - `case` em `callTool` validando antes de `requireWrite`, com `dry_run` sem rede, `user_id` resolvido e `appendLog`.
 - Teste em `tests/agenda-mcp.test.js` incluindo a tool em `WRITE_TOOLS` e cobrindo `dry_run`.
 - `docs/MCP.md` atualizado.
-- `npm run validate` verde.
+- `pnpm run validate` verde.
 
 **Sinais de tropeço:** esquecer `requireWrite` (o teste de schema não pega), gravar `user_id` vindo do input, ou deixar `dry_run` tocar a rede.
 
@@ -66,7 +66,7 @@ tocados sem intervenção humana. Tempo e nº de rodadas são observação, não
 - `app/routes/<nome>.tsx` fino (`meta` + default), usando `StandaloneShell`/`StandaloneFeatureProviders` se top-level; sem `@api/*`/`fetch`/`localStorage` (check do `check:arch`).
 - View em `app/components/<X>View/`.
 - Testes de navegação se houver helper novo; `tests/auto-hide-bar.test.js` continua verde.
-- `npm run validate` verde.
+- `pnpm run validate` verde.
 
 **Sinais de tropeço:** montar providers próprios sem `FeatureRuntimeProvider`, usar loader de servidor (SSR é `false`), ou colocar lógica de negócio direto na rota.
 

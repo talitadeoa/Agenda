@@ -98,7 +98,7 @@ agendar o ano inteiro: agendar só `settings.windowDays` (7–14).
   atrasar o disparo.
 - Pedir permissão **ao ativar em settings**, nunca no boot; tratar `denied`
   com dica para abrir as configurações do sistema.
-- Rodar `npx cap sync` após adicionar o plugin.
+- Rodar `pnpm exec cap sync` após adicionar o plugin.
 
 ## Casos de teste (node, sem jsdom)
 
@@ -116,7 +116,7 @@ agendar o ano inteiro: agendar só `settings.windowDays` (7–14).
 
 ## Passos de implementação
 
-- [ ] 1. `npm i @capacitor/local-notifications@^6` + `npx cap sync` (iOS/Android) — **requer aval** (mexe nos projetos nativos)
+- [ ] 1. `pnpm add @capacitor/local-notifications@^6` + `pnpm exec cap sync` (iOS/Android) — **requer aval** (mexe nos projetos nativos)
 - [ ] 2. `domain/types.ts` + `domain/buildNotificationPlan.ts`
 - [ ] 3. `tests/notifications-plan.test.js` (casos acima)
 - [ ] 4. Toggles em `features/settings` (enabled, horário, tipos) persistidos
@@ -125,7 +125,7 @@ agendar o ano inteiro: agendar só `settings.windowDays` (7–14).
 - [ ] 7. UI de ativação + fluxo de permissão com fallback de `denied`
 - [ ] 8. (depois) lembrete de lua cheia reaproveitando `lunarDatesByPhase`
 
-Gate em cada passo: `npm run validate`.
+Gate em cada passo: `pnpm run validate`.
 
 ## Decisões em aberto
 

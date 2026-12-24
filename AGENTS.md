@@ -18,20 +18,20 @@ em [docs/AGENT_RECIPES.md](docs/AGENT_RECIPES.md); avaliação do setup em
 ## Comandos
 
 ```bash
-npm ci                 # use npm ci; NÃO use --omit=dev (o SDK do MCP é devDependency)
-npm run dev            # http://localhost:5173 — sem .env roda em modo local (localStorage)
-npm run validate       # gate completo: arch + docs + tipos + css + build + testes
-npm run check:arch     # fronteiras entre camadas (~7 s, rode sempre)
-npm run typecheck:fast # tipos com cache incremental (~12 s) — use no loop
-npm run typecheck      # tipos sem cache — é o que o gate roda
-npm test               # suíte completa (~3 min)
-npm run test:parallel  # suíte completa em ~1 min (concorrência por arquivo)
-npm run test:file -- --test tests/<arquivo>.test.js   # UM arquivo, ~5 s — use no loop
-npm run docs:lint      # links, caminhos citados e índice de ADRs batem com o disco
+pnpm install --frozen-lockfile          # NÃO use --prod (o SDK do MCP é devDependency)
+pnpm run dev            # http://localhost:5173 — sem .env roda em modo local (localStorage)
+pnpm run validate       # gate completo: arch + docs + tipos + css + build + testes
+pnpm run check:arch     # fronteiras entre camadas (~7 s, rode sempre)
+pnpm run typecheck:fast # tipos com cache incremental (~12 s) — use no loop
+pnpm run typecheck      # tipos sem cache — é o que o gate roda
+pnpm test               # suíte completa (~3 min)
+pnpm run test:parallel  # suíte completa em ~1 min (concorrência por arquivo)
+pnpm run test:file --test tests/<arquivo>.test.js   # UM arquivo, ~5 s — use no loop
+pnpm run docs:lint      # links, caminhos citados e índice de ADRs batem com o disco
 ```
 
-Loop recomendado: `typecheck:fast` + `test:file` enquanto itera; `npm run validate`
-uma vez antes de entregar. **`npm run validate` verde é o gate obrigatório.**
+Loop recomendado: `typecheck:fast` + `test:file` enquanto itera; `pnpm run validate`
+uma vez antes de entregar. **`pnpm run validate` verde é o gate obrigatório.**
 
 ## Camadas e regras duras
 
@@ -45,7 +45,7 @@ app/components/# UI por área — sem store internals
 app/shared/    # puro e reutilizável: NÃO importa api/core/features/layouts
 ```
 
-`npm run check:arch` falha o PR se você violar isso. Regras que mais pegam:
+`pnpm run check:arch` falha o PR se você violar isso. Regras que mais pegam:
 
 - `@api/client` só em `app/api/`.
 - `shared/` não importa `api`, `core`, `features`, `layouts`.
@@ -93,10 +93,10 @@ provider, atualize os dois e a ordem em `FeatureProviders.tsx`.
 
 `node:test` via `tsx`, arquivos em `tests/*.test.js` importando `app/**` direto.
 Não há teste de componente/e2e — a estratégia é extrair lógica para funções
-puras em `domain/` e testá-las. Se precisar validar UI, rode `npm run dev` e
+puras em `domain/` e testá-las. Se precisar validar UI, rode `pnpm run dev` e
 verifique o comportamento no app.
 
 ## Git
 
 Commits pequenos, em pt-BR, imperativo (`fix(notes): ...`, `docs(readme): ...`).
-Não commite `.env`, `backups/` nem dados locais. Antes de commitar: `npm run validate`.
+Não commite `.env`, `backups/` nem dados locais. Antes de commitar: `pnpm run validate`.

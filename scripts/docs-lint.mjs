@@ -17,7 +17,7 @@
  *    com explicacao depois dos dois-pontos) para citar arquivos de outro
  *    estado do repo. Os links continuam sendo checados.
  *
- * Uso: node scripts/docs-lint.mjs (ou npm run docs:lint)
+ * Uso: node scripts/docs-lint.mjs (ou pnpm run docs:lint)
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";

@@ -4,11 +4,11 @@
  *
  * Por que: o `.mcp.json` e por maquina (contem caminho e, as vezes, user id) e
  * nao e versionado. Um agente que clona o repo nao descobre o servidor sem ler
- * docs/MCP.md. Rodar `npm run mcp:install` resolve em um comando.
+ * docs/MCP.md. Rodar `pnpm run mcp:install` resolve em um comando.
  *
  * Uso:
- *   npm run mcp:install          # grava/atualiza .mcp.json (nao sobrescreve outros servidores)
- *   npm run mcp:install -- --force
+ *   pnpm run mcp:install          # grava/atualiza .mcp.json (nao sobrescreve outros servidores)
+ *   pnpm run mcp:install -- --force
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -45,4 +45,4 @@ if (config.mcpServers.agenda && !force) {
 }
 
 console.log(`  script: ${SERVER}`);
-console.log(`  confira: npm run mcp:check`);
+console.log(`  confira: pnpm run mcp:check`);

@@ -2,7 +2,7 @@
 
 Este documento divide o app em **partes (fatias)** para que cada rodada de
 refatoração analise uma parte por vez, com escopo fechado e gate de validação
-(`npm run validate`) no final.
+(`pnpm run validate`) no final.
 
 > Para o que fazer **agora** (bugs, testes, ordem de ataque), ver
 > [docs/NEXT_STEPS.md](./NEXT_STEPS.md). Este mapa é o inventário por fatia;
@@ -30,7 +30,7 @@ uma varredura completa do codebase (stores, API, componentes e testes).
 
 **Escopo:** utils, hooks genéricos, UI primitives, constantes e tipos. Regra
 arquitetural: não pode importar de `api`, `core`, `features` nem `layouts`
-(validado por `npm run check:arch`).
+(validado por `pnpm run check:arch`).
 
 **Limpo nesta rodada:**
 - `logger.ts` agora centraliza `logError` e `getErrorMessage` (antes espalhados
@@ -256,8 +256,8 @@ FABMenu, UserMenu, RoutinesModal, Header).
    uso também em `tests/` antes de declarar código morto).
 3. Aplicar as mudanças mantendo contrato público dos hooks e sem mudar texto
    visível/UX.
-4. Gate local: `npm run validate` (arquitetura + docs + typecheck + css +
-   build + `npm test`).
+4. Gate local: `pnpm run validate` (arquitetura + docs + typecheck + css +
+   build + `pnpm test`).
 5. Atualizar esta tabela: mover item de "Ainda dá pra melhorar" para
    "Limpo" com o que mudou.
 

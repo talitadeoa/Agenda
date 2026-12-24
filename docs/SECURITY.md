@@ -98,7 +98,7 @@ Content-Security-Policy: [veja vercel.json]
 ### Pré-Deploy
 - [ ] Todas as variáveis de ambiente configuradas
 - [ ] Secrets não estão em arquivos versionados
-- [ ] `npm audit` sem vulnerabilidades críticas/altas
+- [ ] `pnpm audit` sem vulnerabilidades críticas/altas
 - [ ] Dependências escaneadas no pipeline de CI
 - [ ] RLS habilitado em todas as tabelas Supabase
 - [ ] CSP headers configurados

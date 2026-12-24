@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # JavaScript/npm
+  # JavaScript/pnpm (ecosystem npm cobre pnpm-lock.yaml)
   - package-ecosystem: "npm"
     directory: "/"
     schedule:

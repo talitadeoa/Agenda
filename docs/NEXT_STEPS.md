@@ -5,8 +5,8 @@ Complementa `docs/REFACTORING_MAP.md` (que é o inventário por fatia); aqui a
 ordem é por **prioridade de risco/impacto**, com mecanismo, correção sugerida e
 verificação para cada item.
 
-**Gate obrigatório em todo item:** `npm run validate`
-(arquitetura + docs + typecheck + css + build + `npm test`).
+**Gate obrigatório em todo item:** `pnpm run validate`
+(arquitetura + docs + typecheck + css + build + `pnpm test`).
 
 **Como usar:** escolha UM item, leia os arquivos citados, aplique, rode o gate,
 marque o checkbox e escreva no commit o que mudou. Não misture itens na mesma
@@ -66,7 +66,7 @@ e testá-la em `tests/`:
 - caso 2: só `{content}` → mantém o título atual
 - caso 3: página inexistente → não quebra
 
-**Definição de pronto:** teste cobrindo os 3 casos passa; `npm run validate`
+**Definição de pronto:** teste cobrindo os 3 casos passa; `pnpm run validate`
 verde; comportamento manual: renomear e digitar conteúdo rápido → reload
 mostra os dois.
 
@@ -83,7 +83,7 @@ está sem rede. Foi justamente por isso que o bug do item P1 passou.
 
 Passos sugeridos:
 1. Adicionar `jsdom`, `@testing-library/react`, `@testing-library/user-event`
-   em devDependencies e um script `test:ui` (ou integrar ao `npm test` com
+   em devDependencies e um script `test:ui` (ou integrar ao `pnpm test` com
    ambiente jsdom para os arquivos `*.dom.test.jsx`).
 2. Primeiros fluxos a cobrir (ordem de risco):
    - `useConfirmDialog` + `ConfirmDialog`: abre, confirma, cancela (barato e
@@ -93,7 +93,7 @@ Passos sugeridos:
    - navegação do calendário (mês/semana/hoje) sem quebrar seleção
 3. Manter os testes de unidade/contrato como estão — a camada nova é adicional.
 
-**Definição de pronto:** `npm test` roda unidade + componente; CI local verde.
+**Definição de pronto:** `pnpm test` roda unidade + componente; CI local verde.
 
 ---
 
@@ -171,5 +171,5 @@ atualizado se a fatia correspondente mudar.
 ## Frentes novas (fora do escopo de refatoração)
 
 - **Notificações locais no mobile** — ver [docs/NOTIFICATIONS_PLAN.md](./NOTIFICATIONS_PLAN.md).
-  O item 1 do plano (`npm i @capacitor/local-notifications` + `cap sync`) mexe
+  O item 1 do plano (`pnpm add @capacitor/local-notifications` + `cap sync`) mexe
   nos projetos iOS/Android e requer aval explícito.
