@@ -1,10 +1,11 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   type MouseEvent as ReactMouseEvent,
 } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "@core/auth";
 import { useMoonPhase } from "@features/calendar";
 import { useDatePillSwipe } from "@features/interaction";
@@ -12,11 +13,13 @@ import { useMobileUI } from "@features/mobile";
 import { useTheme } from "@features/settings";
 import { parseDateFromURL } from "@shared/utils/dateUtils";
 import { UserAvatar } from "~/components";
+import { createDoubleTapActionHandler } from "~/layouts/mobile/calendarSheetUtils";
 import { buildCalendarPath } from "../agenda/navigation";
 
 interface PanelMobileTopbarProps {
   selectedDateStr: string;
   onShiftDate: (days: number) => void;
+  onGoToday: () => void;
 }
 
 const SWIPE_CLICK_SUPPRESS_MS = 350;
@@ -39,7 +42,9 @@ function formatMobileDateLabel(date: Date): string {
 export function PanelMobileTopbar({
   selectedDateStr,
   onShiftDate,
+  onGoToday,
 }: PanelMobileTopbarProps) {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { openMobileMenu, openMobilePageSheet } = useMobileUI();
   const { showMoonPhase } = useTheme();
@@ -54,15 +59,32 @@ export function PanelMobileTopbar({
   );
   const suppressClickUntilRef = useRef(0);
 
+  const handleOpenSelectedDay = useCallback(() => {
+    navigate(buildCalendarPath(selectedDateStr));
+  }, [navigate, selectedDateStr]);
+
+  const { handleTap, cancelPendingTap } = useMemo(
+    () =>
+      createDoubleTapActionHandler({
+        onSingleTap: handleOpenSelectedDay,
+        onDoubleTap: onGoToday,
+      }),
+    [handleOpenSelectedDay, onGoToday],
+  );
+
+  useEffect(() => () => cancelPendingTap(), [cancelPendingTap]);
+
   const handleSwipePrevious = useCallback(() => {
+    cancelPendingTap();
     suppressClickUntilRef.current = Date.now() + SWIPE_CLICK_SUPPRESS_MS;
     onShiftDate(-1);
-  }, [onShiftDate]);
+  }, [cancelPendingTap, onShiftDate]);
 
   const handleSwipeNext = useCallback(() => {
+    cancelPendingTap();
     suppressClickUntilRef.current = Date.now() + SWIPE_CLICK_SUPPRESS_MS;
     onShiftDate(1);
-  }, [onShiftDate]);
+  }, [cancelPendingTap, onShiftDate]);
 
   const {
     handleTouchStart,
@@ -75,12 +97,12 @@ export function PanelMobileTopbar({
 
   const handlePillClick = useCallback(
     (e: ReactMouseEvent<HTMLAnchorElement>) => {
-      if (suppressClickUntilRef.current > Date.now()) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      e.preventDefault();
+      e.stopPropagation();
+      if (suppressClickUntilRef.current > Date.now()) return;
+      handleTap();
     },
-    [],
+    [handleTap],
   );
 
   return (
@@ -99,8 +121,8 @@ export function PanelMobileTopbar({
         <Link
           className="mobile-date-pill panel-mobile-date-pill"
           to={buildCalendarPath(selectedDateStr)}
-          title="Abrir este dia na agenda ou deslize para mudar o dia"
-          aria-label={`Abrir ${dateLabel} na agenda`}
+          title="Toque para abrir este dia na agenda, toque duplo para voltar para hoje ou deslize para mudar o dia"
+          aria-label={`Abrir ${dateLabel} na agenda; toque duplo volta para hoje`}
           onClick={handlePillClick}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
