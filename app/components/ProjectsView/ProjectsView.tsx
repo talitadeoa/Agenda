@@ -9,7 +9,7 @@ import {
 import type { BacklogItem, CheckboxStyle, Project, Routine } from "@shared/types";
 import { sanitizeProjectImageUrl } from "@shared/utils/validation";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
-import { useResizablePanel } from "@shared/hooks";
+import { useAutoResizeTextarea, useResizablePanel } from "@shared/hooks";
 import { ConfirmDialog, EditableCell } from "@shared/ui";
 import {
   groupProjectsByArea,
@@ -98,6 +98,9 @@ export function ProjectsView({
   const [creatingSection, setCreatingSection] = useState(false);
   const [newSectionName, setNewSectionName] = useState("");
   const deleteDialog = useConfirmDialog();
+  const descriptionRef = useAutoResizeTextarea(
+    selectedProject?.description ?? "",
+  );
   const lastDragAtRef = useRef(0);
   const projectsSidebar = useResizablePanel({
     key: "projects-sidebar",
@@ -426,10 +429,11 @@ export function ProjectsView({
                 </div>
 
                 <textarea
+                  ref={descriptionRef}
                   className="project-detail-description"
                   value={selectedProject.description}
                   placeholder="Adicione uma nota…"
-                  rows={2}
+                  rows={4}
                   aria-label="Nota do projeto"
                   onChange={(event) => {
                     void onUpdateProject(selectedProject.id, {
