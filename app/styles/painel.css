@@ -1466,7 +1466,7 @@
 
   100% {
     opacity: 0;
-    translate: -118px 53px;
+    translate: var(--shooting-dx, -118px) var(--shooting-dy, 53px);
   }
 }
 

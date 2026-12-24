@@ -1,4 +1,11 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import type { PanelTimePeriod } from "./panelViewModel";
 import {
   PANEL_SKY_WIDTH,
@@ -84,8 +91,8 @@ const SPARKLE = { x: 0.462, y: 66 };
 // Estrelas cadentes ocasionais: aparecem só no entardecer e à noite, em
 // posições e ciclos diferentes para não virarem um efeito constante.
 const SHOOTING_STARS = [
-  { name: "a", x: 0.82, y: 26 },
-  { name: "b", x: 0.42, y: 46 },
+  { name: "a", x: 0.82, y: 26, dx: -118, dy: 53, tailX: 34, tailY: -15 },
+  { name: "b", x: 0.42, y: 46, dx: 112, dy: 49, tailX: -34, tailY: -15 },
 ];
 const SHORE_PATH =
   "M0 153C60 147 110 149 168 155c62 6 116-8 176-4 34 2 58 6 76 10";
@@ -330,8 +337,14 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             >
               <g
                 className={`panel-greeting-art-shooting-star panel-greeting-art-shooting-star--${star.name}`}
+                style={
+                  {
+                    "--shooting-dx": `${star.dx}px`,
+                    "--shooting-dy": `${star.dy}px`,
+                  } as CSSProperties
+                }
               >
-                <line x1="0" y1="0" x2="34" y2="-15" />
+                <line x1="0" y1="0" x2={star.tailX} y2={star.tailY} />
               </g>
             </g>
           ))}
