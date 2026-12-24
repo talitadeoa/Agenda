@@ -6,21 +6,23 @@ interface UseDatePillSwipeOptions {
   minDistance?: number;
 }
 
-export function useDatePillSwipe({
+export function useDatePillSwipe<
+  T extends HTMLElement = HTMLButtonElement,
+>({
   onSwipePrevious,
   onSwipeNext,
   minDistance = 50,
 }: UseDatePillSwipeOptions) {
   const startXRef = useRef<number | null>(null);
 
-  const handleTouchStart = useCallback((e: ReactTouchEvent<HTMLButtonElement>) => {
+  const handleTouchStart = useCallback((e: ReactTouchEvent<T>) => {
     const touch = e.touches[0];
     if (!touch) return;
     startXRef.current = touch.clientX;
   }, []);
 
   const handleTouchMove = useCallback(
-    (e: ReactTouchEvent<HTMLButtonElement>) => {
+    (e: ReactTouchEvent<T>) => {
       const startX = startXRef.current;
       if (startX === null) return;
       const touch = e.touches[0];
