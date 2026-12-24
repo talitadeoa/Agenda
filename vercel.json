@@ -1,6 +1,17 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": ".vercel/output",
+  "functions": {
+    "api/mcp.js": {
+      "includeFiles": "{AGENTS.md,docs/*.md}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

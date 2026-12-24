@@ -26,6 +26,7 @@
     "check:arch": "node scripts/check-arch.mjs",
     "mcp": "node scripts/agenda-mcp.mjs",
     "mcp:check": "node scripts/agenda-mcp.mjs --check",
+    "mcp:http": "node scripts/agenda-mcp-http.mjs",
     "mcp:install": "node scripts/mcp-install.mjs",
     "docs:lint": "node scripts/docs-lint.mjs",
     "validate": "npm run check:arch && npm run docs:lint && npm run typecheck && npm run css:check && npm run build && npm test"

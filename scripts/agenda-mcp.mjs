@@ -474,10 +474,18 @@ async function countRows(table, filters = {}) {
   return total === "*" ? 0 : Number(total);
 }
 
+const SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 function appendLog(entry) {
+  const line = JSON.stringify({ ts: new Date().toISOString(), ...entry });
   try {
+    if (SERVERLESS) {
+      // Função serverless não tem disco persistente: vai para os logs da Vercel.
+      console.error(`[agenda-mcp] ${line}`);
+      return;
+    }
     fs.mkdirSync(path.dirname(LOG_FILE), { recursive: true });
-    fs.appendFileSync(LOG_FILE, JSON.stringify({ ts: new Date().toISOString(), ...entry }) + "\n");
+    fs.appendFileSync(LOG_FILE, line + "\n");
   } catch {
     // log nunca deve derrubar a ferramenta
   }
@@ -790,7 +798,7 @@ export async function callTool(name, args = {}) {
         usuario: user || "(não resolvido — defina AGENDA_USER_ID)",
         candidatos: candidates,
         contagem: counts,
-        log: LOG_FILE,
+        log: SERVERLESS ? "console (logs da Vercel)" : LOG_FILE,
       };
     }
 
@@ -1149,13 +1157,27 @@ const RESOURCE_DEFS = [
   },
 ];
 
+function resolveRepoFile(file) {
+  const candidates = [
+    path.join(PROJECT_ROOT, file),
+    path.join(process.cwd(), file),
+    path.join(__dirname, file),
+  ];
+  return candidates.find((candidate) => fs.existsSync(candidate)) || null;
+}
+
 export function readResource(uri) {
   if (uri === "agenda://schema") {
     return { uri, mimeType: "application/json", text: JSON.stringify(describeSchema(), null, 2) };
   }
   const file = RESOURCE_FILES[uri];
   if (!file) throw new Error(`Resource desconhecido: ${uri}`);
-  const absolute = path.join(PROJECT_ROOT, file);
+  const absolute = resolveRepoFile(file);
+  if (!absolute) {
+    throw new Error(
+      `Resource indisponível neste ambiente: ${file} (no remoto, confira includeFiles em vercel.json).`,
+    );
+  }
   return { uri, mimeType: "text/markdown", text: fs.readFileSync(absolute, "utf8") };
 }
 

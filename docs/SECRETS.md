@@ -6,12 +6,14 @@ Este repositório é **público**: nenhum segredo entra no código.
 
 | Onde | O que vale |
 |---|---|
-| Local | `.env` (gitignored) com `SUPABASE_URL`, `SUPABASE_ANON_KEY` e, opcionalmente, `SUPABASE_SERVICE_ROLE_KEY` |
+| Local | `.env` (gitignored) com `SUPABASE_URL`, `SUPABASE_ANON_KEY` e, opcionalmente, `SUPABASE_SERVICE_ROLE_KEY`, `MCP_AUTH_TOKEN` |
 | CI/CD | GitHub Actions Secrets (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`) |
-| Produção | Variáveis de ambiente da Vercel |
+| Produção | Variáveis de ambiente da Vercel (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MCP_AUTH_TOKEN`) |
 
-A `service_role` key **nunca** é embutida no bundle: só o servidor MCP local a lê,
-a partir do `.env` da sua máquina.
+A `service_role` key **nunca** é embutida no bundle do browser: só o servidor MCP
+(local em `scripts/agenda-mcp.mjs` e remoto na função `api/mcp.js`) a lê. O
+`MCP_AUTH_TOKEN` é o bearer token que protege o endpoint remoto `/mcp`; sem ele
+a função responde 503. Se qualquer um dos dois vazar, revogue e rotacione.
 
 As chaves `VITE_*` são públicas por natureza (vão para o browser) — a proteção
 dos dados é feita pelo Row Level Security no Supabase, não pelo sigilo da chave.
