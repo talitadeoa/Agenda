@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
 import { useMobileContext } from "@features/mobile/store";
 import { UserMenu } from "~/components/UserMenu";
 
@@ -85,62 +84,6 @@ export function MobileDrawer({
           )}
         </div>
       )}
-
-      <Link className="mobile-menu-item" to="/painel" onClick={onClose}>
-        <span className="mobile-menu-icon" aria-hidden>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="7" height="9" rx="1.5" />
-            <rect x="14" y="3" width="7" height="5" rx="1.5" />
-            <rect x="14" y="12" width="7" height="9" rx="1.5" />
-            <rect x="3" y="16" width="7" height="5" rx="1.5" />
-          </svg>
-        </span>
-        <span className="mobile-menu-item-copy">
-          <strong>Painel</strong>
-          <span>Visão geral do dia</span>
-        </span>
-      </Link>
-
-      <Link className="mobile-menu-item" to="/painel-v1" onClick={onClose}>
-        <span className="mobile-menu-icon" aria-hidden>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m12 3 8 4.5-8 4.5-8-4.5z" />
-            <path d="m4 12 8 4.5 8-4.5" />
-            <path d="m4 16.5 8 4.5 8-4.5" />
-          </svg>
-        </span>
-        <span className="mobile-menu-item-copy">
-          <strong>Painel v1</strong>
-          <span>Visual clássico do painel</span>
-        </span>
-      </Link>
-
-      <Link className="mobile-menu-item" to="/projetos" onClick={onClose}>
-        <span className="mobile-menu-icon" aria-hidden>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2a2 2 0 0 1 1.5.7L11.6 7h6.9A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" />
-          </svg>
-        </span>
-        <span className="mobile-menu-item-copy">
-          <strong>Projetos</strong>
-          <span>Coleções de tarefas com objetivo</span>
-        </span>
-      </Link>
-
-      <Link className="mobile-menu-item" to="/paginas" onClick={onClose}>
-        <span className="mobile-menu-icon" aria-hidden>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-          </svg>
-        </span>
-        <span className="mobile-menu-item-copy">
-          <strong>Páginas</strong>
-          <span>Notas e conteúdo livres</span>
-        </span>
-      </Link>
     </>
   );
 

@@ -87,22 +87,6 @@ export function VerticalNav({
                 </Link>
             </div>
 
-            {/* Painel v1: variante clássica mantida acessível. */}
-            <div className="vertical-nav-panel-link">
-                <Link
-                    className="vertical-nav-btn"
-                    to="/painel-v1"
-                    title="Painel v1"
-                    aria-label="Painel v1"
-                >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m12 3 8 4.5-8 4.5-8-4.5z" />
-                        <path d="m4 12 8 4.5 8-4.5" />
-                        <path d="m4 16.5 8 4.5 8-4.5" />
-                    </svg>
-                </Link>
-            </div>
-
             <div className="vertical-nav-search relative" ref={searchMenuRef}>
                 <button
                     type="button"
