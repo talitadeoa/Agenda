@@ -1,7 +1,13 @@
-import { useMemo } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import { Link } from "react-router";
 import { useAuth } from "@core/auth";
 import { useMoonPhase } from "@features/calendar";
+import { useDatePillSwipe } from "@features/interaction";
 import { useMobileUI } from "@features/mobile";
 import { useTheme } from "@features/settings";
 import { parseDateFromURL } from "@shared/utils/dateUtils";
@@ -10,7 +16,10 @@ import { buildCalendarPath } from "../agenda/navigation";
 
 interface PanelMobileTopbarProps {
   selectedDateStr: string;
+  onShiftDate: (days: number) => void;
 }
+
+const SWIPE_CLICK_SUPPRESS_MS = 350;
 
 function formatMobileDateLabel(date: Date): string {
   const dayOfWeek = date
@@ -29,6 +38,7 @@ function formatMobileDateLabel(date: Date): string {
  */
 export function PanelMobileTopbar({
   selectedDateStr,
+  onShiftDate,
 }: PanelMobileTopbarProps) {
   const { user } = useAuth();
   const { openMobileMenu, openMobilePageSheet } = useMobileUI();
@@ -41,6 +51,36 @@ export function PanelMobileTopbar({
   const dateLabel = useMemo(
     () => formatMobileDateLabel(selectedDate),
     [selectedDate],
+  );
+  const suppressClickUntilRef = useRef(0);
+
+  const handleSwipePrevious = useCallback(() => {
+    suppressClickUntilRef.current = Date.now() + SWIPE_CLICK_SUPPRESS_MS;
+    onShiftDate(-1);
+  }, [onShiftDate]);
+
+  const handleSwipeNext = useCallback(() => {
+    suppressClickUntilRef.current = Date.now() + SWIPE_CLICK_SUPPRESS_MS;
+    onShiftDate(1);
+  }, [onShiftDate]);
+
+  const {
+    handleTouchStart,
+    handleTouchMove,
+    handleTouchEnd,
+  } = useDatePillSwipe<HTMLAnchorElement>({
+    onSwipePrevious: handleSwipePrevious,
+    onSwipeNext: handleSwipeNext,
+  });
+
+  const handlePillClick = useCallback(
+    (e: ReactMouseEvent<HTMLAnchorElement>) => {
+      if (suppressClickUntilRef.current > Date.now()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    [],
   );
 
   return (
@@ -59,8 +99,13 @@ export function PanelMobileTopbar({
         <Link
           className="mobile-date-pill panel-mobile-date-pill"
           to={buildCalendarPath(selectedDateStr)}
-          title="Abrir este dia na agenda"
+          title="Abrir este dia na agenda ou deslize para mudar o dia"
           aria-label={`Abrir ${dateLabel} na agenda`}
+          onClick={handlePillClick}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
         >
           {dateLabel}
           {moonPhase && (

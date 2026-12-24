@@ -669,6 +669,14 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
     [clearDayTransientState],
   );
 
+  const handleShiftDate = useCallback(
+    (days: number) => {
+      setSelectedDateStr((current) => shiftDateString(current, days));
+      clearDayTransientState();
+    },
+    [clearDayTransientState],
+  );
+
   const handleGoToday = useCallback(() => {
     setSelectedDateStr(todayStr);
     clearDayTransientState();
@@ -708,7 +716,10 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
         }
       >
         {isMobile && (
-          <PanelMobileTopbar selectedDateStr={selectedDateStr} />
+          <PanelMobileTopbar
+            selectedDateStr={selectedDateStr}
+            onShiftDate={handleShiftDate}
+          />
         )}
 
         <div className="panel-body">
