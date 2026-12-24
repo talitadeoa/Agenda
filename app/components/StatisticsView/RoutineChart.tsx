@@ -6,19 +6,20 @@ import {
   type RoutineSubtaskSeries,
 } from "@features/stats";
 import { LineChart, type LineSeries } from "./LineChart";
+import { countLabel } from "./format";
 import { MAX_SUBTASK_SERIES, routineColor, subtaskColor } from "./palette";
 
 /** Acima disso as cores passam a se repetir e a legenda fica ilegível. */
 const MAX_SERIES = 5;
 const RANGE_OPTIONS = [
-  { weeks: 4, label: "4 sem", windowLabel: "4 semanas" },
-  { weeks: 8, label: "8 sem", windowLabel: "8 semanas" },
-  { weeks: 12, label: "12 sem", windowLabel: "12 semanas" },
-  { weeks: 26, label: "6 meses", windowLabel: "6 meses" },
-  { weeks: 52, label: "12 meses", windowLabel: "12 meses" },
+  { weeks: 4, label: "4 sem" },
+  { weeks: 8, label: "8 sem" },
+  { weeks: 12, label: "12 sem" },
+  { weeks: 26, label: "6 meses" },
+  { weeks: 52, label: "12 meses" },
 ];
 
-type RoutineMetric = "parents" | "subtasks";
+export type RoutineMetric = "parents" | "subtasks";
 
 function formatShort(dateStr: string): string {
   const [year, month, day] = dateStr.split("-");
@@ -61,18 +62,22 @@ function toSubtaskLines(
         return {
           label,
           value,
-          title: `${subtask.routineText} · ${subtask.text} · ${label}: ${value} subtarefa(s)`,
+          title: `${subtask.routineText} · ${subtask.text} · ${label}: ${countLabel(value, "subtarefa", "subtarefas")}`,
         };
       }),
     };
   });
 }
 
-export function RoutineChart() {
+interface RoutineChartProps {
+  /** Métrica compartilhada com o gráfico por dia da semana da página. */
+  metric?: RoutineMetric;
+}
+
+export function RoutineChart({ metric = "parents" }: RoutineChartProps) {
   const [mode, setMode] = useState<RoutineChartMode>("week");
   const [rangeWeeks, setRangeWeeks] = useState(4);
   const [weekOffset, setWeekOffset] = useState(0);
-  const [metric, setMetric] = useState<RoutineMetric>("parents");
 
   const step = mode === "range" ? rangeWeeks : 1;
   const chart = useRoutineChart({ mode, weekOffset, rangeWeeks });
@@ -105,7 +110,10 @@ export function RoutineChart() {
     [chart.subtaskSeries],
   );
   const hiddenSubtaskCount = chart.subtaskSeries.length - visibleSubtaskSeries.length;
-  const metricLabel = metric === "parents" ? "rotina" : "subtarefa";
+  const metricWords =
+    metric === "parents"
+      ? { one: "rotina", many: "rotinas" }
+      : { one: "subtarefa", many: "subtarefas" };
 
   const series: LineSeries[] = useMemo(
     () => {
@@ -127,23 +135,19 @@ export function RoutineChart() {
             return {
               label,
               value,
-              title: `${routine.text} · ${label}: ${value} ${metricLabel}(s)`,
+              title: `${routine.text} · ${label}: ${countLabel(value, metricWords.one, metricWords.many)}`,
             };
           }),
         };
       });
     },
-    [metric, visibleSeries, visibleSubtaskSeries, metricLabel, chart.series, chart.bucketLabels],
+    [metric, metricWords.one, metricWords.many, visibleSeries, visibleSubtaskSeries, chart.series, chart.bucketLabels],
   );
 
-  const windowLabel = useMemo(() => {
-    const base = `${formatShort(chart.startDate)} – ${formatShort(chart.endDate)}`;
-    if (mode === "week") return base;
-    const rangeLabel =
-      RANGE_OPTIONS.find((option) => option.weeks === rangeWeeks)?.windowLabel ??
-      `${rangeWeeks} semanas`;
-    return `${rangeLabel} · ${base}`;
-  }, [mode, rangeWeeks, chart.startDate, chart.endDate]);
+  const windowLabel = useMemo(
+    () => `${formatShort(chart.startDate)} – ${formatShort(chart.endDate)}`,
+    [chart.startDate, chart.endDate],
+  );
 
   const hasMetricData = series.length > 0;
 
@@ -193,7 +197,7 @@ export function RoutineChart() {
           </div>
         )}
 
-        <div className="stats-window-nav">
+        <div className="stats-window-nav stats-routine-chart-nav">
           <button
             type="button"
             className="stats-window-btn"
@@ -221,29 +225,6 @@ export function RoutineChart() {
         </div>
       </div>
 
-      <div
-        className="routine-segment stats-routine-chart-metric"
-        role="group"
-        aria-label="O que contar"
-      >
-        <button
-          type="button"
-          className={`routine-segment-btn ${metric === "parents" ? "active" : ""}`}
-          aria-pressed={metric === "parents"}
-          onClick={() => setMetric("parents")}
-        >
-          Rotinas
-        </button>
-        <button
-          type="button"
-          className={`routine-segment-btn ${metric === "subtasks" ? "active" : ""}`}
-          aria-pressed={metric === "subtasks"}
-          onClick={() => setMetric("subtasks")}
-        >
-          Subtarefas
-        </button>
-      </div>
-
       {chart.loading ? (
         <p className="stats-status">Carregando…</p>
       ) : chart.error ? (
@@ -259,12 +240,12 @@ export function RoutineChart() {
           <LineChart series={series} height={160} showAreas={false} showLegend />
           {metric === "parents" && hiddenCount > 0 && (
             <p className="stats-routine-chart-note">
-              +{hiddenCount} rotina(s) fora do gráfico.
+              +{countLabel(hiddenCount, "rotina", "rotinas")} fora do gráfico.
             </p>
           )}
           {metric === "subtasks" && hiddenSubtaskCount > 0 && (
             <p className="stats-routine-chart-note">
-              +{hiddenSubtaskCount} subtarefa(s) fora do gráfico.
+              +{countLabel(hiddenSubtaskCount, "subtarefa", "subtarefas")} fora do gráfico.
             </p>
           )}
         </>

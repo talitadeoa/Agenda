@@ -1,4 +1,10 @@
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import type { VerticalBar } from "./BarChart";
 
 export interface LineSeries {
@@ -28,6 +34,10 @@ const PAD_TOP = 20;
 const PAD_BOTTOM = 26;
 const STEP = 40;
 const CURVE_TENSION = 0.18;
+/** Acima disso os pontos ficam apertados demais para caber na largura da tela. */
+const FIT_MAX_POINTS = 32;
+const LABEL_MIN_SPACING = 30;
+const VALUE_MIN_SPACING = 20;
 
 function useElementWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -115,8 +125,16 @@ export function LineChart({
 }: LineChartProps) {
   const [ref, measuredWidth] = useElementWidth<HTMLDivElement>();
   const uid = useId().replace(/:/g, "");
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const basePoints = series[0]?.points ?? [];
+  const seriesSignature = series.map((item) => item.key).join("|");
+  const pointCount = basePoints.length;
+
+  useEffect(() => {
+    setActiveIndex(null);
+  }, [seriesSignature, pointCount]);
+
   if (basePoints.length === 0) return null;
 
   const max = Math.max(
@@ -125,18 +143,54 @@ export function LineChart({
   );
   const count = basePoints.length;
   const naturalWidth = Math.max(count - 1, 1) * STEP + PAD_X * 2;
-  const width = Math.max(naturalWidth, measuredWidth ?? naturalWidth);
+  const canFit =
+    measuredWidth !== null && measuredWidth >= 220 && count <= FIT_MAX_POINTS;
+  const width = canFit
+    ? measuredWidth
+    : Math.max(naturalWidth, measuredWidth ?? naturalWidth);
   const innerWidth = width - PAD_X * 2;
   const innerHeight = height - PAD_TOP - PAD_BOTTOM;
 
   const xAt = (index: number) =>
     count === 1 ? width / 2 : PAD_X + (index / (count - 1)) * innerWidth;
   const yAt = (value: number) => PAD_TOP + innerHeight - (value / max) * innerHeight;
+  const spacing = count > 1 ? innerWidth / (count - 1) : innerWidth;
+
+  const labelEvery = Math.max(
+    1,
+    Math.ceil(LABEL_MIN_SPACING / Math.max(spacing, 1)),
+  );
+  const visibleLabels = new Set<number>();
+  if (labelEvery === 1) {
+    for (let index = 0; index < count; index += 1) visibleLabels.add(index);
+  } else {
+    visibleLabels.add(0);
+    for (let index = labelEvery; index < count - 1; index += labelEvery) {
+      if (count - 1 - index >= labelEvery) visibleLabels.add(index);
+    }
+    visibleLabels.add(count - 1);
+  }
 
   const baseline = PAD_TOP + innerHeight;
-  const withValues = series.length === 1;
+  const withValues = series.length === 1 && spacing >= VALUE_MIN_SPACING;
+  const dotRadius = spacing < 16 ? 2.2 : 3.5;
   const areaTopOpacity = series.length === 1 ? 0.28 : 0.18;
   const ariaLabel = series.map((item) => item.label).join(" e ");
+
+  const handleChartClick = (event: MouseEvent<SVGSVGElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const relativeX = ((event.clientX - rect.left) / rect.width) * width;
+    const index =
+      count === 1
+        ? 0
+        : Math.round(((relativeX - PAD_X) / innerWidth) * (count - 1));
+    setActiveIndex(clamp(index, 0, count - 1));
+  };
+
+  const activePosition = activeIndex ?? 0;
+  const activePoint =
+    activeIndex !== null ? basePoints[activeIndex] ?? null : null;
 
   const rendered = series.map((item) => {
     const coords = item.points
@@ -152,7 +206,7 @@ export function LineChart({
   });
 
   return (
-    <div className="stats-linechart" ref={ref} role="img" aria-label={ariaLabel}>
+    <div className="stats-linechart" ref={ref}>
       {showLegend && (
         <div className="stats-linechart-legend">
           {series.map((item) => (
@@ -172,6 +226,9 @@ export function LineChart({
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={ariaLabel}
+        onClick={handleChartClick}
       >
         <defs>
           {showAreas &&
@@ -226,28 +283,64 @@ export function LineChart({
                     {formatValue ? formatValue(point.value) : String(point.value)}
                   </text>
                 )}
+                {activeIndex === index && (
+                  <circle
+                    className="stats-linechart-dot-ring"
+                    cx={x}
+                    cy={y}
+                    r={dotRadius + 3.5}
+                    style={{ stroke: item.color }}
+                  />
+                )}
                 <circle
                   className="stats-linechart-dot"
                   cx={x}
                   cy={y}
-                  r={3.5}
+                  r={dotRadius}
                   style={{ fill: item.color }}
                 />
               </g>
             );
           }),
         )}
-        {basePoints.map((point, index) => (
-          <text
-            className="stats-linechart-label"
-            key={`label-${point.label}-${index}`}
-            x={xAt(index)}
-            y={height - 8}
-          >
-            {point.label}
-          </text>
-        ))}
+        {basePoints.map((point, index) =>
+          visibleLabels.has(index) ? (
+            <text
+              className="stats-linechart-label"
+              key={`label-${point.label}-${index}`}
+              x={xAt(index)}
+              y={height - 8}
+            >
+              {point.label}
+            </text>
+          ) : null,
+        )}
       </svg>
+      {activePoint && (
+        <div className="stats-linechart-readout" aria-live="polite">
+          <span className="stats-linechart-readout-label">
+            {activePoint.label}
+          </span>
+          <span className="stats-linechart-readout-values">
+            {series.map((item) => {
+              const value = item.points[activePosition]?.value ?? 0;
+              return (
+                <span className="stats-linechart-readout-item" key={item.key}>
+                  <span
+                    className="stats-linechart-legend-swatch"
+                    style={{ background: item.color }}
+                    aria-hidden
+                  />
+                  {item.label}:{" "}
+                  <strong>
+                    {formatValue ? formatValue(value) : String(value)}
+                  </strong>
+                </span>
+              );
+            })}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

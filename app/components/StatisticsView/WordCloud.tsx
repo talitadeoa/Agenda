@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WordCount } from "@features/stats";
+import { countLabel } from "./format";
 import { layoutWordCloud, type WordCloudPlacement } from "./wordCloudLayout";
 
 const MIN_HEIGHT = 180;
@@ -93,7 +94,7 @@ export function WordCloud({ words, height = 240, emptyLabel = "Sem palavras." }:
       (a, b) => b.count - a.count || a.word.localeCompare(b.word),
     );
     const topThree = top.slice(0, 3).map((item) => `${item.word} (${item.count})`);
-    return `${placements.length} palavra(s), ${total} ocorrência(s). Destaques: ${topThree.join(", ")}.`;
+    return `${countLabel(placements.length, "palavra", "palavras")}, ${countLabel(total, "ocorrência", "ocorrências")}. Destaques: ${topThree.join(", ")}.`;
   }, [placements, total, emptyLabel, width]);
 
   return (

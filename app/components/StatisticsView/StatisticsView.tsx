@@ -12,7 +12,8 @@ import { LineChart, type LineSeries } from "./LineChart";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { DayMoodStatsSection } from "./DayMoodStatsSection";
 import { WordCloud } from "./WordCloud";
-import { RoutineChart } from "./RoutineChart";
+import { RoutineChart, type RoutineMetric } from "./RoutineChart";
+import { countLabel, formatNumber } from "./format";
 import { MAX_SUBTASK_SERIES, routineColor, subtaskColor } from "./palette";
 
 const GRANULARITY_OPTIONS: { value: Granularity; label: string }[] = [
@@ -49,9 +50,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
   const [preset, setPreset] = useState<PeriodPreset>("12m");
   const [offset, setOffset] = useState(0);
   const [moonPhase, setMoonPhase] = useState<MoonPhaseWords["phase"] | null>(null);
-  const [routineMetric, setRoutineMetric] = useState<"parents" | "subtasks">(
-    "parents",
-  );
+  const [routineMetric, setRoutineMetric] = useState<RoutineMetric>("parents");
 
   const stats = useStats({ granularity, preset, offset, moonEnabled: showMoonPhase });
   const activity = useActivityHeatmap();
@@ -103,7 +102,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
         points: stats.taskBuckets.map((bucket) => ({
           label: bucket.label,
           value: bucket.completed,
-          title: `${bucket.label}: ${bucket.completed} concluída(s) de ${bucket.total}`,
+          title: `${bucket.label}: ${countLabel(bucket.completed, "concluída", "concluídas")} de ${formatNumber(bucket.total)}`,
         })),
       },
       {
@@ -113,7 +112,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
         points: stats.taskBuckets.map((bucket) => ({
           label: bucket.label,
           value: bucket.total,
-          title: `${bucket.label}: ${bucket.total} criada(s)`,
+          title: `${bucket.label}: ${countLabel(bucket.total, "criada", "criadas")}`,
         })),
       },
     ],
@@ -141,7 +140,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
           points: subtask.points.map((value, weekday) => ({
             label: WEEKDAY_LABELS_SHORT[weekday],
             value,
-            title: `${subtask.routineText} · ${subtask.text} · ${WEEKDAY_LABELS_SHORT[weekday]}: ${value} subtarefa(s)`,
+            title: `${subtask.routineText} · ${subtask.text} · ${WEEKDAY_LABELS_SHORT[weekday]}: ${countLabel(value, "subtarefa", "subtarefas")}`,
           })),
         };
       });
@@ -152,7 +151,8 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
 
   const weekdaySeries: LineSeries[] = useMemo(() => {
     const isSubtask = routineMetric === "subtasks";
-    const metricLabel = isSubtask ? "subtarefa" : "rotina";
+    const singular = isSubtask ? "subtarefa" : "rotina";
+    const plural = isSubtask ? "subtarefas" : "rotinas";
     return stats.routineWeekday
       .filter((routine) =>
         isSubtask ? routine.subtaskTotal > 0 : routine.total > 0,
@@ -165,7 +165,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
           (value, weekday) => ({
             label: WEEKDAY_LABELS_SHORT[weekday],
             value,
-            title: `${routine.text} · ${WEEKDAY_LABELS_SHORT[weekday]}: ${value} ${metricLabel}(s)`,
+            title: `${routine.text} · ${WEEKDAY_LABELS_SHORT[weekday]}: ${countLabel(value, singular, plural)}`,
           }),
         ),
       }));
@@ -179,7 +179,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
       points: stats.moonProductivity.map((point) => ({
         label: point.label,
         value: point.completed,
-        title: `${point.emoji} ${point.name}: ${point.completed} tarefa(s)`,
+        title: `${point.emoji} ${point.name}: ${countLabel(point.completed, "tarefa", "tarefas")}`,
       })),
     },
   ];
@@ -192,7 +192,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
       points: stats.taskWeekday.map((count, index) => ({
         label: WEEKDAY_LABELS_SHORT[index],
         value: count,
-        title: `${WEEKDAY_LABELS_SHORT[index]}: ${count} tarefa(s)`,
+        title: `${WEEKDAY_LABELS_SHORT[index]}: ${countLabel(count, "tarefa", "tarefas")}`,
       })),
     },
   ];
@@ -213,7 +213,8 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
           title="Voltar"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6" />
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
           </svg>
         </button>
         <div
@@ -233,25 +234,6 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
             </button>
           ))}
         </div>
-        {!isAll && (
-          <div
-            className="routine-segment stats-segment stats-header-granularity"
-            role="group"
-            aria-label="Granularidade"
-          >
-            {GRANULARITY_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`routine-segment-btn ${granularity === option.value ? "active" : ""}`}
-                aria-pressed={granularity === option.value}
-                onClick={() => setGranularity(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
         <div className="stats-window-nav">
           <button
             type="button"
@@ -303,10 +285,32 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
           <>
             <section className="stats-section">
               <div className="stats-section-head">
-                <h2 className="stats-section-title">Tarefas ao longo do tempo</h2>
-                <span className="stats-section-meta">
-                  {taskSummary.total} criada(s) · {taskSummary.completed} concluída(s)
-                </span>
+                <div className="stats-section-heading">
+                  <h2 className="stats-section-title">Tarefas ao longo do tempo</h2>
+                  <span className="stats-section-meta">
+                    {countLabel(taskSummary.completed, "concluída", "concluídas")} de{" "}
+                    {formatNumber(taskSummary.total)}
+                  </span>
+                </div>
+                {!isAll && (
+                  <div
+                    className="routine-segment stats-granularity"
+                    role="group"
+                    aria-label="Granularidade"
+                  >
+                    {GRANULARITY_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        className={`routine-segment-btn ${granularity === option.value ? "active" : ""}`}
+                        aria-pressed={granularity === option.value}
+                        onClick={() => setGranularity(option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               <LineChart series={taskSeries} height={140} />
               <h3 className="stats-card-title">Tarefas por dia da semana</h3>
@@ -314,36 +318,40 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
             </section>
 
             <section className="stats-section">
-              <h2 className="stats-section-title">Rotinas</h2>
+              <div className="stats-section-head">
+                <div className="stats-section-heading">
+                  <h2 className="stats-section-title">Rotinas</h2>
+                </div>
+                <div
+                  className="routine-segment stats-routine-chart-metric"
+                  role="group"
+                  aria-label="O que contar nos gráficos de rotinas"
+                >
+                  <button
+                    type="button"
+                    className={`routine-segment-btn ${routineMetric === "parents" ? "active" : ""}`}
+                    aria-pressed={routineMetric === "parents"}
+                    onClick={() => setRoutineMetric("parents")}
+                  >
+                    Rotinas
+                  </button>
+                  <button
+                    type="button"
+                    className={`routine-segment-btn ${routineMetric === "subtasks" ? "active" : ""}`}
+                    aria-pressed={routineMetric === "subtasks"}
+                    onClick={() => setRoutineMetric("subtasks")}
+                  >
+                    Subtarefas
+                  </button>
+                </div>
+              </div>
               <h3 className="stats-card-title">
                 Rotinas e subtarefas ao longo do tempo
               </h3>
-              <div className="stats-card">
-                <RoutineChart />
+              <div className="stats-card stats-routine-card">
+                <RoutineChart metric={routineMetric} />
               </div>
               <h3 className="stats-card-title">Conclusões por dia da semana</h3>
-              <div
-                className="routine-segment stats-routine-chart-metric"
-                role="group"
-                aria-label="O que contar nas conclusões por dia da semana"
-              >
-                <button
-                  type="button"
-                  className={`routine-segment-btn ${routineMetric === "parents" ? "active" : ""}`}
-                  aria-pressed={routineMetric === "parents"}
-                  onClick={() => setRoutineMetric("parents")}
-                >
-                  Rotinas
-                </button>
-                <button
-                  type="button"
-                  className={`routine-segment-btn ${routineMetric === "subtasks" ? "active" : ""}`}
-                  aria-pressed={routineMetric === "subtasks"}
-                  onClick={() => setRoutineMetric("subtasks")}
-                >
-                  Subtarefas
-                </button>
-              </div>
               {weekdayLines.length > 0 ? (
                 <>
                   <LineChart
@@ -355,7 +363,7 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
                   {routineMetric === "subtasks" &&
                     hiddenSubtaskWeekdayCount > 0 && (
                       <p className="stats-routine-chart-note">
-                        +{hiddenSubtaskWeekdayCount} subtarefa(s) fora do
+                        +{countLabel(hiddenSubtaskWeekdayCount, "subtarefa", "subtarefas")} fora do
                         gráfico.
                       </p>
                     )}
@@ -372,16 +380,24 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
             {showMoonPhase &&
               stats.moonProductivity.some((point) => point.completed > 0) && (
                 <section className="stats-section">
-                  <h2 className="stats-section-title">
-                    Produtividade por fase da lua
-                  </h2>
+                  <div className="stats-section-head">
+                    <div className="stats-section-heading">
+                      <h2 className="stats-section-title">
+                        Produtividade por fase da lua
+                      </h2>
+                    </div>
+                  </div>
                   <LineChart series={moonProductivitySeries} height={140} />
                 </section>
               )}
 
             {showMoonPhase && stats.moonWords.length > 0 && (
               <section className="stats-section">
-                <h2 className="stats-section-title">Palavras por fase da lua</h2>
+                <div className="stats-section-head">
+                  <div className="stats-section-heading">
+                    <h2 className="stats-section-title">Palavras por fase da lua</h2>
+                  </div>
+                </div>
                 <div className="stats-moon-phases">
                   <div
                     className="routine-segment stats-moon-phases-tabs"
