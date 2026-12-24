@@ -18,7 +18,8 @@ interface PanelGreetingArtProps {
 
 const VIEWBOX_HEIGHT = 190;
 const SUN_RAYS = Array.from({ length: 12 }, (_, index) => index * 30);
-const MOON_RADIUS = 23;
+const SUN_RADIUS = 18;
+const MOON_RADIUS = 19;
 const SKY_PERIODS: PanelTimePeriod[] = [
   "dawn",
   "morning",
@@ -143,7 +144,7 @@ function useArtWidth(): [React.RefObject<HTMLDivElement | null>, number] {
  * Ilustração decorativa do cartão de saudação: sol e lua percorrem o mesmo
  * arco do céu conforme a hora atual (sol de dia, lua na rota real de
  * nascer/pôr do dia com a fase iluminada), com nuvens, estrelas, pássaros,
- * reflexo na água e a praia. As cores são próprias da ilustração (paleta fixa
+ * veleiro, farol, reflexo na água e a praia. As cores são próprias da ilustração (paleta fixa
  * no CSS), sem depender do tema, e o viewBox acompanha a largura real do
  * cartão para o arco cruzar todo o horizonte.
  */
@@ -324,28 +325,28 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               opacity: sky.sun.opacity,
             }}
           >
-            <circle className="panel-greeting-art-halo-soft" r="68" />
-            <circle className="panel-greeting-art-halo" r="46" />
+            <circle className="panel-greeting-art-halo-soft" r="56" />
+            <circle className="panel-greeting-art-halo" r="38" />
             <g className="panel-greeting-art-sun-rays">
               {SUN_RAYS.map((angle) => (
                 <line
                   key={angle}
                   className="panel-greeting-art-sun-ray"
                   x1="0"
-                  y1="-25"
+                  y1="-21"
                   x2="0"
-                  y2="-31"
+                  y2="-26"
                   transform={`rotate(${angle})`}
                 />
               ))}
             </g>
             <g className="panel-greeting-art-sun-body">
-              <circle className="panel-greeting-art-sun" r="22" />
+              <circle className="panel-greeting-art-sun" r={SUN_RADIUS} />
               <circle
                 className="panel-greeting-art-sun-shine"
-                cx="-6.5"
-                cy="-7"
-                r="6"
+                cx="-5.5"
+                cy="-6"
+                r="5"
               />
             </g>
           </g>
@@ -362,7 +363,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
           >
             <circle
               className="panel-greeting-art-moon-glow"
-              r="62"
+              r="52"
               style={{ opacity: moonGlowOpacity }}
             />
             <g className="panel-greeting-art-moon-body">
@@ -375,10 +376,10 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                 className="panel-greeting-art-moon-craters"
                 clipPath="url(#panel-greeting-moon-lit-clip)"
               >
-                <circle cx="-6.5" cy="-6.5" r="3.8" />
-                <circle cx="5.5" cy="4.5" r="2.9" />
-                <circle cx="-3.5" cy="9" r="2.2" />
-                <circle cx="10" cy="-7.5" r="2" />
+                <circle cx="-5.4" cy="-5.4" r="3.2" />
+                <circle cx="4.6" cy="3.8" r="2.4" />
+                <circle cx="-2.9" cy="7.5" r="1.9" />
+                <circle cx="8.3" cy="-6.2" r="1.7" />
               </g>
               <circle
                 className="panel-greeting-art-moon-outline"
@@ -429,6 +430,99 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             className="panel-greeting-art-horizon"
             d="M0 127H420"
           />
+          <g className="panel-greeting-art-landmarks">
+            <path
+              className="panel-greeting-art-islet"
+              d="M28 128c5-4 11-5 16-2 4-3 10-2 14 2z"
+            />
+            <g className="panel-greeting-art-boat">
+              <path
+                className="panel-greeting-art-boat-sail"
+                d="M116 125V111l11 13z"
+              />
+              <path
+                className="panel-greeting-art-boat-sail"
+                d="M113 125v-10l-9 10z"
+              />
+              <line
+                className="panel-greeting-art-boat-mast"
+                x1="115"
+                y1="110"
+                x2="115"
+                y2="126"
+              />
+              <path
+                className="panel-greeting-art-boat-hull"
+                d="M100 125h34l-4.5 4.5h-25z"
+              />
+            </g>
+            <g className="panel-greeting-art-lighthouse">
+              <path
+                className="panel-greeting-art-beacon-beam"
+                d="M351 97L320 88v19z"
+              />
+              <path
+                className="panel-greeting-art-beacon-beam"
+                d="M353 97l31-9v19z"
+              />
+              <path
+                className="panel-greeting-art-islet"
+                d="M334 129c4-5 10-6 16-5 7-3 15-2 21 5z"
+              />
+              <path
+                className="panel-greeting-art-lighthouse-tower"
+                d="M346.5 128L348 103h8l1.5 25z"
+              />
+              <path
+                className="panel-greeting-art-lighthouse-band"
+                d="M347.4 118l.4-6h8.4l.4 6z"
+              />
+              <path
+                className="panel-greeting-art-lighthouse-band"
+                d="M348.4 107.5l.3-3h6.6l.3 3z"
+              />
+              <rect
+                className="panel-greeting-art-lighthouse-deck"
+                x="345.5"
+                y="101"
+                width="13"
+                height="2.4"
+                rx="1"
+              />
+              <rect
+                className="panel-greeting-art-lighthouse-lantern"
+                x="348.6"
+                y="94.6"
+                width="6.8"
+                height="6.4"
+                rx="1"
+              />
+              <path
+                className="panel-greeting-art-lighthouse-roof"
+                d="M347.2 94.6L352 88.6l4.8 6z"
+              />
+              <circle
+                className="panel-greeting-art-beacon"
+                cx="352"
+                cy="97.6"
+                r="2"
+              />
+              <ellipse
+                className="panel-greeting-art-beacon-reflection"
+                cx="352"
+                cy="132"
+                rx="7"
+                ry="1"
+              />
+              <ellipse
+                className="panel-greeting-art-beacon-reflection"
+                cx="352"
+                cy="135"
+                rx="4.5"
+                ry="0.8"
+              />
+            </g>
+          </g>
           <g className="panel-greeting-art-waves">
             {PANEL_WAVE_ROWS.map((row) => (
               <g
