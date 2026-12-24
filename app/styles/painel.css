@@ -1350,8 +1350,15 @@
   animation-delay: -0.8s;
 }
 
+/* A arrebentação avança sobre a areia e recua junto com espuma e bolhas. */
+.panel-greeting-art-swash {
+  animation: panel-greeting-shore-swash 5.4s var(--ease-in-out) infinite
+    alternate;
+}
+
 .panel-greeting-art--paused .panel-greeting-art-wave-row,
-.panel-greeting-art--paused .panel-greeting-art-wave-bob {
+.panel-greeting-art--paused .panel-greeting-art-wave-bob,
+.panel-greeting-art--paused .panel-greeting-art-swash {
   animation-play-state: paused;
 }
 
@@ -1372,6 +1379,16 @@
 
   to {
     translate: 0 0.9px;
+  }
+}
+
+@keyframes panel-greeting-shore-swash {
+  from {
+    translate: 0 -2.5px;
+  }
+
+  to {
+    translate: 0 6px;
   }
 }
 
@@ -3068,6 +3085,7 @@
   .panel-greeting-art-waves,
   .panel-greeting-art-wave-row,
   .panel-greeting-art-wave-bob,
+  .panel-greeting-art-swash,
   .panel-greeting-art-glints,
   .panel-greeting-art-reflection,
   .panel-greeting-art-surf-glow,

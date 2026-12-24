@@ -502,28 +502,30 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               ))}
             </g>
           ) : null}
-          <path
-            className="panel-greeting-art-sand"
-            d={SHORE_INNER_PATH + "V190H0z"}
-            fill="url(#panel-greeting-sand-gradient)"
-          />
-          <g className="panel-greeting-art-surf-group">
+          <g className="panel-greeting-art-swash">
             <path
-              className="panel-greeting-art-surf-glow"
-              d={SHORE_PATH}
+              className="panel-greeting-art-sand"
+              d={SHORE_INNER_PATH + "V200H0z"}
+              fill="url(#panel-greeting-sand-gradient)"
             />
-            <path className="panel-greeting-art-surf" d={SHORE_PATH} />
-          </g>
-          <g className="panel-greeting-art-bubbles">
-            {FOAM_BUBBLES.map((bubble, index) => (
-              <circle
-                key={index}
-                className="panel-greeting-art-bubble"
-                cx={bubble.cx}
-                cy={bubble.cy}
-                r={bubble.r}
+            <g className="panel-greeting-art-surf-group">
+              <path
+                className="panel-greeting-art-surf-glow"
+                d={SHORE_PATH}
               />
-            ))}
+              <path className="panel-greeting-art-surf" d={SHORE_PATH} />
+            </g>
+            <g className="panel-greeting-art-bubbles">
+              {FOAM_BUBBLES.map((bubble, index) => (
+                <circle
+                  key={index}
+                  className="panel-greeting-art-bubble"
+                  cx={bubble.cx}
+                  cy={bubble.cy}
+                  r={bubble.r}
+                />
+              ))}
+            </g>
           </g>
           <g className="panel-greeting-art-shells">
             <ellipse

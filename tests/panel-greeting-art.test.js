@@ -118,6 +118,7 @@ test("ondas da arte rolam um período completo e balançam na vertical", () => {
   // deslocamento no CSS bate com a geometria gerada.
   assert.match(artCss, /@keyframes panel-greeting-wave-drift/);
   assert.match(artCss, /@keyframes panel-greeting-wave-swell/);
+  assert.match(artCss, /@keyframes panel-greeting-shore-swash/);
   assert.match(
     artCss,
     /\.panel-greeting-art-wave-row\s*\{[^}]*animation:\s*panel-greeting-wave-drift/,
@@ -128,7 +129,19 @@ test("ondas da arte rolam um período completo e balançam na vertical", () => {
   );
   assert.match(
     artCss,
+    /\.panel-greeting-art-swash\s*\{[^}]*animation:\s*panel-greeting-shore-swash/,
+  );
+  assert.match(
+    artCss,
     /\.panel-greeting-art--paused \.panel-greeting-art-wave-row/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-swash/,
+  );
+  assert.match(
+    tsx,
+    /panel-greeting-art-swash[\s\S]*?panel-greeting-art-sand[\s\S]*?panel-greeting-art-surf-group[\s\S]*?panel-greeting-art-bubbles/,
   );
 
   const expectedPeriods = { far: 80, mid: 60, near: 70 };
@@ -165,6 +178,7 @@ test("ondas da arte rolam um período completo e balançam na vertical", () => {
     ".panel-greeting-art-cloud",
     ".panel-greeting-art-wave-row",
     ".panel-greeting-art-wave-bob",
+    ".panel-greeting-art-swash",
   ]) {
     assert.match(
       reducedMotionBlock,
