@@ -3531,17 +3531,26 @@
       @apply gap-2.5;
     }
 
+    /* Visual de 20px (como no desktop), com alvo de toque de 36px expandido
+       pelo ::before para não roubar o clique do texto ao lado. */
     .checkbox-input {
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
-      min-height: 36px;
+      position: relative;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      min-height: 20px;
       touch-action: manipulation;
     }
 
+    .checkbox-input::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+
     .checkbox-input::after {
-      width: 0.875rem;
-      height: 0.875rem;
+      width: 0.65rem;
+      height: 0.65rem;
     }
 
     .day-cell {
