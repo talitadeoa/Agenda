@@ -315,7 +315,9 @@ export function StatisticsView({ onBack }: StatisticsViewProps) {
 
             <section className="stats-section">
               <h2 className="stats-section-title">Rotinas</h2>
-              <h3 className="stats-card-title">Rotinas e subtarefas na semana</h3>
+              <h3 className="stats-card-title">
+                Rotinas e subtarefas ao longo do tempo
+              </h3>
               <div className="stats-card">
                 <RoutineChart />
               </div>
