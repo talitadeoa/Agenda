@@ -1,11 +1,16 @@
 # MCP "agenda"
 
-Servidor [Model Context Protocol](https://modelcontextprotocol.io) local que expõe os
-**dados** da Agenda (Supabase) para agentes: Claude Code, OpenCode, pi, Cursor etc.
-Ele não serve a aplicação: fala direto com a API REST do Supabase usando a
-`service_role` key do `.env` local.
+Servidor [Model Context Protocol](https://modelcontextprotocol.io) que expõe os
+**dados** da Agenda (Supabase) para agentes: Claude Code, OpenCode, pi, Cursor,
+Muse etc. Ele não serve a aplicação: fala direto com a API REST do Supabase
+usando a `service_role` key.
 
-Implementação: [`scripts/agenda-mcp.mjs`](../scripts/agenda-mcp.mjs) (stdio, sem porta).
+Há dois transportes com as mesmas tools/resources:
+
+- **Local (stdio, sem porta)** — [`scripts/agenda-mcp.mjs`](../scripts/agenda-mcp.mjs).
+- **Remoto (Vercel, Streamable HTTP + bearer token)** — função
+  [`api/mcp.js`](../api/mcp.js) → [`scripts/agenda-mcp-http.mjs`](../scripts/agenda-mcp-http.mjs),
+  para clientes na nuvem (Muse) que não enxergam sua máquina.
 
 ## Ferramentas
 
@@ -129,12 +134,82 @@ O servidor também expõe resources MCP com o estado atual do repo/schema:
    }
    ```
 
+## Remoto na Vercel (Streamable HTTP + bearer token)
+
+Para clientes que rodam na nuvem e não enxergam sua máquina (ex.: Muse), o mesmo
+servidor é exposto em `https://<seu-dominio>/mcp` (rewrite em `vercel.json` para
+a função `api/mcp.js`; o caminho direto `/api/mcp` também funciona).
+
+- Transporte: Streamable HTTP **stateless**
+  (`WebStandardStreamableHTTPServerTransport` com `enableJsonResponse: true`),
+  um servidor/transporte novo por POST; GET/DELETE retornam 405. Implementação
+  em `scripts/agenda-mcp-http.mjs#handleMcpRequest`.
+- Auth: header `Authorization: Bearer <MCP_AUTH_TOKEN>` (também aceita
+  `X-API-Key: <MCP_AUTH_TOKEN>`), comparação em tempo constante. Sem
+  `MCP_AUTH_TOKEN` configurado, tudo retorna 503 (falha fechada); token
+  ausente/errado retorna 401 com `WWW-Authenticate: Bearer`.
+- As tools, o schema e os resources são os mesmos do stdio (os docs vão no bundle
+  via `includeFiles` em `vercel.json`). Em serverless, o log de escritas vai para
+  o console (logs da Vercel) em vez de arquivo local.
+
+### Configurar na Vercel
+
+Em Project Settings → Environment Variables (Production e Preview):
+
+```
+SUPABASE_URL=https://<projeto>.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<service_role>
+MCP_AUTH_TOKEN=<openssl rand -hex 32>
+AGENDA_USER_ID=<uuid>          # recomendado (evita ambiguidade de usuário)
+AGENDA_READ_ONLY=true          # opcional: bloqueia qualquer escrita
+AGENDA_TZ=America/Sao_Paulo    # opcional
+```
+
+`MCP_AUTH_TOKEN`: gere com `openssl rand -hex 32`; trate como senha (nunca no
+repo; se vazar, troque na Vercel). A `service_role` fica só no servidor da
+Vercel — o `vite.config.ts` continua sem expô-la no bundle do browser.
+O deploy é o mesmo workflow (`push` em `main` → `vercel build/deploy`).
+
+### Conectar a Muse
+
+A Muse não alcança `localhost`; use a URL pública. Em um chat, peça para criar o
+custom connector (ou Settings → Connectors → Add custom connector):
+
+```
+Create a Custom Connector for a new remote MCP server, then connect to it:
+- Name: agenda
+- Transport: remote streamable HTTP
+- URL: https://<seu-dominio>/mcp
+- Auth: API key / header Authorization: Bearer <MCP_AUTH_TOKEN>
+```
+
+Guarde o token no cofre de credenciais da Muse (Secure Credentials Store), nunca
+no texto do chat. Se a Muse exigir OAuth (tela de sign in) em vez de
+header/API key, esse endpoint bearer não conecta — seria preciso adicionar a
+camada OAuth.
+
+### Testar localmente
+
+```bash
+MCP_AUTH_TOKEN=dev-token npm run mcp:http
+# em outro terminal:
+curl -sS -X POST http://localhost:8787/mcp \
+  -H 'Authorization: Bearer dev-token' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
+```
+
+Sem `MCP_AUTH_TOKEN` o handler responde 503 (falha fechada). `npm run mcp:http`
+também lê o `.env` para as chaves do Supabase quando as tools forem chamadas.
+
 ## Migração
 
 - Copiar o `.env` de outra máquina: sim, é o único arquivo necessário.
 - Trocar de cliente: a entrada é a mesma, muda só o formato do arquivo de config.
 - O SDK do MCP é `devDependency`: instale com `npm ci` (**sem** `--omit=dev`).
   Num ambiente só de produção o servidor não sobe, porque o SDK não é instalado.
+  Na Vercel o build instala devDependencies antes de empacotar a função.
 
 ## Testes
 
@@ -142,3 +217,6 @@ O servidor também expõe resources MCP com o estado atual do repo/schema:
 gravávies dentro das legíveis, `user_id` nunca gravável, filtros/limites da
 query, `confirm` obrigatório nas ferramentas de escrita, annotations, schema,
 árvore de notas, progresso de projeto, `dry_run` sem rede e resources.
+`tests/agenda-mcp-http.test.js` cobre o endpoint remoto: bearer token
+(ausente/errado/certo, `X-API-Key`), falha fechada sem `MCP_AUTH_TOKEN`, 405 em
+métodos não-POST, `initialize` e `tools/list` sobre Streamable HTTP.
