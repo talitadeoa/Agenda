@@ -132,7 +132,7 @@
   }
 
   .pages-shell {
-    @apply flex flex-1 overflow-hidden border-t border-theme-border md:border-t-0;
+    @apply flex flex-1 overflow-hidden;
   }
 
   .pages-backlog {
