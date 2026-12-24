@@ -719,6 +719,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
           <PanelMobileTopbar
             selectedDateStr={selectedDateStr}
             onShiftDate={handleShiftDate}
+            onGoToday={handleGoToday}
           />
         )}
 
