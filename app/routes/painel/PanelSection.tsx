@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 interface PanelSectionProps {
   title: string;
@@ -13,9 +13,22 @@ interface PanelSectionProps {
   children: ReactNode;
 }
 
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    Boolean(
+      target.closest(
+        "button, a, input, textarea, select, [role='button'], [role='link']",
+      ),
+    )
+  );
+}
+
 /**
  * Bloco do painel: título à esquerda, resumo e ação à direita. `meta` e
- * `action` convivem — a contagem não pode sumir por haver um link.
+ * `action` convivem — a contagem não pode sumir por haver um link. Quando o
+ * título abre algo, toda a faixa superior também é clicável (exceto controles
+ * internos, como o botão "Hoje").
  */
 export function PanelSection({
   title,
@@ -56,12 +69,21 @@ export function PanelSection({
     </>
   );
 
+  const handleHeadClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!onTitleClick || isInteractiveTarget(event.target)) return;
+    onTitleClick();
+  };
+
   return (
     <section
       className={`panel-section${className ? ` ${className}` : ""}`}
       aria-label={title}
     >
-      <div className="panel-section-head">
+      <div
+        className="panel-section-head"
+        data-clickable={onTitleClick ? "true" : undefined}
+        onClick={handleHeadClick}
+      >
         <h2 className="panel-section-title">
           {onTitleClick ? (
             <button

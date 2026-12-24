@@ -422,8 +422,8 @@ redireciona para `/painel`.
 - **Coluna esquerda**: Rotinas compactas no topo (subtarefas expansíveis);
   Tarefas do dia como área principal (checkbox, edição inline por
   `EditableCell`, subtarefas, concluir, **+ Tarefa** abaixo da última tarefa,
-  seta diagonal para abrir o dia e seta para Pendências); cartão de
-  **Pendências** logo abaixo.
+  título/faixa superior do cartão abrindo o dia e seta para Pendências); cartão
+  de **Pendências** logo abaixo.
 - **Pendências**: cartão próprio com cabeçalho recolhível (contagem de abertas
   na pílula de toggle). Ao expandir, o corpo cresce no fluxo com
   `grid-template-rows` animado (estado em `data-open`); mostra o backlog solto
@@ -431,8 +431,9 @@ redireciona para `/painel`.
   `BacklogItemComponent` e repete o padrão de **+ Tarefa** abaixo da última
   pendência. Sem a linha "X abertas de Y". No fechado o corpo fica `inert` e
   `aria-hidden`.
-- **Coluna direita**: Saudação dinâmica por horário com citação diária e arte
-  que acompanha o período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
+- **Coluna direita**: Saudação dinâmica por horário (sem a data, que já vive em
+  outros cartões) com cartão alto, citação diária e arte que acompanha o
+  período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
   `night` — nuvens, estrelas, pássaros, mar com ondas que rolam em parallax,
   espuma e areia da praia, com a arrebentação avançando e recuando na areia,
   variam por `resolvePanelTimePeriod`). O sol percorre um arco que cruza todo o horizonte
@@ -445,18 +446,19 @@ redireciona para `/painel`.
   `prefers-reduced-motion`),
   Calendário semanal de 7 dias (semana
   anterior/próxima, Hoje; dia atual com borda/ponto de acento e dia selecionado
-  preenchido com acento; no mobile o título abre a semana em lista da agenda),
-  Projetos sem contagem no cabeçalho (título e **Ver projetos** abrem
-  `/projetos`; cada projeto abre o detalhe com `returnTo` para o painel) com
-  barra de progresso e seta para expandir/recolher as tarefas do projeto
-  (check e subtarefas expansíveis quando aberto) e Humor editável inline
-  (emoji/nota de hoje + top em 30 dias).
-- **Rodapé**: **Páginas fixadas** como links em pílulas discretas.
+  preenchido com acento; título e faixa superior abrem a agenda, no mobile a
+  semana em lista), Projetos sem ícone nem contagem no cabeçalho (título e
+  faixa superior abrem `/projetos`; cada projeto abre o detalhe com `returnTo`
+  para o painel) com barra de progresso e seta para expandir/recolher as
+  tarefas do projeto (check e subtarefas expansíveis quando aberto) e Humor
+  editável inline (emoji/nota de hoje + top em 30 dias).
+- **Rodapé**: **Páginas fixadas** como links em pílulas discretas; o título e a
+  faixa superior do cartão abrem a lista de páginas (no desktop, `/paginas`).
 - **Mobile (home)**: topbar própria no padrão da topbar do dia
   (`PanelMobileTopbar`): avatar à esquerda abre o `MobileDrawer`, pílula central
   com o dia selecionado (atalho para abrir o dia na agenda; inclui fase da lua
-  quando ligada) e ação de páginas à direita. O botão de páginas (e **Ver
-  páginas** no rodapé) abre a `PagesSheet` em lista, que é a única lista de
+  quando ligada) e ação de páginas à direita. O botão de páginas e o título do
+  rodapé abrem a `PagesSheet` em lista, que é a única lista de
   páginas no mobile — a rota `/paginas` também abre essa folha. Ao abrir uma
   página a partir do painel, o `returnTo` no state leva o voltar de volta ao
   painel, não ao dia. Não existe mais header com voltar/Estatísticas.
@@ -507,10 +509,11 @@ camada visual, escopada em `.panel-v2`.
   alvos de toque seguem o layer mobile do painel (≥44px) e transições desligam em
   `prefers-reduced-motion`.
 - **Modo noite (temas escuros)**: em `dark`, `catppuccin`, `obsidian-forge`,
-  `midnight` e `dracula-night` o painel v2 troca para o vidro "aurora noturna":
-  blur maior (`26px`), camada de acento fria no topo/base de cada cartão, borda
-  com mistura do acento e halo interno mais luminoso — sempre derivado dos
-  tokens do tema, sem cor fixa.
+  `midnight` e `dracula-night` o painel v2 adota a linguagem do v1: fundo
+  contínuo com a barra vertical (sem gradiente extra só no conteúdo), cartões
+  opacos com `--color-theme-bg-secondary`, bordas de 1px suaves no tom da barra
+  vertical e controles/calendário chapados sem vidro, gradiente ou sombra
+  pesada. Temas claros mantêm o vidro.
 
 ## 7. Layout e responsividade
 

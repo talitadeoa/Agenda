@@ -144,6 +144,14 @@
   gap: 12px;
 }
 
+.panel-section-head[data-clickable="true"] {
+  cursor: pointer;
+}
+
+.panel-section-head[data-clickable="true"]:hover .panel-section-title {
+  color: var(--color-theme-accent-strong);
+}
+
 .panel-section-title {
   margin: 0;
   font-size: 0.76rem;
@@ -497,6 +505,13 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.panel-tasks-head:hover .panel-card-title,
+.panel-tasks-head:focus-visible .panel-card-title {
+  color: var(--color-theme-accent-strong);
 }
 
 .panel-tasks-heading {
@@ -907,18 +922,24 @@
   background-color: var(--project-color, var(--color-theme-accent-primary));
 }
 
+/* Pendência no painel é só uma linha de texto (sem borda/fundo/sombra de
+   cartão em repouso, hover ou edição). O respiro lateral evita que o
+   checkbox e seus brilhos sejam cortados pelo `overflow: hidden` do card. */
 .panel-pending-card .backlog-item {
   margin-bottom: 0;
-  margin-left: -1px;
-  padding: 8px 34px 8px 0;
+  margin-left: 0;
+  padding: 8px 34px 8px 2px;
+  border-color: transparent;
   border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
   font-size: 0.84rem;
   line-height: 1.4;
 }
 
 .panel-pending-card .backlog-item:focus-within {
-  margin-inline: -1px 0;
-  padding-inline: 0 34px;
+  margin-inline: 0;
+  padding-inline: 2px 34px;
 }
 
 /* Pendência no painel não vira cartão ao passar o mouse ou editar: mantém
@@ -1021,7 +1042,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  min-height: 196px;
+  min-height: 244px;
   padding: 16px 18px;
   border: 1px solid color-mix(in srgb, var(--panel-greeting-ink) 22%, transparent);
   border-radius: 14px;
@@ -1607,7 +1628,6 @@
 }
 
 .panel-greeting-title,
-.panel-greeting-date,
 .panel-quote {
   position: relative;
   z-index: 1;
@@ -1620,12 +1640,6 @@
   letter-spacing: -0.02em;
   line-height: 1.2;
   color: var(--panel-greeting-ink);
-}
-
-.panel-greeting-date {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--panel-greeting-ink-soft);
 }
 
 .panel-quote {
@@ -2396,6 +2410,31 @@
   flex-wrap: wrap;
 }
 
+.panel-pinned-head[data-clickable="true"] {
+  cursor: pointer;
+}
+
+.panel-pinned-title-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.panel-pinned-title-btn:hover,
+.panel-pinned-head[data-clickable="true"]:hover .panel-pinned-title {
+  color: var(--color-theme-accent-strong);
+  text-decoration: underline;
+}
+
 .panel-pages-actions {
   display: flex;
   align-items: center;
@@ -2472,7 +2511,8 @@
 
 .panel-section-link:focus-visible,
 .panel-section-title-btn:focus-visible,
-.panel-open-day-link:focus-visible,
+.panel-pinned-title-btn:focus-visible,
+.panel-tasks-head:focus-visible,
 .panel-add-btn:focus-visible,
 .panel-text-btn:focus-visible,
 .panel-quote-refresh:focus-visible,
@@ -2587,19 +2627,14 @@
     margin-inline: -15px;
   }
 
-  /* Saudação compacta para dividir a dobra com o calendário. */
   .panel-greeting {
     gap: 2px;
-    min-height: 176px;
+    min-height: 220px;
     padding: 14px 16px;
   }
 
   .panel-greeting-title {
     font-size: 1.3rem;
-  }
-
-  .panel-greeting-date {
-    font-size: 0.8rem;
   }
 
   .panel-quote {
@@ -2848,7 +2883,7 @@
 
   .panel-pending-card .backlog-item {
     min-height: 56px;
-    padding: 12px 52px 12px 0;
+    padding: 12px 52px 12px 2px;
     border-radius: 12px;
     font-size: 1rem;
     line-height: 1.4;
@@ -2859,8 +2894,8 @@
   }
 
   .panel-pending-card .backlog-item:focus-within {
-    margin-inline: -1px 0;
-    padding-inline: 0 52px;
+    margin-inline: 0;
+    padding-inline: 2px 52px;
   }
 
   .panel-pending-card .backlog-disclosure-slot:not(:empty) {
@@ -3022,6 +3057,11 @@
     letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-theme-text-secondary);
+  }
+
+  .panel-pinned-title-btn {
+    min-height: 44px;
+    margin-block: -10px;
   }
 
   .panel-pinned-link {

@@ -4,7 +4,7 @@ import {
   computeMoonSkyRoute,
   type MoonSkyWindow,
 } from "@api/lunar";
-import { formatDateForURL, formatDayTitle } from "@shared/utils/dateUtils";
+import { formatDateForURL } from "@shared/utils/dateUtils";
 import { resolvePanelQuote } from "./dailyQuote";
 import { PanelGreetingArt } from "./PanelGreetingArt";
 import {
@@ -121,9 +121,6 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
       <p className="panel-greeting-title">
         {greeting}
         {firstName ? `, ${firstName}` : ""}
-      </p>
-      <p className="panel-greeting-date">
-        {formatDayTitle(date, { includeYear: false })}
       </p>
       <figure className="panel-quote" key={quoteIndex}>
         <div className="panel-quote-body">

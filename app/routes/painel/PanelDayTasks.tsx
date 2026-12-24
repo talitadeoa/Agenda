@@ -44,37 +44,14 @@ export function PanelDayTasks({
 
   return (
     <section className="panel-card panel-tasks" aria-label="Tarefas do dia">
-      <header className="panel-tasks-head">
+      <Link className="panel-tasks-head" to={openDayPath} title="Abrir dia">
         <div className="panel-tasks-heading">
           <h2 className="panel-card-title">Tarefas do dia</h2>
           <span className="panel-date-label">
             {formatDayTitle(selectedDate, { includeYear: false })}
           </span>
         </div>
-        <div className="panel-tasks-actions">
-          <Link
-            className="panel-open-day-link"
-            to={openDayPath}
-            title="Abrir dia"
-            aria-label="Abrir dia"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M7 17 17 7" />
-              <path d="M7 7h10v10" />
-            </svg>
-          </Link>
-        </div>
-      </header>
+      </Link>
 
       {loaded && total > 0 && (
         <div className="panel-tasks-progress">

@@ -213,7 +213,7 @@
 /* ------------------------------------------------------------------ greeting */
 
 .panel-v2 .panel-greeting {
-  min-height: 204px;
+  min-height: 260px;
   padding: 20px 22px;
   border: var(--glass-border-width) solid var(--glass-border-bright);
   border-radius: var(--radius-glass-card);
@@ -802,7 +802,7 @@
   background-color: var(--glass-surface-bg-subtle);
 }
 
-.panel-v2 :is(.panel-section-link, .panel-section-title-btn, .panel-open-day-link, .panel-add-btn, .panel-text-btn, .panel-week-nav-btn, .panel-week-day, .panel-pending-toggle, .panel-pinned-link, .panel-active-project-name, .panel-active-project-task-text, .panel-task-subtoggle, .panel-project-toggle, .panel-mood-emoji-button, .panel-mood-note-button, .panel-quote-refresh):focus-visible {
+.panel-v2 :is(.panel-section-link, .panel-section-title-btn, .panel-pinned-title-btn, .panel-tasks-head, .panel-add-btn, .panel-text-btn, .panel-week-nav-btn, .panel-week-day, .panel-pending-toggle, .panel-pinned-link, .panel-active-project-name, .panel-active-project-task-text, .panel-task-subtoggle, .panel-project-toggle, .panel-mood-emoji-button, .panel-mood-note-button, .panel-quote-refresh):focus-visible {
   outline: 2px solid var(--color-theme-accent-primary);
   outline-offset: 2px;
   box-shadow: 0 0 0 7px var(--glass-focus-ring);
@@ -810,9 +810,10 @@
 
 /* ------------------------------------------------------ tema escuro (noite) */
 
-/* Nos temas escuros o vidro do painel vira "aurora noturna": mais profundo,
-   com blur maior e um halo frio de acento nas bordas e no topo. Os tokens
-   continuam vindo do tema, então cada escuro mantém a própria cor de acento. */
+/* Nos temas escuros o painel v2 segue a mesma linguagem do v1: fundo único
+   contínuo com a barra vertical (sem gradiente extra só no conteúdo), cartões
+   opacos mais escuros e bordas finas/suaves no tom da barra vertical. Temas
+   claros continuam com o vidro. */
 [data-surface="glass"]:is(
     [data-theme="dark"],
     [data-theme="catppuccin"],
@@ -821,63 +822,32 @@
     [data-theme="dracula-night"]
   )
   .panel-page.panel-v2 {
-  --glass-backdrop: blur(26px) saturate(175%);
-  --panel-v2-surface:
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--color-theme-accent-primary) 9%, var(--glass-surface-top)) 0%,
-      var(--glass-surface-mid) 42%,
-      var(--glass-surface-bottom) 100%
-    ),
-    radial-gradient(
-      120% 100% at 100% 0%,
-      color-mix(in srgb, var(--color-theme-accent-secondary) 22%, transparent) 0%,
-      transparent 58%
-    ),
-    radial-gradient(
-      120% 100% at 0% 100%,
-      color-mix(in srgb, var(--color-theme-accent-tertiary) 18%, transparent) 0%,
-      transparent 60%
-    );
-  --panel-v2-surface-shadow:
-    inset 0 1px 0
-      color-mix(in srgb, var(--color-theme-accent-secondary) 46%, transparent),
-    inset 0 0 0 1px
-      color-mix(in srgb, var(--color-theme-accent-primary) 10%, transparent),
-    inset 0 -1px 0 var(--glass-inner-shadow);
-  --panel-v2-inset:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--glass-surface-top) 80%, var(--color-theme-accent-secondary) 20%) 0%,
-      var(--glass-surface-fade) 100%
-    );
-  --panel-v2-subtle-bg: color-mix(
+  --panel-v2-dark-line: color-mix(
     in srgb,
-    var(--color-theme-bg-tertiary) 58%,
+    var(--color-theme-text-secondary) 24%,
     transparent
   );
-  --panel-v2-subtle-border: color-mix(
+  --panel-v2-dark-line-strong: color-mix(
     in srgb,
-    var(--color-theme-accent-secondary) 22%,
-    var(--glass-border-soft)
+    var(--color-theme-text-secondary) 42%,
+    transparent
   );
+  --glass-backdrop: none;
+  --glass-border-width: 1px;
+  --glass-surface-bg: var(--color-theme-hover);
+  --glass-surface-bg-strong: var(--color-theme-bg-secondary);
+  --glass-surface-bg-subtle: var(--color-theme-surface-muted);
+  --panel-v2-surface: none;
+  --panel-v2-surface-shadow: none;
+  --panel-v2-inset: none;
+  --panel-v2-subtle-bg: var(--color-theme-surface-muted);
+  --panel-v2-subtle-border: var(--panel-v2-dark-line);
   --panel-v2-divider: color-mix(
     in srgb,
-    var(--color-theme-accent-primary) 12%,
-    var(--color-theme-border)
+    var(--color-theme-border) 72%,
+    transparent
   );
-  background-image:
-    radial-gradient(
-      58% 42% at 10% 0%,
-      color-mix(in srgb, var(--color-theme-accent-tertiary) 16%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      52% 40% at 92% 8%,
-      color-mix(in srgb, var(--color-theme-accent-secondary) 14%, transparent) 0%,
-      transparent 74%
-    );
-  background-repeat: no-repeat;
+  background-image: none;
 }
 
 [data-surface="glass"]:is(
@@ -888,44 +858,19 @@
     [data-theme="dracula-night"]
   )
   .panel-v2
-  :is(.panel-card, .panel-pending-card, .panel-pinned) {
-  border-color: color-mix(
-    in srgb,
-    var(--color-theme-accent-secondary) 26%,
-    var(--glass-border-soft)
-  );
-}
-
-[data-surface="glass"]:is(
-    [data-theme="dark"],
-    [data-theme="catppuccin"],
-    [data-theme="obsidian-forge"],
-    [data-theme="midnight"],
-    [data-theme="dracula-night"]
-  )
-  .panel-v2
-  :is(.panel-add-btn, .panel-open-day-link, .panel-week-nav-btn, .panel-pinned-link) {
-  border-color: color-mix(
-    in srgb,
-    var(--color-theme-accent-secondary) 24%,
-    var(--glass-border-soft)
-  );
-}
-
-[data-surface="glass"]:is(
-    [data-theme="dark"],
-    [data-theme="catppuccin"],
-    [data-theme="obsidian-forge"],
-    [data-theme="midnight"],
-    [data-theme="dracula-night"]
-  )
-  .panel-v2
-  :is(.panel-add-btn, .panel-open-day-link, .panel-week-nav-btn, .panel-pinned-link):hover {
-  border-color: color-mix(
-    in srgb,
-    var(--color-theme-accent-secondary) 52%,
-    var(--glass-border-bright)
-  );
+  :is(
+    .panel-card,
+    .panel-pending-card,
+    .panel-pinned,
+    .panel-projects-section,
+    .panel-mood-section
+  ) {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: var(--color-theme-bg-secondary);
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 [data-surface="glass"]:is(
@@ -937,13 +882,480 @@
   )
   .panel-v2
   .panel-greeting {
+  border: 1px solid var(--panel-v2-dark-line);
+  box-shadow: none;
+}
+
+/* Controles e blocos internos: superfícies chapadas, sem gradiente de vidro,
+   brilho interno nem sombra pesada. */
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-tasks-progress {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: var(--color-theme-bg-primary);
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-progress-track {
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-active-project {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: color-mix(
+    in srgb,
+    var(--color-theme-surface-muted) 72%,
+    var(--color-theme-bg-secondary)
+  );
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-active-project:hover {
+  border-color: var(--panel-v2-dark-line-strong);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-task:hover {
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  :is(.panel-task-time, .panel-routine-time) {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: var(--color-theme-surface-muted);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-pending-toggle:hover {
+  border-color: var(--panel-v2-dark-line);
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-pending-toggle-count {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 14%,
+    transparent
+  );
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-mood-emoji-button {
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-theme-accent-primary) 28%,
+      var(--color-theme-border)
+    );
+  background-color: var(--color-theme-bg-secondary);
+  background-image: linear-gradient(
+    145deg,
+    color-mix(
+      in srgb,
+      var(--color-theme-accent-primary) 12%,
+      var(--color-theme-bg-secondary)
+    ),
+    var(--color-theme-bg-secondary)
+  );
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-mood-emoji-button:hover:not(:disabled) {
   border-color: color-mix(
     in srgb,
-    var(--color-theme-accent-secondary) 34%,
-    var(--glass-border-bright)
+    var(--color-theme-accent-primary) 48%,
+    var(--color-theme-border)
   );
-  box-shadow: inset 0 1px 0
-    color-mix(in srgb, var(--color-theme-accent-secondary) 42%, transparent);
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-mood-emoji-button[data-empty="true"] {
+  border-style: dashed;
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-mood-note-input {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: var(--color-theme-bg-primary);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-mood-picker {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: var(--color-theme-bg-primary);
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Calendário limpo como no v1: dias sem vidro/sombra, seleção só com acento. */
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-nav-btn {
+  border: 1px solid var(--panel-v2-dark-line);
+  border-radius: 10px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--color-theme-text-secondary);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-nav-btn:hover {
+  border-color: var(--panel-v2-dark-line-strong);
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+  color: var(--color-theme-accent-strong);
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-day {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-day:hover {
+  border-color: transparent;
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-day[data-today="true"] {
+  border-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 45%,
+    transparent
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 8%,
+    transparent
+  );
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-day[data-selected="true"] {
+  border-color: var(--color-theme-accent-primary);
+  background-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 18%,
+    var(--color-theme-bg-secondary)
+  );
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-day[data-selected="true"]
+  .panel-week-day-name {
+  color: var(--color-theme-accent-strong);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-day[data-selected="true"]
+  .panel-week-day-number {
+  color: var(--color-theme-text-primary);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-week-day[data-selected="true"]::after {
+  background-color: var(--color-theme-accent-primary);
+}
+
+/* Botões em pílula com a borda fina da barra vertical. */
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-add-btn {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--color-theme-text-secondary);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-add-btn:hover:not(:disabled) {
+  border-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 45%,
+    transparent
+  );
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+  color: var(--color-theme-accent-strong);
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-add-btn:disabled:hover {
+  border-color: var(--panel-v2-dark-line);
+  background-color: transparent;
+  background-image: none;
+  color: var(--color-theme-text-secondary);
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-pinned-link {
+  border: 1px solid var(--panel-v2-dark-line);
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--color-theme-text-secondary);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-pinned-link:hover {
+  border-color: var(--panel-v2-dark-line-strong);
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+  color: var(--color-theme-accent-strong);
+  box-shadow: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  .panel-text-btn:hover {
+  border-color: transparent;
+  background-color: var(--color-theme-surface-muted);
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .panel-v2
+  :is(
+    .panel-section-title-btn,
+    .panel-task-subtoggle,
+    .panel-routine-subtoggle,
+    .panel-project-toggle
+  ):hover {
+  background-color: var(--color-theme-surface-muted);
 }
 
 /* ---------------------------------------------------------------- responsivo */
@@ -977,7 +1389,7 @@
   }
 
   .panel-v2 .panel-greeting {
-    min-height: 176px;
+    min-height: 220px;
     padding: 16px 18px;
   }
 
