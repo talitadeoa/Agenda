@@ -268,6 +268,15 @@
   padding: 22px;
 }
 
+.panel-v2 .panel-pending-card {
+  gap: 0;
+  padding: 22px;
+}
+
+.panel-v2 .panel-pending-card[data-open="true"] {
+  gap: 16px;
+}
+
 .panel-v2 .panel-tasks-head {
   align-items: center;
 }
@@ -353,7 +362,8 @@
 /* --------------------------------------------------------------- pendências -- */
 
 .panel-v2 .panel-pending-head {
-  padding: 4px 8px 0;
+  margin-inline: -14px;
+  padding: 0;
 }
 
 .panel-v2 .panel-pending-toggle {
@@ -387,11 +397,11 @@
 
 .panel-v2 .panel-pending-content {
   gap: 12px;
-  padding: 4px 22px 20px;
+  padding: 0;
 }
 
 .panel-v2 .panel-pending-card .backlog-item {
-  border-radius: 12px;
+  border-radius: 14px;
   font-family: var(--font-body);
   font-size: var(--panel-v2-body-size);
 }
@@ -957,19 +967,12 @@
 
   .panel-v2 .panel-routines,
   .panel-v2 .panel-tasks,
+  .panel-v2 .panel-pending-card,
   .panel-v2 .panel-calendar-section,
   .panel-v2 .panel-projects-section,
   .panel-v2 .panel-mood-section,
   .panel-v2 .panel-pinned {
     padding: 16px;
-  }
-
-  .panel-v2 .panel-pending-content {
-    padding: 4px 16px 16px;
-  }
-
-  .panel-v2 .panel-pending-head {
-    padding: 4px 4px 0;
   }
 
   .panel-v2 .panel-greeting {
