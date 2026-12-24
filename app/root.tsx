@@ -13,7 +13,7 @@ import "@fontsource-variable/fira-code";
 import "./app.css";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Agenda | Organize sua vida" },
+  { title: "Agenda" },
   { name: "description", content: "Agenda pessoal para organizar suas tarefas, notas e rotinas diárias. Simples, bonito e eficiente." },
   { name: "theme-color", content: "#1a1a2e" },
   { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -21,12 +21,12 @@ export const meta: Route.MetaFunction = () => [
   { name: "apple-mobile-web-app-title", content: "Agenda" },
   // Open Graph (Facebook, LinkedIn, WhatsApp)
   { property: "og:type", content: "website" },
-  { property: "og:title", content: "Agenda | Organize sua vida" },
+  { property: "og:title", content: "Agenda" },
   { property: "og:description", content: "Agenda pessoal para organizar suas tarefas, notas e rotinas diárias." },
   { property: "og:image", content: "/og-image.png" },
   // Twitter
   { name: "twitter:card", content: "summary_large_image" },
-  { name: "twitter:title", content: "Agenda | Organize sua vida" },
+  { name: "twitter:title", content: "Agenda" },
   { name: "twitter:description", content: "Agenda pessoal para organizar suas tarefas, notas e rotinas diárias." },
 ];
 
