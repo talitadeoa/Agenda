@@ -1,13 +1,11 @@
 import {
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
 } from "react";
 import type { BacklogItem, CheckboxStyle, Project, Routine } from "@shared/types";
-import { sanitizeProjectImageUrl } from "@shared/utils/validation";
 import { useConfirmDialog } from "@shared/hooks/useConfirmDialog";
 import { useAutoResizeTextarea, useResizablePanel } from "@shared/hooks";
 import { ConfirmDialog, EditableCell } from "@shared/ui";
@@ -20,6 +18,7 @@ import { useDragReorder } from "@features/interaction";
 import { useProjectTaskSchedule } from "@features/projects/hooks/useProjectTaskSchedule";
 import { ProjectProgressRing } from "~/components/ProjectProgressRing";
 import { ResizeDivider } from "../ResizeDivider";
+import { ProjectAppearanceEditor } from "./ProjectAppearanceEditor";
 import { ProjectDatePicker } from "./ProjectDatePicker";
 import { ProjectThumbnail } from "./ProjectThumbnail";
 
@@ -372,6 +371,12 @@ export function ProjectsView({
             <>
               <header className="project-detail-header">
                 <div className="project-detail-title-row">
+                  <ProjectThumbnail
+                    src={selectedProject.imageUrl}
+                    name={selectedProject.name}
+                    color={selectedProject.color}
+                    size="card"
+                  />
                   <ProjectProgressRing
                     ratio={progress.ratio}
                     completed={progress.completed}
@@ -388,44 +393,53 @@ export function ProjectsView({
                       });
                     }}
                   />
-                  {isSelectedArchived ? (
-                    <button
-                      type="button"
-                      className="projects-text-btn project-detail-restore"
-                      onClick={handleArchiveToggle}
-                    >
-                      Restaurar
-                    </button>
-                  ) : (
-                    <div className="project-detail-actions">
+                  <div className="project-detail-actions">
+                    <ProjectAppearanceEditor
+                      key={selectedProject.id}
+                      project={selectedProject}
+                      onUpdate={(updates) =>
+                        onUpdateProject(selectedProject.id, updates)
+                      }
+                    />
+                    {isSelectedArchived ? (
                       <button
                         type="button"
-                        className="project-detail-archive"
-                        title="Arquivar projeto"
-                        aria-label="Arquivar projeto"
+                        className="projects-text-btn project-detail-restore"
                         onClick={handleArchiveToggle}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <rect x="3" y="4" width="18" height="4" rx="1" />
-                          <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
-                          <line x1="10" y1="12" x2="14" y2="12" />
-                        </svg>
+                        Restaurar
                       </button>
-                      <button
-                        type="button"
-                        className="project-detail-delete"
-                        title="Excluir projeto"
-                        aria-label="Excluir projeto"
-                        onClick={() => deleteDialog.request()}
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M8 6V4h8v2" />
-                          <path d="M19 6l-1 14H6L5 6" />
-                        </svg>
-                      </button>
-                    </div>
-                  )}
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="project-detail-archive"
+                          title="Arquivar projeto"
+                          aria-label="Arquivar projeto"
+                          onClick={handleArchiveToggle}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="4" width="18" height="4" rx="1" />
+                            <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
+                            <line x1="10" y1="12" x2="14" y2="12" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="project-detail-delete"
+                          title="Excluir projeto"
+                          aria-label="Excluir projeto"
+                          onClick={() => deleteDialog.request()}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="M19 6l-1 14H6L5 6" />
+                          </svg>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 <textarea
@@ -442,37 +456,11 @@ export function ProjectsView({
                   }}
                 />
 
-                <ProjectCoverField
-                  key={selectedProject.id}
-                  project={selectedProject}
-                  onUpdate={(updates) =>
-                    onUpdateProject(selectedProject.id, updates)
-                  }
-                />
-
                 <div className="project-detail-meta">
                   <span>
                     {progress.total === 0
                       ? "Sem tarefas"
                       : `${progress.total} tarefa${progress.total === 1 ? "" : "s"} · ${progress.completed} concluída${progress.completed === 1 ? "" : "s"}`}
-                  </span>
-                  <span className="project-detail-color-row" aria-label="Cor do projeto">
-                    {(
-                      [0, 1, 2, 3, 4, 5] as Project["color"][]
-                    ).map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        className={`project-color-dot ${selectedProject.color === color ? "active" : ""}`}
-                        data-project-color={PROJECT_COLOR_ATTR[color]}
-                        title={`Cor ${color + 1}`}
-                        aria-label={`Cor ${color + 1}`}
-                        aria-pressed={selectedProject.color === color}
-                        onClick={() => {
-                          void onUpdateProject(selectedProject.id, { color });
-                        }}
-                      />
-                    ))}
                   </span>
                 </div>
               </header>
@@ -810,108 +798,6 @@ export function ProjectsView({
         }}
         onCancel={deleteDialog.close}
       />
-    </div>
-  );
-}
-
-function ProjectCoverField({
-  project,
-  onUpdate,
-}: {
-  project: Project;
-  onUpdate: (updates: Partial<Pick<Project, "imageUrl">>) => void | Promise<void>;
-}) {
-  const savedUrl = project.imageUrl ?? "";
-  const inputId = useId();
-  const errorId = useId();
-  const [draft, setDraft] = useState(savedUrl);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDraft(savedUrl);
-    setError(null);
-  }, [project.id, savedUrl]);
-
-  const commit = () => {
-    const trimmed = draft.trim();
-    const normalized = sanitizeProjectImageUrl(trimmed);
-    if (trimmed && !normalized) {
-      setError("Use um link http(s) de uma imagem.");
-      return;
-    }
-    setError(null);
-    setDraft(normalized);
-    if (normalized !== savedUrl) void onUpdate({ imageUrl: normalized });
-  };
-
-  const clear = () => {
-    setDraft("");
-    setError(null);
-    if (savedUrl) void onUpdate({ imageUrl: "" });
-  };
-
-  const previewUrl = sanitizeProjectImageUrl(draft);
-
-  return (
-    <div className="project-detail-cover">
-      <ProjectThumbnail
-        src={previewUrl}
-        name={project.name}
-        color={project.color}
-        size="detail"
-      />
-      <div className="project-detail-cover-field">
-        <label className="project-detail-cover-label" htmlFor={inputId}>
-          Foto do projeto (link da imagem)
-        </label>
-        <div className="project-detail-cover-input-row">
-          <input
-            id={inputId}
-            className="project-detail-cover-input"
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="https://exemplo.com/foto.jpg"
-            value={draft}
-            aria-invalid={error ? "true" : undefined}
-            aria-describedby={error ? errorId : undefined}
-            onChange={(event) => {
-              setDraft(event.target.value);
-              if (error) setError(null);
-            }}
-            onBlur={commit}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                commit();
-              } else if (event.key === "Escape") {
-                setDraft(savedUrl);
-                setError(null);
-              }
-            }}
-          />
-          {draft.trim().length > 0 && (
-            <button
-              type="button"
-              className="project-detail-cover-clear"
-              title="Remover foto do projeto"
-              onClick={clear}
-            >
-              Remover
-            </button>
-          )}
-        </div>
-        {error && (
-          <span
-            id={errorId}
-            className="project-detail-cover-error"
-            role="alert"
-          >
-            {error}
-          </span>
-        )}
-      </div>
     </div>
   );
 }
