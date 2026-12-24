@@ -165,10 +165,6 @@ export function PanelActiveProjects({
                     </div>
                     <div className="panel-project-meta-row">
                       <span className="panel-project-meta">
-                        <span
-                          className="panel-project-dot panel-project-dot--small"
-                          aria-hidden="true"
-                        />
                         <span>{activeLabel}</span>
                       </span>
                       <span className="panel-project-progress-row">

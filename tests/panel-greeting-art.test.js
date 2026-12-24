@@ -111,7 +111,7 @@ test("ondas da arte rolam um período completo e balançam na vertical", () => {
   assert.doesNotMatch(artCss, /stroke-dasharray/);
   assert.doesNotMatch(
     tsx,
-    /arc-line|shooting-star|surf--dotted|art-ring|arc-glow/,
+    /arc-line|surf--dotted|art-ring|arc-glow/,
   );
 
   // O loop é real: cada faixa percorre o próprio período (Q/T) e o
@@ -188,6 +188,70 @@ test("ondas da arte rolam um período completo e balançam na vertical", () => {
   }
   assert.match(reducedMotionBlock, /transition:\s*none/);
   assert.match(reducedMotionBlock, /animation:\s*none/);
+});
+
+test("estrelas cadentes aparecem de vez em quando só no entardecer e à noite", () => {
+  const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+  const artCss = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-title,"),
+  );
+
+  assert.match(tsx, /panel-greeting-art-shooting-stars/);
+  assert.match(tsx, /panel-greeting-art-shooting-star--\$\{star\.name\}/);
+  assert.match(artCss, /@keyframes panel-greeting-shooting-star/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-shooting-star\s*\{[^}]*opacity:\s*0/,
+  );
+  assert.match(
+    artCss,
+    /0%,\s*94%\s*\{[^}]*opacity:\s*0/,
+    "estrela cadente precisa ficar escondida na maior parte do ciclo",
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art\[data-time="dusk"\] \.panel-greeting-art-shooting-star,\s*\.panel-greeting-art\[data-time="night"\] \.panel-greeting-art-shooting-star\s*\{[^}]*animation:\s*panel-greeting-shooting-star/,
+  );
+  assert.match(artCss, /animation-duration:\s*21s/);
+  assert.match(artCss, /animation-delay:\s*-9s/);
+  for (const period of ["dawn", "morning", "afternoon"]) {
+    assert.doesNotMatch(
+      artCss,
+      new RegExp(`data-time="${period}"\\][^{]*shooting-star`),
+      `estrela cadente não deve aparecer em ${period}`,
+    );
+  }
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-shooting-star/,
+  );
+
+  const reducedMotionBlock = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  assert.match(reducedMotionBlock, /\.panel-greeting-art-shooting-star/);
+});
+
+test("citação fica logo abaixo da saudação, sobre o céu", () => {
+  const css = read("app/styles/painel.css");
+  const quoteBlock = css.slice(
+    css.indexOf(".panel-quote {"),
+    css.indexOf(".panel-quote-body {"),
+  );
+  assert.match(quoteBlock, /margin:\s*10px 0 0;/);
+  assert.doesNotMatch(css, /margin:\s*auto 0 0;/);
+
+  const compactBlock = css.slice(
+    css.indexOf("@media (max-width: 1024px)"),
+    css.indexOf("@media (max-width: 560px)"),
+  );
+  const compactQuote = compactBlock.slice(
+    compactBlock.indexOf(".panel-quote {"),
+    compactBlock.indexOf(".panel-quote-text {"),
+  );
+  assert.match(compactQuote, /margin-top:\s*8px;/);
 });
 
 test("arte da saudação tem variações de CSS para todos os períodos do dia", () => {

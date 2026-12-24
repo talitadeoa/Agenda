@@ -81,6 +81,12 @@ const STARS = [
   { x: 0.06, y: 42, r: 1.1 },
 ];
 const SPARKLE = { x: 0.462, y: 66 };
+// Estrelas cadentes ocasionais: aparecem só no entardecer e à noite, em
+// posições e ciclos diferentes para não virarem um efeito constante.
+const SHOOTING_STARS = [
+  { name: "a", x: 0.82, y: 26 },
+  { name: "b", x: 0.42, y: 46 },
+];
 const SHORE_PATH =
   "M0 153C60 147 110 149 168 155c62 6 116-8 176-4 34 2 58 6 76 10";
 const SHORE_INNER_PATH =
@@ -314,6 +320,21 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             transform={`translate(${skyWidth * SPARKLE.x} ${SPARKLE.y})`}
             d="M0 0l2.2 6.2 6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2-6.2-2.2 6.2-2.2z"
           />
+        </g>
+
+        <g className="panel-greeting-art-shooting-stars" aria-hidden="true">
+          {SHOOTING_STARS.map((star) => (
+            <g
+              key={star.name}
+              transform={`translate(${skyWidth * star.x} ${star.y})`}
+            >
+              <g
+                className={`panel-greeting-art-shooting-star panel-greeting-art-shooting-star--${star.name}`}
+              >
+                <line x1="0" y1="0" x2="34" y2="-15" />
+              </g>
+            </g>
+          ))}
         </g>
 
         {sky.sun.opacity > 0 ? (

@@ -1397,6 +1397,7 @@
 .panel-greeting-art--paused .panel-greeting-art-wave-row,
 .panel-greeting-art--paused .panel-greeting-art-wave-bob,
 .panel-greeting-art--paused .panel-greeting-art-swash,
+.panel-greeting-art--paused .panel-greeting-art-shooting-star,
 .panel-greeting-art--paused .panel-greeting-art-beacon,
 .panel-greeting-art--paused .panel-greeting-art-boat {
   animation-play-state: paused;
@@ -1449,6 +1450,23 @@
 
   to {
     translate: 0 6px;
+  }
+}
+
+@keyframes panel-greeting-shooting-star {
+  0%,
+  94% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  96% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -118px 53px;
   }
 }
 
@@ -1680,6 +1698,27 @@
   fill: var(--panel-art-star-cool);
 }
 
+.panel-greeting-art-shooting-star {
+  opacity: 0;
+}
+
+.panel-greeting-art-shooting-star line {
+  stroke: #f8fafc;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.panel-greeting-art[data-time="dusk"] .panel-greeting-art-shooting-star,
+.panel-greeting-art[data-time="night"] .panel-greeting-art-shooting-star {
+  animation: panel-greeting-shooting-star 13s linear -3s infinite;
+}
+
+.panel-greeting-art[data-time="dusk"] .panel-greeting-art-shooting-star--b,
+.panel-greeting-art[data-time="night"] .panel-greeting-art-shooting-star--b {
+  animation-duration: 21s;
+  animation-delay: -9s;
+}
+
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-star {
   --panel-star-opacity: 0.16;
 }
@@ -1762,7 +1801,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  margin: auto 0 0;
+  margin: 10px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--panel-greeting-rule);
   animation: panel-quote-in 220ms var(--ease-out);
@@ -2077,11 +2116,6 @@
   height: 7px;
   border-radius: 9999px;
   background-color: var(--project-color, var(--color-theme-accent-primary));
-}
-
-.panel-project-dot--small {
-  width: 6px;
-  height: 6px;
 }
 
 .panel-active-project-name {
@@ -2753,7 +2787,7 @@
   }
 
   .panel-quote {
-    margin: auto 0 0;
+    margin-top: 8px;
     padding-top: 8px;
   }
 
@@ -3073,11 +3107,6 @@
     height: 9px;
   }
 
-  .panel-project-dot--small {
-    width: 7px;
-    height: 7px;
-  }
-
   .panel-active-project-area {
     font-size: 0.72rem;
   }
@@ -3253,6 +3282,7 @@
   .panel-greeting-art-moon-glow,
   .panel-greeting-art-cloud,
   .panel-greeting-art-star,
+  .panel-greeting-art-shooting-star,
   .panel-greeting-art-bird,
   .panel-greeting-art-waves,
   .panel-greeting-art-wave-row,

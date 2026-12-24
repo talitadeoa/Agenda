@@ -427,9 +427,11 @@ redireciona para `/painel`.
   pendência. Sem a linha "X abertas de Y". No fechado o corpo fica `inert` e
   `aria-hidden`.
 - **Coluna direita**: Saudação dinâmica por horário (sem a data, que já vive em
-  outros cartões) com cartão alto, citação diária e arte que acompanha o
+  outros cartões) com cartão alto, citação diária logo abaixo da saudação
+  (sobre o céu) e arte que acompanha o
   período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
-  `night` — nuvens, estrelas, pássaros, mar com ondas que rolam em parallax,
+  `night` — nuvens, estrelas, estrelas cadentes ocasionais no entardecer e à
+  noite, pássaros, mar com ondas que rolam em parallax,
   espuma e areia da praia, com a arrebentação avançando e recuando na areia,
   variam por `resolvePanelTimePeriod`). O sol percorre um arco que cruza todo o horizonte
   entre 6h e 18h e a lua segue a rota real de nascer/pôr do dia selecionado
@@ -445,7 +447,8 @@ redireciona para `/painel`.
   semana em lista), Projetos sem ícone nem contagem no cabeçalho (título e
   faixa superior abrem `/projetos`; cada projeto abre o detalhe com `returnTo`
   para o painel) com barra de progresso e seta para expandir/recolher as
-  tarefas do projeto (check e subtarefas expansíveis quando aberto) e Humor
+  tarefas do projeto (check e subtarefas expansíveis quando aberto; o resumo de
+  tarefas ativas fica sem pontinho colorido) e Humor
   editável inline (emoji/nota de hoje + top em 30 dias).
 - **Rodapé**: **Páginas fixadas** como links em pílulas discretas; o título e a
   faixa superior do cartão abrem a lista de páginas (no desktop, `/paginas`).
