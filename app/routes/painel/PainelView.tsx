@@ -722,6 +722,14 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
     navigate(buildProjectsPath(), { state: { returnTo: panelPath } });
   }, [navigate, panelPath]);
 
+  const openPagesFromPanel = useCallback(() => {
+    if (isMobile) {
+      openMobilePageSheet();
+      return;
+    }
+    navigate(buildPagesPath(), { state: { returnTo: panelPath } });
+  }, [isMobile, openMobilePageSheet, navigate, panelPath]);
+
   return (
     <>
       <Celebration
@@ -820,7 +828,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
               onSelectDate={handleSelectDate}
               onShiftWeek={handleShiftWeek}
               onGoToday={handleGoToday}
-              onOpenWeek={isMobile ? openWeekListFromPanel : undefined}
+              onOpenWeek={openWeekListFromPanel}
             />
 
             <PanelActiveProjects
@@ -854,7 +862,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
           addingPage={addingPage}
           returnTo={panelPath}
           onAddPage={handleAddPage}
-          onOpenPages={isMobile ? openMobilePageSheet : undefined}
+          onOpenPages={openPagesFromPanel}
         />
         </div>
 

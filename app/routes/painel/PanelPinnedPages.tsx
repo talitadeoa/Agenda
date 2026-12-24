@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { Link } from "react-router";
 import type { Page } from "@shared/types";
 import { buildPagesPath, PANEL_PATH } from "../agenda/navigation";
@@ -10,8 +11,19 @@ interface PanelPinnedPagesProps {
   /** Para onde voltar ao abrir uma página (painel v1 ou v2). */
   returnTo?: string;
   onAddPage: () => void;
-  /** No mobile abre a folha padrão de páginas em vez de navegar para /paginas. */
-  onOpenPages?: () => void;
+  /** Abre a lista de páginas (no mobile, a folha padrão; no desktop, /paginas). */
+  onOpenPages: () => void;
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    Boolean(
+      target.closest(
+        "button, a, input, textarea, select, [role='button'], [role='link']",
+      ),
+    )
+  );
 }
 
 function PageLink({
@@ -81,10 +93,28 @@ export function PanelPinnedPages({
 }: PanelPinnedPagesProps) {
   const isEmpty = pages.length === 0 && recentPages.length === 0;
 
+  const handleHeadClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (isInteractiveTarget(event.target)) return;
+    onOpenPages();
+  };
+
   return (
     <footer className="panel-pinned panel-pages" aria-label="Páginas">
-      <div className="panel-pinned-head">
-        <h2 className="panel-pinned-title">Páginas</h2>
+      <div
+        className="panel-pinned-head"
+        data-clickable="true"
+        onClick={handleHeadClick}
+      >
+        <h2 className="panel-pinned-title">
+          <button
+            type="button"
+            className="panel-pinned-title-btn"
+            onClick={onOpenPages}
+            title="Abrir páginas"
+          >
+            Páginas
+          </button>
+        </h2>
         <div className="panel-pages-actions">
           <button
             type="button"
@@ -107,19 +137,6 @@ export function PanelPinnedPages({
             </svg>
             <span>{addingPage ? "Criando…" : "Nova página"}</span>
           </button>
-          {onOpenPages ? (
-            <button
-              type="button"
-              className="panel-section-link panel-section-link-btn"
-              onClick={onOpenPages}
-            >
-              Ver páginas
-            </button>
-          ) : (
-            <Link className="panel-section-link" to="/paginas">
-              Ver páginas
-            </Link>
-          )}
         </div>
       </div>
 
