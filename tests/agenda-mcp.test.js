@@ -149,8 +149,10 @@ test("describeSchema exposes columns, writable and notes per table", () => {
   assert.deepEqual(all.tables.notes.writable, TABLES.notes.writable);
   assert.ok(all.tables.notes.notes.length > 0);
 
-  const single = describeSchema("metas");
-  assert.equal(single.columns.includes("period"), true);
+  const single = describeSchema("projects");
+  assert.equal(single.columns.includes("name"), true);
+  assert.equal(all.tables.metas, undefined);
+  assert.throws(() => describeSchema("metas"), /Tabela inválida/);
   assert.throws(() => describeSchema("tarefas"), /Tabela inválida/);
 });
 
