@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { Readable } from "node:stream";
 
+import handler from "../api/mcp.js";
 import {
   extractBearerToken,
   handleMcpRequest,
@@ -115,4 +117,72 @@ test("remote handler exposes tools/list and requires auth for it too", async () 
   const names = payload.result.tools.map((tool) => tool.name);
   assert.ok(names.includes("agenda_today"));
   assert.ok(names.includes("agenda_schema"));
+});
+
+function invokeVercelHandler({ method = "POST", body, headers = {} }) {
+  return new Promise((resolve) => {
+    const req = Readable.from(body ? [Buffer.from(body)] : []);
+    Object.assign(req, {
+      method,
+      url: "/api/mcp",
+      headers: { host: "agenda.example.com", ...headers },
+    });
+    const res = {
+      statusCode: 0,
+      headers: {},
+      setHeader(key, value) {
+        this.headers[key.toLowerCase()] = value;
+      },
+      end(payload) {
+        resolve({
+          status: this.statusCode,
+          headers: this.headers,
+          text: payload?.toString() || "",
+        });
+      },
+    };
+    handler(req, res);
+  });
+}
+
+test("Vercel Node handler bridges request/response and fails closed without token", async () => {
+  const previous = process.env.MCP_AUTH_TOKEN;
+  delete process.env.MCP_AUTH_TOKEN;
+  try {
+    const response = await invokeVercelHandler({ body: "{}" });
+    assert.equal(response.status, 503);
+    assert.match(response.text, /MCP_AUTH_TOKEN/);
+  } finally {
+    if (previous !== undefined) process.env.MCP_AUTH_TOKEN = previous;
+  }
+});
+
+test("Vercel Node handler answers initialize with bearer token", async () => {
+  const previous = process.env.MCP_AUTH_TOKEN;
+  process.env.MCP_AUTH_TOKEN = TOKEN;
+  try {
+    const response = await invokeVercelHandler({
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-06-18",
+          capabilities: {},
+          clientInfo: { name: "teste", version: "1.0.0" },
+        },
+      }),
+      headers: {
+        authorization: `Bearer ${TOKEN}`,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.headers["content-type"] || "", /application\/json/);
+    assert.match(response.text, /"name":"agenda"/);
+  } finally {
+    if (previous === undefined) delete process.env.MCP_AUTH_TOKEN;
+    else process.env.MCP_AUTH_TOKEN = previous;
+  }
 });

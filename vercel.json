@@ -1,11 +1,6 @@
 {
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && node scripts/build-vercel-mcp.mjs",
   "outputDirectory": ".vercel/output",
-  "functions": {
-    "api/mcp.js": {
-      "includeFiles": "{AGENTS.md,docs/*.md}"
-    }
-  },
   "rewrites": [
     {
       "source": "/mcp",
