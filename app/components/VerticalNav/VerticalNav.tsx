@@ -70,7 +70,7 @@ export function VerticalNav({
                 />
             </div>
 
-            {/* Visão geral do agora; destino de navegação, não uma aba da agenda. */}
+            {/* Visão geral do agora (painel principal em vidro); destino de navegação, não uma aba da agenda. */}
             <div className="vertical-nav-panel-link">
                 <Link
                     className="vertical-nav-btn"
@@ -87,13 +87,13 @@ export function VerticalNav({
                 </Link>
             </div>
 
-            {/* Painel v2: mesma central diária com superfícies de vidro e cards padronizados. */}
+            {/* Painel v1: variante clássica mantida acessível. */}
             <div className="vertical-nav-panel-link">
                 <Link
                     className="vertical-nav-btn"
-                    to="/painel-v2"
-                    title="Painel v2"
-                    aria-label="Painel v2"
+                    to="/painel-v1"
+                    title="Painel v1"
+                    aria-label="Painel v1"
                 >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="m12 3 8 4.5-8 4.5-8-4.5z" />

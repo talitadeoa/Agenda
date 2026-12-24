@@ -415,7 +415,9 @@ Como funciona (`.note-block` em `components.css`):
 Rota `/painel` (fora do `agenda-shell`): central de organização diária em duas
 colunas no desktop e empilhada em telas menores (breakpoint 1024px). É a home
 em qualquer largura — no mobile, `/` redireciona para o painel
-(`resolveHomePath`).
+(`resolveHomePath`). Renderiza a variante glass v2 (seção 6.10); a variante
+clássica v1 continua acessível em `/painel-v1` e a rota antiga `/painel-v2`
+redireciona para `/painel`.
 
 - **Coluna esquerda**: Rotinas compactas no topo (subtarefas expansíveis);
   Tarefas do dia como área principal (checkbox, edição inline por
@@ -471,17 +473,21 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   tarefas, rotinas e projetos sem reload. Regras puras em
   `app/routes/painel/panelViewModel.ts`, testadas em
   `tests/panel-view-model.test.js`.
-- **Estilo**: `app/styles/painel.css`; apenas tokens `--color-theme-*` e
-  `color-mix` para estados suaves. Movimento 150–280ms;
+- **Estilo**: `app/styles/painel.css` (base, compartilhada pelas duas variantes)
+  e `app/styles/painel-v2.css` (camada glass da principal); apenas tokens
+  `--color-theme-*` e `color-mix` para estados suaves. Movimento 150–280ms;
   `prefers-reduced-motion` desliga transições; no mobile alvos ≥44px. Detalhes
   de produto em [plans/2026-12-16-painel-design.md](./plans/2026-12-16-painel-design.md).
 
-### 6.10 Painel v2 (variante glass)
+### 6.10 Painel v2 (variante glass — painel principal)
 
-Rota `/painel-v2` (`app/routes/painel-v2.tsx`), acessível pela barra vertical no
-desktop e pelo menu lateral no mobile (`VerticalNav` / `MobileDrawer`). Reutiliza
-os mesmos dados, ações e componentes do painel v1 (`PainelView` com
-`variant="v2"`); a diferença é só a camada visual, escopada em `.panel-v2`.
+Rota `/painel` (`app/routes/painel.tsx`), acessível pela barra vertical no
+desktop e pelo menu lateral no mobile (`VerticalNav` / `MobileDrawer`) com o
+ícone de grade do v1. A variante clássica fica em `/painel-v1`
+(`app/routes/painel-v1.tsx`) e segue acessível pelos mesmos menus; `/painel-v2`
+redireciona para `/painel`. As duas variantes reutilizam os mesmos dados, ações
+e componentes (`PainelView` com `variant="v2"` ou `"v1"`); a diferença é só a
+camada visual, escopada em `.panel-v2`.
 
 - **Um cartão, uma receita**: `app/styles/painel-v2.css` define
   `--panel-v2-surface` (degraus de vidro + brilho radial), borda
@@ -495,7 +501,7 @@ os mesmos dados, ações e componentes do painel v1 (`PainelView` com
   `1rem` no mobile; horários usam `--font-mono` com números tabulares.
 - **Controles**: botões e links em pílula de vidro, dias da semana em azulejo de
   vidro e selecionado com o gradiente de acento; foco usa `--glass-focus-ring`.
-- **Escopo**: regras só sob `.panel-v2` (sem alterar `/painel`), só tokens
+- **Escopo**: regras só sob `.panel-v2` (sem alterar `/painel-v1`), só tokens
   `--color-theme-*` / `--glass-*` / `color-mix`; em `<= 1024px` o padding e os
   alvos de toque seguem o layer mobile do painel (≥44px) e transições desligam em
   `prefers-reduced-motion`.

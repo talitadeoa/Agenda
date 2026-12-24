@@ -1,8 +1,8 @@
 /* ============================================================================
-   Painel v2 — variação glassmorphism da central diária (`/painel-v2`).
+   Painel v2 — variação glassmorphism principal da central diária (`/painel`).
 
    Carregado depois de `painel.css` e antes do layer mobile. Tudo é escopado em
-   `.panel-v2` para não alterar o painel v1 (`/painel`). O objetivo aqui é
+   `.panel-v2` para não alterar o painel v1 (`/painel-v1`). O objetivo aqui é
    padronizar cartões, tipografia e controles: uma única receita de vidro,
    títulos em micro-caixa alta e a mesma família de fonte em toda a tela.
    ========================================================================= */

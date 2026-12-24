@@ -1,0 +1,33 @@
+import {
+  StandaloneFeatureProviders,
+  StandaloneShell,
+} from "./StandaloneShell";
+import { PainelView } from "./painel/PainelView";
+import {
+  PanelDataProviders,
+  usePanelToday,
+} from "./painel/PanelRouteProviders";
+
+export function meta() {
+  return [
+    { title: "Agenda de Usuário" },
+    {
+      name: "description",
+      content: "Painel v1: central de organização do dia com rotinas, tarefas, pendências, projetos, humor e páginas fixadas",
+    },
+  ];
+}
+
+export default function PainelV1Route() {
+  const today = usePanelToday();
+
+  return (
+    <StandaloneFeatureProviders>
+      <StandaloneShell>
+        <PanelDataProviders key={today.toDateString()}>
+          <PainelView today={today} variant="v1" />
+        </PanelDataProviders>
+      </StandaloneShell>
+    </StandaloneFeatureProviders>
+  );
+}

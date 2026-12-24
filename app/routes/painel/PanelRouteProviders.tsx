@@ -11,7 +11,7 @@ import { NotesFeatureProvider } from "@features/providers/FeatureProviders";
  * O painel lê os mesmos stores da agenda (não é um retrato de banco): por isso
  * monta a pilha de dados na mesma ordem do `FeatureProviders`, incluindo o
  * `NotesFeatureProvider` — com a data resolvida para hoje, já que `/painel`
- * (e `/painel-v2`) não tem `:date`. Assim os números batem com a visão do dia
+ * (e `/painel-v1`) não tem `:date`. Assim os números batem com a visão do dia
  * por construção.
  */
 export function PanelDataProviders({ children }: { children: ReactNode }) {
