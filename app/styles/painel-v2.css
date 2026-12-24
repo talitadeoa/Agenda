@@ -28,8 +28,9 @@
       var(--glass-surface-fade) 64%,
       transparent 100%
     );
+  /* Sem sombra externa: ela vazava para os vãos entre os cartões e formava
+     uma faixa escura no meio da coluna. O relevo fica só no realce interno. */
   --panel-v2-surface-shadow:
-    var(--glass-shadow-rest),
     inset 0 1px 0 var(--glass-highlight-top),
     inset 0 -1px 0 var(--glass-inner-shadow);
   --panel-v2-inset:
@@ -216,9 +217,7 @@
   padding: 20px 22px;
   border: var(--glass-border-width) solid var(--glass-border-bright);
   border-radius: var(--radius-glass-card);
-  box-shadow:
-    var(--glass-shadow-lg),
-    inset 0 1px 0 var(--glass-highlight-top);
+  box-shadow: inset 0 1px 0 var(--glass-highlight-top);
   font-family: var(--font-body);
 }
 
@@ -830,8 +829,6 @@
       transparent 60%
     );
   --panel-v2-surface-shadow:
-    0 24px 56px
-      color-mix(in srgb, var(--color-theme-bg-primary) 72%, transparent),
     inset 0 1px 0
       color-mix(in srgb, var(--color-theme-accent-secondary) 46%, transparent),
     inset 0 0 0 1px
@@ -934,10 +931,8 @@
     var(--color-theme-accent-secondary) 34%,
     var(--glass-border-bright)
   );
-  box-shadow:
-    var(--glass-shadow-lg),
-    inset 0 1px 0
-      color-mix(in srgb, var(--color-theme-accent-secondary) 42%, transparent);
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--color-theme-accent-secondary) 42%, transparent);
 }
 
 /* ---------------------------------------------------------------- responsivo */
