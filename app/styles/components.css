@@ -913,9 +913,16 @@
     display: none;
   }
 
-  .note-block:focus-within .note-action-btn--subtask,
-  .backlog-item:focus-within .note-action-btn--subtask {
+  .note-block:has([contenteditable="true"]:focus) .note-action-btn--subtask,
+  .backlog-item:has([contenteditable="true"]:focus) .note-action-btn--subtask {
     @apply inline-flex;
+  }
+
+  @supports not selector(:has(*)) {
+    .note-block:focus-within .note-action-btn--subtask,
+    .backlog-item:focus-within .note-action-btn--subtask {
+      @apply inline-flex;
+    }
   }
 
   .reorder-row {

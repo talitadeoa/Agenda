@@ -64,7 +64,16 @@ test("botão de subtarefa aparece ao editar tarefas e pendências", () => {
 
   assert.match(
     css,
-    /\.note-block:focus-within \.note-action-btn--subtask, \.backlog-item:focus-within \.note-action-btn--subtask \{ @apply inline-flex; \}/,
+    /\.note-block:has\(\[contenteditable="true"\]:focus\) \.note-action-btn--subtask, \.backlog-item:has\(\[contenteditable="true"\]:focus\) \.note-action-btn--subtask \{ @apply inline-flex; \}/,
+  );
+});
+
+test("botão de subtarefa do painel aparece só com a tarefa em edição", () => {
+  const css = compactCss(loadCss("app/styles/painel.css"));
+
+  assert.match(
+    css,
+    /\.panel-task-add-subtask \{ display: none; \} \.panel-task:has\(\[contenteditable="true"\]:focus\) \.panel-task-add-subtask \{ display: inline-flex; \}/,
   );
 });
 

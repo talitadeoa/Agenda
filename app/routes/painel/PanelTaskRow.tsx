@@ -126,6 +126,42 @@ export function PanelTaskRow({
         <div className="panel-task-actions">
           <button
             type="button"
+            className="panel-task-add-subtask"
+            title="Adicionar subtarefa"
+            aria-label={`Adicionar subtarefa em ${task.text}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              setExpanded(true);
+              onAddSubtask(task.id);
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setExpanded(true);
+              onAddSubtask(task.id);
+            }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+          </button>
+          <button
+            type="button"
             className="panel-task-to-backlog"
             title="Mover para Pendências"
             aria-label={`Mover ${task.text} para Pendências`}
