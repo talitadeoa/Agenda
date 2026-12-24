@@ -1,7 +1,7 @@
 /**
  * Janela sazonal de Natal: abre dois meses antes do Natal (25/10) e dura até
  * 7/1 do ano seguinte, no fuso local do aparelho. Fora dessa janela o app não
- * renderiza gorro, pisca-pisca nem neve.
+ * renderiza o gorro no avatar.
  */
 export const CHRISTMAS_SEASON_LEAD_MONTHS = 2;
 
