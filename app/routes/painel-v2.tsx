@@ -1,33 +1,11 @@
-import {
-  StandaloneFeatureProviders,
-  StandaloneShell,
-} from "./StandaloneShell";
-import { PainelView } from "./painel/PainelView";
-import {
-  PanelDataProviders,
-  usePanelToday,
-} from "./painel/PanelRouteProviders";
+import { redirect } from "react-router";
 
-export function meta() {
-  return [
-    { title: "Agenda de Usuário" },
-    {
-      name: "description",
-      content: "Painel v2 em vidro: central de organização do dia com cards padronizados",
-    },
-  ];
+// O painel v2 virou o painel principal em `/painel`; mantém a rota antiga
+// redirecionando para não quebrar links e favoritos existentes.
+export function clientLoader() {
+  return redirect("/painel");
 }
 
 export default function PainelV2Route() {
-  const today = usePanelToday();
-
-  return (
-    <StandaloneFeatureProviders>
-      <StandaloneShell>
-        <PanelDataProviders key={today.toDateString()}>
-          <PainelView today={today} variant="v2" />
-        </PanelDataProviders>
-      </StandaloneShell>
-    </StandaloneFeatureProviders>
-  );
+  return null;
 }

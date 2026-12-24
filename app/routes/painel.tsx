@@ -13,7 +13,7 @@ export function meta() {
     { title: "Agenda de Usuário" },
     {
       name: "description",
-      content: "Central de organização do dia: rotinas, tarefas, pendências, projetos, humor e páginas fixadas",
+      content: "Painel principal em vidro: central de organização do dia com rotinas, tarefas, pendências, projetos, humor e páginas fixadas",
     },
   ];
 }
@@ -25,7 +25,7 @@ export default function PainelRoute() {
     <StandaloneFeatureProviders>
       <StandaloneShell>
         <PanelDataProviders key={today.toDateString()}>
-          <PainelView today={today} />
+          <PainelView today={today} variant="v2" />
         </PanelDataProviders>
       </StandaloneShell>
     </StandaloneFeatureProviders>

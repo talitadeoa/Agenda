@@ -41,7 +41,7 @@ import {
   buildPagesPath,
   buildProjectsPath,
   PANEL_PATH,
-  PANEL_V2_PATH,
+  PANEL_V1_PATH,
 } from "../agenda/navigation";
 import { PanelActiveProjects } from "./PanelActiveProjects";
 import { PanelDayTasks } from "./PanelDayTasks";
@@ -107,7 +107,7 @@ function removeFromIdSet(ids: Set<string>, id: string): Set<string> {
 export function PainelView({ today, variant = "v1" }: PainelViewProps) {
   const navigate = useNavigate();
   const isV2 = variant === "v2";
-  const panelPath = isV2 ? PANEL_V2_PATH : PANEL_PATH;
+  const panelPath = isV2 ? PANEL_PATH : PANEL_V1_PATH;
   const { displayName, user } = useAuth();
   const { checkboxStyle } = useTheme();
   const { notifyFeedback } = useFeatureRuntime();
