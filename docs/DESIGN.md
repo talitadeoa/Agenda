@@ -180,6 +180,10 @@ Contrato:
    (`dark`, `catppuccin`, `obsidian-forge`, `midnight`, `dracula-night`) as
    variaveis sao sobrescritas para cinza-azulado — nao hardcode `rgba(255,255,255,...)`
    fora dos blocos de token.
+5. No mês no desktop, os cards da lateral do calendário
+   (`.calendar-sidebar-card`) são transparentes: calendário e cards ficam sobre
+   o mesmo gradiente contínuo do layout, sem painel de vidro fechado na coluna
+   da direita.
 
 ## 5. Temas
 
