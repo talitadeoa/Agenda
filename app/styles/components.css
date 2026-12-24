@@ -1637,15 +1637,18 @@
 
   .routine-row-top {
     @apply flex items-center gap-2.5 flex-wrap;
+    /* Alinha o nome da rotina ao centro da seta de expandir; os chips vão
+       abaixo como complemento, sem disputar a linha principal. */
+    min-height: 1.75rem;
   }
 
-  /* O título precisa de uma largura própria para pleitear espaço. O wrapper
-     padrão é `flex: 1` (base 0), então atrás dos chips ele encolhia até ~17px e
-     o texto aparecia cortado — no mobile, sobrando só "Be". Com base em rem,
-     quando os chips não cabem com ele o título desce para a própria linha
-     (o `.routine-row-top` já quebra linha) em vez de ser esmagado. */
   .routine-row-top .editable-cell-wrapper {
     flex: 1 1 12rem;
+  }
+
+  .routine-row-chips {
+    @apply flex flex-wrap items-center gap-2;
+    margin-top: 0.375rem;
   }
 
   .routine-cadence-chip {
@@ -3392,12 +3395,22 @@
       border-left: 0;
     }
 
+    /* O editor expandido ocupa a largura toda da linha (centralizado no
+       painel), sem herdar o recuo da coluna da seta de expandir. */
+    .mobile-settings-screen .routine-row.expanded .routine-row-expanded {
+      margin-left: calc(-44px - 10px);
+    }
+
     .routine-disclosure {
       width: 44px;
       min-width: 44px;
       height: 44px;
       margin-top: 0;
       touch-action: manipulation;
+    }
+
+    .routine-row-top {
+      min-height: 44px;
     }
 
     .routine-cadence-chip {

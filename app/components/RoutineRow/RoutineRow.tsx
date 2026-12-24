@@ -200,57 +200,61 @@ export function RoutineRow({
             um ficava comprimido (no mobile, o editor vazava para fora da tela). */}
         <div className="routine-row-body">
           {showTitle && (
-            <div className="routine-row-top">
-              <span className="routine-cadence-chip">{describeRoutineChip(routine)}</span>
-              {describeRoutineTimeChip(routine) && (
-                <span className="routine-time-chip" title="Horário do bloco da rotina no Time blocking">
-                  {describeRoutineTimeChip(routine)}
-                </span>
-              )}
-              <EditableCell
-                text={routine.text}
-                onTextChange={handleTitleChange}
-                onEnter={handleTitleEnter}
-                onBackspaceEmpty={() => {
-                  flushTitle();
-                  onRequestDelete();
-                }}
-                shouldFocus={isDraft}
-                placeholder="Nova rotina"
-                className="routine-title flex-1 outline-none min-h-[1.5em]"
-              />
-              {!isDraft && expanded && (
-                <button
-                  type="button"
-                  className={`routine-pause-btn ${routine.paused ? "is-paused" : ""}`}
-                  aria-pressed={Boolean(routine.paused)}
-                  aria-label={routine.paused ? "Retomar rotina" : "Pausar rotina"}
-                  title={
-                    routine.paused
-                      ? "Retomar rotina nas próximas ocorrências"
-                      : "Pausar rotina sem excluir"
-                  }
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onUpdate({ paused: !routine.paused });
+            <>
+              <div className="routine-row-top">
+                <EditableCell
+                  text={routine.text}
+                  onTextChange={handleTitleChange}
+                  onEnter={handleTitleEnter}
+                  onBackspaceEmpty={() => {
+                    flushTitle();
+                    onRequestDelete();
                   }}
-                >
-                  {routine.paused ? (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  ) : (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <rect x="6" y="5" width="4" height="14" rx="1" />
-                      <rect x="14" y="5" width="4" height="14" rx="1" />
-                    </svg>
-                  )}
-                  <span>{routine.paused ? "Retomar" : "Pausar"}</span>
-                </button>
-              )}
-            </div>
+                  shouldFocus={isDraft}
+                  placeholder="Nova rotina"
+                  className="routine-title flex-1 outline-none min-h-[1.5em]"
+                />
+                {!isDraft && expanded && (
+                  <button
+                    type="button"
+                    className={`routine-pause-btn ${routine.paused ? "is-paused" : ""}`}
+                    aria-pressed={Boolean(routine.paused)}
+                    aria-label={routine.paused ? "Retomar rotina" : "Pausar rotina"}
+                    title={
+                      routine.paused
+                        ? "Retomar rotina nas próximas ocorrências"
+                        : "Pausar rotina sem excluir"
+                    }
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onUpdate({ paused: !routine.paused });
+                    }}
+                  >
+                    {routine.paused ? (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    ) : (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="5" width="4" height="14" rx="1" />
+                        <rect x="14" y="5" width="4" height="14" rx="1" />
+                      </svg>
+                    )}
+                    <span>{routine.paused ? "Retomar" : "Pausar"}</span>
+                  </button>
+                )}
+              </div>
+              <div className="routine-row-chips">
+                <span className="routine-cadence-chip">{describeRoutineChip(routine)}</span>
+                {describeRoutineTimeChip(routine) && (
+                  <span className="routine-time-chip" title="Horário do bloco da rotina no Time blocking">
+                    {describeRoutineTimeChip(routine)}
+                  </span>
+                )}
+              </div>
+            </>
           )}
 
           {(expanded || !showTitle) && (
