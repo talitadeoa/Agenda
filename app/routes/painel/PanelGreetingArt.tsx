@@ -651,7 +651,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               transform="rotate(-12 58 176)"
             />
             <circle cx="366" cy="180" r="2.4" />
-            <path d="M194 168l2.3 5.2 5.6.6-4.2 3.8 1.2 5.6-4.9-2.9-4.9 2.9 1.2-5.6-4.2-3.8 5.6-.6z" />
+            <path d="M194 167.5 L196 172.25 L201.13 172.68 L197.23 176.05 L198.41 181.07 L194 178.4 L189.59 181.07 L190.77 176.05 L186.87 172.68 L192 172.25 Z" />
           </g>
         </g>
       </svg>
