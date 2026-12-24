@@ -431,8 +431,8 @@ em qualquer largura — no mobile, `/` redireciona para o painel
   `aria-hidden`.
 - **Coluna direita**: Saudação dinâmica por horário com citação diária e arte
   que acompanha o período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
-  `night` — nuvens, estrelas, pássaros, mar com ondas, espuma e areia da praia
-  variam por `resolvePanelTimePeriod`). O sol percorre um arco que cruza todo o horizonte
+  `night` — nuvens, estrelas, pássaros, mar com ondas que rolam em parallax,
+  espuma e areia da praia variam por `resolvePanelTimePeriod`). O sol percorre um arco que cruza todo o horizonte
   entre 6h e 18h e a lua segue a rota real de nascer/pôr do dia selecionado
   (`computeMoonSkyRoute` + `resolvePanelSkyState`, com a fase de
   `resolvePanelMoonPath` e reflexo na água acompanhando o astro); o viewBox

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PanelTimePeriod } from "./panelViewModel";
 import {
   PANEL_SKY_WIDTH,
@@ -6,6 +6,7 @@ import {
   resolvePanelSkyState,
   type PanelMoonSkyWindow,
 } from "./panelGreetingSky";
+import { PANEL_WAVE_ROWS } from "./panelGreetingWaves";
 
 interface PanelGreetingArtProps {
   period: PanelTimePeriod;
@@ -83,23 +84,6 @@ const SHORE_PATH =
   "M0 153C60 147 110 149 168 155c62 6 116-8 176-4 34 2 58 6 76 10";
 const SHORE_INNER_PATH =
   "M0 156C60 150 110 152 168 158c62 6 116-8 176-4 34 2 58 6 76 10";
-const WAVE_ROWS = [
-  {
-    name: "far",
-    line: "M-20 135Q0 131 20 135T60 135T100 135T140 135T180 135T220 135T260 135T300 135T340 135T380 135T420 135T460 135",
-    band: "M-20 135Q0 131 20 135T60 135T100 135T140 135T180 135T220 135T260 135T300 135T340 135T380 135T420 135T460 135V162H-20Z",
-  },
-  {
-    name: "mid",
-    line: "M-20 142Q-5 138 10 142T40 142T70 142T100 142T130 142T160 142T190 142T220 142T250 142T280 142T310 142T340 142T370 142T400 142T430 142T460 142",
-    band: "M-20 142Q-5 138 10 142T40 142T70 142T100 142T130 142T160 142T190 142T220 142T250 142T280 142T310 142T340 142T370 142T400 142T430 142T460 142V164H-20Z",
-  },
-  {
-    name: "near",
-    line: "M-20 149Q-2.5 145 15 149T50 149T85 149T120 149T155 149T190 149T225 149T260 149T295 149T330 149T365 149T400 149T435 149T470 149",
-    band: "M-20 149Q-2.5 145 15 149T50 149T85 149T120 149T155 149T190 149T225 149T260 149T295 149T330 149T365 149T400 149T435 149T470 149V166H-20Z",
-  },
-];
 const GLINTS = [
   { cx: 72, cy: 139, rx: 6, ry: 0.8 },
   { cx: 166, cy: 141, rx: 4.5, ry: 0.7 },
@@ -171,6 +155,21 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
   moonRoute,
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
+
+  // Fora da viewport as ondas não gastam frames repintando o SVG.
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      element.classList.toggle(
+        "panel-greeting-art--paused",
+        !entry.isIntersecting,
+      );
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [containerRef]);
+
   const previousWidthRef = useRef(skyWidth);
   const widthChanged = previousWidthRef.current !== skyWidth;
   useLayoutEffect(() => {
@@ -431,19 +430,21 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             d="M0 127H420"
           />
           <g className="panel-greeting-art-waves">
-            {WAVE_ROWS.map((row) => (
+            {PANEL_WAVE_ROWS.map((row) => (
               <g
                 key={row.name}
                 className={`panel-greeting-art-wave-row panel-greeting-art-wave-row--${row.name}`}
               >
-                <path
-                  className="panel-greeting-art-wave-band"
-                  d={row.band}
-                />
-                <path
-                  className="panel-greeting-art-wave-line"
-                  d={row.line}
-                />
+                <g className="panel-greeting-art-wave-bob">
+                  <path
+                    className="panel-greeting-art-wave-band"
+                    d={row.band}
+                  />
+                  <path
+                    className="panel-greeting-art-wave-line"
+                    d={row.line}
+                  />
+                </g>
               </g>
             ))}
           </g>

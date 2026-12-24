@@ -1293,6 +1293,72 @@
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 
+/* Cada faixa rola exatamente um período da própria onda; o movimento é
+   contínuo e alterna de direção entre longe, meio e perto. */
+.panel-greeting-art-wave-row {
+  animation: panel-greeting-wave-drift 22s linear infinite;
+}
+
+.panel-greeting-art-wave-row--far {
+  --panel-wave-travel: -80px;
+  animation-duration: 26s;
+}
+
+.panel-greeting-art-wave-row--mid {
+  --panel-wave-travel: 60px;
+  animation-duration: 18s;
+}
+
+.panel-greeting-art-wave-row--near {
+  --panel-wave-travel: -70px;
+  animation-duration: 12s;
+}
+
+.panel-greeting-art-wave-bob {
+  animation: panel-greeting-wave-swell 5.8s var(--ease-in-out) infinite
+    alternate;
+}
+
+.panel-greeting-art-wave-row--far .panel-greeting-art-wave-bob {
+  animation-duration: 7.2s;
+  animation-delay: -1.5s;
+}
+
+.panel-greeting-art-wave-row--mid .panel-greeting-art-wave-bob {
+  animation-duration: 5.8s;
+  animation-delay: -3.2s;
+}
+
+.panel-greeting-art-wave-row--near .panel-greeting-art-wave-bob {
+  animation-duration: 4.6s;
+  animation-delay: -0.8s;
+}
+
+.panel-greeting-art--paused .panel-greeting-art-wave-row,
+.panel-greeting-art--paused .panel-greeting-art-wave-bob {
+  animation-play-state: paused;
+}
+
+@keyframes panel-greeting-wave-drift {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: var(--panel-wave-travel, 0px) 0;
+  }
+}
+
+@keyframes panel-greeting-wave-swell {
+  from {
+    translate: 0 -0.9px;
+  }
+
+  to {
+    translate: 0 0.9px;
+  }
+}
+
 .panel-greeting-art-wave-band {
   fill: var(--panel-art-wave);
   opacity: 0.08;
@@ -2983,6 +3049,8 @@
   .panel-greeting-art-star,
   .panel-greeting-art-bird,
   .panel-greeting-art-waves,
+  .panel-greeting-art-wave-row,
+  .panel-greeting-art-wave-bob,
   .panel-greeting-art-glints,
   .panel-greeting-art-reflection,
   .panel-greeting-art-surf-glow,

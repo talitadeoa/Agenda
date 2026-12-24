@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { PANEL_WAVE_ROWS } from "../app/routes/painel/panelGreetingWaves.ts";
 
 function read(relativePath) {
   return readFileSync(resolve(process.cwd(), relativePath), "utf8");
@@ -98,7 +99,7 @@ test("céu da arte é próprio de cada período e não segue o tema", () => {
   );
 });
 
-test("arte da saudação é estática, sem pontilhados nem loops de animação", () => {
+test("ondas da arte rolam um período completo e balançam na vertical", () => {
   const css = read("app/styles/painel.css");
   const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
   const artCss = css.slice(
@@ -106,15 +107,53 @@ test("arte da saudação é estática, sem pontilhados nem loops de animação",
     css.indexOf(".panel-greeting-title,"),
   );
 
-  // Nada de traços pontilhados (arco, anéis, espuma) nem animações em loop:
-  // a arte não pode forçar repintura contínua do SVG.
+  // A arte segue sem pontilhados nem os elementos antigos removidos.
   assert.doesNotMatch(artCss, /stroke-dasharray/);
-  assert.doesNotMatch(artCss, /animation:\s*panel-greeting/);
-  assert.doesNotMatch(artCss, /@keyframes panel-greeting/);
   assert.doesNotMatch(
     tsx,
     /arc-line|shooting-star|surf--dotted|art-ring|arc-glow/,
   );
+
+  // O loop é real: cada faixa percorre o próprio período (Q/T) e o
+  // deslocamento no CSS bate com a geometria gerada.
+  assert.match(artCss, /@keyframes panel-greeting-wave-drift/);
+  assert.match(artCss, /@keyframes panel-greeting-wave-swell/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-wave-row\s*\{[^}]*animation:\s*panel-greeting-wave-drift/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-wave-bob\s*\{[^}]*animation:\s*panel-greeting-wave-swell/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-wave-row/,
+  );
+
+  const expectedPeriods = { far: 80, mid: 60, near: 70 };
+  for (const row of PANEL_WAVE_ROWS) {
+    assert.equal(row.period, expectedPeriods[row.name]);
+    const travel = artCss.match(
+      new RegExp(
+        `\\.panel-greeting-art-wave-row--${row.name}\\s*\\{[^}]*--panel-wave-travel:\\s*(-?\\d+)px`,
+      ),
+    );
+    assert.ok(travel, `faixa ${row.name} sem deslocamento no CSS`);
+    assert.equal(Math.abs(Number(travel[1])), row.period);
+
+    const startX = Number(row.line.match(/^M(-?[\d.]+) /)[1]);
+    const tValues = [...row.line.matchAll(/T(-?[\d.]+) /g)].map((m) =>
+      Number(m[1]),
+    );
+    assert.ok(startX <= -row.period, `faixa ${row.name} curta à esquerda`);
+    assert.ok(
+      tValues.at(-1) >= 420 + row.period,
+      `faixa ${row.name} curta à direita`,
+    );
+    assert.match(row.band, /Z$/);
+    assert.ok(row.band.endsWith(`Z`));
+  }
 
   const reducedMotionBlock = css.slice(
     css.indexOf("@media (prefers-reduced-motion: reduce)"),
@@ -124,6 +163,8 @@ test("arte da saudação é estática, sem pontilhados nem loops de animação",
     ".panel-greeting-art-astro",
     ".panel-greeting-art-reflection",
     ".panel-greeting-art-cloud",
+    ".panel-greeting-art-wave-row",
+    ".panel-greeting-art-wave-bob",
   ]) {
     assert.match(
       reducedMotionBlock,
@@ -132,6 +173,7 @@ test("arte da saudação é estática, sem pontilhados nem loops de animação",
     );
   }
   assert.match(reducedMotionBlock, /transition:\s*none/);
+  assert.match(reducedMotionBlock, /animation:\s*none/);
 });
 
 test("arte da saudação tem variações de CSS para todos os períodos do dia", () => {
