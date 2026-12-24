@@ -946,8 +946,6 @@
     .mobile-week-note-list .note-block {
       padding: 9px 10px;
       border-bottom: 1px solid var(--color-theme-border);
-      --row-pad-y: 9px;
-      --row-inset: 10px;
     }
 
     .mobile-week-note-list .note-block:last-child {
@@ -1518,18 +1516,6 @@
     .notes-container-mobile .swipe-to-delete-row .note-block {
       border-bottom: 1px solid var(--color-theme-border);
       border-radius: inherit;
-    }
-
-    /* No mobile o card do swipe recorta a linha. Com a linha em edição (ela
-       cresce 2px + o respiro lateral) o recorte sai do card e o raio de
-       `--row-focus-radius` assume o lugar do `inherit`. */
-    .notes-container-mobile .swipe-to-delete-row:has(.note-block:focus-within) {
-      overflow: visible;
-      z-index: 2;
-    }
-
-    .notes-container-mobile .swipe-to-delete-row .note-block:focus-within {
-      --row-inset: 14px;
     }
 
     .notes-container-mobile .swipe-to-delete-row:last-child .note-block {
