@@ -98,6 +98,8 @@ test("botão de pausar existe na linha compartilhada por desktop e mobile", () =
   assert.equal(row.includes("routine-pause-btn"), true);
   assert.equal(row.includes("Pausar rotina"), true);
   assert.equal(row.includes("Retomar rotina"), true);
+  assert.equal(row.includes("!isDraft && expanded &&"), true);
+  assert.equal(row.includes("routine-paused-chip"), false);
 
   const modal = readFileSync(
     path.resolve(process.cwd(), "app/components/RoutinesModal/RoutinesModal.tsx"),

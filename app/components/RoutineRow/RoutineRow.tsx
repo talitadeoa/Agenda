@@ -201,9 +201,6 @@ export function RoutineRow({
         <div className="routine-row-body">
           {showTitle && (
             <div className="routine-row-top">
-              {routine.paused && (
-                <span className="routine-paused-chip">Pausada</span>
-              )}
               <span className="routine-cadence-chip">{describeRoutineChip(routine)}</span>
               {describeRoutineTimeChip(routine) && (
                 <span className="routine-time-chip" title="Horário do bloco da rotina no Time blocking">
@@ -222,7 +219,7 @@ export function RoutineRow({
                 placeholder="Nova rotina"
                 className="routine-title flex-1 outline-none min-h-[1.5em]"
               />
-              {!isDraft && (
+              {!isDraft && expanded && (
                 <button
                   type="button"
                   className={`routine-pause-btn ${routine.paused ? "is-paused" : ""}`}

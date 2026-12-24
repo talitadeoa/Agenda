@@ -1661,15 +1661,6 @@
     border: 1px solid color-mix(in srgb, var(--color-theme-accent-primary) 38%, transparent);
   }
 
-  .routine-paused-chip {
-    @apply inline-flex items-center shrink-0 rounded-full text-xs font-semibold whitespace-nowrap;
-    padding: 3px 10px;
-    line-height: 1.2;
-    background: color-mix(in srgb, var(--color-theme-accent-secondary) 14%, transparent);
-    color: var(--color-theme-accent-secondary);
-    border: 1px solid color-mix(in srgb, var(--color-theme-accent-secondary) 42%, transparent);
-  }
-
   .routine-pause-btn {
     @apply inline-flex items-center gap-1.5 shrink-0 rounded-full text-xs font-semibold whitespace-nowrap transition-colors;
     padding: 5px 10px;
@@ -1695,7 +1686,8 @@
   .routine-row[data-paused="true"] .routine-title,
   .routine-row[data-paused="true"] .routine-cadence-chip,
   .routine-row[data-paused="true"] .routine-time-chip {
-    opacity: 0.62;
+    opacity: 0.5;
+    filter: grayscale(1);
   }
 
   .routine-title {
@@ -3385,6 +3377,13 @@
       gap: 10px;
       padding: 14px 0;
       min-width: 0;
+    }
+
+    /* No mobile o editor não ganha o recuo/borda lateral: o espaço é curto e
+       o recuo empurrava todos os campos para a direita. */
+    .routine-editor {
+      padding-left: 0;
+      border-left: 0;
     }
 
     .routine-disclosure {
