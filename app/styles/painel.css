@@ -985,9 +985,10 @@
     color var(--duration-fast) var(--ease-out);
 }
 
+/* O cabeçalho de Pendências é só texto: nada de retângulo ao passar o mouse. */
 .panel-pending-toggle:hover {
-  background-color: var(--color-theme-surface-muted);
-  border-color: color-mix(in srgb, var(--color-theme-accent-primary) 45%, var(--color-theme-border));
+  background-color: transparent;
+  border-color: transparent;
 }
 
 .panel-pending-toggle[aria-expanded="true"] {
