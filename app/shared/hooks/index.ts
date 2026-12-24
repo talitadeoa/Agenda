@@ -6,3 +6,4 @@ export { usePreventPageZoom } from "./usePreventPageZoom";
 export { useResizablePanel } from "./useResizablePanel";
 export { useResizableHeight } from "./useResizableHeight";
 export { useAutoHideBarPreference } from "./useAutoHideBar";
+export { useAutoResizeTextarea } from "./useAutoResizeTextarea";
