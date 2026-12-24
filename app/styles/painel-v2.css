@@ -1402,6 +1402,13 @@
     margin-inline: -8px;
   }
 
+  /* No mobile o texto das tarefas sobe para 1rem/1.5 (linha de 24px), então
+     o checkbox de 20px precisa de 2px de topo para ficar centrado na linha. */
+  .panel-v2 .panel-task-checkbox,
+  .panel-v2 .panel-active-project-task-checkbox {
+    margin-top: 2px;
+  }
+
   .panel-v2 :is(
       .panel-task-text,
       .panel-active-project-task-text,

@@ -885,6 +885,12 @@
     gap: 0.25rem;
   }
 
+  /* O texto das notas tem 24px de linha (1.5 × 16px); o checkbox desenhado
+     tem 20px. Sobe o par para o centro do checkbox ficar na primeira linha. */
+  .note-block .checkbox-stack {
+    margin-top: 2px;
+  }
+
   .note-lunation-badge {
     @apply inline-flex items-center justify-center shrink-0 text-xs md:text-sm;
     align-self: center;
