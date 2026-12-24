@@ -100,7 +100,8 @@ export function UiLabView() {
 
   return (
     <main className="ui-lab">
-      <svg className="ui-lab-svg-defs" aria-hidden="true" focusable="false">
+      <div className="ui-lab-inner">
+        <svg className="ui-lab-svg-defs" aria-hidden="true" focusable="false">
         <defs>
           <filter id="ui-lab-distort">
             <feTurbulence
@@ -448,13 +449,14 @@ export function UiLabView() {
         </div>
       </section>
 
-      <footer className="ui-lab-footer">
-        <p>
-          Todos os efeitos são adaptações leves em CSS/tokens — nenhuma
-          biblioteca instalada. Links e decisões em
-          docs/plans/2026-12-24-bibliotecas-ui-motion.md.
-        </p>
-      </footer>
+        <footer className="ui-lab-footer">
+          <p>
+            Todos os efeitos são adaptações leves em CSS/tokens — nenhuma
+            biblioteca instalada. Links e decisões em
+            docs/plans/2026-12-24-bibliotecas-ui-motion.md.
+          </p>
+        </footer>
+      </div>
     </main>
   );
 }
