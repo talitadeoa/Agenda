@@ -484,8 +484,9 @@ redireciona para `/painel`.
 Rota `/painel` (`app/routes/painel.tsx`), acessível pela barra vertical no
 desktop e pelo menu lateral no mobile (`VerticalNav` / `MobileDrawer`) com o
 ícone de grade do v1. A variante clássica fica em `/painel-v1`
-(`app/routes/painel-v1.tsx`) e segue acessível pelos mesmos menus; `/painel-v2`
-redireciona para `/painel`. As duas variantes reutilizam os mesmos dados, ações
+(`app/routes/painel-v1.tsx`) e segue acessível pela URL direta (sem botão na
+barra vertical do desktop); `/painel-v2` redireciona para `/painel`. As duas
+variantes reutilizam os mesmos dados, ações
 e componentes (`PainelView` com `variant="v2"` ou `"v1"`); a diferença é só a
 camada visual, escopada em `.panel-v2`.
 

@@ -521,26 +521,6 @@ export function UserMenu({
             type="button"
             role="menuitem"
             className="mobile-menu-item"
-            onClick={handleMood}
-          >
-            <span className="mobile-menu-icon" aria-hidden>
-              <span className="mobile-menu-emoji">{selectedDayMood || "🙂"}</span>
-            </span>
-            <span className="mobile-menu-item-copy">
-              <strong>Humor do dia</strong>
-              <span>
-                {selectedDayMood
-                  ? moodDateIsToday
-                    ? "Hoje"
-                    : formatDateForURL(moodDate)
-                  : "Registrar como foi o dia"}
-              </span>
-            </span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="mobile-menu-item"
             onClick={handleRoutines}
           >
             <span className="mobile-menu-icon" aria-hidden>
