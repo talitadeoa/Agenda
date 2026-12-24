@@ -17,40 +17,40 @@ help: ## Mostra esta ajuda
 
 install: ## Instala dependencias
 	@echo "$(GREEN)Instalando dependencias...$(NC)"
-	npm ci
+	pnpm install --frozen-lockfile
 
 dev: ## Inicia ambiente de desenvolvimento
 	@echo "$(GREEN)Iniciando ambiente de desenvolvimento...$(NC)"
-	npm run dev
+	pnpm run dev
 
 build: ## Build da aplicacao
 	@echo "$(GREEN)Gerando build...$(NC)"
-	npm run build
+	pnpm run build
 
 test: ## Roda testes
 	@echo "$(GREEN)Rodando testes...$(NC)"
-	npm test
+	pnpm test
 
 lint: ## Executa lint (typecheck)
 	@echo "$(GREEN)Executando lint...$(NC)"
-	npm run lint
+	pnpm run lint
 
 typecheck: ## Executa typecheck
-	npm run typecheck
+	pnpm run typecheck
 
 check-arch: ## Verifica fronteiras de arquitetura
-	npm run check:arch
+	pnpm run check:arch
 
 docs-lint: ## Verifica links e caminhos citados na documentacao
-	npm run docs:lint
+	pnpm run docs:lint
 
 validate: ## Validacao completa (arquitetura, docs, tipos, css, build e testes)
-	npm run validate
+	pnpm run validate
 
-update-deps: ## Atualiza dependencias npm
+update-deps: ## Atualiza dependencias (pnpm)
 	@echo "$(YELLOW)Atualizando dependencias...$(NC)"
-	npm update
-	npm audit fix || true
+	pnpm update
+	pnpm audit --fix || true
 
 clean: ## Limpa artefatos de build
 	@echo "$(YELLOW)Limpando artefatos...$(NC)"

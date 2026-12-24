@@ -9,10 +9,10 @@
 git log --oneline -10
 
 # 2) Validar build local rapidamente
-npm run build
+pnpm run build
 
 # 3) Validar testes de regressao
-npm test
+pnpm test
 ```
 
 ### Supabase indisponivel
@@ -45,6 +45,6 @@ cat .env
 
 ## 4. Prevencao
 
-- Rodar `npm run validate` antes de merge na `main/master`.
+- Rodar `pnpm run validate` antes de merge na `main/master`.
 - Manter documentacao sincronizada com o que realmente existe na branch.
 - Evitar dependencias operacionais fora do fluxo principal do app.

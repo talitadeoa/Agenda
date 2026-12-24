@@ -38,10 +38,10 @@ Receita completa: `docs/AGENT_RECIPES.md` seção 1. Modelos reais: `app/feature
 ## Verificar
 
 ```bash
-npm run check:arch
-npm run typecheck:fast
-npm run test:file -- --test tests/feature-providers-composition.test.js
-npm run test:file -- --test tests/feature-stores.test.js
+pnpm run check:arch
+pnpm run typecheck:fast
+pnpm run test:file --test tests/feature-providers-composition.test.js
+pnpm run test:file --test tests/feature-stores.test.js
 ```
 
-No fim: `npm run validate`.
+No fim: `pnpm run validate`.

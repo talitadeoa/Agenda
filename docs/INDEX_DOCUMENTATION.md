@@ -8,7 +8,7 @@ de decisao (`plans/`), que nao deve ser tratado como estado atual do codigo.
 1. Ler [AGENTS.md](../AGENTS.md) (instrucoes para agentes; `CLAUDE.md` importa esse arquivo)
 2. Ler [ARCHITECTURE.md](./ARCHITECTURE.md)
 3. Ler [SECURITY.md](./SECURITY.md)
-4. Rodar `npm ci && npm run dev`
+4. Rodar `pnpm install --frozen-lockfile && pnpm run dev`
 
 ## Documentacao por area
 

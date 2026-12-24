@@ -2,7 +2,7 @@
 /**
  * Transporte HTTP (Streamable HTTP, stateless) do servidor MCP "agenda".
  *
- * Usado pela função da Vercel (`api/mcp.js`) e por `npm run mcp:http` para
+ * Usado pela função da Vercel (`api/mcp.js`) e por `pnpm run mcp:http` para
  * testar localmente. A autenticação é um bearer token fixo (`MCP_AUTH_TOKEN`);
  * sem ele o endpoint falha fechado (503). O stdio continua em
  * `scripts/agenda-mcp.mjs`.

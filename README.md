@@ -39,19 +39,21 @@ React 19 · React Router 7 · Supabase · Tailwind 4 · Capacitor · Vercel
 
 ## Como rodar
 
+Requer **pnpm 12** (versão fixada em `packageManager` no `package.json`).
+
 ```bash
-npm ci                              # o SDK do MCP é devDependency: não use --omit=dev
-cp config/env/.env.example .env      # preencha SUPABASE_URL e SUPABASE_ANON_KEY
-npm run dev                          # http://localhost:5173
+pnpm install --frozen-lockfile        # o SDK do MCP é devDependency: não use --prod
+cp config/env/.env.example .env       # preencha SUPABASE_URL e SUPABASE_ANON_KEY
+pnpm run dev                          # http://localhost:5173
 ```
 
 Sem credenciais o app roda em modo local (localStorage) — dá para explorar a interface toda antes de configurar o Supabase.
 
 ```bash
-npm run validate   # arquitetura + docs + tipos + css + build + testes
-npm test           # unidade e contrato (node:test + tsx)
-npm run docs:lint  # links e caminhos citados na documentação
-npm run check:arch # fronteiras entre camadas (ADRs)
+pnpm run validate   # arquitetura + docs + tipos + css + build + testes
+pnpm test           # unidade e contrato (node:test + tsx)
+pnpm run docs:lint  # links e caminhos citados na documentação
+pnpm run check:arch # fronteiras entre camadas (ADRs)
 ```
 
 ## Arquitetura
@@ -91,8 +93,8 @@ OpenCode, pi). Ele usa `SUPABASE_SERVICE_ROLE_KEY` do `.env` local — nunca
 versionado — e toda escrita exige `confirm: true`.
 
 ```bash
-npm run mcp:check   # smoke test de leitura
-npm run mcp         # sobe o servidor em stdio
+pnpm run mcp:check   # smoke test de leitura
+pnpm run mcp         # sobe o servidor em stdio
 ```
 
 Setup completo em [docs/MCP.md](docs/MCP.md) (o `.mcp.json` é gitignored).

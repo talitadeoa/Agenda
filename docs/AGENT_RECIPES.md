@@ -1,6 +1,6 @@
 # Receitas para agentes
 
-Passo-a-passo das mudanças mais comuns, rastreado em casos reais. Gate: `npm run validate`. No loop: `npm run check:arch`, `npm run typecheck:fast` e `npm run test:file -- --test tests/<arquivo>.test.js`.
+Passo-a-passo das mudanças mais comuns, rastreado em casos reais. Gate: `pnpm run validate`. No loop: `pnpm run check:arch`, `pnpm run typecheck:fast` e `pnpm run test:file --test tests/<arquivo>.test.js`.
 
 Âncoras apontam para arquivo e símbolo (`arquivo#Simbolo`), não para número de linha — resolva com grep.
 
@@ -48,7 +48,7 @@ export interface DayMoodState {
 
 **O `check:arch` cobra:** `features` sem `@api/client` — use `@api/<entidade>`; `features/mobile` sem `@features/interaction/store`; `shared` sem `features`; estrutura padrão do `store/` (exceções allowlist no script). `FeatureProviders.tsx` valida a ordem declarada em runtime (`areProviderDependenciesSatisfied`) e `tests/feature-providers-composition.test.js` verifica que cada provider declarado está montado na árvore.
 
-**Verificar:** `npm run check:arch`, `npm run typecheck:fast`, `npm run test:file -- --test tests/feature-providers-composition.test.js`, `npm run test:file -- --test tests/feature-stores.test.js`.
+**Verificar:** `pnpm run check:arch`, `pnpm run typecheck:fast`, `pnpm run test:file --test tests/feature-providers-composition.test.js`, `pnpm run test:file --test tests/feature-stores.test.js`.
 
 **Armadilhas:**
 - **`composition.ts` não é runtime.** Registrar na ordem sem envolver o provider não monta nada; o teste de composição falha se o componente não estiver montado ou se o aninhamento JSX divergir de `FEATURE_PROVIDER_ORDER`.
@@ -90,7 +90,7 @@ create policy "Users can CRUD own metas" on metas
 
 Mesmo padrão em `data/supabase_schema.sql` (notes/backlog). **Não copie `data/security_hardening_rls.sql`**: ele endurece as tabelas do Better Auth (`user/session/account/verification`) com deny-all e não afeta as do app.
 
-**Verificar:** `npm run typecheck:fast` e `npm run test:file -- --test tests/api-mappers.test.js` (modelo: `tests/api-mappers.test.js`). Não há teste de banco: rode a query de conferência do fim da migração (ex.: `data/day_mood_migration.sql`).
+**Verificar:** `pnpm run typecheck:fast` e `pnpm run test:file --test tests/api-mappers.test.js` (modelo: `tests/api-mappers.test.js`). Não há teste de banco: rode a query de conferência do fim da migração (ex.: `data/day_mood_migration.sql`).
 
 **Armadilhas:**
 - **Tipos são escritos à mão** (sem `supabase gen types`; futuro em `docs/NEXT_STEPS.md`). Coluna no banco sem tipo → erro de TS; tipo sem banco → erro 400.
@@ -146,7 +146,7 @@ case "agenda_add_task": {
 
 **Invariantes do teste:** `writable` ⊆ `columns`; `user_id` nunca gravável; `WRITE_TOOLS` com `confirm` obrigatório; `READ_TOOLS` sem `confirm`; descrição > 10 e schema objeto; `annotations.readOnlyHint` em leitura; `buildQuery` valida colunas e clampa `limit` em 500; `dry_run` devolve preview sem rede.
 
-**Verificar:** `npm run test:file -- --test tests/agenda-mcp.test.js` e `npm run mcp:check` (smoke de leitura; exige `.env` com service_role).
+**Verificar:** `pnpm run test:file --test tests/agenda-mcp.test.js` e `pnpm run mcp:check` (smoke de leitura; exige `.env` com service_role).
 
 **Armadilhas:**
 - **O teste valida schema, não runtime.** Esquecer `requireWrite(args.confirm)` passa no teste e a ferramenta escreve sem confirmação (`confirm === true`).
@@ -190,11 +190,11 @@ return <AgendaContent activeTab="pages" routePageId={pageId ?? null} />;
 
 **Regra da rota fina:** sem `@api/client` (`scripts/check-arch.mjs#rules`); rota top-level (`app/routes/*.tsx`) não usa `@api/*`, `fetch(` nem `localStorage` (check automático); em subpastas como `app/routes/agenda/`, chamar `@api/<entidade>` é permitido (`app/routes/agenda/useTaskInteractions.ts`), mas prefira mover para a feature; sem regra de negócio — vai para `features/<x>/domain` ou `app/routes/agenda/application/` (testados direto: `tests/agenda-task-use-cases.test.js`); providers ficam no layout (`app/routes/agenda-shell.tsx`).
 
-**Verificar:** `npm run typecheck:fast` (roda typegen antes do tsc), `npm run check:arch`, `npm run test:file -- --test tests/navigation.test.js`.
+**Verificar:** `pnpm run typecheck:fast` (roda typegen antes do tsc), `pnpm run check:arch`, `pnpm run test:file --test tests/navigation.test.js`.
 
 **Armadilhas:**
 - **Rota fora do layout não tem provider.** No topo, use `StandaloneFeatureProviders` de `app/routes/StandaloneShell.tsx#StandaloneFeatureProviders` e, se precisar de stores de dados, monte-os como `app/routes/painel.tsx#PainelRoute`; senão `useFeatureRuntime`/`useUiSettings` lançam.
-- **`./+types/<rota>` só existe após o typegen** (`npm run typecheck`). Sem ele, `meta()` sem tipo (`pages.tsx`); com ele, `meta({ params }: Route.MetaArgs)` (`Agenda.tsx`).
+- **`./+types/<rota>` só existe após o typegen** (`pnpm run typecheck`). Sem ele, `meta()` sem tipo (`pages.tsx`); com ele, `meta({ params }: Route.MetaArgs)` (`Agenda.tsx`).
 - **`ssr: false`** (`react-router.config.ts`): use `clientLoader` como `home.tsx`, nunca loader de servidor.
 - **Caminhos em `routes.ts` são relativos a `app/`** — `routes/pages.tsx`, sem prefixo `app/`. Rotas estáticas vencem a dinâmica; só o `*` precisa ser o último.
 - **Contrato de shell**: `tests/auto-hide-bar.test.js` exige as duas `AutoHideBar` no `StandaloneShell.tsx` e que `estatisticas.tsx`, `lunacoes.tsx` e `painel.tsx` usem `StandaloneShell`.

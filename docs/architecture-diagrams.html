@@ -130,7 +130,7 @@
       <line x1="460" y1="380" x2="460" y2="410" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
       <line x1="752" y1="380" x2="752" y2="410" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
     </svg>
-    <p>Só existe dependência de cima para baixo. `shared/` é código puro (não importa nada do app), `@api/client` só existe dentro de `api/` e tudo isso é validado pelo script `check-arch` a cada `npm run validate`.</p>
+    <p>Só existe dependência de cima para baixo. `shared/` é código puro (não importa nada do app), `@api/client` só existe dentro de `api/` e tudo isso é validado pelo script `check-arch` a cada `pnpm run validate`.</p>
   </div>
 
   <h2><span class="num">02</span>Fluxo de dados — boot, leitura, escrita e realtime</h2>
@@ -279,7 +279,7 @@
     <div class="flags">
       <div class="flag"><b>🔗 Prop bags</b><span>A tela da agenda monta 30+ props manualmente (viewProps/workspaceProps) e repassa para shells e views — funciona, mas é difícil de rastrear mudanças.</span></div>
       <div class="flag"><b>🗿 God-store</b><span>O contexto de notes concentra 5 responsabilidades porque recarrega por data e orquestra welcome/rotinas. É o próximo candidato a divisão.</span></div>
-      <div class="flag"><b>🛡️ Guardrails reais</b><span>check-arch + npm test + validate como gate tornam refatoração segura — dá pra mexer agressivo sem medo.</span></div>
+      <div class="flag"><b>🛡️ Guardrails reais</b><span>check-arch + pnpm test + validate como gate tornam refatoração segura — dá pra mexer agressivo sem medo.</span></div>
       <div class="flag"><b>📱 Dual surface</b><span>Desktop e mobile dividem features, mas ainda repetem handlers (ex.: addBacklogItem em MobileShell vs controller).</span></div>
     </div>
   </div>
