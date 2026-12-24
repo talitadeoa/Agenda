@@ -484,8 +484,9 @@ os mesmos dados, ações e componentes do painel v1 (`PainelView` com
 
 - **Um cartão, uma receita**: `app/styles/painel-v2.css` define
   `--panel-v2-surface` (degraus de vidro + brilho radial), borda
-  `--glass-border-soft`, raio `--radius-glass-card`, sombra
-  `--glass-shadow-rest` e `--glass-backdrop`. Todas as seções (rotinas, tarefas,
+  `--glass-border-soft`, raio `--radius-glass-card`, relevo só com realce
+  interno (sem sombra externa que vaze para os vãos entre cartões) e
+  `--glass-backdrop`. Todas as seções (rotinas, tarefas,
   pendências, calendário, projetos, humor, páginas) usam a mesma receita.
 - **Tipografia padronizada**: uma única família (`--font-body`, com
   `--font-display` na saudação), títulos de cartão em micro-caixa alta
