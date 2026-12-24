@@ -380,35 +380,30 @@ quadrado arredondado 40%, preenchido com gradiente) e `bold` (mesmo formato de
 quadrado arredondado 40%, com borda grossa e halo). Aplicados como
 `checkbox-${style}` junto de `checkbox-input`; o raio vem de `--checkbox-radius`.
 
-### 6.8 Linha em edicao (cartao sutil)
+### 6.8 Linha em edicao (destaque sutil)
 
-Tarefa/nota e pendencia crescem de leve quando entram em edicao. O gatilho
-e sempre `:focus-within` — no `EditableCell`, o modo texto (`tagged-text-view`)
-recebe foco e o `contenteditable` tambem, entao as duas superficies (mobile e
-desktop) animam sem estado extra no React.
+Tarefa/nota e pendencia ganham destaque quando entram em edicao, **sem
+alterar margem ou padding** — a linha nao cresce nem desloca o conteudo. O
+gatilho e sempre `:focus-within` — no `EditableCell`, o modo texto
+(`tagged-text-view`) recebe foco e o `contenteditable` tambem, entao as duas
+superficies (mobile e desktop) animam sem estado extra no React.
 
 Como funciona (`.note-block` em `components.css`):
 
-1. A linha tem `--row-pad-y` (padding vertical atual) e `--row-inset` (respiro
-   lateral que ela pode ocupar). Cada variante apenas reescreve esses dois —
-   subtarefa, coluna da semana, lista da semana no mobile e a lista de notas.
-2. Em `:focus-within`, `margin-block` vira `-2px` (`--row-focus-bleed`) e
-   `padding-block` soma esses 2px. O conteudo **nao pula**: a caixa cresce 4px
-   para fora e os 2px de volta por dentro, entao a primeira linha fica no lugar.
-   `margin-inline`/`padding-inline` usam `--row-inset` (4 a 12px): ai o texto
-   recua um pouco, que e o "expandir" visivel.
-3. Raio (`--row-focus-radius`, 10px), sombra e borda de acento chegam junto. O
-   `contain: layout style` existente continua valendo: nada vaza entre linhas.
-4. `.backlog-item` segue a mesma ideia com o proprio raio (8px).
-   Rotinas (`.routine-row`, `.routine-subtask`) reutilizam `--row-focus-radius`
-   dentro do proprio padding — a regra de `.routine-row:focus-within` esta em
+1. Em `:focus-within`, a linha recebe superficie
+   (`--color-theme-surface-muted`), raio (`--row-focus-radius`, 10px), sombra e
+   borda interna de acento. O `contain: layout style` continua valendo: nada
+   vaza entre linhas.
+2. `.backlog-item` segue a mesma ideia, trocando a cor da borda e a sombra no
+   foco.
+3. Rotinas (`.routine-row`, `.routine-subtask`) reutilizam o destaque dentro do
+   proprio espaco — a regra de `.routine-row:focus-within` esta em
    `components.css`, junto das demais linhas.
-5. Animacao so de `margin`, `padding`, `box-shadow`, `border-color` e
-   `background-color` (150–320ms, `--ease-out`); altura e raio nao sao animados.
+4. Animacao so de `box-shadow`, `border-color`, `background-color` e raio
+   (150–320ms, `--ease-out`); altura, margem e padding nao animam.
    `prefers-reduced-motion: reduce` zera as transicoes — o estado final continua.
-6. No mobile, `.swipe-to-delete-row` recorta o conteudo; quando a linha interna
-   esta em edicao o card do swipe troca para `overflow: visible` para nao cortar
-   o crescimento (o raio da linha volta a ser o do card).
+5. No mobile, o card do `.swipe-to-delete-row` continua recortando a linha em
+   edicao normalmente, sem `overflow: visible`.
 
 ### 6.9 Painel (central diária e home mobile)
 
@@ -514,6 +509,29 @@ camada visual, escopada em `.panel-v2`.
   opacos com `--color-theme-bg-secondary`, bordas de 1px suaves no tom da barra
   vertical e controles/calendário chapados sem vidro, gradiente ou sombra
   pesada. Temas claros mantêm o vidro.
+
+### 6.11 Estatísticas
+
+Rota `/estatisticas` (standalone). Componentes em
+`app/components/StatisticsView/`; estilo em `app/styles/statistics.css`.
+
+- **Header compacto no mobile (`<= 720px`)**: duas linhas — voltar + navegador
+  de período em pílula, e os presets em 5 colunas iguais. Alvos `>= 44px`,
+  respeitando `--mobile-safe-*`. A granularidade (`Dia | Semana | Mês`) fica
+  dentro da seção **Tarefas ao longo do tempo**, junto do título e do resumo;
+  no mobile o resumo desce para a linha de baixo.
+- **Gráficos cabem na tela**: `LineChart` encaixa até 32 pontos na largura real
+  do container, reduz pontos e rótulos em séries densas e mostra a leitura da
+  série ao tocar no gráfico (`.stats-linechart-readout`).
+- **Mapa de atividade**: 12 meses no desktop; no mobile mostra ~6 meses,
+  calculados pela largura do container, com total e rótulo de período
+  recalculados.
+- **Humor do dia**: frequência em grade compacta de emojis e notas em lista
+  dividida, com os 5 primeiros dias visíveis e botão **Ver mais**.
+- **Rotinas**: um único seletor `Rotinas | Subtarefas` controla os dois
+  gráficos da seção (`RoutineChart` recebe `metric` da página).
+- Textos usam pluralização real via `StatisticsView/format.ts`
+  (`countLabel`, `formatNumber`), sem o padrão "(s)".
 
 ## 7. Layout e responsividade
 
