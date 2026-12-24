@@ -127,6 +127,14 @@ const REFLECTION_ROWS = [
   { cy: 147.2, rx: 6.2, ry: 0.9 },
 ];
 
+// Mar, areia e ondas vivem no espaço fixo de 420 unidades e são esticados na
+// horizontal para preencher a largura real do cartão. Conchas e estrela ficam
+// dentro desse grupo; compensar o esticamento em torno do próprio centro
+// mantém o formato original (sem virar oval/alongada em telas estreitas).
+function keepShellShape(cx: number, cy: number, horizonScale: number): string {
+  return `translate(${cx} ${cy}) scale(${1 / horizonScale} 1) translate(${-cx} ${-cy})`;
+}
+
 function useArtWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(PANEL_SKY_WIDTH);
@@ -661,10 +669,18 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               cy="176"
               rx="4"
               ry="2.2"
-              transform="rotate(-12 58 176)"
+              transform={`${keepShellShape(58, 176, horizonScale)} rotate(-12 58 176)`}
             />
-            <circle cx="366" cy="180" r="2.4" />
-            <path d="M194 167.5 L196 172.25 L201.13 172.68 L197.23 176.05 L198.41 181.07 L194 178.4 L189.59 181.07 L190.77 176.05 L186.87 172.68 L192 172.25 Z" />
+            <circle
+              cx="366"
+              cy="180"
+              r="2.4"
+              transform={keepShellShape(366, 180, horizonScale)}
+            />
+            <path
+              transform={keepShellShape(194, 174.3, horizonScale)}
+              d="M194 167.5 L196 172.25 L201.13 172.68 L197.23 176.05 L198.41 181.07 L194 178.4 L189.59 181.07 L190.77 176.05 L186.87 172.68 L192 172.25 Z"
+            />
           </g>
         </g>
       </svg>
