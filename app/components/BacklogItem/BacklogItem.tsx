@@ -66,7 +66,7 @@ export function BacklogItemComponent({
 
   return (
     <div className="backlog-item">
-      <div className="flex items-center gap-2 flex-1">
+      <div className="flex items-start gap-2 flex-1">
         {hasSubtasks && (
           <span className="backlog-disclosure-slot">
             <button
