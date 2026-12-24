@@ -3,7 +3,7 @@
     "agenda": {
       "command": "node",
       "args": ["scripts/agenda-mcp.mjs"],
-      "description": "Dados da Agenda pessoal (notes, routines, metas, backlog, pages) via Supabase."
+      "description": "Dados da Agenda pessoal (notes, routines, backlog, pages) via Supabase."
     }
   }
 }

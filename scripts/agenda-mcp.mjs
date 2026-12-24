@@ -90,31 +90,6 @@ export const TABLES = {
     writable: ["text", "type", "frequency_config", "subtasks", "start_date", "order"],
     searchable: ["text", "type"],
   },
-  metas: {
-    userScoped: true,
-    columns: [
-      "id",
-      "user_id",
-      "text",
-      "period",
-      "start_date",
-      "end_date",
-      "texture",
-      "active",
-      "order",
-      "created_at",
-    ],
-    writable: [
-      "text",
-      "period",
-      "start_date",
-      "end_date",
-      "texture",
-      "active",
-      "order",
-    ],
-    searchable: ["text", "period"],
-  },
   backlog: {
     userScoped: true,
     columns: [
@@ -206,8 +181,6 @@ export const TABLE_NOTES = {
     "Tarefas/notas por dia. parent_id liga subtarefa ao pai; routine_id marca ocorrência de rotina; project_id/source_id ligam a tarefa do backlog/projeto; start_time/end_time em HH:MM:SS; completed_at ISO ao concluir.",
   routines:
     "Rotinas recorrentes. type = daily | weekly | monthly | lunar. frequency_config guarda days, weekInterval, monthDays, lastDayOfMonth, moon_phase, horários (startTime/endTime/weekdayTimes) e projectId.",
-  metas:
-    "Objetivos. period = week | month | year | forever | custom; months (1-12) para recorrência mensal; active; order.",
   backlog:
     "Pendências/ideias. project_id liga a projeto; section agrupa; subtasks é array JSON; order é a ordem manual.",
   projects:
@@ -419,7 +392,6 @@ async function resolveUserId() {
     "profiles",
     "notes",
     "routines",
-    "metas",
     "backlog",
     "pages",
     "projects",
@@ -513,15 +485,6 @@ async function loadDaySummary(date) {
         limit: 300,
       }),
     })) ?? [];
-  const metas =
-    (await rest("metas", {
-      method: "GET",
-      query: buildQuery("metas", {
-        filters: await scopedFilters("metas", { active: true }),
-        order: "order.asc",
-        limit: 100,
-      }),
-    })) ?? [];
   const routines =
     (await rest("routines", {
       method: "GET",
@@ -550,7 +513,6 @@ async function loadDaySummary(date) {
     notes_tree: buildNoteTree(notes),
     notes_count: notes.length,
     humor,
-    metas_ativas: metas,
     rotinas: routines,
   };
 }
@@ -702,7 +664,7 @@ export const TOOLS = [
   {
     name: "agenda_day",
     description:
-      "Resumo mastigado de um dia: notas em árvore (pais + subtarefas), humor, metas ativas e rotinas. Ideal para 'o que tenho hoje?'.",
+      "Resumo mastigado de um dia: notas em árvore (pais + subtarefas), humor e rotinas. Ideal para 'o que tenho hoje?'.",
     inputSchema: {
       type: "object",
       properties: { date: { type: "string", description: "YYYY-MM-DD; padrão hoje." } },
@@ -725,7 +687,7 @@ export const TOOLS = [
   {
     name: "agenda_today",
     description:
-      "Resumo do dia (mesmo conteúdo de agenda_day): notas, árvore de subtarefas, humor, metas ativas e rotinas.",
+      "Resumo do dia (mesmo conteúdo de agenda_day): notas, árvore de subtarefas, humor e rotinas.",
     inputSchema: {
       type: "object",
       properties: { date: { type: "string", description: "YYYY-MM-DD; padrão hoje." } },
@@ -1124,11 +1086,12 @@ if (IS_MAIN && process.argv.includes("--check")) {
 }
 
 const INSTRUCTIONS = `Você tem acesso a uma Agenda pessoal (Supabase).
-Tabelas: notes (tarefas/notas por dia, com parent_id p/ subtarefas), routines (rotinas recorrentes), metas (objetivos), backlog (ideias), pages (páginas), projects (projetos), day_moods (humor do dia: emoji + nota), day_mood_history (histórico de humores registrados) e profiles.
+Tabelas: notes (tarefas/notas por dia, com parent_id p/ subtarefas), routines (rotinas recorrentes), backlog (ideias), pages (páginas), projects (projetos), day_moods (humor do dia: emoji + nota), day_mood_history (histórico de humores registrados) e profiles.
 Regras:
 - Comece com agenda_context para descobrir data de hoje, usuário e contagens.
 - Use agenda_schema antes de montar filtros ou escritas se não souber as colunas/formatos.
 - Leituras são livres: agenda_day (ou agenda_today) para o dia mastigado, agenda_project para um projeto, agenda_search_all para busca global, além de agenda_list/get/search.
+- Em agenda_list use sempre fields com só as colunas necessárias, filtros e limit baixo; nunca puxe tabelas inteiras. Prefira agenda_day/agenda_today/agenda_project/search_all quando couber.
 - TODA escrita (create/update/delete/add_task/toggle_task) exige confirm=true. Para pré-visualizar sem gravar, chame com dry_run=true (sem confirm=true), mostre ao usuário o resultado e só então repita com confirm=true.
 - "Hoje" segue America/Sao_Paulo.
 - Não invente ids nem user_id; o servidor resolve o usuário automaticamente.

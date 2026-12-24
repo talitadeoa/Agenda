@@ -38,7 +38,7 @@ if (config.mcpServers.agenda && !force) {
   config.mcpServers.agenda = {
     command: "node",
     args: [SERVER],
-    description: "Dados da Agenda pessoal (notes, routines, metas, backlog, pages) via Supabase.",
+    description: "Dados da Agenda pessoal (notes, routines, backlog, pages) via Supabase.",
   };
   writeFileSync(TARGET, `${JSON.stringify(config, null, 2)}\n`, "utf8");
   console.log(`agenda: entrada gravada em .mcp.json`);
