@@ -67,8 +67,8 @@ export function BacklogItemComponent({
   return (
     <div className="backlog-item">
       <div className="flex items-center gap-2 flex-1">
-        <span className="backlog-disclosure-slot">
-          {hasSubtasks && (
+        {hasSubtasks && (
+          <span className="backlog-disclosure-slot">
             <button
               type="button"
               className={`note-disclosure ${isExpanded ? "open" : ""}`}
@@ -82,8 +82,8 @@ export function BacklogItemComponent({
                 <polyline points="9 6 15 12 9 18" />
               </svg>
             </button>
-          )}
-        </span>
+          </span>
+        )}
         <div className="checkbox-stack">
           <input
             type="checkbox"
