@@ -3,6 +3,10 @@ import type { Routine, RoutineSubtask } from "@shared/types";
 import { generateId } from "@shared/utils/dateUtils";
 import { EditableCell } from "@shared/ui";
 import { describeRoutineChip, describeRoutineTimeChip } from "@features/routines/domain/routineDescription";
+import {
+  resolveIncomingRoutineSubtasks,
+  routineSubtasksSignature,
+} from "@features/routines/domain/routineSubtasks";
 import { useTheme } from "@features/settings";
 import { RoutineEditor } from "./RoutineEditor";
 
@@ -54,6 +58,8 @@ export function RoutineRow({
   const pendingTitleRef = useRef(routine.text);
   const pendingSubtasksRef = useRef<RoutineSubtask[]>(routine.subtasks ?? []);
   const onUpdateRef = useRef(onUpdate);
+  const routineIdRef = useRef(routine.id);
+  const lastEmittedSubtasksRef = useRef<string | null>(null);
 
   const [localSubtasks, setLocalSubtasks] = useState<RoutineSubtask[]>(routine.subtasks ?? []);
   const [focusedSubtaskId, setFocusedSubtaskId] = useState<string | null>(null);
@@ -68,9 +74,25 @@ export function RoutineRow({
   }, [routine.text]);
 
   useEffect(() => {
-    setLocalSubtasks(routine.subtasks ?? []);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routine.id]);
+    if (routineIdRef.current !== routine.id) {
+      routineIdRef.current = routine.id;
+      lastEmittedSubtasksRef.current = null;
+      const next = routine.subtasks ?? [];
+      pendingSubtasksRef.current = next;
+      setLocalSubtasks(next);
+      return;
+    }
+    // Com edição local pendente (debounce), o estado local é a verdade.
+    if (subtaskTimerRef.current !== null) return;
+    const incoming = resolveIncomingRoutineSubtasks({
+      incoming: routine.subtasks,
+      local: pendingSubtasksRef.current,
+      lastEmittedSignature: lastEmittedSubtasksRef.current,
+    });
+    if (!incoming) return;
+    pendingSubtasksRef.current = incoming;
+    setLocalSubtasks(incoming);
+  }, [routine.id, routine.subtasks]);
 
   useEffect(
     () => () => {
@@ -125,13 +147,19 @@ export function RoutineRow({
     onCommitDraft();
   };
 
+  const emitSubtasks = (next: RoutineSubtask[]) => {
+    const emitted = onlyNonEmptySubtasks(next);
+    lastEmittedSubtasksRef.current = routineSubtasksSignature(emitted);
+    onUpdate({ subtasks: emitted });
+  };
+
   const persistSubtasks = (next: RoutineSubtask[]) => {
     if (subtaskTimerRef.current) {
       window.clearTimeout(subtaskTimerRef.current);
       subtaskTimerRef.current = null;
     }
     pendingSubtasksRef.current = next;
-    onUpdate({ subtasks: onlyNonEmptySubtasks(next) });
+    emitSubtasks(next);
   };
 
   const scheduleSubtasks = (next: RoutineSubtask[]) => {
@@ -144,7 +172,7 @@ export function RoutineRow({
     if (subtaskTimerRef.current) window.clearTimeout(subtaskTimerRef.current);
     subtaskTimerRef.current = window.setTimeout(() => {
       subtaskTimerRef.current = null;
-      onUpdate({ subtasks: onlyNonEmptySubtasks(next) });
+      emitSubtasks(next);
     }, 500);
   };
 

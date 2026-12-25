@@ -1,8 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { sanitizeRoutine } from "../app/shared/utils/validation.ts";
 import { normalizeRoutineForType } from "../app/features/routines/store/routineNormalization.ts";
+import {
+  resolveIncomingRoutineSubtasks,
+  routineSubtasksSignature,
+} from "../app/features/routines/domain/routineSubtasks.ts";
 import { mapDbRoutineRow, toDbRoutineRow } from "../app/api/routines.ts";
 import { updateRoutineLinkedNoteText } from "../app/routes/agenda/application/use-cases/routineNotesUseCases.ts";
 import {
@@ -426,6 +433,51 @@ test("computeRoutineWeekdayByRoutine ignores child notes", async (t) => {
 
   const series = mod.computeRoutineWeekdayByRoutine(notes, routines);
   assert.equal(series[0].total, 1);
+});
+
+test("resolveIncomingRoutineSubtasks adota subtarefas externas quando mudam", () => {
+  const incoming = [{ id: SUBTASK_ID, text: "Alongar" }];
+  const adopted = resolveIncomingRoutineSubtasks({
+    incoming,
+    local: [],
+    lastEmittedSignature: null,
+  });
+
+  assert.deepEqual(adopted, incoming);
+  assert.notEqual(adopted, incoming);
+});
+
+test("resolveIncomingRoutineSubtasks ignora o eco da própria emissão", () => {
+  const emitted = [{ id: SUBTASK_ID, text: "Alongar" }];
+  const result = resolveIncomingRoutineSubtasks({
+    incoming: emitted,
+    local: [{ id: SUBTASK_ID, text: "Alongar" }, { id: "empty", text: "" }],
+    lastEmittedSignature: routineSubtasksSignature(emitted),
+  });
+
+  assert.equal(result, null);
+});
+
+test("resolveIncomingRoutineSubtasks não re-renderiza quando o conteúdo é igual", () => {
+  const subtasks = [{ id: SUBTASK_ID, text: "Alongar" }];
+  const result = resolveIncomingRoutineSubtasks({
+    incoming: subtasks.map((item) => ({ ...item })),
+    local: subtasks,
+    lastEmittedSignature: null,
+  });
+
+  assert.equal(result, null);
+});
+
+test("RoutineRow sincroniza subtarefas quando a rotina chega depois de abrir", () => {
+  const row = readFileSync(
+    path.resolve(process.cwd(), "app/components/RoutineRow/RoutineRow.tsx"),
+    "utf8",
+  );
+
+  assert.match(row, /\[routine\.id, routine\.subtasks\]/);
+  assert.equal(row.includes("resolveIncomingRoutineSubtasks"), true);
+  assert.equal(row.includes("lastEmittedSubtasksRef"), true);
 });
 
 test("updateRoutineLinkedNoteText leaves subtasks untouched", () => {
