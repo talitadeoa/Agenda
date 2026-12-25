@@ -20,9 +20,12 @@ Há dois transportes com as mesmas tools/resources:
 | `agenda_schema` | colunas, `writable`, `searchable` e notas de domínio (opcional: uma tabela) |
 | `agenda_day` / `agenda_today` | resumo do dia: notas em árvore (pais + subtarefas), humor e rotinas |
 | `agenda_project` | projeto + tarefas do backlog + notas agendadas + progresso derivado |
+| `agenda_stats` | estatísticas prontas por período: tarefas, rotinas, palavras, fases da lua e humor (preset/offset ou `start_date`/`end_date`) |
 | `agenda_search_all` | busca textual em todas as tabelas buscáveis (limite por tabela) |
 | `agenda_list` / `agenda_get` / `agenda_search` | leitura livre (`agenda_list` aceita `fields` para enxugar a saída) |
 | `agenda_create` / `agenda_update` / `agenda_delete` | escrita genérica |
+| `agenda_create_project` / `agenda_update_project` | criar/editar projeto por id ou `project_name` (inclui `image_url`, `color`, `archived`, `order`) |
+| `agenda_set_project_image` | define ou remove a foto de capa (`projects.image_url`; link http(s) ou vazio) |
 | `agenda_add_task` / `agenda_toggle_task` | atalhos para `notes` (`toggle` grava `completed_at`) |
 
 Regras: toda escrita exige `confirm: true` — ou `dry_run: true` (com `confirm: false`)

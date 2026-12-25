@@ -20,6 +20,10 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import dotenv from "dotenv";
+import * as astronomy from "astronomy-engine";
+
+// astronomy-engine tem builds CJS/ESM; alguns loaders ESM expõem só `default`.
+const Astronomy = astronomy.default ?? astronomy;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -124,6 +128,7 @@ export const TABLES = {
       "description",
       "area",
       "color",
+      "image_url",
       "archived",
       "order",
       "created_at",
@@ -134,6 +139,7 @@ export const TABLES = {
       "description",
       "area",
       "color",
+      "image_url",
       "archived",
       "order",
       "updated_at",
@@ -184,7 +190,7 @@ export const TABLE_NOTES = {
   backlog:
     "Pendências/ideias. project_id liga a projeto; section agrupa; subtasks é array JSON; order é a ordem manual.",
   projects:
-    "Projetos. As tarefas são itens de backlog com project_id; o progresso é derivado (não persistido).",
+    "Projetos. name/description/area/color (0..5)/image_url/archived/order. image_url é o link http(s) da foto de capa; string vazia remove a foto e usa a capa gerada pela cor. As tarefas são itens de backlog com project_id, as notas agendadas têm notes.project_id e as rotinas usam frequency_config.projectId; o progresso é derivado (não persistido). Para criar/editar projeto ou foto use agenda_create_project, agenda_update_project e agenda_set_project_image.",
   pages: "Páginas com title/content (HTML sanitizado) e pinned.",
   profiles: "Perfil do usuário (username etc.).",
   day_moods: "Humor do dia: date, emoji, note.",
@@ -225,6 +231,84 @@ export function computeProjectProgress(tasks = []) {
   const total = tasks.length;
   const completed = tasks.filter((task) => task.completed === true).length;
   return { completed, total, ratio: total > 0 ? completed / total : null };
+}
+
+export const PROJECT_IMAGE_URL_MAX_LENGTH = 2048;
+
+/** Mesmo critério de `app/shared/utils/validation.ts#sanitizeProjectImageUrl`. */
+export function sanitizeProjectImageUrl(value) {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > PROJECT_IMAGE_URL_MAX_LENGTH) return "";
+  if (/[\s\u0000-\u001f]/.test(trimmed)) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return trimmed;
+  } catch {
+    return "";
+  }
+}
+
+function normalizeProjectImageUrl(value) {
+  if (value === undefined) return undefined;
+  if (value === null) return "";
+  if (typeof value !== "string") {
+    throw new Error("image_url deve ser uma string com link http(s) ou vazia para remover a foto.");
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  const safe = sanitizeProjectImageUrl(trimmed);
+  if (!safe) {
+    throw new Error(
+      `image_url inválida. Use um link http(s) de até ${PROJECT_IMAGE_URL_MAX_LENGTH} caracteres, ` +
+        "sem espaços, ou string vazia para remover a foto.",
+    );
+  }
+  return safe;
+}
+
+function normalizeProjectColor(value) {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 5) {
+    throw new Error("color deve ser um inteiro de 0 a 5.");
+  }
+  return value;
+}
+
+function buildProjectFields(args = {}, { requireName = false } = {}) {
+  const data = {};
+  if (args.name !== undefined) {
+    if (typeof args.name !== "string" || !args.name.trim()) {
+      throw new Error("name deve ser um texto não vazio.");
+    }
+    data.name = args.name.trim();
+  } else if (requireName) {
+    throw new Error("name é obrigatório.");
+  }
+  if (args.description !== undefined) {
+    if (typeof args.description !== "string") throw new Error("description deve ser texto.");
+    data.description = args.description;
+  }
+  if (args.area !== undefined) {
+    if (typeof args.area !== "string") throw new Error("area deve ser texto.");
+    data.area = args.area;
+  }
+  const color = normalizeProjectColor(args.color);
+  if (color !== undefined) data.color = color;
+  const imageUrl = normalizeProjectImageUrl(args.image_url);
+  if (imageUrl !== undefined) data.image_url = imageUrl;
+  if (args.archived !== undefined) {
+    if (typeof args.archived !== "boolean") throw new Error("archived deve ser boolean.");
+    data.archived = args.archived;
+  }
+  if (args.order !== undefined) {
+    if (typeof args.order !== "number" || !Number.isFinite(args.order)) {
+      throw new Error("order deve ser um número.");
+    }
+    data.order = args.order;
+  }
+  return data;
 }
 
 export function buildSearchOr(columns, query) {
@@ -475,6 +559,807 @@ function requireWrite(confirm) {
   }
 }
 
+async function fetchScopedProject(args = {}) {
+  if (!args.id && !args.project_name) {
+    throw new Error("Informe id ou project_name do projeto.");
+  }
+  const filter = args.id ? { id: args.id } : { name: args.project_name };
+  const rows = await rest("projects", {
+    method: "GET",
+    query: buildQuery("projects", {
+      filters: await scopedFilters("projects", filter),
+      limit: 1,
+    }),
+  });
+  if (!rows || rows.length === 0) {
+    throw new Error(`Projeto não encontrado: ${args.id || args.project_name}`);
+  }
+  return rows[0];
+}
+
+async function patchProject(project, data) {
+  const rows = await restWrite("projects", {
+    method: "PATCH",
+    query: buildQuery("projects", { filters: { id: project.id } }),
+    body: { ...data, updated_at: new Date().toISOString() },
+    prefer: "return=representation",
+  });
+  if (!rows || rows.length === 0) {
+    throw new Error(`Registro ${project.id} não encontrado em projects.`);
+  }
+  return rows[0];
+}
+
+const STATS_PRESET_DAYS = { "30d": 30, "3m": 91, "6m": 183, "12m": 365 };
+const STATS_GRANULARITIES = ["day", "week", "month"];
+const STATS_PRESETS = ["30d", "3m", "6m", "12m", "all"];
+const STATS_MONTH_LABELS = [
+  "jan", "fev", "mar", "abr", "mai", "jun",
+  "jul", "ago", "set", "out", "nov", "dez",
+];
+const STATS_WEEKDAY_LABELS = [
+  "domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado",
+];
+const MAIN_MOON_PHASES = ["nova", "crescente", "cheia", "minguante"];
+const MAIN_MOON_PHASE_META = {
+  nova: { name: "Lua Nova", label: "Nova", emoji: "🌑" },
+  crescente: { name: "Quarto Crescente", label: "Cresc.", emoji: "🌓" },
+  cheia: { name: "Lua Cheia", label: "Cheia", emoji: "🌕" },
+  minguante: { name: "Quarto Minguante", label: "Mingu.", emoji: "🌗" },
+};
+const MAIN_PHASE_BY_STAGE = {
+  new: "nova",
+  "waxing-crescent": "crescente",
+  "first-quarter": "crescente",
+  "waxing-gibbous": "crescente",
+  full: "cheia",
+  "waning-gibbous": "minguante",
+  "last-quarter": "minguante",
+  "waning-crescent": "minguante",
+};
+const MOON_PHASE_SHARE = 0.25;
+const MOON_PHASE_HALF = MOON_PHASE_SHARE / 2;
+const MOON_INTERMEDIATE_SHARE = (0.5 - MOON_PHASE_SHARE) / 3;
+const MOON_WAXING_STAGES = ["waxing-crescent", "first-quarter", "waxing-gibbous"];
+const MOON_WANING_STAGES = ["waning-gibbous", "last-quarter", "waning-crescent"];
+
+function moonIntermediateStage(stages, offset) {
+  const index = Math.floor(offset / MOON_INTERMEDIATE_SHARE);
+  return stages[Math.min(Math.max(index, 0), stages.length - 1)];
+}
+
+/** Mesmo `stageFromFraction` de `app/shared/utils/lunarUtils.ts`. */
+export function moonStageFromFraction(fraction) {
+  if (fraction == null) return "new";
+  const wrapped = ((fraction % 1) + 1) % 1;
+  if (wrapped < MOON_PHASE_HALF || wrapped >= 1 - MOON_PHASE_HALF) return "new";
+  if (wrapped < 0.5 - MOON_PHASE_HALF) {
+    return moonIntermediateStage(MOON_WAXING_STAGES, wrapped - MOON_PHASE_HALF);
+  }
+  if (wrapped < 0.5 + MOON_PHASE_HALF) return "full";
+  return moonIntermediateStage(
+    MOON_WANING_STAGES,
+    wrapped - 0.5 - MOON_PHASE_HALF,
+  );
+}
+
+const moonPhaseByDateCache = new Map();
+
+/** Fase principal (nova/crescente/cheia/minguante) para uma data YYYY-MM-DD. */
+export function mainMoonPhaseForDate(dateStr) {
+  const cached = moonPhaseByDateCache.get(dateStr);
+  if (cached) return cached;
+  // Meio-dia em America/Sao_Paulo (UTC-3), igual a `localNoonUtc` do app.
+  const isoDate = String(dateStr).replace(/\//g, "-");
+  const noon = new Date(new Date(`${isoDate}T12:00:00Z`).getTime() + 3 * 3_600_000);
+  const angle = Astronomy.MoonPhase(noon);
+  const stage = moonStageFromFraction(angle / 360);
+  const phase = MAIN_PHASE_BY_STAGE[stage] ?? "nova";
+  moonPhaseByDateCache.set(dateStr, phase);
+  return phase;
+}
+const STATS_STOPWORDS = new Set([
+  "a", "as", "o", "os", "um", "uma", "uns", "umas",
+  "de", "da", "das", "do", "dos", "e", "ou",
+  "em", "no", "na", "nos", "nas", "por", "para", "pra", "pro",
+  "com", "sem", "sob", "sobre", "ao", "aos",
+  "que", "se", "ja", "nao", "sim",
+  "meu", "minha", "meus", "minhas", "seu", "sua", "seus", "suas",
+  "teu", "tua", "ele", "ela", "eles", "elas", "eu", "tu", "voce", "voces",
+  "lhe", "lhes", "me", "te",
+  "tem", "ter", "foi", "ser", "sao", "esta", "estao",
+  "esse", "essa", "esses", "essas", "este", "isto", "isso", "aquilo",
+  "aqui", "ali", "la", "mais", "menos", "muito", "pouco", "bem", "mal",
+  "tambem", "tbm", "cada", "todo", "toda", "todos", "todas",
+  "quando", "onde", "como", "qual", "quais", "mas", "pois", "entao",
+  "ate", "entre", "depois", "antes", "durante", "ainda", "so",
+  "dia", "dias", "hoje", "amanha", "ontem", "fazer", "feito",
+]);
+
+function statsPad(value) {
+  return String(value).padStart(2, "0");
+}
+
+function parseUtcDate(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr ?? ""));
+  if (!match) return null;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatUtcDate(date) {
+  return `${date.getUTCFullYear()}-${statsPad(date.getUTCMonth() + 1)}-${statsPad(date.getUTCDate())}`;
+}
+
+function addDaysStr(dateStr, days) {
+  const date = parseUtcDate(dateStr);
+  date.setUTCDate(date.getUTCDate() + days);
+  return formatUtcDate(date);
+}
+
+function startOfWeekUtc(date) {
+  const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12));
+  const diff = (start.getUTCDay() + 6) % 7;
+  start.setUTCDate(start.getUTCDate() - diff);
+  return start;
+}
+
+function daysBetweenInclusive(startDate, endDate) {
+  const start = parseUtcDate(startDate);
+  const end = parseUtcDate(endDate);
+  if (!start || !end) return 0;
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1);
+}
+
+function eachDateStr(startDate, endDate, callback) {
+  const end = parseUtcDate(endDate);
+  let cursor = parseUtcDate(startDate);
+  while (cursor && cursor <= end) {
+    callback(formatUtcDate(cursor));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+}
+
+export function resolveStatsWindow({
+  preset = "30d",
+  offset = 0,
+  startDate,
+  endDate,
+  today = todayLocal(),
+} = {}) {
+  if (!STATS_PRESETS.includes(preset)) {
+    throw new Error(`preset inválido: ${preset}. Use um de: ${STATS_PRESETS.join(", ")}.`);
+  }
+  if (!Number.isInteger(offset) || offset < 0) {
+    throw new Error("offset deve ser um inteiro >= 0.");
+  }
+  if (startDate !== undefined || endDate !== undefined) {
+    const end = endDate ?? today;
+    const start = startDate ?? null;
+    if (!parseUtcDate(end)) throw new Error("end_date deve ser YYYY-MM-DD.");
+    if (start !== null && !parseUtcDate(start)) throw new Error("start_date deve ser YYYY-MM-DD.");
+    if (start !== null && start > end) throw new Error("start_date deve ser <= end_date.");
+    return { preset: "custom", startDate: start, endDate: end };
+  }
+  if (preset === "all") {
+    return { preset, startDate: null, endDate: today };
+  }
+  const windowDays = STATS_PRESET_DAYS[preset];
+  const anchor = parseUtcDate(today);
+  const end = new Date(anchor);
+  end.setUTCDate(end.getUTCDate() - offset * windowDays);
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - (windowDays - 1));
+  return {
+    preset,
+    startDate: formatUtcDate(start),
+    endDate: formatUtcDate(end),
+  };
+}
+
+export function buildStatsBuckets(granularity, startDate, endDate) {
+  const start = parseUtcDate(startDate);
+  const end = parseUtcDate(endDate);
+  const buckets = [];
+
+  if (granularity === "day") {
+    let cursor = new Date(start);
+    while (cursor <= end) {
+      buckets.push({
+        key: formatUtcDate(cursor),
+        label: `${statsPad(cursor.getUTCDate())}/${statsPad(cursor.getUTCMonth() + 1)}`,
+      });
+      cursor = new Date(cursor);
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+    return buckets;
+  }
+
+  if (granularity === "week") {
+    let cursor = startOfWeekUtc(start);
+    while (cursor <= end) {
+      buckets.push({
+        key: formatUtcDate(cursor),
+        label: `${statsPad(cursor.getUTCDate())}/${statsPad(cursor.getUTCMonth() + 1)}`,
+      });
+      cursor = new Date(cursor);
+      cursor.setUTCDate(cursor.getUTCDate() + 7);
+    }
+    return buckets;
+  }
+
+  let cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1, 12));
+  const endMonth = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 1, 12));
+  while (cursor <= endMonth) {
+    buckets.push({
+      key: `${cursor.getUTCFullYear()}-${statsPad(cursor.getUTCMonth() + 1)}`,
+      label: `${STATS_MONTH_LABELS[cursor.getUTCMonth()]} ${String(cursor.getUTCFullYear()).slice(2)}`,
+    });
+    cursor = new Date(cursor);
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+  return buckets;
+}
+
+function resolveStatsGranularity(requested, preset, startDate, endDate) {
+  let granularity = requested;
+  if (!granularity) {
+    if (preset === "30d") granularity = "day";
+    else if (preset === "3m" || preset === "6m") granularity = "week";
+    else if (preset === "12m" || preset === "all") granularity = "month";
+    else {
+      const days = daysBetweenInclusive(startDate, endDate);
+      granularity = days <= 62 ? "day" : days <= 400 ? "week" : "month";
+    }
+  }
+  if (!STATS_GRANULARITIES.includes(granularity)) {
+    throw new Error(
+      `granularity inválida: ${granularity}. Use uma de: ${STATS_GRANULARITIES.join(", ")}.`,
+    );
+  }
+  const startIndex = STATS_GRANULARITIES.indexOf(granularity);
+  for (let i = startIndex; i < STATS_GRANULARITIES.length; i += 1) {
+    if (buildStatsBuckets(STATS_GRANULARITIES[i], startDate, endDate).length <= 120) {
+      return STATS_GRANULARITIES[i];
+    }
+  }
+  return "month";
+}
+
+function bucketKeyForDate(dateStr, granularity) {
+  if (granularity === "day") return dateStr;
+  if (granularity === "month") return dateStr.slice(0, 7);
+  return formatUtcDate(startOfWeekUtc(parseUtcDate(dateStr)));
+}
+
+function statsTokenize(text) {
+  return String(text ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word.length >= 3 && !STATS_STOPWORDS.has(word));
+}
+
+function normalizeAccountText(text) {
+  return String(text ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function mapRoutineForStats(row) {
+  const cfg =
+    row.frequency_config && typeof row.frequency_config === "object"
+      ? row.frequency_config
+      : {};
+  const phase = cfg.moonPhase ?? cfg.moon_phase;
+  return {
+    id: row.id,
+    text: row.text ?? "",
+    type: row.type ?? "daily",
+    startDate: row.start_date ?? row.startDate ?? undefined,
+    days: Array.isArray(cfg.days) ? cfg.days : undefined,
+    weekInterval: typeof cfg.weekInterval === "number" ? cfg.weekInterval : undefined,
+    monthlyDay: typeof cfg.monthlyDay === "number" ? cfg.monthlyDay : undefined,
+    monthDays: Array.isArray(cfg.monthDays) ? cfg.monthDays : undefined,
+    lastDayOfMonth: cfg.lastDayOfMonth === true,
+    moonPhase: typeof phase === "string" ? phase : undefined,
+    subtasks: Array.isArray(row.subtasks)
+      ? row.subtasks
+      : Array.isArray(cfg.subtasks)
+        ? cfg.subtasks
+        : [],
+  };
+}
+
+function isRoutineActiveOn(routine, dateStr) {
+  return !routine.startDate || dateStr >= routine.startDate;
+}
+
+function isLastDayOfMonthUtc(dateStr) {
+  return parseUtcDate(addDaysStr(dateStr, 1)).getUTCDate() === 1;
+}
+
+function matchesRoutineDate(routine, dateStr) {
+  if (!isRoutineActiveOn(routine, dateStr)) return false;
+  const date = parseUtcDate(dateStr);
+
+  if (routine.type === "daily") {
+    return routine.days?.includes(date.getUTCDay()) ?? false;
+  }
+
+  const start = parseUtcDate(routine.startDate || "2026-01-01");
+  const diffDays = Math.round((date.getTime() - start.getTime()) / 86_400_000);
+  const weekIndex = Math.floor(diffDays / 7);
+  const weekdays =
+    routine.days && routine.days.length > 0 ? routine.days : [start.getUTCDay()];
+
+  if (routine.type === "weekly") {
+    const interval =
+      routine.weekInterval && routine.weekInterval > 0 ? routine.weekInterval : 1;
+    return weekIndex % interval === 0 && weekdays.includes(date.getUTCDay());
+  }
+  if (routine.type === "biweekly") {
+    return weekIndex % 2 === 0 && weekdays.includes(date.getUTCDay());
+  }
+  if (routine.type === "monthly") {
+    if (routine.lastDayOfMonth && isLastDayOfMonthUtc(dateStr)) return true;
+    const monthDays =
+      routine.monthDays && routine.monthDays.length > 0
+        ? routine.monthDays
+        : routine.monthlyDay
+          ? [routine.monthlyDay]
+          : [];
+    return monthDays.includes(date.getUTCDate());
+  }
+  return false;
+}
+
+function countExpectedRoutineOccurrences(routine, startDate, endDate) {
+  if (routine.type === "lunar") return null;
+  let total = 0;
+  eachDateStr(startDate, endDate, (dateStr) => {
+    if (matchesRoutineDate(routine, dateStr)) total += 1;
+  });
+  return total;
+}
+
+function weekdayObject(points) {
+  const result = {};
+  STATS_WEEKDAY_LABELS.forEach((label, index) => {
+    result[label] = points[index] ?? 0;
+  });
+  return result;
+}
+
+function normalizeMoodRows(dayMoods = [], history = []) {
+  const moods = dayMoods.map((row) => ({
+    id: row.id,
+    date: row.date,
+    emoji: row.emoji ?? "",
+    note: row.note ?? "",
+    updated_at: row.updated_at ?? row.updatedAt ?? "",
+  }));
+  const historyRows = history.map((row) => ({
+    id: row.id,
+    date: row.date,
+    emoji: row.emoji ?? "",
+    note: row.note ?? "",
+    selected_at: row.selected_at ?? row.selectedAt ?? "",
+  }));
+
+  const byId = new Map();
+  for (const entry of historyRows) byId.set(entry.id, entry);
+  for (const day of moods) {
+    const alreadyTracked = historyRows.some(
+      (entry) => entry.date === day.date && entry.emoji === day.emoji,
+    );
+    if (alreadyTracked) continue;
+    const syntheticId = `current-${day.id}`;
+    if (byId.has(syntheticId)) continue;
+    byId.set(syntheticId, {
+      id: syntheticId,
+      date: day.date,
+      emoji: day.emoji,
+      note: day.note,
+      selected_at: day.updated_at || `${day.date}T12:00:00.000Z`,
+    });
+  }
+  return {
+    dayMoods: moods,
+    timeline: [...byId.values()].sort((a, b) => {
+      if (b.selected_at !== a.selected_at) return b.selected_at < a.selected_at ? -1 : 1;
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    }),
+  };
+}
+
+export function computeAgendaStats({
+  notes = [],
+  routines = [],
+  dayMoods = [],
+  dayMoodHistory = [],
+  preset = "30d",
+  offset = 0,
+  granularity,
+  startDate,
+  endDate,
+  today = todayLocal(),
+} = {}) {
+  const window = resolveStatsWindow({ preset, offset, startDate, endDate, today });
+  const effectivePreset = window.preset;
+  const inWindow = (date) => {
+    if (!date) return false;
+    if (window.startDate && date < window.startDate) return false;
+    return date <= window.endDate;
+  };
+
+  const normalizedNotes = notes.map((note) => ({
+    id: note.id,
+    date: note.date,
+    text: note.text ?? "",
+    is_checkbox: note.is_checkbox ?? note.isCheckbox ?? false,
+    completed: note.completed === true,
+    routine_id: note.routine_id ?? note.routineId ?? null,
+    parent_id: note.parent_id ?? note.parentId ?? null,
+  }));
+
+  const allDates = [
+    ...normalizedNotes.map((note) => note.date),
+    ...dayMoods.map((mood) => mood.date),
+    ...dayMoodHistory.map((entry) => entry.date),
+  ].filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(String(date)));
+  const minDate = allDates.length > 0 ? allDates.sort()[0] : null;
+  const resolvedStartDate = window.startDate ?? minDate ?? window.endDate;
+
+  const effectiveGranularity = resolveStatsGranularity(
+    granularity,
+    effectivePreset,
+    resolvedStartDate,
+    window.endDate,
+  );
+  const buckets = buildStatsBuckets(effectiveGranularity, resolvedStartDate, window.endDate);
+
+  const notesInWindow = normalizedNotes.filter(
+    (note) => inWindow(note.date) && note.date >= resolvedStartDate,
+  );
+  const taskNotes = notesInWindow.filter(
+    (note) => note.is_checkbox && !note.routine_id,
+  );
+  const routineNotes = notesInWindow.filter(
+    (note) => note.is_checkbox && note.routine_id,
+  );
+
+  const bucketMap = new Map(
+    buckets.map((bucket) => [bucket.key, { ...bucket, total: 0, completed: 0 }]),
+  );
+  const completedByWeekday = new Array(7).fill(0);
+  for (const note of taskNotes) {
+    const bucket = bucketMap.get(bucketKeyForDate(note.date, effectiveGranularity));
+    if (bucket) {
+      bucket.total += 1;
+      if (note.completed) bucket.completed += 1;
+    }
+    if (note.completed) {
+      completedByWeekday[parseUtcDate(note.date).getUTCDay()] += 1;
+    }
+  }
+  const taskBuckets = buckets.map((bucket) => {
+    const entry = bucketMap.get(bucket.key);
+    return {
+      key: entry.key,
+      label: entry.label,
+      total: entry.total,
+      completed: entry.completed,
+      completion_rate: entry.total > 0 ? entry.completed / entry.total : null,
+    };
+  });
+  const tasksCompleted = taskNotes.filter((note) => note.completed).length;
+
+  const wordCounts = new Map();
+  for (const note of taskNotes) {
+    for (const word of statsTokenize(note.text)) {
+      wordCounts.set(word, (wordCounts.get(word) ?? 0) + 1);
+    }
+  }
+  const sortedWords = [...wordCounts.entries()]
+    .map(([word, count]) => ({ word, count }))
+    .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word));
+  const topWords = sortedWords.slice(0, 12);
+
+  const completedByMoonPhase = Object.fromEntries(
+    MAIN_MOON_PHASES.map((phase) => [phase, 0]),
+  );
+  const moonWordCounts = new Map(
+    MAIN_MOON_PHASES.map((phase) => [phase, new Map()]),
+  );
+  for (const note of taskNotes) {
+    const phase = mainMoonPhaseForDate(note.date);
+    if (note.completed) completedByMoonPhase[phase] += 1;
+    const counts = moonWordCounts.get(phase);
+    if (!counts) continue;
+    for (const word of statsTokenize(note.text)) {
+      counts.set(word, (counts.get(word) ?? 0) + 1);
+    }
+  }
+  const moonProductivity = MAIN_MOON_PHASES.map((phase) => {
+    const meta = MAIN_MOON_PHASE_META[phase];
+    return {
+      phase,
+      label: meta.label,
+      name: meta.name,
+      emoji: meta.emoji,
+      completed: completedByMoonPhase[phase] ?? 0,
+    };
+  });
+  const moonWordsByPhase = MAIN_MOON_PHASES.map((phase) => {
+    const meta = MAIN_MOON_PHASE_META[phase];
+    return {
+      phase,
+      label: meta.label,
+      name: meta.name,
+      emoji: meta.emoji,
+      words: [...(moonWordCounts.get(phase) ?? new Map()).entries()]
+        .map(([word, count]) => ({ word, count }))
+        .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word))
+        .slice(0, 20),
+    };
+  }).filter((group) => group.words.length > 0);
+  const moonAllWords = sortedWords.slice(0, 20);
+
+  const routineDomains = routines.map(mapRoutineForStats);
+  const routinesById = new Map(routineDomains.map((routine) => [routine.id, routine]));
+  const completedParentByRoutine = new Map();
+  const completedSubtaskByRoutine = new Map();
+  const weekdayParentByRoutine = new Map();
+  const weekdaySubtaskByRoutine = new Map();
+  const subtaskAggByKey = new Map();
+  const subtaskLabelsByRoutine = new Map();
+  for (const routine of routineDomains) {
+    const labels = new Map();
+    for (const subtask of routine.subtasks ?? []) {
+      const text = String(subtask?.text ?? "").trim();
+      const key = normalizeAccountText(text);
+      if (!key || labels.has(key)) continue;
+      labels.set(key, text);
+    }
+    subtaskLabelsByRoutine.set(routine.id, labels);
+  }
+
+  for (const note of routineNotes) {
+    if (!note.completed) continue;
+    const routine = routinesById.get(note.routine_id);
+    if (!routine || !isRoutineActiveOn(routine, note.date)) continue;
+    const weekday = parseUtcDate(note.date).getUTCDay();
+    if (note.parent_id) {
+      completedSubtaskByRoutine.set(
+        routine.id,
+        (completedSubtaskByRoutine.get(routine.id) ?? 0) + 1,
+      );
+      let points = weekdaySubtaskByRoutine.get(routine.id);
+      if (!points) {
+        points = new Array(7).fill(0);
+        weekdaySubtaskByRoutine.set(routine.id, points);
+      }
+      points[weekday] += 1;
+
+      const subtaskKey = normalizeAccountText(note.text.trim());
+      if (subtaskKey) {
+        const key = `${routine.id}::${subtaskKey}`;
+        let subtaskEntry = subtaskAggByKey.get(key);
+        if (!subtaskEntry) {
+          subtaskEntry = {
+            routine_id: routine.id,
+            routine_text: routine.text,
+            text: subtaskLabelsByRoutine.get(routine.id)?.get(subtaskKey) ?? note.text.trim(),
+            total: 0,
+            points: new Array(7).fill(0),
+          };
+          subtaskAggByKey.set(key, subtaskEntry);
+        }
+        subtaskEntry.total += 1;
+        subtaskEntry.points[weekday] += 1;
+      }
+    } else {
+      completedParentByRoutine.set(
+        routine.id,
+        (completedParentByRoutine.get(routine.id) ?? 0) + 1,
+      );
+      let points = weekdayParentByRoutine.get(routine.id);
+      if (!points) {
+        points = new Array(7).fill(0);
+        weekdayParentByRoutine.set(routine.id, points);
+      }
+      points[weekday] += 1;
+    }
+  }
+
+  const routineStats = [];
+  for (const routine of routineDomains) {
+    if (routine.startDate && routine.startDate > window.endDate) continue;
+    const completed = completedParentByRoutine.get(routine.id) ?? 0;
+    const subtaskCompleted = completedSubtaskByRoutine.get(routine.id) ?? 0;
+    const expected = countExpectedRoutineOccurrences(
+      routine,
+      resolvedStartDate,
+      window.endDate,
+    );
+    const subtaskTemplateCount = routine.subtasks?.length ?? 0;
+    const subtaskExpected =
+      expected !== null && subtaskTemplateCount > 0
+        ? expected * subtaskTemplateCount
+        : null;
+    routineStats.push({
+      routine_id: routine.id,
+      text: routine.text,
+      type: routine.type,
+      completed,
+      expected,
+      rate: expected && expected > 0 ? completed / expected : null,
+      subtask_completed: subtaskCompleted,
+      subtask_expected: subtaskExpected,
+      subtask_rate:
+        subtaskExpected && subtaskExpected > 0
+          ? subtaskCompleted / subtaskExpected
+          : null,
+      completed_by_weekday: weekdayObject(
+        weekdayParentByRoutine.get(routine.id) ?? new Array(7).fill(0),
+      ),
+      subtask_completed_by_weekday: weekdayObject(
+        weekdaySubtaskByRoutine.get(routine.id) ?? new Array(7).fill(0),
+      ),
+    });
+  }
+  routineStats.sort((a, b) => {
+    const rateA = a.rate ?? -1;
+    const rateB = b.rate ?? -1;
+    if (rateB !== rateA) return rateB - rateA;
+    return b.completed - a.completed;
+  });
+
+  const routineSubtasks = [...subtaskAggByKey.values()]
+    .sort(
+      (a, b) =>
+        b.total - a.total ||
+        a.routine_text.localeCompare(b.routine_text) ||
+        a.text.localeCompare(b.text),
+    )
+    .slice(0, 40)
+    .map((entry) => ({
+      routine_id: entry.routine_id,
+      routine_text: entry.routine_text,
+      text: entry.text,
+      total: entry.total,
+      completed_by_weekday: weekdayObject(entry.points),
+    }));
+
+  const moodData = normalizeMoodRows(dayMoods, dayMoodHistory);
+  const moodTimeline = moodData.timeline.filter((entry) => {
+    if (window.startDate && entry.date < window.startDate) return false;
+    return entry.date <= window.endDate;
+  });
+  const moodNotesInWindow = moodData.dayMoods.filter((day) => {
+    if (window.startDate && day.date < window.startDate) return false;
+    return day.date <= window.endDate;
+  });
+  const frequencyByEmoji = new Map();
+  for (const entry of moodTimeline) {
+    if (!entry.emoji) continue;
+    let item = frequencyByEmoji.get(entry.emoji);
+    if (!item) {
+      item = {
+        emoji: entry.emoji,
+        count: 0,
+        dates: new Set(),
+        firstSelectedAt: entry.selected_at,
+        lastSelectedAt: entry.selected_at,
+      };
+      frequencyByEmoji.set(entry.emoji, item);
+    }
+    item.count += 1;
+    item.dates.add(entry.date);
+    if (entry.selected_at < item.firstSelectedAt) item.firstSelectedAt = entry.selected_at;
+    if (entry.selected_at > item.lastSelectedAt) item.lastSelectedAt = entry.selected_at;
+  }
+  const moodFrequency = [...frequencyByEmoji.values()]
+    .map((item) => ({
+      emoji: item.emoji,
+      count: item.count,
+      days: item.dates.size,
+      first_selected_at: item.firstSelectedAt,
+      last_selected_at: item.lastSelectedAt,
+    }))
+    .sort((a, b) => b.count - a.count || a.emoji.localeCompare(b.emoji))
+    .slice(0, 20);
+
+  const daysWithNote = new Set(
+    moodNotesInWindow
+      .filter((day) => String(day.note).trim().length > 0)
+      .map((day) => day.date),
+  );
+  const moodByMonth = new Map();
+  for (const entry of moodTimeline) {
+    if (!entry.emoji || entry.date.length < 7) continue;
+    const month = entry.date.slice(0, 7);
+    const counts = moodByMonth.get(month) ?? {};
+    counts[entry.emoji] = (counts[entry.emoji] ?? 0) + 1;
+    moodByMonth.set(month, counts);
+  }
+  const daysInWindow = daysBetweenInclusive(resolvedStartDate, window.endDate);
+  const moodSummary = {
+    total_selections: moodTimeline.length,
+    days_with_emoji: new Set(moodTimeline.map((entry) => entry.date)).size,
+    unique_emojis: new Set(moodTimeline.map((entry) => entry.emoji).filter(Boolean)).size,
+    note_rate: daysInWindow > 0 ? Math.min(1, daysWithNote.size / daysInWindow) : 0,
+    frequency: moodFrequency,
+    notes: moodNotesInWindow
+      .filter((day) => String(day.note).trim().length > 0)
+      .map((day) => ({
+        date: day.date,
+        emoji: day.emoji,
+        note: String(day.note).trim(),
+      }))
+      .sort((a, b) => (a.date < b.date ? 1 : -1)),
+    by_month: [...moodByMonth.entries()]
+      .map(([month, counts]) => ({ month, emojis: counts }))
+      .sort((a, b) => (a.month < b.month ? 1 : -1)),
+  };
+
+  return {
+    generated_at: new Date().toISOString(),
+    today,
+    period: {
+      preset: effectivePreset,
+      offset,
+      start_date: resolvedStartDate,
+      end_date: window.endDate,
+      granularity: effectiveGranularity,
+      days_in_range: daysInWindow,
+    },
+    tasks: {
+      total_created: taskNotes.length,
+      total_completed: tasksCompleted,
+      completion_rate: taskNotes.length > 0 ? tasksCompleted / taskNotes.length : null,
+      by_bucket: taskBuckets,
+      completed_by_weekday: weekdayObject(completedByWeekday),
+      top_words: topWords,
+    },
+    routines: routineStats,
+    routine_subtasks: routineSubtasks,
+    moon: {
+      productivity: moonProductivity,
+      words_by_phase: moonWordsByPhase,
+      all_words: moonAllWords,
+    },
+    mood: moodSummary,
+    data_coverage: {
+      notes_in_window: notesInWindow.length,
+      routine_notes_in_window: routineNotes.length,
+      routines_count: routineDomains.length,
+      day_moods_count: dayMoods.length,
+      day_mood_history_count: dayMoodHistory.length,
+    },
+  };
+}
+
+async function restAll(table, { filters = {}, select = "*", order, maxRows = 20000 } = {}) {
+  const rows = [];
+  let offset = 0;
+  const pageSize = 500;
+  while (rows.length < maxRows) {
+    const limit = Math.min(pageSize, maxRows - rows.length);
+    const query = buildQuery(table, { filters, select, order, limit, offset });
+    const batch = await rest(table, { method: "GET", query });
+    if (!batch || batch.length === 0) break;
+    rows.push(...batch);
+    if (batch.length < limit) break;
+    offset += batch.length;
+  }
+  return rows;
+}
+
 async function loadDaySummary(date) {
   const notes =
     (await rest("notes", {
@@ -685,6 +1570,34 @@ export const TOOLS = [
     annotations: READ_ANNOTATIONS,
   },
   {
+    name: "agenda_stats",
+    description:
+      "Estatísticas mastigadas (mesma base da tela de Estatísticas): tarefas criadas/concluídas por período (dia/semana/mês), taxa de conclusão, tarefas por dia da semana, palavras mais usadas, desempenho de rotinas (concluído vs previsto, pais e subtarefas por dia da semana), subtarefas mais feitas, produtividade e palavras por fase da lua (nova/crescente/cheia/minguante) e estatísticas de humor do dia (frequência de emojis, notas e dias registrados). Use preset+offset ou start_date/end_date.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        preset: {
+          type: "string",
+          enum: STATS_PRESETS,
+          description: '30d | 3m | 6m | 12m | all; padrão "30d".',
+        },
+        offset: {
+          type: "number",
+          minimum: 0,
+          description: "Quantos períodos para trás (0 = período atual). Padrão 0.",
+        },
+        granularity: {
+          type: "string",
+          enum: STATS_GRANULARITIES,
+          description: "day | week | month; padrão depende do preset.",
+        },
+        start_date: { type: "string", description: "Opcional: YYYY-MM-DD (range customizado)." },
+        end_date: { type: "string", description: "Opcional: YYYY-MM-DD; padrão hoje." },
+      },
+    },
+    annotations: READ_ANNOTATIONS,
+  },
+  {
     name: "agenda_today",
     description:
       "Resumo do dia (mesmo conteúdo de agenda_day): notas, árvore de subtarefas, humor e rotinas.",
@@ -708,6 +1621,67 @@ export const TOOLS = [
         dry_run: { type: "boolean" },
       },
       required: ["text", "confirm"],
+    },
+    annotations: WRITE_ANNOTATIONS,
+  },
+  {
+    name: "agenda_create_project",
+    description:
+      "Cria um projeto (projects). image_url é o link http(s) da foto de capa; vazio usa a capa gerada pela cor. Exige confirm=true (ou dry_run=true).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Nome do projeto." },
+        description: { type: "string", description: "Nota livre do projeto." },
+        area: { type: "string", description: "Agrupamento na lista lateral." },
+        color: { type: "integer", minimum: 0, maximum: 5, description: "Índice da cor (0..5)." },
+        image_url: { type: "string", description: "Link http(s) da foto de capa (opcional)." },
+        archived: { type: "boolean" },
+        order: { type: "number" },
+        confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
+      },
+      required: ["name", "confirm"],
+    },
+    annotations: WRITE_ANNOTATIONS,
+  },
+  {
+    name: "agenda_update_project",
+    description:
+      "Atualiza um projeto por id ou project_name (nome exato). Aceita campos parciais: name (novo nome), description, area, color (0..5), image_url (link http(s); vazio remove a foto), archived, order. Exige confirm=true (ou dry_run=true).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Id do projeto." },
+        project_name: { type: "string", description: "Nome exato atual do projeto (alternativa ao id)." },
+        name: { type: "string", description: "Novo nome do projeto." },
+        description: { type: "string" },
+        area: { type: "string" },
+        color: { type: "integer", minimum: 0, maximum: 5 },
+        image_url: { type: "string", description: "Link http(s) da foto; string vazia remove." },
+        archived: { type: "boolean" },
+        order: { type: "number" },
+        confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
+      },
+      required: ["confirm"],
+    },
+    annotations: WRITE_ANNOTATIONS,
+  },
+  {
+    name: "agenda_set_project_image",
+    description:
+      "Define ou remove a foto de capa de um projeto (projects.image_url). Envie image_url com link http(s) ou string vazia para remover e voltar à capa da cor. Exige confirm=true (ou dry_run=true).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Id do projeto." },
+        project_name: { type: "string", description: "Nome exato do projeto (alternativa ao id)." },
+        image_url: { type: "string", description: "Link http(s) da imagem; string vazia remove." },
+        confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
+      },
+      required: ["image_url", "confirm"],
     },
     annotations: WRITE_ANNOTATIONS,
   },
@@ -998,6 +1972,52 @@ export async function callTool(name, args = {}) {
       };
     }
 
+    case "agenda_stats": {
+      const preset = args.preset || "30d";
+      const offset = args.offset ?? 0;
+      const today = todayLocal();
+      const window = resolveStatsWindow({
+        preset,
+        offset,
+        startDate: args.start_date,
+        endDate: args.end_date,
+        today,
+      });
+      const notes = await restAll("notes", {
+        filters: await scopedFilters("notes", { is_checkbox: true }),
+        select:
+          "id,date,text,is_checkbox,completed,routine_id,parent_id,created_at",
+        order: "date.asc",
+      });
+      const routines = await restAll("routines", {
+        filters: await scopedFilters("routines", {}),
+        select: "id,text,type,frequency_config,subtasks,start_date,order,created_at",
+        order: "created_at.asc",
+      });
+      const dayMoods = await restAll("day_moods", {
+        filters: await scopedFilters("day_moods", {}),
+        select: "id,date,emoji,note,updated_at",
+        order: "date.asc",
+      });
+      const dayMoodHistory = await restAll("day_mood_history", {
+        filters: await scopedFilters("day_mood_history", {}),
+        select: "id,date,emoji,note,selected_at",
+        order: "selected_at.asc",
+      });
+      return computeAgendaStats({
+        notes,
+        routines,
+        dayMoods,
+        dayMoodHistory,
+        preset,
+        offset,
+        granularity: args.granularity,
+        startDate: args.start_date,
+        endDate: args.end_date,
+        today,
+      });
+    }
+
     case "agenda_add_task": {
       const data = {
         text: args.text,
@@ -1021,6 +2041,87 @@ export async function callTool(name, args = {}) {
       const created = Array.isArray(rows) ? rows[0] : rows;
       appendLog({ action: "create", table: "notes", id: created?.id ?? null });
       return created;
+    }
+
+    case "agenda_create_project": {
+      const data = buildProjectFields(args, { requireName: true });
+      if (args.dry_run === true) {
+        return {
+          dry_run: true,
+          action: "create",
+          table: "projects",
+          data: {
+            ...data,
+            user_id: ENV_USER_ID || (cachedUserId ?? "<resolvido automaticamente>"),
+          },
+        };
+      }
+      requireWrite(args.confirm);
+      data.user_id = ENV_USER_ID || (await resolveUserId());
+      const rows = await restWrite("projects", {
+        method: "POST",
+        body: data,
+        prefer: "return=representation",
+      });
+      const created = Array.isArray(rows) ? rows[0] : rows;
+      appendLog({ action: "create", table: "projects", id: created?.id ?? null });
+      return created;
+    }
+
+    case "agenda_update_project": {
+      const data = buildProjectFields(args);
+      if (Object.keys(data).length === 0) {
+        throw new Error(
+          "Nada para atualizar. Informe ao menos um de: name, description, area, color, image_url, archived, order.",
+        );
+      }
+      if (args.dry_run === true) {
+        return {
+          dry_run: true,
+          action: "update",
+          table: "projects",
+          id: args.id ?? null,
+          project_name: args.id ? undefined : args.project_name ?? null,
+          data,
+        };
+      }
+      requireWrite(args.confirm);
+      const project = await fetchScopedProject(args);
+      const updated = await patchProject(project, data);
+      appendLog({
+        action: "update",
+        table: "projects",
+        id: project.id,
+        fields: Object.keys(data),
+      });
+      return updated;
+    }
+
+    case "agenda_set_project_image": {
+      if (args.image_url === undefined) {
+        throw new Error("image_url é obrigatório (use string vazia para remover a foto).");
+      }
+      const imageUrl = normalizeProjectImageUrl(args.image_url);
+      if (args.dry_run === true) {
+        return {
+          dry_run: true,
+          action: "update",
+          table: "projects",
+          id: args.id ?? null,
+          project_name: args.id ? undefined : args.project_name ?? null,
+          data: { image_url: imageUrl },
+        };
+      }
+      requireWrite(args.confirm);
+      const project = await fetchScopedProject(args);
+      const updated = await patchProject(project, { image_url: imageUrl });
+      appendLog({
+        action: "update",
+        table: "projects",
+        id: project.id,
+        fields: ["image_url"],
+      });
+      return updated;
     }
 
     case "agenda_toggle_task": {
@@ -1090,9 +2191,10 @@ Tabelas: notes (tarefas/notas por dia, com parent_id p/ subtarefas), routines (r
 Regras:
 - Comece com agenda_context para descobrir data de hoje, usuário e contagens.
 - Use agenda_schema antes de montar filtros ou escritas se não souber as colunas/formatos.
-- Leituras são livres: agenda_day (ou agenda_today) para o dia mastigado, agenda_project para um projeto, agenda_search_all para busca global, além de agenda_list/get/search.
+- Leituras são livres: agenda_day (ou agenda_today) para o dia mastigado, agenda_project para um projeto, agenda_stats para estatísticas prontas (tarefas, rotinas, palavras, fases da lua e humor por período), agenda_search_all para busca global, além de agenda_list/get/search.
 - Em agenda_list use sempre fields com só as colunas necessárias, filtros e limit baixo; nunca puxe tabelas inteiras. Prefira agenda_day/agenda_today/agenda_project/search_all quando couber.
-- TODA escrita (create/update/delete/add_task/toggle_task) exige confirm=true. Para pré-visualizar sem gravar, chame com dry_run=true (sem confirm=true), mostre ao usuário o resultado e só então repita com confirm=true.
+- Projetos: agenda_create_project cria; agenda_update_project edita name/description/area/color/image_url/archived/order por id ou project_name; agenda_set_project_image define ou remove a foto de capa (image_url http(s); vazio volta à capa da cor). Use agenda_project para o projeto mastigado (tarefas, notas agendadas, rotinas e progresso).
+- TODA escrita (create/update/delete/add_task/toggle_task/create_project/update_project/set_project_image) exige confirm=true. Para pré-visualizar sem gravar, chame com dry_run=true (sem confirm=true), mostre ao usuário o resultado e só então repita com confirm=true.
 - "Hoje" segue America/Sao_Paulo.
 - Não invente ids nem user_id; o servidor resolve o usuário automaticamente.
 - Para editar código do app, use as ferramentas de arquivo normais e leia AGENTS.md / docs/AGENT_RECIPES.md; estas ferramentas são só para DADOS.`;

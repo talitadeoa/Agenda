@@ -9,10 +9,14 @@ import {
   buildQuery,
   buildSearchOr,
   callTool,
+  computeAgendaStats,
   computeProjectProgress,
   describeSchema,
   encodeFilter,
+  mainMoonPhaseForDate,
   readResource,
+  resolveStatsWindow,
+  sanitizeProjectImageUrl,
   tableDef,
   todayLocal,
 } from "../scripts/agenda-mcp.mjs";
@@ -23,6 +27,9 @@ const WRITE_TOOLS = [
   "agenda_delete",
   "agenda_add_task",
   "agenda_toggle_task",
+  "agenda_create_project",
+  "agenda_update_project",
+  "agenda_set_project_image",
 ];
 
 const READ_TOOLS = [
@@ -34,6 +41,7 @@ const READ_TOOLS = [
   "agenda_search_all",
   "agenda_day",
   "agenda_project",
+  "agenda_stats",
   "agenda_today",
 ];
 
@@ -208,6 +216,247 @@ test("dry_run previews writes without touching the network or requiring confirm"
     dry_run: true,
   });
   assert.equal(togglePreview.completed, "(inverte)");
+});
+
+test("projects expose image_url as writable and sanitize http(s) links", () => {
+  assert.ok(TABLES.projects.columns.includes("image_url"));
+  assert.ok(TABLES.projects.writable.includes("image_url"));
+  assert.equal(
+    sanitizeProjectImageUrl("https://exemplo.com/foto.jpg"),
+    "https://exemplo.com/foto.jpg",
+  );
+  assert.equal(sanitizeProjectImageUrl("javascript:alert(1)"), "");
+  assert.equal(sanitizeProjectImageUrl("data:image/png;base64,abc"), "");
+  assert.equal(sanitizeProjectImageUrl("https://exemplo.com/a b.jpg"), "");
+  assert.equal(sanitizeProjectImageUrl(""), "");
+  assert.equal(sanitizeProjectImageUrl(null), "");
+});
+
+test("project tools preview writes with dry_run and validate fields without network", async () => {
+  const created = await callTool("agenda_create_project", {
+    name: "Reforma",
+    area: "Casa",
+    color: 2,
+    image_url: "https://exemplo.com/capa.jpg",
+    confirm: false,
+    dry_run: true,
+  });
+  assert.equal(created.dry_run, true);
+  assert.equal(created.action, "create");
+  assert.equal(created.table, "projects");
+  assert.equal(created.data.name, "Reforma");
+  assert.equal(created.data.image_url, "https://exemplo.com/capa.jpg");
+
+  const updated = await callTool("agenda_update_project", {
+    project_name: "Reforma",
+    archived: true,
+    color: 4,
+    confirm: false,
+    dry_run: true,
+  });
+  assert.equal(updated.action, "update");
+  assert.equal(updated.project_name, "Reforma");
+  assert.deepEqual(updated.data, { color: 4, archived: true });
+
+  const removed = await callTool("agenda_set_project_image", {
+    id: "p1",
+    image_url: "",
+    confirm: false,
+    dry_run: true,
+  });
+  assert.equal(removed.data.image_url, "");
+
+  const changed = await callTool("agenda_set_project_image", {
+    id: "p1",
+    image_url: " https://exemplo.com/nova.png ",
+    confirm: false,
+    dry_run: true,
+  });
+  assert.equal(changed.data.image_url, "https://exemplo.com/nova.png");
+
+  await assert.rejects(
+    callTool("agenda_set_project_image", {
+      id: "p1",
+      image_url: "javascript:alert(1)",
+      confirm: false,
+      dry_run: true,
+    }),
+    /image_url inválida/,
+  );
+  await assert.rejects(
+    callTool("agenda_update_project", {
+      id: "p1",
+      color: 9,
+      confirm: false,
+      dry_run: true,
+    }),
+    /color deve ser/,
+  );
+  await assert.rejects(
+    callTool("agenda_update_project", {
+      id: "p1",
+      confirm: false,
+      dry_run: true,
+    }),
+    /Nada para atualizar/,
+  );
+});
+
+test("resolveStatsWindow resolves presets, offsets and custom ranges", () => {
+  assert.deepEqual(
+    resolveStatsWindow({ preset: "30d", offset: 0, today: "2026-12-25" }),
+    { preset: "30d", startDate: "2026-11-26", endDate: "2026-12-25" },
+  );
+  assert.deepEqual(
+    resolveStatsWindow({ preset: "30d", offset: 1, today: "2026-12-25" }),
+    { preset: "30d", startDate: "2026-10-27", endDate: "2026-11-25" },
+  );
+  assert.deepEqual(
+    resolveStatsWindow({ preset: "all", offset: 0, today: "2026-12-25" }),
+    { preset: "all", startDate: null, endDate: "2026-12-25" },
+  );
+  assert.deepEqual(
+    resolveStatsWindow({
+      startDate: "2026-12-21",
+      endDate: "2026-12-25",
+      today: "2026-12-25",
+    }),
+    { preset: "custom", startDate: "2026-12-21", endDate: "2026-12-25" },
+  );
+  assert.throws(() => resolveStatsWindow({ preset: "nope" }), /preset inválido/);
+});
+
+test("computeAgendaStats returns digested tasks, routines and mood stats", () => {
+  const stats = computeAgendaStats({
+    notes: [
+      {
+        id: "n1",
+        date: "2026-12-24",
+        text: "Estudar violão",
+        is_checkbox: true,
+        completed: true,
+        routine_id: null,
+        parent_id: null,
+      },
+      {
+        id: "n2",
+        date: "2026-12-25",
+        text: "Estudar violão",
+        is_checkbox: true,
+        completed: false,
+        routine_id: null,
+        parent_id: null,
+      },
+      {
+        id: "n3",
+        date: "2026-12-25",
+        text: "Nota livre sem checkbox",
+        is_checkbox: false,
+        completed: false,
+        routine_id: null,
+        parent_id: null,
+      },
+      {
+        id: "r1-parent",
+        date: "2026-12-24",
+        text: "Yoga",
+        is_checkbox: true,
+        completed: true,
+        routine_id: "r1",
+        parent_id: null,
+      },
+      {
+        id: "r1-sub",
+        date: "2026-12-24",
+        text: "Alongar",
+        is_checkbox: true,
+        completed: true,
+        routine_id: "r1",
+        parent_id: "r1-parent",
+      },
+    ],
+    routines: [
+      {
+        id: "r1",
+        text: "Yoga",
+        type: "daily",
+        frequency_config: { days: [0, 1, 2, 3, 4, 5, 6] },
+        subtasks: [{ id: "s1", text: "Alongar" }],
+        start_date: "2026-12-01",
+      },
+    ],
+    dayMoods: [
+      {
+        id: "m1",
+        date: "2026-12-24",
+        emoji: "🙂",
+        note: "Dia produtivo",
+        updated_at: "2026-12-24T20:00:00.000Z",
+      },
+    ],
+    dayMoodHistory: [
+      {
+        id: "h1",
+        date: "2026-12-24",
+        emoji: "🙂",
+        note: "Dia produtivo",
+        selected_at: "2026-12-24T20:00:00.000Z",
+      },
+    ],
+    startDate: "2026-12-21",
+    endDate: "2026-12-25",
+    granularity: "day",
+  });
+
+  assert.equal(stats.period.granularity, "day");
+  assert.equal(stats.period.start_date, "2026-12-21");
+  assert.equal(stats.period.end_date, "2026-12-25");
+  assert.equal(stats.period.days_in_range, 5);
+
+  assert.equal(stats.tasks.total_created, 2);
+  assert.equal(stats.tasks.total_completed, 1);
+  assert.equal(stats.tasks.completion_rate, 0.5);
+  assert.equal(stats.tasks.by_bucket.length, 5);
+  assert.equal(stats.tasks.completed_by_weekday.quinta, 1);
+  assert.equal(stats.tasks.top_words[0].word, "estudar");
+  assert.equal(stats.tasks.top_words[0].count, 2);
+
+  assert.equal(stats.moon.productivity.length, 4);
+  assert.deepEqual(
+    stats.moon.productivity.map((entry) => entry.phase),
+    ["nova", "crescente", "cheia", "minguante"],
+  );
+  assert.equal(
+    stats.moon.productivity.reduce((sum, entry) => sum + entry.completed, 0),
+    1,
+  );
+  assert.equal(
+    stats.moon.words_by_phase.reduce(
+      (sum, group) => sum + group.words.reduce((inner, word) => inner + word.count, 0),
+      0,
+    ),
+    4,
+  );
+  const phase = mainMoonPhaseForDate("2026-12-24");
+  assert.ok(["nova", "crescente", "cheia", "minguante"].includes(phase));
+  assert.ok(stats.moon.all_words.some((word) => word.word === "estudar"));
+
+  assert.equal(stats.routines.length, 1);
+  assert.equal(stats.routines[0].text, "Yoga");
+  assert.equal(stats.routines[0].completed, 1);
+  assert.equal(stats.routines[0].expected, 5);
+  assert.equal(stats.routines[0].rate, 0.2);
+  assert.equal(stats.routines[0].subtask_completed, 1);
+  assert.equal(stats.routines[0].subtask_expected, 5);
+  assert.equal(stats.routine_subtasks[0].text, "Alongar");
+  assert.equal(stats.routine_subtasks[0].total, 1);
+
+  assert.equal(stats.mood.total_selections, 1);
+  assert.equal(stats.mood.days_with_emoji, 1);
+  assert.equal(stats.mood.unique_emojis, 1);
+  assert.equal(stats.mood.frequency[0].emoji, "🙂");
+  assert.equal(stats.mood.notes[0].note, "Dia produtivo");
+  assert.equal(stats.mood.note_rate, 0.2);
 });
 
 test("resources expose docs and schema", () => {
