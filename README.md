@@ -115,4 +115,8 @@ node scripts/generate-og-image.mjs   # usa Chrome/Chromium/Brave headless
 
 ## Licença
 
-[PolyForm Noncommercial 1.0.0](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE) © 2026 Talita Araújo.
+
+Permitido qualquer uso não comercial (pessoal, estudo, pesquisa e organizações
+sem fins lucrativos). Proibido comercializar, usar em empresas ou oferecer o
+software como serviço sem autorização por escrito da autora.
