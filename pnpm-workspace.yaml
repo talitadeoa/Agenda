@@ -1,2 +1,6 @@
+# node_modules plano: o tracer da Vercel não copia os symlinks do layout
+# isolado do pnpm para a função serverless (api/mcp.js), que quebra no cold start.
+nodeLinker: hoisted
+
 allowBuilds:
   esbuild: true

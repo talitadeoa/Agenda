@@ -177,6 +177,11 @@ repo; se vazar, troque na Vercel). A `service_role` fica só no servidor da
 Vercel — o `vite.config.ts` continua sem expô-la no bundle do browser.
 O deploy é o mesmo workflow (`push` em `main` → `vercel build/deploy`).
 
+O `pnpm-workspace.yaml` fixa `nodeLinker: hoisted`: o tracer da Vercel não copia
+os symlinks do layout isolado do pnpm para a função `api/mcp.js`, e a função
+cai em `FUNCTION_INVOCATION_FAILED` (HTTP 500 genérico) já no cold start.
+Mantenha o layout hoisted ao mexer na instalação/dependências.
+
 ### Conectar a Muse
 
 A Muse não alcança `localhost`; use a URL pública. Em um chat, peça para criar o
