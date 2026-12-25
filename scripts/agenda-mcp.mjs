@@ -19,11 +19,14 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { createRequire } from "node:module";
 import dotenv from "dotenv";
-import * as astronomy from "astronomy-engine";
 
-// astronomy-engine tem builds CJS/ESM; alguns loaders ESM expõem só `default`.
-const Astronomy = astronomy.default ?? astronomy;
+// Usa o build CJS ("require") de propósito: o build ESM é um `.js` sem
+// `"type": "module"` no package.json, e o runtime da Vercel o carrega como CJS
+// (SyntaxError: Unexpected token 'export') derrubando a função no cold start.
+const requireFromHere = createRequire(import.meta.url);
+const Astronomy = requireFromHere("astronomy-engine");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
