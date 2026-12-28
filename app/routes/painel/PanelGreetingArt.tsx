@@ -348,6 +348,25 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               className="panel-greeting-art-palm-trunk-stop-dark"
             />
           </linearGradient>
+          <radialGradient
+            id="panel-greeting-palm-nut-gradient"
+            cx="34%"
+            cy="30%"
+            r="78%"
+          >
+            <stop
+              offset="0%"
+              className="panel-greeting-art-palm-nut-stop-light"
+            />
+            <stop
+              offset="55%"
+              className="panel-greeting-art-palm-nut-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-palm-nut-stop-dark"
+            />
+          </radialGradient>
           {PALMS.map((palm) => (
             <clipPath
               key={palm.name}
@@ -799,12 +818,26 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                         ))}
                         <g className="panel-greeting-art-palm-nuts">
                           {geometry.nuts.map((nut, index) => (
-                            <circle
+                            <g
                               key={index}
-                              cx={nut.cx}
-                              cy={nut.cy}
-                              r={nut.r}
-                            />
+                              className="panel-greeting-art-palm-nut"
+                            >
+                              <circle
+                                className="panel-greeting-art-palm-nut-skin"
+                                cx={nut.cx}
+                                cy={nut.cy}
+                                r={nut.r}
+                              />
+                              {nut.dots.map((dot, dotIndex) => (
+                                <circle
+                                  key={dotIndex}
+                                  className={`panel-greeting-art-palm-nut-dot panel-greeting-art-palm-nut-dot--${dot.tone}`}
+                                  cx={dot.cx}
+                                  cy={dot.cy}
+                                  r={dot.r}
+                                />
+                              ))}
+                            </g>
                           ))}
                         </g>
                       </g>

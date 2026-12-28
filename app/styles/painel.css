@@ -1123,6 +1123,8 @@
   --panel-art-palm-trunk-dark: #3a2820;
   --panel-art-palm-trunk: #5b3f2e;
   --panel-art-palm-trunk-light: #8b6547;
+  --panel-art-palm-nut-pore: #2d1f18;
+  --panel-art-palm-nut-shine: #d9b896;
   --panel-art-palm-leaf-dark: #22543d;
   --panel-art-palm-leaf: #2f7052;
   --panel-art-palm-leaf-light: #63a883;
@@ -1687,8 +1689,30 @@
   opacity: 0.75;
 }
 
-.panel-greeting-art-palm-nuts circle {
-  fill: var(--panel-art-palm-trunk-dark);
+.panel-greeting-art-palm-nut-stop-light {
+  stop-color: var(--panel-art-palm-trunk-light);
+}
+
+.panel-greeting-art-palm-nut-stop-mid {
+  stop-color: var(--panel-art-palm-trunk);
+}
+
+.panel-greeting-art-palm-nut-stop-dark {
+  stop-color: var(--panel-art-palm-trunk-dark);
+}
+
+.panel-greeting-art-palm-nut-skin {
+  fill: url(#panel-greeting-palm-nut-gradient);
+}
+
+.panel-greeting-art-palm-nut-dot {
+  fill: var(--panel-art-palm-nut-pore);
+  opacity: 0.55;
+}
+
+.panel-greeting-art-palm-nut-dot--light {
+  fill: var(--panel-art-palm-nut-shine);
+  opacity: 0.62;
 }
 
 .panel-greeting-art-palm {

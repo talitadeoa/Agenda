@@ -333,6 +333,8 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     "--panel-art-palm-trunk-dark",
     "--panel-art-palm-trunk",
     "--panel-art-palm-trunk-light",
+    "--panel-art-palm-nut-pore",
+    "--panel-art-palm-nut-shine",
     "--panel-art-palm-leaf-dark",
     "--panel-art-palm-leaf",
     "--panel-art-palm-leaf-light",
@@ -363,6 +365,10 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   assert.match(tsx, /panel-greeting-art-palm-nuts/);
   assert.match(tsx, /geometry\.fronds\.map/);
   assert.match(tsx, /geometry\.nuts\.map/);
+  assert.match(tsx, /panel-greeting-palm-nut-gradient/);
+  assert.match(tsx, /panel-greeting-art-palm-nut-skin/);
+  assert.match(tsx, /nut\.dots\.map/);
+  assert.match(tsx, /panel-greeting-art-palm-nut-dot--\$\{dot\.tone\}/);
   assert.match(tsx, /PALM_LEFT/);
   assert.match(tsx, /PALM_RIGHT/);
 
@@ -491,6 +497,35 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     artCss,
     /\.panel-greeting-art-palm-frond-spot--light\s*\{[^}]*fill:\s*var\(--panel-art-palm-leaf-spot-light\)/,
   );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-nut-stop-light\s*\{[^}]*stop-color:\s*var\(--panel-art-palm-trunk-light\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-nut-stop-mid\s*\{[^}]*stop-color:\s*var\(--panel-art-palm-trunk\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-nut-stop-dark\s*\{[^}]*stop-color:\s*var\(--panel-art-palm-trunk-dark\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-nut-skin\s*\{[^}]*fill:\s*url\(#panel-greeting-palm-nut-gradient\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-nut-dot\s*\{[^}]*fill:\s*var\(--panel-art-palm-nut-pore\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-nut-dot--light\s*\{[^}]*fill:\s*var\(--panel-art-palm-nut-shine\)/,
+  );
+  assert.doesNotMatch(
+    artCss,
+    /\.panel-greeting-art-palm-nuts circle\s*\{/,
+    "regra antiga de fill chapado nos cocos precisa sair",
+  );
 
   // Geometria realista: tronco com anéis e folhas com folíolos gerados.
   assert.ok(PALM_LEFT.rings.length >= 5);
@@ -515,6 +550,21 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   );
 
   for (const palm of [PALM_LEFT, PALM_RIGHT]) {
+    // Cocos redondos: cada um tem bolinhas (brilho e poros) contidas no círculo.
+    for (const nut of palm.nuts) {
+      assert.ok(nut.r > 0);
+      assert.ok(nut.dots.length >= 3, "coco precisa ter bolinhas");
+      assert.ok(nut.dots.some((dot) => dot.tone === "light"));
+      assert.ok(nut.dots.some((dot) => dot.tone === "dark"));
+      for (const dot of nut.dots) {
+        assert.ok(dot.r > 0);
+        assert.ok(
+          Math.hypot(dot.cx - nut.cx, dot.cy - nut.cy) + dot.r <= nut.r + 0.01,
+          "bolinha do coco não pode escapar do coco",
+        );
+      }
+    }
+
     // Tronco em Bézier cúbica e anéis em arco que começam e terminam
     // exatamente sobre as bordas do tronco, sem vazar para fora.
     assert.match(palm.trunkPath, /^M.*C.*L.*C.*Z$/);

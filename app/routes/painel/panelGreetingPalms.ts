@@ -24,10 +24,19 @@ export interface PanelPalmFrond {
   tone: PanelPalmFrondTone;
 }
 
+export interface PanelPalmNutDot {
+  cx: number;
+  cy: number;
+  r: number;
+  tone: "light" | "dark";
+}
+
 export interface PanelPalmNut {
   cx: number;
   cy: number;
   r: number;
+  /** Bolinhas da casca: brilho superior e poros escuros. */
+  dots: PanelPalmNutDot[];
 }
 
 export interface PanelPalmGeometry {
@@ -210,6 +219,20 @@ function buildBlob(
     `Q${point1(c34.x, c34.y)} ${point1(p4.x, p4.y)}` +
     `Q${point1(c41.x, c41.y)} ${point1(p1.x, p1.y)}Z`
   );
+}
+
+function buildNut(cx: number, cy: number, r: number): PanelPalmNut {
+  return {
+    cx,
+    cy,
+    r,
+    dots: [
+      { cx: cx - r * 0.34, cy: cy - r * 0.34, r: r * 0.2, tone: "light" },
+      { cx: cx - r * 0.08, cy: cy - r * 0.06, r: r * 0.15, tone: "dark" },
+      { cx: cx + r * 0.24, cy: cy - r * 0.18, r: r * 0.13, tone: "dark" },
+      { cx: cx + r * 0.08, cy: cy + r * 0.22, r: r * 0.12, tone: "dark" },
+    ],
+  };
 }
 
 export function buildPalmFrond(spec: FrondSpec): PanelPalmFrond {
@@ -402,7 +425,7 @@ const leftTrunk = buildTrunk({
     { x: 10, y: -86 },
     { x: 28, y: -117 },
   ],
-  halfWidths: [14, 11.5, 8.5, 5.5],
+  halfWidths: [10.2, 8.4, 6.2, 4.2],
   ringTs: [0.07, 0.145, 0.22, 0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.79, 0.87, 0.94],
 });
 
@@ -413,7 +436,7 @@ const rightTrunk = buildTrunk({
     { x: -11, y: -70 },
     { x: -26, y: -102 },
   ],
-  halfWidths: [11, 9.2, 7, 4.4],
+  halfWidths: [8.4, 7, 5.3, 3.4],
   ringTs: [0.06, 0.14, 0.23, 0.31, 0.4, 0.49, 0.58, 0.67, 0.76, 0.85, 0.93],
 });
 
@@ -435,11 +458,7 @@ export const PALM_LEFT: PanelPalmGeometry = {
     { angle: 132, length: 54, droop: 0.2, width: 17.5, leaflets: 20, tone: "light" },
     { angle: -32, length: 60, droop: 0.34, width: 18, leaflets: 23, tone: "light" },
   ]),
-  nuts: [
-    { cx: -3, cy: 3.2, r: 3.6 },
-    { cx: 4.2, cy: 5, r: 3.2 },
-    { cx: 0.2, cy: 8.6, r: 2.8 },
-  ],
+  nuts: [buildNut(-3, 3.2, 3.6), buildNut(4.2, 5, 3.2), buildNut(0.2, 8.6, 2.8)],
 };
 
 // Palmeira da direita: mais baixa, curvada em S, copa mais aberta e caída,
@@ -459,9 +478,9 @@ export const PALM_RIGHT: PanelPalmGeometry = {
     { angle: -88, length: 48, droop: 0.34, width: 16.5, leaflets: 17, tone: "light" },
   ]),
   nuts: [
-    { cx: -2.2, cy: 3, r: 3.2 },
-    { cx: 3.4, cy: 2.4, r: 2.7 },
-    { cx: -1, cy: 7, r: 2.5 },
-    { cx: 3, cy: 6.4, r: 2.2 },
+    buildNut(-2.2, 3, 3.2),
+    buildNut(3.4, 2.4, 2.7),
+    buildNut(-1, 7, 2.5),
+    buildNut(3, 6.4, 2.2),
   ],
 };
