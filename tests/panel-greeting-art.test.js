@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PANEL_WAVE_ROWS } from "../app/routes/painel/panelGreetingWaves.ts";
 import {
-  PALM_FRONDS,
-  PALM_TRUNK_RINGS,
+  PALM_LEFT,
+  PALM_RIGHT,
   buildPalmFrond,
 } from "../app/routes/painel/panelGreetingPalms.ts";
 
@@ -270,16 +270,20 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   assert.match(tsx, /panel-greeting-art-palm-rings/);
   assert.match(tsx, /panel-greeting-art-palm-trunk-highlight/);
   assert.match(tsx, /panel-greeting-art-palm-spine/);
-  assert.match(tsx, /panel-greeting-art-palm-frond--light/);
+  assert.match(tsx, /panel-greeting-art-palm-frond--\$\{frond\.tone\}/);
   assert.match(tsx, /panel-greeting-art-palm-fronds--\$\{palm\.name\}/);
   assert.match(tsx, /panel-greeting-art-palm-frond-group/);
   assert.match(tsx, /panel-greeting-art-palm-nuts/);
-  assert.match(tsx, /PALM_FRONDS\.map/);
+  assert.match(tsx, /geometry\.fronds\.map/);
+  assert.match(tsx, /geometry\.nuts\.map/);
+  assert.match(tsx, /PALM_LEFT/);
+  assert.match(tsx, /PALM_RIGHT/);
 
-  // Palmeiras próximas da câmera: bases perto/abaixo da borda inferior e
-  // escala bem maior que a cena ao fundo.
-  assert.match(tsx, /x:\s*18,\s*y:\s*212,\s*scale:\s*1\.45/);
-  assert.match(tsx, /x:\s*402,\s*y:\s*216,\s*scale:\s*1\.3/);
+  // Palmeiras próximas da câmera: bases abaixo da borda inferior, escalas
+  // grandes e posições/tamanhos diferentes entre as duas.
+  assert.match(tsx, /x:\s*4,\s*y:\s*220,\s*scale:\s*1\.52/);
+  assert.match(tsx, /x:\s*410,\s*y:\s*224,\s*scale:\s*1\.42/);
+  assert.doesNotMatch(tsx, /mirror/);
 
   assert.match(artCss, /@keyframes panel-greeting-palm-sway/);
   assert.match(artCss, /@keyframes panel-greeting-palm-frond-sway/);
@@ -299,9 +303,11 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     /\.panel-greeting-art-palm-frond-group\s*\{[^}]*transform-origin:\s*0 0;[^}]*animation:\s*panel-greeting-palm-leaf-flex/,
     "cada folha precisa flexar a partir da própria raiz",
   );
-  assert.match(artCss, /\.panel-greeting-art-palm--right\s*\{[^}]*animation-duration:\s*8\.6s/);
-  assert.match(artCss, /\.panel-greeting-art-palm-fronds--right\s*\{[^}]*animation-duration:\s*5\.4s/);
+  assert.match(artCss, /\.panel-greeting-art-palm\s*\{[^}]*animation:\s*panel-greeting-palm-sway 8\.6s/);
+  assert.match(artCss, /\.panel-greeting-art-palm--right\s*\{[^}]*animation-duration:\s*6\.8s/);
+  assert.match(artCss, /\.panel-greeting-art-palm-fronds--right\s*\{[^}]*animation-duration:\s*4\.3s/);
   assert.match(artCss, /\.panel-greeting-art-palm-frond-group:nth-child\(8\)/);
+  assert.match(artCss, /\.panel-greeting-art-palm-frond-group:nth-child\(11\)/);
   assert.match(
     artCss,
     /\.panel-greeting-art--paused \.panel-greeting-art-palm,/,
@@ -326,6 +332,10 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   assert.match(artCss, /\.panel-greeting-art-palm-rings\s*\{[^}]*stroke:\s*var\(--panel-art-palm-trunk-dark\)/);
   assert.match(artCss, /\.panel-greeting-art-palm-trunk-highlight\s*\{[^}]*stroke:\s*var\(--panel-art-palm-trunk-light\)/);
   assert.match(artCss, /\.panel-greeting-art-palm-frond\s*\{[^}]*var\(--panel-art-palm-leaf\)/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-frond--back\s*\{[^}]*var\(--panel-art-palm-leaf-dark\)/,
+  );
   assert.match(artCss, /\.panel-greeting-art-palm-spine\s*\{[^}]*var\(--panel-art-palm-leaf-dark\)/);
   assert.match(
     artCss,
@@ -333,13 +343,37 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   );
 
   // Geometria realista: tronco com anéis e folhas com folíolos gerados.
-  assert.ok(PALM_TRUNK_RINGS.length >= 5);
-  assert.equal(PALM_FRONDS.length, 8);
-  for (const frond of PALM_FRONDS) {
-    assert.ok(frond.spine.startsWith("M0 0Q"), "nervura sai da copa");
-    const leaflets = frond.d.match(/M/g) ?? [];
-    assert.ok(leaflets.length >= 16, "folha deve ter folíolos dos dois lados");
-    assert.ok(frond.d.endsWith("Z"));
+  assert.ok(PALM_LEFT.rings.length >= 5);
+  assert.ok(PALM_RIGHT.rings.length >= 5);
+  assert.equal(PALM_LEFT.fronds.length, 11);
+  assert.equal(PALM_RIGHT.fronds.length, 9);
+  assert.equal(PALM_LEFT.nuts.length, 3);
+  assert.equal(PALM_RIGHT.nuts.length, 4);
+
+  // As duas palmeiras precisam ser desenhos distintos, não cópias espelhadas.
+  assert.notEqual(PALM_LEFT.trunkPath, PALM_RIGHT.trunkPath);
+  assert.notEqual(PALM_LEFT.crown.x, PALM_RIGHT.crown.x);
+  assert.notEqual(PALM_LEFT.crown.y, PALM_RIGHT.crown.y);
+  assert.notDeepEqual(PALM_LEFT.rings, PALM_RIGHT.rings);
+  assert.notDeepEqual(
+    PALM_LEFT.fronds.map((frond) => frond.spine),
+    PALM_RIGHT.fronds.map((frond) => frond.spine),
+  );
+  assert.deepEqual(
+    new Set(PALM_LEFT.fronds.map((frond) => frond.tone)),
+    new Set(["back", "mid", "light"]),
+  );
+
+  for (const palm of [PALM_LEFT, PALM_RIGHT]) {
+    for (const frond of palm.fronds) {
+      assert.ok(frond.spine.startsWith("M0 0Q"), "nervura sai da copa");
+      const leaflets = frond.d.match(/M/g) ?? [];
+      assert.ok(
+        leaflets.length >= 28,
+        "folha deve ter folíolos dos dois lados",
+      );
+      assert.ok(frond.d.endsWith("Z"));
+    }
   }
   const sample = buildPalmFrond({
     angle: 0,
@@ -347,7 +381,7 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     droop: 0.2,
     width: 8,
     leaflets: 4,
-    light: false,
+    tone: "mid",
   });
   assert.equal(sample.d.match(/M/g).length, 8);
 

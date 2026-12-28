@@ -15,11 +15,9 @@ import {
 } from "./panelGreetingSky";
 import { PANEL_WAVE_ROWS } from "./panelGreetingWaves";
 import {
-  PALM_CROWN,
-  PALM_FRONDS,
-  PALM_TRUNK_HIGHLIGHT,
-  PALM_TRUNK_PATH,
-  PALM_TRUNK_RINGS,
+  PALM_LEFT,
+  PALM_RIGHT,
+  type PanelPalmGeometry,
 } from "./panelGreetingPalms";
 
 interface PanelGreetingArtProps {
@@ -134,14 +132,22 @@ const REFLECTION_ROWS = [
   { cy: 147.2, rx: 6.2, ry: 0.9 },
 ];
 
-// Palmeiras em primeiro plano: bases abaixo da borda inferior, troncos altos
-// cortados pelas laterais e copas perto dos cantos superiores. A compensação
-// horizontal mantém o formato original em qualquer largura; o balanço fica em
-// grupos internos com origem na base do tronco e na copa.
-const PALMS = [
-  { name: "left", x: 18, y: 212, scale: 1.45, mirror: false },
-  { name: "right", x: 402, y: 216, scale: 1.3, mirror: true },
-] as const;
+// Palmeiras em primeiro plano: cada uma traz a própria geometria (tronco,
+// copa, folhas e cocos) e ângulo de inclinação, para não parecerem cópias.
+// A compensação horizontal mantém o formato original em qualquer largura; o
+// balanço fica em grupos internos com origem na base do tronco e na copa.
+interface PanelPalmPlacement {
+  name: "left" | "right";
+  x: number;
+  y: number;
+  scale: number;
+  geometry: PanelPalmGeometry;
+}
+
+const PALMS: PanelPalmPlacement[] = [
+  { name: "left", x: 4, y: 220, scale: 1.52, geometry: PALM_LEFT },
+  { name: "right", x: 410, y: 224, scale: 1.42, geometry: PALM_RIGHT },
+];
 
 // Mar, areia e ondas vivem no espaço fixo de 420 unidades e são esticados na
 // horizontal para preencher a largura real do cartão. Conchas e estrela ficam
@@ -719,63 +725,69 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             />
           </g>
           <g className="panel-greeting-art-palms">
-            {PALMS.map((palm) => (
-              <g
-                key={palm.name}
-                transform={`translate(${palm.x} ${palm.y}) scale(${
-                  (palm.mirror ? -1 : 1) * (palm.scale / horizonScale)
-                } ${palm.scale})`}
-              >
+            {PALMS.map((palm) => {
+              const { geometry } = palm;
+              return (
                 <g
-                  className={`panel-greeting-art-palm panel-greeting-art-palm--${palm.name}`}
+                  key={palm.name}
+                  transform={`translate(${palm.x} ${palm.y}) scale(${
+                    palm.scale / horizonScale
+                  } ${palm.scale})`}
                 >
-                  <path
-                    className="panel-greeting-art-palm-trunk"
-                    d={PALM_TRUNK_PATH}
-                    fill="url(#panel-greeting-palm-trunk-gradient)"
-                  />
-                  <g className="panel-greeting-art-palm-rings">
-                    {PALM_TRUNK_RINGS.map((ring, index) => (
-                      <path key={index} d={ring} />
-                    ))}
-                  </g>
-                  <path
-                    className="panel-greeting-art-palm-trunk-highlight"
-                    d={PALM_TRUNK_HIGHLIGHT}
-                  />
-                  <g transform={`translate(${PALM_CROWN.x} ${PALM_CROWN.y})`}>
-                    <g
-                      className={`panel-greeting-art-palm-fronds panel-greeting-art-palm-fronds--${palm.name}`}
-                    >
-                      {PALM_FRONDS.map((frond, index) => (
-                        <g
-                          key={index}
-                          className="panel-greeting-art-palm-frond-group"
-                        >
-                          <path
-                            className="panel-greeting-art-palm-spine"
-                            d={frond.spine}
-                          />
-                          <path
-                            className={`panel-greeting-art-palm-frond${
-                              frond.light
-                                ? " panel-greeting-art-palm-frond--light"
-                                : ""
-                            }`}
-                            d={frond.d}
-                          />
-                        </g>
+                  <g
+                    className={`panel-greeting-art-palm panel-greeting-art-palm--${palm.name}`}
+                  >
+                    <path
+                      className="panel-greeting-art-palm-trunk"
+                      d={geometry.trunkPath}
+                      fill="url(#panel-greeting-palm-trunk-gradient)"
+                    />
+                    <g className="panel-greeting-art-palm-rings">
+                      {geometry.rings.map((ring, index) => (
+                        <path key={index} d={ring} />
                       ))}
-                      <g className="panel-greeting-art-palm-nuts">
-                        <circle cx="-2.5" cy="2.5" r="3.2" />
-                        <circle cx="3" cy="4.4" r="2.8" />
-                        <circle cx="0.4" cy="7.4" r="2.6" />
+                    </g>
+                    <path
+                      className="panel-greeting-art-palm-trunk-highlight"
+                      d={geometry.highlight}
+                    />
+                    <g
+                      transform={`translate(${geometry.crown.x} ${geometry.crown.y})`}
+                    >
+                      <g
+                        className={`panel-greeting-art-palm-fronds panel-greeting-art-palm-fronds--${palm.name}`}
+                      >
+                        {geometry.fronds.map((frond, index) => (
+                          <g
+                            key={index}
+                            className="panel-greeting-art-palm-frond-group"
+                          >
+                            <path
+                              className="panel-greeting-art-palm-spine"
+                              d={frond.spine}
+                            />
+                            <path
+                              className={`panel-greeting-art-palm-frond panel-greeting-art-palm-frond--${frond.tone}`}
+                              d={frond.d}
+                            />
+                          </g>
+                        ))}
+                        <g className="panel-greeting-art-palm-nuts">
+                          {geometry.nuts.map((nut, index) => (
+                            <circle
+                              key={index}
+                              cx={nut.cx}
+                              cy={nut.cy}
+                              r={nut.r}
+                            />
+                          ))}
+                        </g>
                       </g>
                     </g>
                   </g>
                 </g>
-              </g>
-            ))}
+              );
+            })}
           </g>
         </g>
       </svg>

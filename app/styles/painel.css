@@ -1652,6 +1652,10 @@
   fill: var(--panel-art-palm-leaf);
 }
 
+.panel-greeting-art-palm-frond--back {
+  fill: var(--panel-art-palm-leaf-dark);
+}
+
 .panel-greeting-art-palm-frond--light {
   fill: var(--panel-art-palm-leaf-light);
 }
@@ -1670,24 +1674,26 @@
 
 .panel-greeting-art-palm {
   transform-origin: 0 0;
-  animation: panel-greeting-palm-sway 7.4s var(--ease-in-out) infinite
+  animation: panel-greeting-palm-sway 8.6s var(--ease-in-out) infinite
     alternate;
+  animation-delay: -0.8s;
 }
 
 .panel-greeting-art-palm--right {
-  animation-duration: 8.6s;
-  animation-delay: -3.4s;
+  animation-duration: 6.8s;
+  animation-delay: -3.1s;
 }
 
 .panel-greeting-art-palm-fronds {
   transform-origin: 0 0;
-  animation: panel-greeting-palm-frond-sway 4.6s var(--ease-in-out) infinite
+  animation: panel-greeting-palm-frond-sway 5.2s var(--ease-in-out) infinite
     alternate;
+  animation-delay: -0.6s;
 }
 
 .panel-greeting-art-palm-fronds--right {
-  animation-duration: 5.4s;
-  animation-delay: -1.9s;
+  animation-duration: 4.3s;
+  animation-delay: -2.2s;
 }
 
 .panel-greeting-art-palm-frond-group {
@@ -1729,6 +1735,21 @@
 .panel-greeting-art-palm-frond-group:nth-child(8) {
   animation-duration: 4.7s;
   animation-delay: -1.2s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(9) {
+  animation-duration: 5.6s;
+  animation-delay: -2.8s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(10) {
+  animation-duration: 4.5s;
+  animation-delay: -1.9s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(11) {
+  animation-duration: 5.3s;
+  animation-delay: -3.6s;
 }
 
 @keyframes panel-greeting-palm-sway {
