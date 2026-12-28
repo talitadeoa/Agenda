@@ -234,6 +234,84 @@ test("estrelas cadentes aparecem de vez em quando só no entardecer e à noite",
   assert.match(reducedMotionBlock, /\.panel-greeting-art-shooting-star/);
 });
 
+test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
+  const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+  const artCss = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-title,"),
+  );
+  const paletteBlock = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-art svg"),
+  );
+
+  for (const token of [
+    "--panel-art-palm-trunk",
+    "--panel-art-palm-leaf",
+    "--panel-art-palm-leaf-light",
+  ]) {
+    assert.match(paletteBlock, new RegExp(`${token}:\\s*#`), `token ${token} sem cor fixa`);
+  }
+
+  assert.match(tsx, /panel-greeting-art-palms/);
+  assert.match(tsx, /PALMS\.map/);
+  assert.match(tsx, /panel-greeting-art-palm--\$\{palm\.name\}/);
+  assert.match(tsx, /panel-greeting-art-palm-trunk/);
+  assert.match(tsx, /panel-greeting-art-palm-frond--light/);
+  assert.match(tsx, /panel-greeting-art-palm-fronds--\$\{palm\.name\}/);
+  assert.match(tsx, /PALM_FRONDS\.map/);
+  assert.match(tsx, /panel-greeting-art-palm-shadow/);
+
+  assert.match(artCss, /@keyframes panel-greeting-palm-sway/);
+  assert.match(artCss, /@keyframes panel-greeting-palm-frond-sway/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm\s*\{[^}]*transform-origin:\s*0 0;[^}]*animation:\s*panel-greeting-palm-sway/,
+    "palmeira precisa girar a partir da base",
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-fronds\s*\{[^}]*transform-origin:\s*0 0;[^}]*animation:\s*panel-greeting-palm-frond-sway/,
+    "folhas precisam girar a partir da copa",
+  );
+  assert.match(artCss, /\.panel-greeting-art-palm--right\s*\{[^}]*animation-duration:\s*8\.6s/);
+  assert.match(artCss, /\.panel-greeting-art-palm-fronds--right\s*\{[^}]*animation-duration:\s*5\.4s/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-palm,/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-palm-fronds/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art\[data-time="night"\] \.panel-greeting-art-palms\s*\{[^}]*opacity:/,
+    "palmeiras devem escurecer à noite",
+  );
+  assert.match(artCss, /\.panel-greeting-art-palm-trunk\s*\{[^}]*var\(--panel-art-palm-trunk\)/);
+  assert.match(artCss, /\.panel-greeting-art-palm-frond\s*\{[^}]*var\(--panel-art-palm-leaf\)/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-frond--light\s*\{[^}]*var\(--panel-art-palm-leaf-light\)/,
+  );
+
+  const reducedMotionBlock = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  for (const selector of [
+    ".panel-greeting-art-palm",
+    ".panel-greeting-art-palm-fronds",
+  ]) {
+    assert.match(
+      reducedMotionBlock,
+      new RegExp(selector.replace(".", "\\.")),
+      `${selector} sem desligamento no reduced motion`,
+    );
+  }
+});
+
 test("citação fica logo abaixo da saudação, sobre o céu", () => {
   const css = read("app/styles/painel.css");
   const quoteBlock = css.slice(

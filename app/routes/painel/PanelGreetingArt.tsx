@@ -127,6 +127,24 @@ const REFLECTION_ROWS = [
   { cy: 147.2, rx: 6.2, ry: 0.9 },
 ];
 
+// Palmeiras na areia: base apoiada no chão, tronco curvando até a copa e
+// folhas em leque. A compensação horizontal mantém o formato original em
+// qualquer largura; o balanço fica em grupos internos com origem na base/copa.
+const PALMS = [
+  { name: "left", x: 38, y: 178, scale: 1, mirror: false },
+  { name: "right", x: 398, y: 182, scale: 0.84, mirror: true },
+] as const;
+const PALM_FRONDS = [
+  { d: "M0 0C-6-12-17-21-31-21c13 3 24 10 31 21z", light: true },
+  { d: "M0 0C8-13 20-21 36-18c-14 3-25 9-36 18z", light: true },
+  { d: "M0 0C-10-4-22-2-30 9c9-5 19-7 30-9z", light: false },
+  { d: "M0 0c14-5 26-2 35 9-10-6-22-8-35-9z", light: false },
+  { d: "M0 1C-9 2-17 6-22 14c7-6 14-10 22-13z", light: false },
+  { d: "M0 1c10 1 19 6 25 14-8-7-16-11-25-13z", light: false },
+  { d: "M0 0C-4-12-9-23-16-32c8 8 13 19 16 32z", light: true },
+  { d: "M0 0C2-13 8-25 17-33c-6 12-11 23-17 33z", light: false },
+];
+
 // Mar, areia e ondas vivem no espaço fixo de 420 unidades e são esticados na
 // horizontal para preencher a largura real do cartão. Conchas e estrela ficam
 // dentro desse grupo; compensar o esticamento em torno do próprio centro
@@ -681,6 +699,52 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               transform={keepShellShape(194, 174.3, horizonScale)}
               d="M194 167.5 L196 172.25 L201.13 172.68 L197.23 176.05 L198.41 181.07 L194 178.4 L189.59 181.07 L190.77 176.05 L186.87 172.68 L192 172.25 Z"
             />
+          </g>
+          <g className="panel-greeting-art-palms">
+            {PALMS.map((palm) => (
+              <g
+                key={palm.name}
+                transform={`translate(${palm.x} ${palm.y}) scale(${
+                  (palm.mirror ? -1 : 1) * (palm.scale / horizonScale)
+                } ${palm.scale})`}
+              >
+                <ellipse
+                  className="panel-greeting-art-palm-shadow"
+                  rx="7.5"
+                  ry="1.5"
+                />
+                <g
+                  className={`panel-greeting-art-palm panel-greeting-art-palm--${palm.name}`}
+                >
+                  <path
+                    className="panel-greeting-art-palm-trunk"
+                    d="M-3.2 0C-0.8-27-1.8-58 4.4-84L9.4-82.6C4.4-58 4.8-27 3.2 0Z"
+                  />
+                  <g transform="translate(7 -82)">
+                    <g
+                      className={`panel-greeting-art-palm-fronds panel-greeting-art-palm-fronds--${palm.name}`}
+                    >
+                      {PALM_FRONDS.map((frond, index) => (
+                        <path
+                          key={index}
+                          className={`panel-greeting-art-palm-frond${
+                            frond.light
+                              ? " panel-greeting-art-palm-frond--light"
+                              : ""
+                          }`}
+                          d={frond.d}
+                        />
+                      ))}
+                      <circle
+                        className="panel-greeting-art-palm-trunk"
+                        cy="1.5"
+                        r="2.4"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            ))}
           </g>
         </g>
       </svg>

@@ -1120,6 +1120,9 @@
   --panel-art-tower-cap: #33445c;
   --panel-art-lantern: #fde68a;
   --panel-art-boat-hull: #46546b;
+  --panel-art-palm-trunk: #6b4a35;
+  --panel-art-palm-leaf: #2f7052;
+  --panel-art-palm-leaf-light: #4b8f6c;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -1400,7 +1403,9 @@
 .panel-greeting-art--paused .panel-greeting-art-swash,
 .panel-greeting-art--paused .panel-greeting-art-shooting-star,
 .panel-greeting-art--paused .panel-greeting-art-beacon,
-.panel-greeting-art--paused .panel-greeting-art-boat {
+.panel-greeting-art--paused .panel-greeting-art-boat,
+.panel-greeting-art--paused .panel-greeting-art-palm,
+.panel-greeting-art--paused .panel-greeting-art-palm-fronds {
   animation-play-state: paused;
 }
 
@@ -1598,6 +1603,75 @@
   stroke: var(--panel-art-boat-hull);
   stroke-width: 1;
   stroke-linecap: round;
+}
+
+/* Palmeiras: a origem do balanço é a base do tronco (0 0 local) e, no
+   segundo tempo, a copa gira em torno de si. */
+.panel-greeting-art-palms {
+  transition: opacity var(--duration-normal) var(--ease-out);
+}
+
+.panel-greeting-art-palm-shadow {
+  fill: var(--panel-art-land);
+  opacity: 0.26;
+}
+
+.panel-greeting-art-palm-trunk {
+  fill: var(--panel-art-palm-trunk);
+}
+
+.panel-greeting-art-palm-frond {
+  fill: var(--panel-art-palm-leaf);
+}
+
+.panel-greeting-art-palm-frond--light {
+  fill: var(--panel-art-palm-leaf-light);
+}
+
+.panel-greeting-art-palm {
+  transform-origin: 0 0;
+  animation: panel-greeting-palm-sway 7.4s var(--ease-in-out) infinite
+    alternate;
+}
+
+.panel-greeting-art-palm--right {
+  animation-duration: 8.6s;
+  animation-delay: -3.4s;
+}
+
+.panel-greeting-art-palm-fronds {
+  transform-origin: 0 0;
+  animation: panel-greeting-palm-frond-sway 4.6s var(--ease-in-out) infinite
+    alternate;
+}
+
+.panel-greeting-art-palm-fronds--right {
+  animation-duration: 5.4s;
+  animation-delay: -1.9s;
+}
+
+@keyframes panel-greeting-palm-sway {
+  from {
+    transform: rotate(-1.8deg);
+  }
+
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes panel-greeting-palm-frond-sway {
+  from {
+    transform: rotate(-3.2deg);
+  }
+
+  to {
+    transform: rotate(3.4deg);
+  }
+}
+
+.panel-greeting-art[data-time="night"] .panel-greeting-art-palms {
+  opacity: 0.62;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-beacon-beam,
@@ -3297,7 +3371,10 @@
   .panel-greeting-art-shells,
   .panel-greeting-art-landmarks,
   .panel-greeting-art-beacon,
-  .panel-greeting-art-boat {
+  .panel-greeting-art-boat,
+  .panel-greeting-art-palms,
+  .panel-greeting-art-palm,
+  .panel-greeting-art-palm-fronds {
     transition: none;
     animation: none;
   }
