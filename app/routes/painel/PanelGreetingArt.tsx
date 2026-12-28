@@ -14,6 +14,13 @@ import {
   type PanelMoonSkyWindow,
 } from "./panelGreetingSky";
 import { PANEL_WAVE_ROWS } from "./panelGreetingWaves";
+import {
+  PALM_CROWN,
+  PALM_FRONDS,
+  PALM_TRUNK_HIGHLIGHT,
+  PALM_TRUNK_PATH,
+  PALM_TRUNK_RINGS,
+} from "./panelGreetingPalms";
 
 interface PanelGreetingArtProps {
   period: PanelTimePeriod;
@@ -127,23 +134,14 @@ const REFLECTION_ROWS = [
   { cy: 147.2, rx: 6.2, ry: 0.9 },
 ];
 
-// Palmeiras na areia: base apoiada no chão, tronco curvando até a copa e
-// folhas em leque. A compensação horizontal mantém o formato original em
-// qualquer largura; o balanço fica em grupos internos com origem na base/copa.
+// Palmeiras em primeiro plano: bases abaixo da borda inferior, troncos altos
+// cortados pelas laterais e copas perto dos cantos superiores. A compensação
+// horizontal mantém o formato original em qualquer largura; o balanço fica em
+// grupos internos com origem na base do tronco e na copa.
 const PALMS = [
-  { name: "left", x: 38, y: 178, scale: 1, mirror: false },
-  { name: "right", x: 398, y: 182, scale: 0.84, mirror: true },
+  { name: "left", x: 18, y: 212, scale: 1.45, mirror: false },
+  { name: "right", x: 402, y: 216, scale: 1.3, mirror: true },
 ] as const;
-const PALM_FRONDS = [
-  { d: "M0 0C-6-12-17-21-31-21c13 3 24 10 31 21z", light: true },
-  { d: "M0 0C8-13 20-21 36-18c-14 3-25 9-36 18z", light: true },
-  { d: "M0 0C-10-4-22-2-30 9c9-5 19-7 30-9z", light: false },
-  { d: "M0 0c14-5 26-2 35 9-10-6-22-8-35-9z", light: false },
-  { d: "M0 1C-9 2-17 6-22 14c7-6 14-10 22-13z", light: false },
-  { d: "M0 1c10 1 19 6 25 14-8-7-16-11-25-13z", light: false },
-  { d: "M0 0C-4-12-9-23-16-32c8 8 13 19 16 32z", light: true },
-  { d: "M0 0C2-13 8-25 17-33c-6 12-11 23-17 33z", light: false },
-];
 
 // Mar, areia e ondas vivem no espaço fixo de 420 unidades e são esticados na
 // horizontal para preencher a largura real do cartão. Conchas e estrela ficam
@@ -322,6 +320,26 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             <stop
               offset="100%"
               className="panel-greeting-art-sand-stop-bottom"
+            />
+          </linearGradient>
+          <linearGradient
+            id="panel-greeting-palm-trunk-gradient"
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="0"
+          >
+            <stop
+              offset="0%"
+              className="panel-greeting-art-palm-trunk-stop-light"
+            />
+            <stop
+              offset="52%"
+              className="panel-greeting-art-palm-trunk-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-palm-trunk-stop-dark"
             />
           </linearGradient>
         </defs>
@@ -708,38 +726,51 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                   (palm.mirror ? -1 : 1) * (palm.scale / horizonScale)
                 } ${palm.scale})`}
               >
-                <ellipse
-                  className="panel-greeting-art-palm-shadow"
-                  rx="7.5"
-                  ry="1.5"
-                />
                 <g
                   className={`panel-greeting-art-palm panel-greeting-art-palm--${palm.name}`}
                 >
                   <path
                     className="panel-greeting-art-palm-trunk"
-                    d="M-3.2 0C-0.8-27-1.8-58 4.4-84L9.4-82.6C4.4-58 4.8-27 3.2 0Z"
+                    d={PALM_TRUNK_PATH}
+                    fill="url(#panel-greeting-palm-trunk-gradient)"
                   />
-                  <g transform="translate(7 -82)">
+                  <g className="panel-greeting-art-palm-rings">
+                    {PALM_TRUNK_RINGS.map((ring, index) => (
+                      <path key={index} d={ring} />
+                    ))}
+                  </g>
+                  <path
+                    className="panel-greeting-art-palm-trunk-highlight"
+                    d={PALM_TRUNK_HIGHLIGHT}
+                  />
+                  <g transform={`translate(${PALM_CROWN.x} ${PALM_CROWN.y})`}>
                     <g
                       className={`panel-greeting-art-palm-fronds panel-greeting-art-palm-fronds--${palm.name}`}
                     >
                       {PALM_FRONDS.map((frond, index) => (
-                        <path
+                        <g
                           key={index}
-                          className={`panel-greeting-art-palm-frond${
-                            frond.light
-                              ? " panel-greeting-art-palm-frond--light"
-                              : ""
-                          }`}
-                          d={frond.d}
-                        />
+                          className="panel-greeting-art-palm-frond-group"
+                        >
+                          <path
+                            className="panel-greeting-art-palm-spine"
+                            d={frond.spine}
+                          />
+                          <path
+                            className={`panel-greeting-art-palm-frond${
+                              frond.light
+                                ? " panel-greeting-art-palm-frond--light"
+                                : ""
+                            }`}
+                            d={frond.d}
+                          />
+                        </g>
                       ))}
-                      <circle
-                        className="panel-greeting-art-palm-trunk"
-                        cy="1.5"
-                        r="2.4"
-                      />
+                      <g className="panel-greeting-art-palm-nuts">
+                        <circle cx="-2.5" cy="2.5" r="3.2" />
+                        <circle cx="3" cy="4.4" r="2.8" />
+                        <circle cx="0.4" cy="7.4" r="2.6" />
+                      </g>
                     </g>
                   </g>
                 </g>

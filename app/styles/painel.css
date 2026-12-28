@@ -1120,9 +1120,12 @@
   --panel-art-tower-cap: #33445c;
   --panel-art-lantern: #fde68a;
   --panel-art-boat-hull: #46546b;
-  --panel-art-palm-trunk: #6b4a35;
+  --panel-art-palm-trunk-dark: #3a2820;
+  --panel-art-palm-trunk: #5b3f2e;
+  --panel-art-palm-trunk-light: #8b6547;
+  --panel-art-palm-leaf-dark: #22543d;
   --panel-art-palm-leaf: #2f7052;
-  --panel-art-palm-leaf-light: #4b8f6c;
+  --panel-art-palm-leaf-light: #63a883;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -1405,7 +1408,8 @@
 .panel-greeting-art--paused .panel-greeting-art-beacon,
 .panel-greeting-art--paused .panel-greeting-art-boat,
 .panel-greeting-art--paused .panel-greeting-art-palm,
-.panel-greeting-art--paused .panel-greeting-art-palm-fronds {
+.panel-greeting-art--paused .panel-greeting-art-palm-fronds,
+.panel-greeting-art--paused .panel-greeting-art-palm-frond-group {
   animation-play-state: paused;
 }
 
@@ -1605,19 +1609,43 @@
   stroke-linecap: round;
 }
 
-/* Palmeiras: a origem do balanço é a base do tronco (0 0 local) e, no
-   segundo tempo, a copa gira em torno de si. */
+/* Palmeiras em primeiro plano: tronco em gradiente com anéis e folhas com
+   folíolos individuais. O balanço começa na base do tronco (0 0 local), passa
+   pela copa e termina em cada folha girando em torno da própria raiz. */
 .panel-greeting-art-palms {
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 
-.panel-greeting-art-palm-shadow {
-  fill: var(--panel-art-land);
-  opacity: 0.26;
+.panel-greeting-art-palm-trunk-stop-light {
+  stop-color: var(--panel-art-palm-trunk-light);
+}
+
+.panel-greeting-art-palm-trunk-stop-mid {
+  stop-color: var(--panel-art-palm-trunk);
+}
+
+.panel-greeting-art-palm-trunk-stop-dark {
+  stop-color: var(--panel-art-palm-trunk-dark);
 }
 
 .panel-greeting-art-palm-trunk {
-  fill: var(--panel-art-palm-trunk);
+  fill: url(#panel-greeting-palm-trunk-gradient);
+}
+
+.panel-greeting-art-palm-rings {
+  fill: none;
+  stroke: var(--panel-art-palm-trunk-dark);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.panel-greeting-art-palm-trunk-highlight {
+  fill: none;
+  stroke: var(--panel-art-palm-trunk-light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.32;
 }
 
 .panel-greeting-art-palm-frond {
@@ -1626,6 +1654,18 @@
 
 .panel-greeting-art-palm-frond--light {
   fill: var(--panel-art-palm-leaf-light);
+}
+
+.panel-greeting-art-palm-spine {
+  fill: none;
+  stroke: var(--panel-art-palm-leaf-dark);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.panel-greeting-art-palm-nuts circle {
+  fill: var(--panel-art-palm-trunk-dark);
 }
 
 .panel-greeting-art-palm {
@@ -1650,6 +1690,47 @@
   animation-delay: -1.9s;
 }
 
+.panel-greeting-art-palm-frond-group {
+  transform-origin: 0 0;
+  animation: panel-greeting-palm-leaf-flex 4.2s var(--ease-in-out) infinite
+    alternate;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(2) {
+  animation-duration: 4.9s;
+  animation-delay: -0.9s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(3) {
+  animation-duration: 5.4s;
+  animation-delay: -1.7s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(4) {
+  animation-duration: 4.6s;
+  animation-delay: -2.6s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(5) {
+  animation-duration: 5.8s;
+  animation-delay: -3.3s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(6) {
+  animation-duration: 4.4s;
+  animation-delay: -0.4s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(7) {
+  animation-duration: 5.1s;
+  animation-delay: -2.1s;
+}
+
+.panel-greeting-art-palm-frond-group:nth-child(8) {
+  animation-duration: 4.7s;
+  animation-delay: -1.2s;
+}
+
 @keyframes panel-greeting-palm-sway {
   from {
     transform: rotate(-1.8deg);
@@ -1662,16 +1743,26 @@
 
 @keyframes panel-greeting-palm-frond-sway {
   from {
-    transform: rotate(-3.2deg);
+    transform: rotate(-2.6deg);
   }
 
   to {
-    transform: rotate(3.4deg);
+    transform: rotate(2.8deg);
+  }
+}
+
+@keyframes panel-greeting-palm-leaf-flex {
+  from {
+    transform: rotate(-1.1deg);
+  }
+
+  to {
+    transform: rotate(1.3deg);
   }
 }
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-palms {
-  opacity: 0.62;
+  opacity: 0.58;
 }
 
 .panel-greeting-art[data-time="dawn"] .panel-greeting-art-beacon-beam,
@@ -3374,7 +3465,8 @@
   .panel-greeting-art-boat,
   .panel-greeting-art-palms,
   .panel-greeting-art-palm,
-  .panel-greeting-art-palm-fronds {
+  .panel-greeting-art-palm-fronds,
+  .panel-greeting-art-palm-frond-group {
     transition: none;
     animation: none;
   }
