@@ -776,12 +776,24 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                             className="panel-greeting-art-palm-frond-group"
                           >
                             <path
-                              className="panel-greeting-art-palm-spine"
-                              d={frond.spine}
-                            />
-                            <path
                               className={`panel-greeting-art-palm-frond panel-greeting-art-palm-frond--${frond.tone}`}
                               d={frond.d}
+                            />
+                            <path
+                              className="panel-greeting-art-palm-frond-shade"
+                              d={frond.shade}
+                            />
+                            <path
+                              className="panel-greeting-art-palm-frond-spot"
+                              d={frond.spots}
+                            />
+                            <path
+                              className="panel-greeting-art-palm-frond-spot panel-greeting-art-palm-frond-spot--light"
+                              d={frond.spotsLight}
+                            />
+                            <path
+                              className="panel-greeting-art-palm-spine"
+                              d={frond.spine}
                             />
                           </g>
                         ))}

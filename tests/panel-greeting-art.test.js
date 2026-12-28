@@ -336,6 +336,9 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     "--panel-art-palm-leaf-dark",
     "--panel-art-palm-leaf",
     "--panel-art-palm-leaf-light",
+    "--panel-art-palm-leaf-shadow",
+    "--panel-art-palm-leaf-spot",
+    "--panel-art-palm-leaf-spot-light",
   ]) {
     assert.match(paletteBlock, new RegExp(`${token}:\\s*#`), `token ${token} sem cor fixa`);
   }
@@ -348,6 +351,12 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   assert.match(tsx, /panel-greeting-art-palm-rings/);
   assert.match(tsx, /panel-greeting-art-palm-trunk-highlight/);
   assert.match(tsx, /panel-greeting-art-palm-spine/);
+  assert.match(tsx, /panel-greeting-art-palm-frond-shade/);
+  assert.match(tsx, /d=\{frond\.shade\}/);
+  assert.match(tsx, /panel-greeting-art-palm-frond-spot/);
+  assert.match(tsx, /d=\{frond\.spots\}/);
+  assert.match(tsx, /panel-greeting-art-palm-frond-spot--light/);
+  assert.match(tsx, /d=\{frond\.spotsLight\}/);
   assert.match(tsx, /panel-greeting-art-palm-frond--\$\{frond\.tone\}/);
   assert.match(tsx, /panel-greeting-art-palm-fronds--\$\{palm\.name\}/);
   assert.match(tsx, /panel-greeting-art-palm-frond-group/);
@@ -470,6 +479,18 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     artCss,
     /\.panel-greeting-art-palm-frond--light\s*\{[^}]*var\(--panel-art-palm-leaf-light\)/,
   );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-frond-shade\s*\{[^}]*fill:\s*var\(--panel-art-palm-leaf-shadow\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-frond-spot\s*\{[^}]*fill:\s*var\(--panel-art-palm-leaf-spot\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-frond-spot--light\s*\{[^}]*fill:\s*var\(--panel-art-palm-leaf-spot-light\)/,
+  );
 
   // Geometria realista: tronco com anéis e folhas com folíolos gerados.
   assert.ok(PALM_LEFT.rings.length >= 5);
@@ -524,8 +545,15 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
 
     for (const frond of palm.fronds) {
       assert.ok(frond.spine.startsWith("M0 0Q"), "nervura sai da copa");
-      assert.doesNotMatch(frond.d, /NaN|undefined|Infinity/);
-      assert.doesNotMatch(frond.spine, /NaN|undefined|Infinity/);
+      for (const path of [
+        frond.d,
+        frond.spine,
+        frond.shade,
+        frond.spots,
+        frond.spotsLight,
+      ]) {
+        assert.doesNotMatch(path, /NaN|undefined|Infinity/);
+      }
       const leaflets = frond.d.match(/M/g) ?? [];
       assert.ok(
         leaflets.length >= 28,
@@ -545,17 +573,66 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
           "folíolo precisa ser uma lâmina curva fechada",
         );
       }
+      // Sombra: um crescente por folíolo, também fechado e curvo.
+      assert.equal(
+        frond.shade.match(/M/g)?.length,
+        leaflets.length,
+        "cada folíolo precisa da própria sombra",
+      );
+      assert.equal(frond.shade.match(/Q/g)?.length, leaflets.length * 2);
+      for (const shade of frond.shade.match(/M[^M]+/g)) {
+        assert.match(shade, /^M[^Q]+Q[^Q]+Q[^Z]+Z$/);
+      }
+      // Manchas: blobs fechados de 4 quadráticas.
+      for (const spotsPath of [frond.spots, frond.spotsLight]) {
+        const blobs = spotsPath.match(/M/g) ?? [];
+        assert.equal(
+          spotsPath.match(/Q/g)?.length ?? 0,
+          blobs.length * 4,
+          "mancha precisa ser um blob de quatro curvas",
+        );
+        if (blobs.length > 0) {
+          assert.ok(spotsPath.endsWith("Z"));
+          for (const blob of spotsPath.match(/M[^M]+/g)) {
+            assert.match(blob, /^M[^Q]+Q[^Q]+Q[^Q]+Q[^Q]+Q[^Z]+Z$/);
+          }
+        }
+      }
     }
   }
-  const sample = buildPalmFrond({
+
+  // As duas palmeiras têm manchas escuras e claras espalhadas pelas folhas.
+  const allFronds = [...PALM_LEFT.fronds, ...PALM_RIGHT.fronds];
+  assert.ok(
+    allFronds.reduce((sum, frond) => sum + (frond.spots.match(/M/g)?.length ?? 0), 0) >
+      20,
+    "palmeiras precisam de manchas escuras suficientes",
+  );
+  assert.ok(
+    allFronds.reduce(
+      (sum, frond) => sum + (frond.spotsLight.match(/M/g)?.length ?? 0),
+      0,
+    ) > 8,
+    "palmeiras precisam de manchas claras de luz",
+  );
+  const sampleSpec = {
     angle: 0,
     length: 40,
     droop: 0.2,
     width: 8,
     leaflets: 4,
     tone: "mid",
-  });
+  };
+  const sample = buildPalmFrond(sampleSpec);
   assert.equal(sample.d.match(/M/g).length, 8);
+  assert.equal(sample.shade.match(/M/g).length, 8);
+  assert.equal(typeof sample.spots, "string");
+  assert.equal(typeof sample.spotsLight, "string");
+  assert.deepEqual(
+    buildPalmFrond(sampleSpec),
+    sample,
+    "manchas e sombras precisam ser determinísticas",
+  );
 
   const reducedMotionBlock = css.slice(
     css.indexOf("@media (prefers-reduced-motion: reduce)"),

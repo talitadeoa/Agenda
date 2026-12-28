@@ -15,6 +15,12 @@ export interface PanelPalmFrond {
   d: string;
   /** Nervura central, desenhada como stroke. */
   spine: string;
+  /** Sombra interna dos folíolos, no lado oposto à luz. */
+  shade: string;
+  /** Manchas escuras espalhadas pelos folíolos. */
+  spots: string;
+  /** Manchas claras de luz espalhadas pelos folíolos. */
+  spotsLight: string;
   tone: PanelPalmFrondTone;
 }
 
@@ -65,6 +71,12 @@ function round(value: number): number {
 
 function point(x: number, y: number): string {
   return `${round(x)} ${round(y)}`;
+}
+
+// Manchas são pequenas e orgânicas; uma casa decimal basta e enxuga o path.
+function point1(x: number, y: number): string {
+  const round1 = (value: number) => Math.round(value * 10) / 10;
+  return `${round1(x)} ${round1(y)}`;
 }
 
 function cubicPoint(
@@ -142,6 +154,64 @@ function buildTrunk(spec: TrunkSpec): Pick<
   return { trunkPath, rings, highlight };
 }
 
+// Pseudo-aleatório determinístico: as manchas variam por folíolo e por folha,
+// mas o desenho é sempre o mesmo entre renderizações.
+function seeded(seed: number): number {
+  const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+// Blob orgânico fechado (4 quadráticas) alongado no eixo do folíolo.
+function buildBlob(
+  cx: number,
+  cy: number,
+  axisX: number,
+  axisY: number,
+  along: number,
+  across: number,
+  r1: number,
+  r2: number,
+  r3: number,
+  r4: number,
+): string {
+  const perpX = -axisY;
+  const perpY = axisX;
+  const a1 = along * (0.85 + 0.25 * r1);
+  const b1 = across * (0.82 + 0.3 * r2);
+  const a2 = along * (0.75 + 0.35 * r3);
+  const b2 = across * (0.82 + 0.3 * r4);
+  const p1 = { x: cx + axisX * a1, y: cy + axisY * a1 };
+  const p2 = { x: cx + perpX * b1, y: cy + perpY * b1 };
+  const p3 = { x: cx - axisX * a2, y: cy - axisY * a2 };
+  const p4 = { x: cx - perpX * b2, y: cy - perpY * b2 };
+  const k1 = 0.72 + 0.16 * r2;
+  const k2 = 0.72 + 0.16 * r3;
+  const k3 = 0.72 + 0.16 * r4;
+  const k4 = 0.72 + 0.16 * r1;
+  const c12 = {
+    x: cx + axisX * a1 + perpX * b1 * k1,
+    y: cy + axisY * a1 + perpY * b1 * k1,
+  };
+  const c23 = {
+    x: cx + perpX * b1 - axisX * a2 * k2,
+    y: cy + perpY * b1 - axisY * a2 * k2,
+  };
+  const c34 = {
+    x: cx - axisX * a2 - perpX * b2 * k3,
+    y: cy - axisY * a2 - perpY * b2 * k3,
+  };
+  const c41 = {
+    x: cx - perpX * b2 + axisX * a1 * k4,
+    y: cy - perpY * b2 + axisY * a1 * k4,
+  };
+  return (
+    `M${point1(p1.x, p1.y)}Q${point1(c12.x, c12.y)} ${point1(p2.x, p2.y)}` +
+    `Q${point1(c23.x, c23.y)} ${point1(p3.x, p3.y)}` +
+    `Q${point1(c34.x, c34.y)} ${point1(p4.x, p4.y)}` +
+    `Q${point1(c41.x, c41.y)} ${point1(p1.x, p1.y)}Z`
+  );
+}
+
 export function buildPalmFrond(spec: FrondSpec): PanelPalmFrond {
   const radians = (spec.angle * Math.PI) / 180;
   const dirX = Math.cos(radians);
@@ -175,6 +245,10 @@ export function buildPalmFrond(spec: FrondSpec): PanelPalmFrond {
   };
 
   const leaflets: string[] = [];
+  const shades: string[] = [];
+  const spots: string[] = [];
+  const spotsLight: string[] = [];
+  const spotSalt = spec.angle * 0.17 + spec.length * 0.31 + spec.droop * 11;
   for (let index = 1; index <= spec.leaflets; index += 1) {
     const t = index / (spec.leaflets + 1);
     const base = at(t);
@@ -235,12 +309,76 @@ export function buildPalmFrond(spec: FrondSpec): PanelPalmFrond {
         `M${point(rootX, rootY)}Q${point(c1x, c1y)} ${point(tipX, tipY)}` +
           `Q${point(c2x, c2y)} ${point(frontX, frontY)}Z`,
       );
+
+      // Sombra na metade do folíolo voltada para baixo/direita (luz vem de
+      // cima/esquerda): crescente entre a borda e o eixo da lâmina.
+      const c1Shadow = c1x * 0.35 + c1y > c2x * 0.35 + c2y;
+      const lowX = c1Shadow ? c1x : c2x;
+      const lowY = c1Shadow ? c1y : c2y;
+      const highX = c1Shadow ? c2x : c1x;
+      const highY = c1Shadow ? c2y : c1y;
+      const innerX = lowX + (highX - lowX) * 0.58;
+      const innerY = lowY + (highY - lowY) * 0.58;
+      shades.push(
+        `M${point(rootX, rootY)}Q${point(lowX, lowY)} ${point(tipX, tipY)}` +
+          `Q${point(innerX, innerY)} ${point(base.x, base.y)}Z`,
+      );
+
+      // Manchas: só em folíolos com largura suficiente, distribuídas de forma
+      // determinística. O centro sai da linha média real da lâmina (quadrática
+      // base → controle mid → ponta), então o blob nunca vaza do folíolo.
+      if (leafLength > length * 0.09 && leafLength > 4.5) {
+        const sideSeed = side > 0 ? 1.7 : 4.3;
+        const baseSeed = index * 1.37 + sideSeed + spotSalt;
+        const darkRoll = seeded(baseSeed + 0.3);
+        const lightRoll = seeded(baseSeed + 8.6);
+        const makeBlob = (roll: number) => {
+          const s = 0.34 + 0.28 * roll;
+          const inv = 1 - s;
+          const cx = inv * inv * base.x + 2 * inv * s * midX + s * s * tipX;
+          const cy = inv * inv * base.y + 2 * inv * s * midY + s * s * tipY;
+          const tx = 2 * inv * (midX - base.x) + 2 * s * (tipX - midX);
+          const ty = 2 * inv * (midY - base.y) + 2 * s * (tipY - midY);
+          const tLen = Math.hypot(tx, ty) || 1;
+          const axisX = tx / tLen;
+          const axisY = ty / tLen;
+          const shift =
+            (seeded(baseSeed + roll * 17.1) - 0.5) * 0.016 * leafLength;
+          const centerX = cx - axisY * shift;
+          const centerY = cy + axisX * shift;
+          const along = leafLength * (0.06 + 0.03 * roll);
+          const across =
+            leafLength * (0.024 + 0.014 * seeded(baseSeed + roll * 9.7));
+          return buildBlob(
+            centerX,
+            centerY,
+            axisX,
+            axisY,
+            along,
+            across,
+            seeded(baseSeed + roll * 3.1 + 1.1),
+            seeded(baseSeed + roll * 5.3 + 2.2),
+            seeded(baseSeed + roll * 7.7 + 3.3),
+            seeded(baseSeed + roll * 11.9 + 4.4),
+          );
+        };
+        if (darkRoll < 0.3) {
+          const roll = darkRoll / 0.3;
+          spots.push(makeBlob(roll));
+        } else if (lightRoll < 0.22) {
+          const roll = lightRoll / 0.22;
+          spotsLight.push(makeBlob(roll));
+        }
+      }
     }
   }
 
   return {
     d: leaflets.join(""),
     spine: `M${point(p0.x, p0.y)}Q${point(p1.x, p1.y)} ${point(p2.x, p2.y)}`,
+    shade: shades.join(""),
+    spots: spots.join(""),
+    spotsLight: spotsLight.join(""),
     tone: spec.tone,
   };
 }

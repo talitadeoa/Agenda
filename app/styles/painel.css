@@ -1126,6 +1126,9 @@
   --panel-art-palm-leaf-dark: #22543d;
   --panel-art-palm-leaf: #2f7052;
   --panel-art-palm-leaf-light: #63a883;
+  --panel-art-palm-leaf-shadow: #153a2a;
+  --panel-art-palm-leaf-spot: #1c4835;
+  --panel-art-palm-leaf-spot-light: #8bc7a3;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -1659,6 +1662,21 @@
 
 .panel-greeting-art-palm-frond--light {
   fill: var(--panel-art-palm-leaf-light);
+}
+
+.panel-greeting-art-palm-frond-shade {
+  fill: var(--panel-art-palm-leaf-shadow);
+  opacity: 0.3;
+}
+
+.panel-greeting-art-palm-frond-spot {
+  fill: var(--panel-art-palm-leaf-spot);
+  opacity: 0.36;
+}
+
+.panel-greeting-art-palm-frond-spot--light {
+  fill: var(--panel-art-palm-leaf-spot-light);
+  opacity: 0.3;
 }
 
 .panel-greeting-art-palm-spine {
