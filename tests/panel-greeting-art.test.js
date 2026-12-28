@@ -13,6 +13,84 @@ function read(relativePath) {
   return readFileSync(resolve(process.cwd(), relativePath), "utf8");
 }
 
+function cubicAt(p0, p1, p2, p3, t) {
+  const inv = 1 - t;
+  return {
+    x:
+      inv ** 3 * p0.x +
+      3 * inv ** 2 * t * p1.x +
+      3 * inv * t ** 2 * p2.x +
+      t ** 3 * p3.x,
+    y:
+      inv ** 3 * p0.y +
+      3 * inv ** 2 * t * p1.y +
+      3 * inv * t ** 2 * p2.y +
+      t ** 3 * p3.y,
+  };
+}
+
+function quadraticAt(p0, p1, p2, t) {
+  const inv = 1 - t;
+  return {
+    x: inv ** 2 * p0.x + 2 * inv * t * p1.x + t ** 2 * p2.x,
+    y: inv ** 2 * p0.y + 2 * inv * t * p1.y + t ** 2 * p2.y,
+  };
+}
+
+function trunkPolygon(trunkPath) {
+  const n = trunkPath.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  assert.equal(n.length, 16, "formato do tronco mudou");
+  const left = [
+    { x: n[0], y: n[1] },
+    { x: n[2], y: n[3] },
+    { x: n[4], y: n[5] },
+    { x: n[6], y: n[7] },
+  ];
+  const right = [
+    { x: n[8], y: n[9] },
+    { x: n[10], y: n[11] },
+    { x: n[12], y: n[13] },
+    { x: n[14], y: n[15] },
+  ];
+  const polygon = [];
+  for (let i = 0; i <= 80; i += 1) {
+    polygon.push(cubicAt(...left, i / 80));
+  }
+  for (let i = 0; i <= 80; i += 1) {
+    polygon.push(cubicAt(...right, i / 80));
+  }
+  return polygon;
+}
+
+function pointInPolygon(x, y, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const a = polygon[i];
+    const b = polygon[j];
+    const crosses =
+      a.y > y !== b.y > y &&
+      x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y || 1e-9) + a.x;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function distanceToPolygon(x, y, polygon) {
+  let best = Infinity;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const a = polygon[j];
+    const b = polygon[i];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len));
+    const px = a.x + t * dx;
+    const py = a.y + t * dy;
+    best = Math.min(best, Math.hypot(x - px, y - py));
+  }
+  return best;
+}
+
 test("arte da saudação usa paleta própria fixa, independente do tema", () => {
   const css = read("app/styles/painel.css");
   const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
@@ -279,6 +357,24 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   assert.match(tsx, /PALM_LEFT/);
   assert.match(tsx, /PALM_RIGHT/);
 
+  // Cada tronco tem clipPath próprio aplicado aos anéis e ao brilho, então
+  // nenhum traço consegue escapar do contorno do tronco.
+  assert.match(
+    tsx,
+    /id=\{`panel-greeting-palm-trunk-clip-\$\{palm\.name\}`\}[\s\S]*?palm\.geometry\.trunkPath/,
+    "clipPath do tronco precisa reutilizar o contorno real",
+  );
+  assert.match(
+    tsx,
+    /className="panel-greeting-art-palm-rings"[\s\S]*?clipPath=\{`url\(#panel-greeting-palm-trunk-clip-\$\{palm\.name\}\)`\}/,
+    "anéis do tronco precisam ser recortados pelo tronco",
+  );
+  assert.match(
+    tsx,
+    /className="panel-greeting-art-palm-trunk-highlight"[\s\S]*?clipPath=\{`url\(#panel-greeting-palm-trunk-clip-\$\{palm\.name\}\)`\}/,
+    "brilho do tronco precisa ser recortado pelo tronco",
+  );
+
   // Palmeiras próximas da câmera: bases abaixo da borda inferior, escalas
   // grandes e posições/tamanhos diferentes entre as duas.
   assert.match(tsx, /x:\s*4,\s*y:\s*220,\s*scale:\s*1\.52/);
@@ -308,6 +404,39 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   assert.match(artCss, /\.panel-greeting-art-palm-fronds--right\s*\{[^}]*animation-duration:\s*4\.3s/);
   assert.match(artCss, /\.panel-greeting-art-palm-frond-group:nth-child\(8\)/);
   assert.match(artCss, /\.panel-greeting-art-palm-frond-group:nth-child\(11\)/);
+  assert.match(artCss, /\.panel-greeting-art-palm\s*\{[^}]*will-change:\s*transform/);
+  assert.match(artCss, /\.panel-greeting-art-palm-fronds\s*\{[^}]*will-change:\s*transform/);
+
+  // Rajadas assimétricas com amplitudes próprias por folha: os keyframes não
+  // são só um "from/to" espelhado.
+  const palmSway = artCss.slice(
+    artCss.indexOf("@keyframes panel-greeting-palm-sway"),
+    artCss.indexOf("@keyframes panel-greeting-palm-frond-sway"),
+  );
+  assert.match(palmSway, /38%\s*\{/);
+  assert.match(palmSway, /72%\s*\{/);
+  const frondSway = artCss.slice(
+    artCss.indexOf("@keyframes panel-greeting-palm-frond-sway"),
+    artCss.indexOf("@keyframes panel-greeting-palm-leaf-flex"),
+  );
+  assert.match(frondSway, /34%\s*\{/);
+  assert.match(frondSway, /68%\s*\{/);
+  const leafFlex = artCss.slice(
+    artCss.indexOf("@keyframes panel-greeting-palm-leaf-flex"),
+    artCss.indexOf('.panel-greeting-art[data-time="night"] .panel-greeting-art-palms'),
+  );
+  assert.match(leafFlex, /var\(--frond-flex-a[,)]/);
+  assert.match(leafFlex, /var\(--frond-flex-b[,)]/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-palm-frond-group:nth-child\(2\)\s*\{[^}]*--frond-flex-b:/,
+    "cada folha precisa de amplitude própria no balanço",
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-palm-frond-group\s*\{[^}]*will-change:\s*auto/,
+    "pausa fora da tela deve liberar as camadas de composição",
+  );
   assert.match(
     artCss,
     /\.panel-greeting-art--paused \.panel-greeting-art-palm,/,
@@ -365,14 +494,57 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   );
 
   for (const palm of [PALM_LEFT, PALM_RIGHT]) {
+    // Tronco em Bézier cúbica e anéis em arco que começam e terminam
+    // exatamente sobre as bordas do tronco, sem vazar para fora.
+    assert.match(palm.trunkPath, /^M.*C.*L.*C.*Z$/);
+    const polygon = trunkPolygon(palm.trunkPath);
+    for (const ring of palm.rings) {
+      assert.match(ring, /^M.*Q.*$/);
+      const n = ring.match(/-?\d+(?:\.\d+)?/g).map(Number);
+      assert.equal(n.length, 6, "anel precisa ser um arco simples");
+      const start = { x: n[0], y: n[1] };
+      const control = { x: n[2], y: n[3] };
+      const end = { x: n[4], y: n[5] };
+      assert.ok(
+        distanceToPolygon(start.x, start.y, polygon) <= 0.2,
+        "início do anel precisa encostar na borda do tronco",
+      );
+      assert.ok(
+        distanceToPolygon(end.x, end.y, polygon) <= 0.2,
+        "fim do anel precisa encostar na borda do tronco",
+      );
+      for (let step = 1; step < 10; step += 1) {
+        const pt = quadraticAt(start, control, end, step / 10);
+        assert.ok(
+          pointInPolygon(pt.x, pt.y, polygon),
+          "arco do anel escapou do tronco",
+        );
+      }
+    }
+
     for (const frond of palm.fronds) {
       assert.ok(frond.spine.startsWith("M0 0Q"), "nervura sai da copa");
+      assert.doesNotMatch(frond.d, /NaN|undefined|Infinity/);
+      assert.doesNotMatch(frond.spine, /NaN|undefined|Infinity/);
       const leaflets = frond.d.match(/M/g) ?? [];
       assert.ok(
         leaflets.length >= 28,
         "folha deve ter folíolos dos dois lados",
       );
+      assert.equal(
+        frond.d.match(/Q/g).length,
+        leaflets.length * 2,
+        "cada folíolo precisa de duas curvas (lâmina curva)",
+      );
       assert.ok(frond.d.endsWith("Z"));
+      // Cada folíolo é uma lâmina curva (duas quadráticas), não uma agulha.
+      for (const blade of frond.d.match(/M[^M]+/g)) {
+        assert.match(
+          blade,
+          /^M[^Q]+Q[^Q]+Q[^Z]+Z$/,
+          "folíolo precisa ser uma lâmina curva fechada",
+        );
+      }
     }
   }
   const sample = buildPalmFrond({
@@ -399,6 +571,11 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
       `${selector} sem desligamento no reduced motion`,
     );
   }
+  assert.match(
+    reducedMotionBlock,
+    /\.panel-greeting-art-palm-frond-group\s*\{[^}]*will-change:\s*auto/,
+    "reduced motion deve liberar as camadas de composição",
+  );
 });
 
 test("citação fica logo abaixo da saudação, sobre o céu", () => {

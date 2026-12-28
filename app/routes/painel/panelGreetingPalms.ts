@@ -1,7 +1,12 @@
 // Geometria das palmeiras em primeiro plano da arte da saudação. Cada
 // palmeira tem tronco, anéis, copa, folhagem e cocos próprios para não
-// parecerem cópias espelhadas. Folha = nervura (stroke) + folíolos (um único
-// path preenchido), com curvatura e gravidade proporcionais ao comprimento.
+// parecerem cópias espelhadas.
+//
+// - Tronco: curva central em Bézier cúbica + meia-largura por ponto de
+//   controle. As bordas e os anéis saem da mesma curva, então os anéis
+//   terminam exatamente na borda do tronco (e são recortados por clipPath).
+// - Folha: nervura (stroke) + folíolos curvos em um único path preenchido,
+//   com comprimento variando de forma determinística ao longo da nervura.
 
 export type PanelPalmFrondTone = "back" | "mid" | "light";
 
@@ -28,6 +33,11 @@ export interface PanelPalmGeometry {
   nuts: PanelPalmNut[];
 }
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 interface FrondSpec {
   /** Direção a partir da copa: 0° direita, 90° baixo, 180° esquerda. */
   angle: number;
@@ -40,12 +50,96 @@ interface FrondSpec {
   tone: PanelPalmFrondTone;
 }
 
+interface TrunkSpec {
+  /** Curva central: base → topo, com dois pontos de controle. */
+  center: [Point, Point, Point, Point];
+  /** Meia-largura correspondente a cada ponto de controle. */
+  halfWidths: [number, number, number, number];
+  /** Parâmetros (0..1) onde nascem os anéis do tronco. */
+  ringTs: number[];
+}
+
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
 function point(x: number, y: number): string {
   return `${round(x)} ${round(y)}`;
+}
+
+function cubicPoint(
+  p0: Point,
+  p1: Point,
+  p2: Point,
+  p3: Point,
+  t: number,
+): Point {
+  const inv = 1 - t;
+  const a = inv * inv * inv;
+  const b = 3 * inv * inv * t;
+  const c = 3 * inv * t * t;
+  const d = t * t * t;
+  return {
+    x: a * p0.x + b * p1.x + c * p2.x + d * p3.x,
+    y: a * p0.y + b * p1.y + c * p2.y + d * p3.y,
+  };
+}
+
+function buildTrunk(spec: TrunkSpec): Pick<
+  PanelPalmGeometry,
+  "trunkPath" | "rings" | "highlight"
+> {
+  const [p0, p1, p2, p3] = spec.center;
+  const [w0, w1, w2, w3] = spec.halfWidths;
+  const left = (p: Point, w: number) => ({ x: p.x - w, y: p.y });
+  const right = (p: Point, w: number) => ({ x: p.x + w, y: p.y });
+
+  const l0 = left(p0, w0);
+  const l1 = left(p1, w1);
+  const l2 = left(p2, w2);
+  const l3 = left(p3, w3);
+  const r0 = right(p0, w0);
+  const r1 = right(p1, w1);
+  const r2 = right(p2, w2);
+  const r3 = right(p3, w3);
+
+  const trunkPath =
+    `M${point(l0.x, l0.y)}` +
+    `C${point(l1.x, l1.y)} ${point(l2.x, l2.y)} ${point(l3.x, l3.y)}` +
+    `L${point(r3.x, r3.y)}` +
+    `C${point(r2.x, r2.y)} ${point(r1.x, r1.y)} ${point(r0.x, r0.y)}Z`;
+
+  const rings = spec.ringTs.map((t) => {
+    const center = cubicPoint(p0, p1, p2, p3, t);
+    // A meia-largura segue a mesma curva cúbica dos pontos de controle das
+    // bordas; assim cada anel termina exatamente sobre o contorno do tronco.
+    const halfWidth = cubicPoint(
+      { x: w0, y: 0 },
+      { x: w1, y: 0 },
+      { x: w2, y: 0 },
+      { x: w3, y: 0 },
+      t,
+    ).x;
+    const lx = center.x - halfWidth;
+    const rx = center.x + halfWidth;
+    // Arco suave para baixo (volume do cilindro); o clipPath do tronco ainda
+    // recorta qualquer fração de traço que encoste na borda.
+    const sag = halfWidth * 0.34;
+    return (
+      `M${point(lx, center.y)}` +
+      `Q${point(center.x, center.y + sag * 2)} ${point(rx, center.y)}`
+    );
+  });
+
+  const h0 = left(p0, w0 * 0.42);
+  const h1 = left(p1, w1 * 0.42);
+  const h2 = left(p2, w2 * 0.42);
+  const h3 = left(p3, w3 * 0.42);
+  const highlight =
+    `M${point(h0.x, h0.y)}` +
+    `C${point(h1.x, h1.y)} ${point(h2.x, h2.y)} ${point(h3.x, h3.y)}`;
+
+  return { trunkPath, rings, highlight };
 }
 
 export function buildPalmFrond(spec: FrondSpec): PanelPalmFrond {
@@ -59,21 +153,21 @@ export function buildPalmFrond(spec: FrondSpec): PanelPalmFrond {
   const p0 = { x: 0, y: 0 };
   const p1 = {
     x: dirX * length * 0.52,
-    y: dirY * length * 0.52 - length * 0.16,
+    y: dirY * length * 0.52 - length * 0.17,
   };
   const p2 = {
     x: dirX * length,
     y: dirY * length + spec.droop * length,
   };
 
-  const at = (t: number) => {
+  const at = (t: number): Point => {
     const inv = 1 - t;
     return {
       x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
       y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y,
     };
   };
-  const tangent = (t: number) => {
+  const tangent = (t: number): Point => {
     const tx = 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
     const ty = 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
     const mag = Math.hypot(tx, ty) || 1;
@@ -88,37 +182,58 @@ export function buildPalmFrond(spec: FrondSpec): PanelPalmFrond {
     const normal = { x: -tan.y, y: tan.x };
     // Perfil do folíolo: curto na base e na ponta, máximo no terço médio.
     const profile =
-      Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.94 + 0.03)), 0.72) *
-      (1 - 0.35 * t);
-    const halfBase = length * 0.017;
+      Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.94 + 0.03)), 0.7) *
+      (1 - 0.38 * t);
+    const halfBase = length * 0.019;
 
     for (const side of [1, -1]) {
-      // Pequena variação determinística por folíolo evita o aspecto de pente.
+      // Variação determinística por folíolo evita o aspecto de pente.
       const variation =
-        1 + 0.09 * Math.sin(index * 1.37 + (side > 0 ? 0 : 1.1));
+        1 +
+        0.11 * Math.sin(index * 1.41 + (side > 0 ? 0 : 1.3)) +
+        0.04 * Math.sin(index * 2.7 + side);
       const leafLength = spec.width * profile * variation;
-      // Inclina o folíolo para a ponta da folha e deixa a gravidade cair.
-      let vx = normal.x * side + tan.x * 0.5;
-      let vy = normal.y * side + tan.y * 0.5 + 0.22;
-      const mag = Math.hypot(vx, vy) || 1;
-      vx /= mag;
-      vy /= mag;
 
-      const ax = base.x - tan.x * halfBase;
-      const ay = base.y - tan.y * halfBase;
-      const bx = base.x + tan.x * halfBase;
-      const by = base.y + tan.y * halfBase;
-      const tx = base.x + vx * leafLength;
-      const ty = base.y + vy * leafLength;
-      // Controles levemente assimétricos dão uma leve curva ao folíolo.
-      const c1x = base.x + vx * leafLength * 0.58;
-      const c1y = base.y + vy * leafLength * 0.58 - leafLength * 0.05;
-      const c2x = base.x + vx * leafLength * 0.52;
-      const c2y = base.y + vy * leafLength * 0.52 + leafLength * 0.1;
+      // Eixo do folíolo: sai para o lado da nervura, inclinado para a ponta
+      // da folha; a gravidade puxa a ponta para baixo.
+      let ax = normal.x * side * 0.92 + tan.x * 0.58;
+      let ay = normal.y * side * 0.92 + tan.y * 0.58 + 0.16;
+      const mag = Math.hypot(ax, ay) || 1;
+      ax /= mag;
+      ay /= mag;
+
+      const tipX =
+        base.x + ax * leafLength * 0.86 + tan.x * leafLength * 0.16;
+      const tipY =
+        base.y +
+        ay * leafLength * 0.86 +
+        tan.y * leafLength * 0.16 +
+        leafLength * 0.2;
+
+      // Controles deslocados para os dois lados do eixo formam uma lâmina
+      // lanceolada e curva, mais larga no terço médio.
+      const blade = leafLength * 0.17;
+      const nx = -ay;
+      const ny = ax;
+      const midX = base.x + ax * leafLength * 0.55 + tan.x * leafLength * 0.05;
+      const midY =
+        base.y +
+        ay * leafLength * 0.55 +
+        tan.y * leafLength * 0.05 -
+        leafLength * 0.05;
+      const c1x = midX + nx * blade;
+      const c1y = midY + ny * blade;
+      const c2x = midX - nx * blade;
+      const c2y = midY - ny * blade;
+
+      const rootX = base.x - tan.x * halfBase;
+      const rootY = base.y - tan.y * halfBase;
+      const frontX = base.x + tan.x * halfBase;
+      const frontY = base.y + tan.y * halfBase;
 
       leaflets.push(
-        `M${point(ax, ay)}Q${point(c1x, c1y)} ${point(tx, ty)}` +
-          `Q${point(c2x, c2y)} ${point(bx, by)}Z`,
+        `M${point(rootX, rootY)}Q${point(c1x, c1y)} ${point(tipX, tipY)}` +
+          `Q${point(c2x, c2y)} ${point(frontX, frontY)}Z`,
       );
     }
   }
@@ -142,34 +257,45 @@ function buildFronds(specs: FrondSpec[]): PanelPalmFrond[] {
     .map(buildPalmFrond);
 }
 
-// Palmeira da esquerda: alta, majestosa, inclinada para dentro do quadro,
-// tronco mais reto e copa cheia com folhas longas.
-export const PALM_LEFT: PanelPalmGeometry = {
-  trunkPath: "M-14 0C-9-40 4-82 22-119L33-116C16-80 6-40 14 0Z",
-  rings: [
-    "M-11-14Q1-10 13-13",
-    "M-8-28Q3-24 12-27",
-    "M-5-42Q4-38 12-41",
-    "M-2-56Q6-52 14-55",
-    "M1-70Q8-66 16-69",
-    "M5-84Q11-80 19-83",
-    "M9-98Q15-94 23-97",
-    "M14-112Q19-108 27-111",
+const leftTrunk = buildTrunk({
+  center: [
+    { x: 0, y: 0 },
+    { x: -2, y: -42 },
+    { x: 10, y: -86 },
+    { x: 28, y: -117 },
   ],
-  highlight: "M-9-4C-5-42 6-82 23-112",
+  halfWidths: [14, 11.5, 8.5, 5.5],
+  ringTs: [0.07, 0.145, 0.22, 0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.79, 0.87, 0.94],
+});
+
+const rightTrunk = buildTrunk({
+  center: [
+    { x: 0, y: 0 },
+    { x: 3, y: -34 },
+    { x: -11, y: -70 },
+    { x: -26, y: -102 },
+  ],
+  halfWidths: [11, 9.2, 7, 4.4],
+  ringTs: [0.06, 0.14, 0.23, 0.31, 0.4, 0.49, 0.58, 0.67, 0.76, 0.85, 0.93],
+});
+
+// Palmeira da esquerda: alta, majestosa, inclinada para dentro do quadro,
+// copa cheia com folhas longas e bem cheias.
+export const PALM_LEFT: PanelPalmGeometry = {
+  ...leftTrunk,
   crown: { x: 28, y: -117 },
   fronds: buildFronds([
-    { angle: 82, length: 46, droop: 0.16, width: 12.5, leaflets: 15, tone: "back" },
-    { angle: -52, length: 62, droop: 0.3, width: 14, leaflets: 21, tone: "back" },
-    { angle: 176, length: 63, droop: 0.28, width: 14, leaflets: 21, tone: "back" },
-    { angle: 14, length: 68, droop: 0.26, width: 15, leaflets: 23, tone: "mid" },
-    { angle: -85, length: 55, droop: 0.32, width: 13.5, leaflets: 19, tone: "mid" },
-    { angle: -152, length: 66, droop: 0.26, width: 15, leaflets: 22, tone: "mid" },
-    { angle: -18, length: 66, droop: 0.3, width: 15, leaflets: 22, tone: "light" },
-    { angle: 46, length: 58, droop: 0.22, width: 14, leaflets: 19, tone: "light" },
-    { angle: -118, length: 62, droop: 0.3, width: 14, leaflets: 21, tone: "light" },
-    { angle: 132, length: 52, droop: 0.2, width: 13, leaflets: 17, tone: "light" },
-    { angle: -32, length: 58, droop: 0.34, width: 13, leaflets: 19, tone: "light" },
+    { angle: 82, length: 48, droop: 0.16, width: 17, leaflets: 19, tone: "back" },
+    { angle: -52, length: 64, droop: 0.3, width: 19.5, leaflets: 25, tone: "back" },
+    { angle: 176, length: 65, droop: 0.28, width: 19.5, leaflets: 25, tone: "back" },
+    { angle: 14, length: 70, droop: 0.26, width: 21, leaflets: 28, tone: "mid" },
+    { angle: -85, length: 57, droop: 0.32, width: 19, leaflets: 23, tone: "mid" },
+    { angle: -152, length: 68, droop: 0.26, width: 20.5, leaflets: 26, tone: "mid" },
+    { angle: -18, length: 68, droop: 0.3, width: 21, leaflets: 27, tone: "light" },
+    { angle: 46, length: 60, droop: 0.22, width: 19, leaflets: 23, tone: "light" },
+    { angle: -118, length: 64, droop: 0.3, width: 20, leaflets: 25, tone: "light" },
+    { angle: 132, length: 54, droop: 0.2, width: 17.5, leaflets: 20, tone: "light" },
+    { angle: -32, length: 60, droop: 0.34, width: 18, leaflets: 23, tone: "light" },
   ]),
   nuts: [
     { cx: -3, cy: 3.2, r: 3.6 },
@@ -178,32 +304,21 @@ export const PALM_LEFT: PanelPalmGeometry = {
   ],
 };
 
-// Palmeira da direita: mais baixa, curva em S, copa mais aberta e caída,
-// folhas mais curtas e espaçadas, com cachos de cocos diferentes.
+// Palmeira da direita: mais baixa, curvada em S, copa mais aberta e caída,
+// folhas mais curtas e mais espaçadas.
 export const PALM_RIGHT: PanelPalmGeometry = {
-  trunkPath: "M-11 0C-9-36-14-72-30-102L-22-102C-6-72 2-36 11 0Z",
-  rings: [
-    "M-8-12Q1-9 9-12",
-    "M-9-24Q0-21 8.5-24",
-    "M-10-36Q-1-33 7.5-36",
-    "M-11.5-48Q-2-45 6-48",
-    "M-13-60Q-4-57 4.5-60",
-    "M-15.5-72Q-7-69 2.5-72",
-    "M-18.5-84Q-9.5-81 0-84",
-    "M-22-94Q-12.5-91-3-94",
-  ],
-  highlight: "M6-4C0-40-5-72-20-98",
+  ...rightTrunk,
   crown: { x: -26, y: -102 },
   fronds: buildFronds([
-    { angle: 62, length: 40, droop: 0.2, width: 11, leaflets: 14, tone: "back" },
-    { angle: -110, length: 50, droop: 0.34, width: 12, leaflets: 16, tone: "back" },
-    { angle: 154, length: 57, droop: 0.26, width: 13, leaflets: 18, tone: "back" },
-    { angle: 10, length: 60, droop: 0.24, width: 13, leaflets: 19, tone: "mid" },
-    { angle: -58, length: 55, droop: 0.3, width: 12.5, leaflets: 17, tone: "mid" },
-    { angle: -150, length: 60, droop: 0.28, width: 13, leaflets: 18, tone: "mid" },
-    { angle: -24, length: 62, droop: 0.32, width: 13.5, leaflets: 19, tone: "light" },
-    { angle: 38, length: 50, droop: 0.22, width: 12, leaflets: 16, tone: "light" },
-    { angle: -88, length: 46, droop: 0.34, width: 12, leaflets: 15, tone: "light" },
+    { angle: 62, length: 42, droop: 0.2, width: 15, leaflets: 15, tone: "back" },
+    { angle: -110, length: 52, droop: 0.34, width: 16.5, leaflets: 17, tone: "back" },
+    { angle: 154, length: 59, droop: 0.26, width: 17.5, leaflets: 20, tone: "back" },
+    { angle: 10, length: 62, droop: 0.24, width: 18, leaflets: 21, tone: "mid" },
+    { angle: -58, length: 57, droop: 0.3, width: 17.5, leaflets: 19, tone: "mid" },
+    { angle: -150, length: 62, droop: 0.28, width: 18, leaflets: 20, tone: "mid" },
+    { angle: -24, length: 64, droop: 0.32, width: 18.5, leaflets: 21, tone: "light" },
+    { angle: 38, length: 52, droop: 0.22, width: 16.5, leaflets: 18, tone: "light" },
+    { angle: -88, length: 48, droop: 0.34, width: 16.5, leaflets: 17, tone: "light" },
   ]),
   nuts: [
     { cx: -2.2, cy: 3, r: 3.2 },
@@ -212,8 +327,3 @@ export const PALM_RIGHT: PanelPalmGeometry = {
     { cx: 3, cy: 6.4, r: 2.2 },
   ],
 };
-
-export const PANEL_PALM_GEOMETRIES = {
-  left: PALM_LEFT,
-  right: PALM_RIGHT,
-} as const;

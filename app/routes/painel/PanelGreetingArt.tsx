@@ -348,6 +348,15 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               className="panel-greeting-art-palm-trunk-stop-dark"
             />
           </linearGradient>
+          {PALMS.map((palm) => (
+            <clipPath
+              key={palm.name}
+              id={`panel-greeting-palm-trunk-clip-${palm.name}`}
+              clipPathUnits="userSpaceOnUse"
+            >
+              <path d={palm.geometry.trunkPath} />
+            </clipPath>
+          ))}
         </defs>
 
         <g className="panel-greeting-art-sky" aria-hidden="true">
@@ -742,7 +751,10 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                       d={geometry.trunkPath}
                       fill="url(#panel-greeting-palm-trunk-gradient)"
                     />
-                    <g className="panel-greeting-art-palm-rings">
+                    <g
+                      className="panel-greeting-art-palm-rings"
+                      clipPath={`url(#panel-greeting-palm-trunk-clip-${palm.name})`}
+                    >
                       {geometry.rings.map((ring, index) => (
                         <path key={index} d={ring} />
                       ))}
@@ -750,6 +762,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                     <path
                       className="panel-greeting-art-palm-trunk-highlight"
                       d={geometry.highlight}
+                      clipPath={`url(#panel-greeting-palm-trunk-clip-${palm.name})`}
                     />
                     <g
                       transform={`translate(${geometry.crown.x} ${geometry.crown.y})`}

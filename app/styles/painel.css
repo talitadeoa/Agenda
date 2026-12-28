@@ -1411,6 +1411,7 @@
 .panel-greeting-art--paused .panel-greeting-art-palm-fronds,
 .panel-greeting-art--paused .panel-greeting-art-palm-frond-group {
   animation-play-state: paused;
+  will-change: auto;
 }
 
 @keyframes panel-greeting-boat-bob {
@@ -1674,9 +1675,10 @@
 
 .panel-greeting-art-palm {
   transform-origin: 0 0;
-  animation: panel-greeting-palm-sway 8.6s var(--ease-in-out) infinite
-    alternate;
+  animation: panel-greeting-palm-sway 8.6s cubic-bezier(0.37, 0, 0.63, 1)
+    infinite;
   animation-delay: -0.8s;
+  will-change: transform;
 }
 
 .panel-greeting-art-palm--right {
@@ -1686,9 +1688,10 @@
 
 .panel-greeting-art-palm-fronds {
   transform-origin: 0 0;
-  animation: panel-greeting-palm-frond-sway 5.2s var(--ease-in-out) infinite
-    alternate;
+  animation: panel-greeting-palm-frond-sway 5.2s cubic-bezier(0.37, 0, 0.63, 1)
+    infinite;
   animation-delay: -0.6s;
+  will-change: transform;
 }
 
 .panel-greeting-art-palm-fronds--right {
@@ -1697,88 +1700,136 @@
 }
 
 .panel-greeting-art-palm-frond-group {
+  --frond-flex-a: -1.1deg;
+  --frond-flex-b: 1.4deg;
   transform-origin: 0 0;
-  animation: panel-greeting-palm-leaf-flex 4.2s var(--ease-in-out) infinite
-    alternate;
+  animation: panel-greeting-palm-leaf-flex 4.2s cubic-bezier(0.37, 0, 0.63, 1)
+    infinite;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(2) {
+  --frond-flex-a: -0.9deg;
+  --frond-flex-b: 1.15deg;
   animation-duration: 4.9s;
   animation-delay: -0.9s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(3) {
+  --frond-flex-a: -1.25deg;
+  --frond-flex-b: 1.5deg;
   animation-duration: 5.4s;
   animation-delay: -1.7s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(4) {
+  --frond-flex-a: -0.85deg;
+  --frond-flex-b: 1.2deg;
   animation-duration: 4.6s;
   animation-delay: -2.6s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(5) {
+  --frond-flex-a: -1.3deg;
+  --frond-flex-b: 1.55deg;
   animation-duration: 5.8s;
   animation-delay: -3.3s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(6) {
+  --frond-flex-a: -1deg;
+  --frond-flex-b: 1.3deg;
   animation-duration: 4.4s;
   animation-delay: -0.4s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(7) {
+  --frond-flex-a: -1.15deg;
+  --frond-flex-b: 1.45deg;
   animation-duration: 5.1s;
   animation-delay: -2.1s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(8) {
+  --frond-flex-a: -0.95deg;
+  --frond-flex-b: 1.25deg;
   animation-duration: 4.7s;
   animation-delay: -1.2s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(9) {
+  --frond-flex-a: -1.2deg;
+  --frond-flex-b: 1.5deg;
   animation-duration: 5.6s;
   animation-delay: -2.8s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(10) {
+  --frond-flex-a: -0.8deg;
+  --frond-flex-b: 1.1deg;
   animation-duration: 4.5s;
   animation-delay: -1.9s;
 }
 
 .panel-greeting-art-palm-frond-group:nth-child(11) {
+  --frond-flex-a: -1.05deg;
+  --frond-flex-b: 1.35deg;
   animation-duration: 5.3s;
   animation-delay: -3.6s;
 }
 
+/* Rajadas assimétricas: o tronco, a copa e cada folha vão e voltam em
+   tempos diferentes, sem espelhar o movimento mecanicamente. */
 @keyframes panel-greeting-palm-sway {
-  from {
-    transform: rotate(-1.8deg);
+  0% {
+    transform: rotate(-1.35deg);
   }
 
-  to {
-    transform: rotate(2deg);
+  38% {
+    transform: rotate(0.55deg);
+  }
+
+  72% {
+    transform: rotate(1.5deg);
+  }
+
+  100% {
+    transform: rotate(-1.35deg);
   }
 }
 
 @keyframes panel-greeting-palm-frond-sway {
-  from {
-    transform: rotate(-2.6deg);
+  0% {
+    transform: rotate(-2.1deg);
   }
 
-  to {
-    transform: rotate(2.8deg);
+  34% {
+    transform: rotate(0.8deg);
+  }
+
+  68% {
+    transform: rotate(2.35deg);
+  }
+
+  100% {
+    transform: rotate(-2.1deg);
   }
 }
 
 @keyframes panel-greeting-palm-leaf-flex {
-  from {
-    transform: rotate(-1.1deg);
+  0% {
+    transform: rotate(var(--frond-flex-a, -1.1deg));
   }
 
-  to {
-    transform: rotate(1.3deg);
+  30% {
+    transform: rotate(calc(var(--frond-flex-b, 1.4deg) * 0.35));
+  }
+
+  66% {
+    transform: rotate(var(--frond-flex-b, 1.4deg));
+  }
+
+  100% {
+    transform: rotate(var(--frond-flex-a, -1.1deg));
   }
 }
 
@@ -3490,5 +3541,6 @@
   .panel-greeting-art-palm-frond-group {
     transition: none;
     animation: none;
+    will-change: auto;
   }
 }
