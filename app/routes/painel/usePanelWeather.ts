@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import {
   fetchPanelWeather,
-  type PanelWeatherKind,
+  DEFAULT_PANEL_WEATHER,
+  type PanelWeatherSnapshot,
 } from "@api/weather";
 
 const WEATHER_REFRESH_MS = 10 * 60_000;
@@ -52,13 +53,15 @@ function requestUserCoords(): Promise<UserCoords | null> {
 }
 
 /**
- * Clima atual em tempo real para a arte da saudação. Usa o observador padrão
- * (Natal/RN) — a geolocalização do dispositivo está desativada em
- * USE_DEVICE_LOCATION — e atualiza a cada 10 minutos, ao voltar para a aba e
- * ao recuperar a conexão.
+ * Clima atual em tempo real para a arte da saudação: condição do céu e vento.
+ * Usa o observador padrão (Natal/RN) — a geolocalização do dispositivo está
+ * desativada em USE_DEVICE_LOCATION — e atualiza a cada 10 minutos, ao voltar
+ * para a aba e ao recuperar a conexão.
  */
-export function usePanelWeather(): PanelWeatherKind {
-  const [weather, setWeather] = useState<PanelWeatherKind>("clear");
+export function usePanelWeather(): PanelWeatherSnapshot {
+  const [weather, setWeather] = useState<PanelWeatherSnapshot>(
+    DEFAULT_PANEL_WEATHER,
+  );
 
   useEffect(() => {
     let active = true;
@@ -75,9 +78,9 @@ export function usePanelWeather(): PanelWeatherKind {
         return fetchPanelWeather({
           signal: current.signal,
           ...(coords ?? {}),
-        }).then((kind) => {
-          if (!active || current.signal.aborted || !kind) return;
-          setWeather(kind);
+        }).then((snapshot) => {
+          if (!active || current.signal.aborted || !snapshot) return;
+          setWeather(snapshot);
         });
       });
     };

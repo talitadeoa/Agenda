@@ -122,7 +122,8 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
         moonWaxing={moon.waxing}
         moonRoute={moonRoute}
         farolPrefs={farolPrefs}
-        weather={weather}
+        weather={weather.kind}
+        windKmh={weather.windKmh}
       />
       <p className="panel-greeting-title">
         {greeting}

@@ -40,16 +40,18 @@ test("clima do painel: consulta Open-Meteo com o observador padrão (Natal/RN)",
     calls.push({ url, init });
     return {
       ok: true,
-      json: async () => ({ current: { weather_code: 95 } }),
+      json: async () => ({
+        current: { weather_code: 95, wind_speed_10m: 27.4 },
+      }),
     };
   };
 
   try {
-    const kind = await fetchPanelWeather({});
-    assert.equal(kind, "storm");
+    const weather = await fetchPanelWeather({});
+    assert.deepEqual(weather, { kind: "storm", windKmh: 27.4 });
     assert.equal(calls.length, 1);
     assert.match(calls[0].url, /^https:\/\/api\.open-meteo\.com\/v1\/forecast\?/);
-    assert.match(calls[0].url, /current=weather_code/);
+    assert.match(calls[0].url, /current=weather_code,wind_speed_10m/);
     assert.match(calls[0].url, /latitude=-5\.7945/);
     assert.match(calls[0].url, /longitude=-35\.211/);
 
@@ -106,7 +108,8 @@ test("arte da saudação reage ao clima em tempo real via data-weather", () => {
   assert.match(tsx, /RAIN_DROPS\.map/);
 
   assert.match(greeting, /usePanelWeather/);
-  assert.match(greeting, /weather=\{weather\}/);
+  assert.match(greeting, /weather=\{weather\.kind\}/);
+  assert.match(greeting, /windKmh=\{weather\.windKmh\}/);
 
   for (const kind of ["partly-cloudy", "cloudy", "rain", "storm"]) {
     assert.match(
@@ -231,11 +234,11 @@ test("clima do painel: aceita coordenadas do usuário na consulta", async () => 
   };
 
   try {
-    const kind = await fetchPanelWeather({
+    const weather = await fetchPanelWeather({
       latitude: -22.9068,
       longitude: -43.1729,
     });
-    assert.equal(kind, "partly-cloudy");
+    assert.deepEqual(weather, { kind: "partly-cloudy", windKmh: 18 });
     assert.match(calls[0].url, /latitude=-22\.9068/);
     assert.match(calls[0].url, /longitude=-43\.1729/);
   } finally {

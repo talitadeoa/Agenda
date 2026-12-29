@@ -457,13 +457,18 @@ redireciona para `/painel`.
   brilho vêm de `profiles.farol_prefs` (`resolveFarolVisual` converte em
   variáveis CSS `--panel-beacon-*`; a Musa ajusta via `agenda_set_farol` no
   MCP e o `UiSettingsProvider` relê o perfil no login e periodicamente). O clima
-  em tempo real (`app/api/weather.ts` via Open-Meteo, observador padrão de São
-  Paulo, sem geolocalização; `usePanelWeather` atualiza a cada 10 min e ao
-  voltar à aba) liga `data-weather` (`partly-cloudy`, `cloudy`, `rain`,
-  `storm`; `clear` é o sol de sempre) na arte: sol entre nuvens claras no
-  parcialmente nublado, céu
-  encoberto com véu e nuvens densas, chuva em cortina e relâmpagos ocasionais
-  na tempestade, escondendo pássaros e escurecendo astros sob o véu. O céu tem paleta própria
+  em tempo real (`app/api/weather.ts` via Open-Meteo; usa só o observador padrão
+  de Natal/RN — a geolocalização do dispositivo fica desativada em
+  `USE_DEVICE_LOCATION`, com o código preservado para reativação;
+  `usePanelWeather` atualiza a cada 10 min e ao voltar à aba) liga `data-weather`
+  (`partly-cloudy`, `cloudy`, `rain`, `storm`; `clear` é o sol de sempre) na
+  arte: sol entre nuvens claras no parcialmente nublado, céu encoberto com véu e
+  nuvens densas, chuva em cortina e relâmpagos ocasionais na tempestade,
+  escondendo pássaros e escurecendo astros sob o véu. A velocidade do vento
+  (`wind_speed_10m`) entra em `resolvePanelWindVisual` como `--panel-wind-sway`
+  (amplitude) e `--panel-wind-time` (ritmo): rajada balança mais e mais rápido
+  as palmeiras, nuvens, ondas, barco e chuva; calmaria deixa o movimento mais
+  curto e lento. O céu tem paleta própria
   fixa por período (não segue o tema claro/escuro do app) e o texto da saudação
   troca de contraste junto, com animação ambiente suave desligada em
   `prefers-reduced-motion`),

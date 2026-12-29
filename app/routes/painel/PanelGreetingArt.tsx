@@ -8,7 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { computePanelConstellationSky } from "@api/constellations";
-import type { PanelWeatherKind } from "@api/weather";
+import { NEUTRAL_WIND_KMH, type PanelWeatherKind } from "@api/weather";
 import { DEFAULT_FAROL_PREFS, resolveFarolVisual } from "@shared/constants/farol";
 import type { FarolPrefs } from "@shared/types";
 import type { PanelTimePeriod } from "./panelViewModel";
@@ -20,6 +20,7 @@ import {
   type PanelMoonSkyWindow,
 } from "./panelGreetingSky";
 import { PANEL_WAVE_ROWS } from "./panelGreetingWaves";
+import { resolvePanelWindVisual } from "./panelGreetingWind";
 import {
   PALM_LEFT,
   PALM_RIGHT,
@@ -34,6 +35,7 @@ interface PanelGreetingArtProps {
   moonRoute?: readonly PanelMoonSkyWindow[] | null;
   farolPrefs?: FarolPrefs;
   weather?: PanelWeatherKind;
+  windKmh?: number;
 }
 
 const VIEWBOX_HEIGHT = 190;
@@ -253,6 +255,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
   moonRoute,
   farolPrefs = DEFAULT_FAROL_PREFS,
   weather = "clear",
+  windKmh = NEUTRAL_WIND_KMH,
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
 
@@ -287,10 +290,14 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
     () => projectPanelConstellationSky(constellationSky, skyWidth),
     [constellationSky, skyWidth],
   );
-  const farolStyle = useMemo(
-    () => resolveFarolVisual(farolPrefs) as CSSProperties,
-    [farolPrefs],
-  );
+  const farolStyle = useMemo(() => {
+    const wind = resolvePanelWindVisual(windKmh);
+    return {
+      ...resolveFarolVisual(farolPrefs),
+      "--panel-wind-sway": wind.sway,
+      "--panel-wind-time": wind.time,
+    } as CSSProperties;
+  }, [farolPrefs, windKmh]);
   const moonPath = resolvePanelMoonPath(
     MOON_RADIUS,
     moonIllumination,

@@ -14,6 +14,19 @@ export type PanelWeatherKind =
   | "rain"
   | "storm";
 
+export interface PanelWeatherSnapshot {
+  kind: PanelWeatherKind;
+  windKmh: number;
+}
+
+/** Vento neutro (km/h) que mantém o ritmo base das animações da arte. */
+export const NEUTRAL_WIND_KMH = 18;
+
+export const DEFAULT_PANEL_WEATHER: PanelWeatherSnapshot = {
+  kind: "clear",
+  windKmh: NEUTRAL_WIND_KMH,
+};
+
 const WEATHER_ENDPOINT = "https://api.open-meteo.com/v1/forecast";
 
 // Códigos WMO (https://open-meteo.com/en/docs) agrupados nas variações
@@ -44,18 +57,25 @@ export async function fetchPanelWeather({
   signal,
   latitude = DEFAULT_LATITUDE,
   longitude = DEFAULT_LONGITUDE,
-}: PanelWeatherRequest = {}): Promise<PanelWeatherKind | null> {
-  const url = `${WEATHER_ENDPOINT}?latitude=${latitude}&longitude=${longitude}&current=weather_code&timezone=auto`;
+}: PanelWeatherRequest = {}): Promise<PanelWeatherSnapshot | null> {
+  const url = `${WEATHER_ENDPOINT}?latitude=${latitude}&longitude=${longitude}&current=weather_code,wind_speed_10m&timezone=auto`;
 
   try {
     const response = await fetch(url, { signal });
     if (!response.ok) return null;
     const payload = (await response.json()) as {
-      current?: { weather_code?: unknown };
+      current?: { weather_code?: unknown; wind_speed_10m?: unknown };
     };
     const code = payload.current?.weather_code;
     if (typeof code !== "number") return null;
-    return resolvePanelWeatherKind(code);
+    const wind = payload.current?.wind_speed_10m;
+    return {
+      kind: resolvePanelWeatherKind(code),
+      windKmh:
+        typeof wind === "number" && Number.isFinite(wind)
+          ? wind
+          : NEUTRAL_WIND_KMH,
+    };
   } catch {
     return null;
   }
