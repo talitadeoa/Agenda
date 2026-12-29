@@ -1880,11 +1880,11 @@
 
 @keyframes panel-greeting-star-twinkle {
   from {
-    scale: 0.82;
+    opacity: var(--panel-star-opacity);
   }
 
   to {
-    scale: 1.16;
+    opacity: calc(var(--panel-star-opacity) * 1.5);
   }
 }
 
@@ -2842,8 +2842,6 @@
   fill: var(--panel-art-star);
   opacity: var(--panel-star-opacity);
   transition: opacity var(--duration-normal) var(--ease-out);
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
 }
 
 .panel-greeting-art[data-time="dusk"] .panel-greeting-art-star,
