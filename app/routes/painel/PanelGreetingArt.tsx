@@ -152,8 +152,8 @@ interface PanelPalmPlacement {
 }
 
 const PALMS: PanelPalmPlacement[] = [
-  { name: "left", x: 4, y: 220, scale: 1.52, geometry: PALM_LEFT },
-  { name: "right", x: 410, y: 224, scale: 1.42, geometry: PALM_RIGHT },
+  { name: "left", x: 4, y: 200, scale: 0.51, geometry: PALM_LEFT },
+  { name: "right", x: 410, y: 201, scale: 0.47, geometry: PALM_RIGHT },
 ];
 
 // Mar, areia e ondas vivem no espaço fixo de 420 unidades e são esticados na
