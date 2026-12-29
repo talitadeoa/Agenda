@@ -5,10 +5,52 @@ import {
 } from "@api/weather";
 
 const WEATHER_REFRESH_MS = 10 * 60_000;
+const GEOLOCATION_TIMEOUT_MS = 8_000;
+
+interface UserCoords {
+  latitude: number;
+  longitude: number;
+}
+
+let cachedCoords: UserCoords | null = null;
+let pendingCoords: Promise<UserCoords | null> | null = null;
+
+function requestUserCoords(): Promise<UserCoords | null> {
+  if (cachedCoords) return Promise.resolve(cachedCoords);
+  if (pendingCoords) return pendingCoords;
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    return Promise.resolve(null);
+  }
+
+  pendingCoords = new Promise<UserCoords | null>((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        cachedCoords = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        };
+        pendingCoords = null;
+        resolve(cachedCoords);
+      },
+      () => {
+        pendingCoords = null;
+        resolve(null);
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: GEOLOCATION_TIMEOUT_MS,
+        maximumAge: WEATHER_REFRESH_MS,
+      },
+    );
+  });
+
+  return pendingCoords;
+}
 
 /**
- * Clima atual em tempo real para a arte da saudação. Atualiza a cada 10
- * minutos e ao voltar para a aba; falha de rede mantém o último valor.
+ * Clima atual em tempo real para a arte da saudação. Usa a localização do
+ * dispositivo quando permitida (fallback: observador padrão) e atualiza a cada
+ * 10 minutos, ao voltar para a aba e ao recuperar a conexão.
  */
 export function usePanelWeather(): PanelWeatherKind {
   const [weather, setWeather] = useState<PanelWeatherKind>("clear");
@@ -23,9 +65,15 @@ export function usePanelWeather(): PanelWeatherKind {
       controller?.abort();
       controller = new AbortController();
       const current = controller;
-      void fetchPanelWeather({ signal: current.signal }).then((kind) => {
-        if (!active || current.signal.aborted || !kind) return;
-        setWeather(kind);
+      void requestUserCoords().then((coords) => {
+        if (!active || current.signal.aborted) return;
+        return fetchPanelWeather({
+          signal: current.signal,
+          ...(coords ?? {}),
+        }).then((kind) => {
+          if (!active || current.signal.aborted || !kind) return;
+          setWeather(kind);
+        });
       });
     };
 

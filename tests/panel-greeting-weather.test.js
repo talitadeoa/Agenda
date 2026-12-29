@@ -185,6 +185,58 @@ test("arte da saudação reage ao clima em tempo real via data-weather", () => {
   }
 });
 
+test("clima do painel: usa a localização do dispositivo quando disponível", () => {
+  const hook = read("app/routes/painel/usePanelWeather.ts");
+  assert.match(hook, /navigator\.geolocation\.getCurrentPosition/);
+  assert.match(hook, /position\.coords\.latitude/);
+  assert.match(hook, /position\.coords\.longitude/);
+  assert.match(hook, /fetchPanelWeather\(\{[^}]*\.\.\.\(coords \?\? \{\}\)/);
+
+  for (const path of ["vercel.json", "config/deploy/vercel.json"]) {
+    const config = JSON.parse(read(path));
+    const headers = config.headers[0].headers;
+    const policy = headers.find(
+      (header) => header.key === "Permissions-Policy",
+    );
+    assert.ok(policy, `${path} sem Permissions-Policy`);
+    assert.match(
+      policy.value,
+      /geolocation=\(self\)/,
+      `${path} bloqueia a geolocalização da própria origem`,
+    );
+  }
+
+  const plist = read("ios/App/App/Info.plist");
+  assert.match(plist, /NSLocationWhenInUseUsageDescription/);
+  const manifest = read("android/app/src/main/AndroidManifest.xml");
+  assert.match(manifest, /ACCESS_COARSE_LOCATION/);
+  assert.match(manifest, /ACCESS_FINE_LOCATION/);
+});
+
+test("clima do painel: aceita coordenadas do usuário na consulta", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push({ url });
+    return {
+      ok: true,
+      json: async () => ({ current: { weather_code: 2 } }),
+    };
+  };
+
+  try {
+    const kind = await fetchPanelWeather({
+      latitude: -22.9068,
+      longitude: -43.1729,
+    });
+    assert.equal(kind, "partly-cloudy");
+    assert.match(calls[0].url, /latitude=-22\.9068/);
+    assert.match(calls[0].url, /longitude=-43\.1729/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("clima: CSP libera o Open-Meteo sem depender de geolocalização", () => {
   for (const path of ["vercel.json", "config/deploy/vercel.json"]) {
     const config = JSON.parse(read(path));
