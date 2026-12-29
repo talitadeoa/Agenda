@@ -4160,6 +4160,31 @@
   border-color: rgba(255, 255, 255, 0.55);
 }
 
+/* Temas escuros: o painel do menu do usuário (avatar no desktop) deixa o
+   vidro pesado — gradiente branco no topo, inset claro, blur de 28px e sombra
+   profunda — e vira superfície chapada com linha fina, na mesma linguagem do
+   modo noite do painel e da barra vertical. Temas claros mantêm o vidro.
+   Fica FORA do @layer para vencer o glass.css (unlayered). */
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .user-menu-panel {
+  background: var(--color-theme-bg-secondary);
+  background-image: none;
+  border: 1px solid color-mix(
+    in srgb,
+    var(--color-theme-text-secondary) 24%,
+    transparent
+  );
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /* Desktop, temas claros: as setas do calendário (mês e semana) recebem a mesma
    leve textura de vidro do botão "Pesquisar" do header — o cartão chapado de
    glass.css continua por baixo, só ganha o brilho interno do gradiente.

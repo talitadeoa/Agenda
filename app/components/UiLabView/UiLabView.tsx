@@ -77,6 +77,175 @@ function LabIcon({ name }: { name: "calendar" | "moon" | "check" | "page" }) {
   );
 }
 
+type MenuGlyphName =
+  | "palette"
+  | "mood"
+  | "routine"
+  | "stats"
+  | "moon"
+  | "logout"
+  | "search"
+  | "chevron";
+
+function MenuGlyph({ name }: { name: MenuGlyphName }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {name === "palette" && (
+        <>
+          <path d="M12 3c4.4 0 8 3.4 8 7.6 0 2.3-1.8 4.2-4 4.2h-1.6a1.7 1.7 0 0 0 0 3.4c0 1.6-1.5 2.8-3.4 2.8-4.4 0-8-3.4-8-7.6S7.6 3 12 3Z" />
+          <circle cx="9" cy="8" r="1" fill="currentColor" stroke="none" />
+          <circle cx="6.5" cy="12" r="1" fill="currentColor" stroke="none" />
+          <circle cx="13.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </>
+      )}
+      {name === "mood" && (
+        <>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M8.5 14.2a4.2 4.2 0 0 0 7 0" />
+          <path d="M9 9.5h.01M15 9.5h.01" strokeWidth="2.4" />
+        </>
+      )}
+      {name === "routine" && (
+        <>
+          <path d="M20 12a8 8 0 0 1-13.7 5.6" />
+          <path d="M4 12a8 8 0 0 1 13.7-5.6" />
+          <path d="M17 3.5v3.2h-3.2M7 20.5v-3.2h3.2" />
+        </>
+      )}
+      {name === "stats" && (
+        <>
+          <line x1="6" y1="20" x2="6" y2="12" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="18" y1="20" x2="18" y2="9" />
+        </>
+      )}
+      {name === "moon" && (
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      )}
+      {name === "logout" && (
+        <>
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </>
+      )}
+      {name === "search" && (
+        <>
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.65" y1="16.65" x2="21" y2="21" />
+        </>
+      )}
+      {name === "chevron" && <path d="m6 9 6 6 6-6" />}
+    </svg>
+  );
+}
+
+const DESKTOP_MENU_ITEMS: MenuGlyphName[] = [
+  "palette",
+  "routine",
+  "stats",
+  "moon",
+  "logout",
+];
+
+const DESKTOP_MENU_LABELS: Record<string, string> = {
+  palette: "Temas",
+  routine: "Rotinas",
+  stats: "Estatísticas",
+  moon: "Lunações",
+  logout: "Sair",
+};
+
+const MOBILE_MENU_ITEMS: Array<{
+  icon: MenuGlyphName;
+  title: string;
+  hint: string;
+  chevron?: boolean;
+}> = [
+  { icon: "palette", title: "Temas", hint: "Aparência do app", chevron: true },
+  {
+    icon: "search",
+    title: "Pesquisar",
+    hint: "Filtrar notas e pendências",
+    chevron: true,
+  },
+  { icon: "routine", title: "Rotinas", hint: "Hábitos recorrentes" },
+  { icon: "stats", title: "Estatísticas", hint: "Resumo e histórico" },
+  { icon: "moon", title: "Lunações", hint: "Fases da lua" },
+];
+
+function DesktopMenuMock({
+  panelClass,
+  reference = false,
+}: {
+  panelClass: string;
+  reference?: boolean;
+}) {
+  return (
+    <div className={panelClass} role="presentation">
+      {DESKTOP_MENU_ITEMS.map((icon) => (
+        <button
+          key={icon}
+          type="button"
+          tabIndex={-1}
+          className={`${reference ? "user-menu-item" : "lab-menu-item"}${
+            icon === "logout"
+              ? reference
+                ? " danger"
+                : " lab-menu-item--danger"
+              : ""
+          }`}
+        >
+          <MenuGlyph name={icon} />
+          <span>{DESKTOP_MENU_LABELS[icon]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function MobileMenuMock({
+  itemClass,
+}: {
+  itemClass: string;
+}) {
+  return (
+    <div className="lab-mobile-menu" role="presentation">
+      {MOBILE_MENU_ITEMS.map((item) => (
+        <button
+          key={item.title}
+          type="button"
+          tabIndex={-1}
+          className={`lab-mobile-item ${itemClass}`}
+          onPointerMove={handleSpecularPointerMove}
+          onPointerLeave={handleSpecularPointerLeave}
+        >
+          <span className="lab-mobile-icon" aria-hidden>
+            <MenuGlyph name={item.icon} />
+          </span>
+          <span className="lab-mobile-copy">
+            <strong>{item.title}</strong>
+            <span>{item.hint}</span>
+          </span>
+          {item.chevron && (
+            <span className="lab-mobile-chevron" aria-hidden>
+              <MenuGlyph name="chevron" />
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const STRIP_DAYS = [
   "segunda",
   "terça",
@@ -499,6 +668,179 @@ export function UiLabView() {
               </div>
             </div>
             <SourceLink href={SOURCES.glassIcons} />
+          </div>
+        </div>
+      </section>
+
+      <section className="ui-lab-section">
+        <header className="ui-lab-section-head">
+          <h2>5. Menu do usuário (desktop) nos temas escuros</h2>
+          <p>
+            Alvo do ajuste: o painel que abre ao passar o mouse no avatar.
+            Ative o tom “Escuro” no topo para comparar. O painel atual usa
+            vidro forte, luz branca no topo, brilho interno e sombra em
+            camadas; as alternativas tiram esse brilho e ficam chapadas.
+          </p>
+        </header>
+
+        <div className="ui-lab-demo-grid ui-lab-menu-grid">
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Painel atual</h3>
+              <span className="ui-lab-tag">referência atual</span>
+            </div>
+            <div className="lab-menu-stage">
+              <DesktopMenuMock
+                reference
+                panelClass="lab-menu-panel lab-menu-panel--ref"
+              />
+            </div>
+            <p className="ui-lab-hint">
+              glass.css + components.css: gradiente branco, inset claro,
+              backdrop-filter de 28px e sombra profunda.
+            </p>
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Halo fosco</h3>
+              <span className="ui-lab-tag">Cult UI · adaptado</span>
+            </div>
+            <div className="lab-menu-stage">
+              <DesktopMenuMock panelClass="lab-menu-panel lab-menu-panel--halo" />
+            </div>
+            <p className="ui-lab-hint">
+              Superfície chapada com aro em gradiente bem discreto, sem blur
+              nem sombra.
+            </p>
+            <SourceLink href={SOURCES.haloCard} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Vidro fosco</h3>
+              <span className="ui-lab-tag">React Bits · adaptado</span>
+            </div>
+            <div className="lab-menu-stage">
+              <DesktopMenuMock panelClass="lab-menu-panel lab-menu-panel--frost" />
+            </div>
+            <p className="ui-lab-hint">
+              Vidro fosco suave, com blur controlado e só uma sombra baixa —
+              sem a camada branca por cima.
+            </p>
+            <SourceLink href={SOURCES.glassSurface} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Border Beam</h3>
+              <span className="ui-lab-tag">Libraries.dev · adaptado</span>
+            </div>
+            <div className="lab-menu-stage">
+              <DesktopMenuMock panelClass="lab-menu-panel lab-menu-panel--beam" />
+            </div>
+            <p className="ui-lab-hint">
+              Chapado, com o feixe discreto correndo na borda (desliga em
+              reduced-motion).
+            </p>
+            <SourceLink href={SOURCES.borderBeam} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Chapado</h3>
+              <span className="ui-lab-tag">adotado no app</span>
+            </div>
+            <div className="lab-menu-stage">
+              <DesktopMenuMock panelClass="lab-menu-panel lab-menu-panel--flat" />
+            </div>
+            <p className="ui-lab-hint">
+              Superfície opaca e linha fina no tom do texto, na mesma
+              linguagem do modo noite do painel — sem luz, blur ou sombra.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="ui-lab-section">
+        <header className="ui-lab-section-head">
+          <h2>6. Botões do menu lateral (mobile) nos temas escuros</h2>
+          <p>
+            Alvo do ajuste: os itens do drawer lateral no mobile. Também é
+            melhor comparar no tom “Escuro”. Hoje eles carregam a textura de
+            vidro dos cards; as alternativas trocam por azulejos mais chapados.
+          </p>
+        </header>
+
+        <div className="ui-lab-demo-grid ui-lab-menu-grid">
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Botões atuais</h3>
+              <span className="ui-lab-tag">referência atual</span>
+            </div>
+            <div className="lab-mobile-stage">
+              <MobileMenuMock itemClass="lab-mobile-item--ref" />
+            </div>
+            <p className="ui-lab-hint">
+              mobile.css: gradiente de vidro em duas camadas, inset claro,
+              backdrop-filter e sombra.
+            </p>
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Halo Button</h3>
+              <span className="ui-lab-tag">Cult UI · adaptado</span>
+            </div>
+            <div className="lab-mobile-stage">
+              <MobileMenuMock itemClass="lab-mobile-item--halo" />
+            </div>
+            <p className="ui-lab-hint">
+              Azulejo chapado com aro em gradiente que aparece no hover/foco.
+            </p>
+            <SourceLink href={SOURCES.haloButton} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Specular Button</h3>
+              <span className="ui-lab-tag">React Bits · adaptado</span>
+            </div>
+            <div className="lab-mobile-stage">
+              <MobileMenuMock itemClass="lab-mobile-item--specular" />
+            </div>
+            <p className="ui-lab-hint">
+              Reflexo suave que segue o cursor sobre o azulejo chapado.
+            </p>
+            <SourceLink href={SOURCES.specularButton} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Liquid Button</h3>
+              <span className="ui-lab-tag">Animate UI · adaptado</span>
+            </div>
+            <div className="lab-mobile-stage">
+              <MobileMenuMock itemClass="lab-mobile-item--liquid" />
+            </div>
+            <p className="ui-lab-hint">
+              O acento preenche o item de baixo para cima no hover/foco.
+            </p>
+            <SourceLink href={SOURCES.liquidButton} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Chapado</h3>
+              <span className="ui-lab-tag">adotado no app</span>
+            </div>
+            <div className="lab-mobile-stage">
+              <MobileMenuMock itemClass="lab-mobile-item--flat" />
+            </div>
+            <p className="ui-lab-hint">
+              Azulejo opaco com linha fina, sem gradiente de vidro, blur ou
+              sombra — o mesmo corte do painel do desktop.
+            </p>
           </div>
         </div>
       </section>

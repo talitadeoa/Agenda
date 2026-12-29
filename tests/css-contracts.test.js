@@ -336,3 +336,79 @@ test("barra horizontal escura: lupa, tema, rotinas e usuário usam pele fina sem
     /\[data-surface="glass"]\[data-theme="dracula-night"] \{ [^}]*--glass-edge-line: rgba\(226, 232, 240, [\d.]+\);/,
   );
 });
+
+test("menu do usuário no escuro vira superfície chapada, sem luz/blur/sombra", () => {
+  const components = compactCss(loadCss("app/styles/components.css"));
+  const layerEnd = components.indexOf(
+    '/* Modo vidro: "Páginas" e a lupa do "Pesquisar"',
+  );
+  assert.notEqual(layerEnd, -1, "âncora do fim do @layer components não encontrada");
+
+  const darkScope =
+    /\[data-surface="glass"]:is\( \[data-theme="dark"], \[data-theme="catppuccin"], \[data-theme="obsidian-forge"], \[data-theme="midnight"], \[data-theme="dracula-night"] \) \.user-menu-panel/;
+  const rule = components.match(
+    new RegExp(`${darkScope.source} \\{([^}]*)\\}`),
+  );
+  assert.notEqual(rule, null, "regra escura do painel do menu ausente");
+
+  const body = rule[1];
+  assert.match(body, /background:\s*var\(--color-theme-bg-secondary\);/);
+  assert.match(body, /background-image:\s*none;/);
+  assert.match(body, /box-shadow:\s*none;/);
+  assert.match(body, /backdrop-filter:\s*none;/);
+  assert.equal(
+    body.includes("--glass"),
+    false,
+    "o painel escuro não deve carregar tokens de vidro",
+  );
+
+  // Fora do @layer para vencer o glass.css (unlayered).
+  assert.equal(components.indexOf(rule[0]) > layerEnd, true);
+});
+
+test("botões do menu lateral mobile no escuro viram azulejos chapados", () => {
+  const mobile = compactCss(loadCss("app/styles/mobile.css"));
+  const layerEnd = mobile.indexOf(
+    "Fica fora do @layer de propósito: o fundo de `.notes-container` em glass.css",
+  );
+  assert.notEqual(layerEnd, -1, "âncora do fim do @layer components não encontrada");
+
+  const darkScope =
+    /\[data-surface="glass"]:is\( \[data-theme="dark"], \[data-theme="catppuccin"], \[data-theme="obsidian-forge"], \[data-theme="midnight"], \[data-theme="dracula-night"] \) \.mobile-menu-item/;
+  const rule = mobile.match(
+    new RegExp(`${darkScope.source} \\{([^}]*)\\}`),
+  );
+  assert.notEqual(rule, null, "regra escura dos botões do menu lateral ausente");
+
+  const body = rule[1];
+  assert.match(body, /background-color:\s*var\(--color-theme-bg-primary\);/);
+  assert.match(body, /background-image:\s*none;/);
+  assert.match(body, /box-shadow:\s*none;/);
+  assert.match(body, /backdrop-filter:\s*none;/);
+  assert.equal(
+    body.includes("--glass"),
+    false,
+    "o botão escuro não deve carregar tokens de vidro",
+  );
+
+  // Estados reaparecem na mesma camada (hover, ativo e foco não podem sumir).
+  assert.match(
+    mobile,
+    new RegExp(`${darkScope.source}:hover \\{[^}]*border-color:\\s*var\\(--color-theme-accent-primary\\);`),
+  );
+  assert.match(
+    mobile,
+    new RegExp(`${darkScope.source}:active \\{[^}]*background-color:\\s*var\\(--color-theme-surface-muted\\);`),
+  );
+  assert.match(
+    mobile,
+    new RegExp(`${darkScope.source}:focus-visible \\{[^}]*box-shadow:`),
+  );
+  assert.match(
+    mobile,
+    new RegExp(`${darkScope.source}-search\\.active \\{[^}]*background-color:\\s*var\\(--color-theme-surface-muted\\);`),
+  );
+
+  // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
+  assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
+});

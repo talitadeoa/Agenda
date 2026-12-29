@@ -1619,4 +1619,78 @@
   [data-surface="glass"] .notes-container.notes-container-mobile {
     background: transparent;
   }
+
+  /* Temas escuros: os botões do menu lateral mobile deixam a textura de vidro
+     (gradiente em duas camadas, inset claro, blur e sombra) e viram azulejos
+     opacos com linha fina, acompanhando o painel do desktop e o modo noite do
+     painel. Temas claros mantêm o vidro. Fica FORA do @layer para vencer a
+     regra em camada do mobile.css. */
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    .mobile-menu-item {
+    border: 1px solid color-mix(
+      in srgb,
+      var(--color-theme-text-secondary) 24%,
+      transparent
+    );
+    background-color: var(--color-theme-bg-primary);
+    background-image: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    .mobile-menu-item:hover {
+    border-color: var(--color-theme-accent-primary);
+    background-color: var(--color-theme-hover);
+  }
+
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    .mobile-menu-item:active {
+    background-color: var(--color-theme-surface-muted);
+  }
+
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    .mobile-menu-item:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--color-theme-bg-secondary),
+      0 0 0 4px var(--color-theme-accent-primary);
+  }
+
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    .mobile-menu-item-search.active {
+    border-color: var(--color-theme-accent-primary);
+    background-color: var(--color-theme-surface-muted);
+  }
 }
