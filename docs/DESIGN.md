@@ -165,7 +165,7 @@ elemento fixo no topo/rodape do mobile soma esses valores (ver `.mobile-topbar`,
 
 O `<html>` recebe `data-surface="glass"` em `app/root.tsx`, entao **a app inteira
 e vidro**; nao existe modo "flat" selecionavel (o estado `surfaceStyle` foi
-removido — ver `tests/settings.test.js`).
+removido).
 
 Contrato:
 
