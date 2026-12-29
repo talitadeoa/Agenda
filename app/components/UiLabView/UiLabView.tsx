@@ -246,6 +246,95 @@ function MobileMenuMock({
   );
 }
 
+type TopbarGlyphName = "pages" | "panel";
+
+function TopbarGlyph({ name }: { name: TopbarGlyphName }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {name === "pages" && (
+        <>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10 9 9 9 8 9" />
+        </>
+      )}
+      {name === "panel" && (
+        <>
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+type TopbarVariant = "ref" | "halo" | "specular" | "liquid" | "flat";
+
+function MobileTopbarMock({ variant }: { variant: TopbarVariant }) {
+  const specular = variant === "specular";
+  const pointerProps = specular
+    ? {
+        onPointerMove: handleSpecularPointerMove,
+        onPointerLeave: handleSpecularPointerLeave,
+      }
+    : {};
+
+  return (
+    <div className="lab-topbar" role="presentation">
+      <span className="lab-topbar-avatar" aria-hidden />
+      <div className="lab-topbar-date">
+        <button
+          type="button"
+          tabIndex={-1}
+          className={`lab-date-pill lab-date-pill--${variant}`}
+          {...pointerProps}
+        >
+          qui, 18 de dez
+          <span className="lab-date-moon" aria-hidden>
+            🌖
+          </span>
+        </button>
+      </div>
+      <div className="lab-topbar-actions">
+        <button
+          type="button"
+          tabIndex={-1}
+          className={`lab-topbar-btn lab-topbar-btn--${variant}`}
+          aria-label="Páginas"
+          title="Páginas"
+          {...pointerProps}
+        >
+          <TopbarGlyph name="pages" />
+        </button>
+        <button
+          type="button"
+          tabIndex={-1}
+          className={`lab-topbar-btn lab-topbar-btn--${variant}`}
+          aria-label="Painel"
+          title="Painel"
+          {...pointerProps}
+        >
+          <TopbarGlyph name="panel" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const STRIP_DAYS = [
   "segunda",
   "terça",
@@ -840,6 +929,92 @@ export function UiLabView() {
             <p className="ui-lab-hint">
               Azulejo opaco com linha fina, sem gradiente de vidro, blur ou
               sombra — o mesmo corte do painel do desktop.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="ui-lab-section">
+        <header className="ui-lab-section-head">
+          <h2>7. Barra superior mobile — pílula de data e botões Páginas/Painel</h2>
+          <p>
+            Comparação dos controles da topbar mobile: a pílula central com a
+            data e os ícones de Páginas/Painel à direita. Alterne entre Claro e
+            Escuro no topo para ver os dois tons. A referência replica o vidro
+            de mobile.css; as alternativas tiram a textura e testam azulejos
+            mais chapados.
+          </p>
+        </header>
+
+        <div className="ui-lab-demo-grid ui-lab-topbar-grid">
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Atual</h3>
+              <span className="ui-lab-tag">referência atual</span>
+            </div>
+            <div className="lab-topbar-stage">
+              <MobileTopbarMock variant="ref" />
+            </div>
+            <p className="ui-lab-hint">
+              mobile.css: pílula e ícones herdam o vidro dos cards — gradiente
+              em duas camadas, inset claro, blur e sombra.
+            </p>
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Halo Button</h3>
+              <span className="ui-lab-tag">Cult UI · adaptado</span>
+            </div>
+            <div className="lab-topbar-stage">
+              <MobileTopbarMock variant="halo" />
+            </div>
+            <p className="ui-lab-hint">
+              Pílula e ícones chapados; aro em gradiente aparece no hover/foco.
+            </p>
+            <SourceLink href={SOURCES.haloButton} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Specular Button</h3>
+              <span className="ui-lab-tag">React Bits · adaptado</span>
+            </div>
+            <div className="lab-topbar-stage">
+              <MobileTopbarMock variant="specular" />
+            </div>
+            <p className="ui-lab-hint">
+              Reflexo suave que segue o cursor sobre a pílula e os ícones.
+            </p>
+            <SourceLink href={SOURCES.specularButton} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Liquid Button</h3>
+              <span className="ui-lab-tag">Animate UI · adaptado</span>
+            </div>
+            <div className="lab-topbar-stage">
+              <MobileTopbarMock variant="liquid" />
+            </div>
+            <p className="ui-lab-hint">
+              O acento preenche a pílula e os ícones de baixo para cima no
+              hover/foco.
+            </p>
+            <SourceLink href={SOURCES.liquidButton} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Chapado</h3>
+              <span className="ui-lab-tag">alternativa</span>
+            </div>
+            <div className="lab-topbar-stage">
+              <MobileTopbarMock variant="flat" />
+            </div>
+            <p className="ui-lab-hint">
+              Superfície opaca e linha fina, sem gradiente de vidro, blur ou
+              sombra — o mesmo corte chapado dos itens do menu lateral.
             </p>
           </div>
         </div>

@@ -1026,7 +1026,8 @@
 }
 
 .lab-menu-stage,
-.lab-mobile-stage {
+.lab-mobile-stage,
+.lab-topbar-stage {
   position: relative;
   display: flex;
   justify-content: center;
@@ -1056,6 +1057,11 @@
 .lab-mobile-stage {
   align-items: stretch;
   padding: 14px;
+}
+
+.lab-topbar-stage {
+  align-items: center;
+  padding: 10px 12px;
 }
 
 .lab-menu-panel {
@@ -1450,6 +1456,280 @@
   transform: translateY(0);
 }
 
+/* ── 7. Barra superior mobile (pílula de data + ícones Páginas/Painel) ──── */
+
+.ui-lab-topbar-grid {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.lab-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.lab-topbar-avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    var(--color-theme-accent-primary),
+    var(--color-theme-accent-secondary)
+  );
+}
+
+.lab-topbar-avatar::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 1px solid color-mix(
+    in srgb,
+    var(--color-theme-text-secondary) 24%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.lab-topbar-date {
+  display: flex;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lab-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lab-date-pill {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 12px;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-theme-text-primary);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-normal) var(--ease-out),
+    border-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+
+.lab-date-moon {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.lab-topbar-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-theme-text-primary);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color var(--duration-normal) var(--ease-out),
+    border-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+
+.lab-topbar-btn svg {
+  display: block;
+}
+
+.lab-date-pill:focus-visible,
+.lab-topbar-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-theme-bg-secondary),
+    0 0 0 4px var(--color-theme-accent-primary);
+}
+
+/* Referência atual: replica o vidro de mobile.css nos dois controles. */
+.lab-date-pill--ref,
+.lab-topbar-btn--ref {
+  border: var(--glass-border-width) solid var(--glass-border-soft);
+  background-color: var(--glass-surface-bg-strong);
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--glass-surface-top) 0%,
+      var(--glass-surface-mid) 48%,
+      var(--glass-surface-bottom) 100%
+    ),
+    radial-gradient(
+      140% 110% at 0% 0%,
+      var(--glass-highlight-top) 0%,
+      var(--glass-surface-fade) 64%,
+      transparent 100%
+    );
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight-top),
+    inset 0 -1px 0 var(--glass-inner-shadow),
+    0 1px 3px rgba(0, 0, 0, 0.1);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+}
+
+.lab-topbar-btn--ref:hover {
+  border-color: var(--color-theme-accent-primary);
+  background-color: var(--color-theme-surface-muted);
+  background-image: none;
+  color: var(--color-theme-accent-primary);
+}
+
+/* Alternativas chapadas: base comum. */
+.lab-date-pill--flat,
+.lab-topbar-btn--flat,
+.lab-date-pill--halo,
+.lab-topbar-btn--halo,
+.lab-date-pill--specular,
+.lab-topbar-btn--specular,
+.lab-date-pill--liquid,
+.lab-topbar-btn--liquid {
+  border: 1px solid color-mix(
+    in srgb,
+    var(--color-theme-text-secondary) 24%,
+    transparent
+  );
+  background-color: var(--color-theme-bg-primary);
+}
+
+.lab-date-pill--flat:hover,
+.lab-topbar-btn--flat:hover,
+.lab-date-pill--halo:hover,
+.lab-topbar-btn--halo:hover,
+.lab-date-pill--specular:hover,
+.lab-topbar-btn--specular:hover,
+.lab-date-pill--liquid:hover,
+.lab-topbar-btn--liquid:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-theme-text-secondary) 42%,
+    transparent
+  );
+  background-color: var(--color-theme-hover);
+}
+
+/* Halo Button (Cult UI, adaptado): aro em gradiente no hover/foco. */
+.lab-date-pill--halo::before,
+.lab-topbar-btn--halo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--lab-rim);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  -webkit-mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  mask-composite: exclude;
+}
+
+.lab-date-pill--halo:hover::before,
+.lab-topbar-btn--halo:hover::before,
+.lab-date-pill--halo:focus-visible::before,
+.lab-topbar-btn--halo:focus-visible::before {
+  opacity: 1;
+}
+
+/* Specular Button (React Bits, adaptado): brilho suave seguindo o cursor. */
+.lab-date-pill--specular,
+.lab-topbar-btn--specular {
+  border-color: color-mix(in srgb, var(--glass-border-bright) 60%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 10%,
+    var(--color-theme-bg-primary)
+  );
+}
+
+.lab-date-pill--specular::after,
+.lab-topbar-btn--specular::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    110px circle at var(--lab-spec-x, 30%) var(--lab-spec-y, 0%),
+    color-mix(in srgb, var(--glass-highlight-top) 65%, transparent),
+    transparent 70%
+  );
+  opacity: 0.55;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.lab-date-pill--specular:hover::after,
+.lab-topbar-btn--specular:hover::after {
+  opacity: 1;
+}
+
+/* Liquid Button (Animate UI, adaptado): preenche de baixo para cima. */
+.lab-date-pill--liquid::before,
+.lab-topbar-btn--liquid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-theme-accent-primary) 42%, transparent),
+    color-mix(in srgb, var(--color-theme-accent-secondary) 28%, transparent)
+  );
+  transform: translateY(102%);
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.lab-date-pill--liquid:hover::before,
+.lab-topbar-btn--liquid:hover::before,
+.lab-date-pill--liquid:focus-visible::before,
+.lab-topbar-btn--liquid:focus-visible::before {
+  transform: translateY(0);
+}
+
 /* ── Rodapé ─────────────────────────────────────────────────────────────── */
 
 .ui-lab-footer {
@@ -1517,7 +1797,15 @@
   .lab-mobile-item,
   .lab-mobile-item--halo::before,
   .lab-mobile-item--specular::after,
-  .lab-mobile-item--liquid::before {
+  .lab-mobile-item--liquid::before,
+  .lab-date-pill,
+  .lab-topbar-btn,
+  .lab-date-pill--halo::before,
+  .lab-topbar-btn--halo::before,
+  .lab-date-pill--specular::after,
+  .lab-topbar-btn--specular::after,
+  .lab-date-pill--liquid::before,
+  .lab-topbar-btn--liquid::before {
     animation: none;
     transition: none;
   }
@@ -1556,6 +1844,8 @@
   .lab-menu-panel--ref,
   .lab-menu-panel--frost,
   .lab-mobile-item--ref,
+  .lab-date-pill--ref,
+  .lab-topbar-btn--ref,
   .ui-lab-item {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -1567,7 +1857,9 @@
   .lab-strip-glass,
   .lab-menu-panel--ref,
   .lab-menu-panel--frost,
-  .lab-mobile-item--ref {
+  .lab-mobile-item--ref,
+  .lab-date-pill--ref,
+  .lab-topbar-btn--ref {
     background-color: var(--color-theme-bg-secondary);
   }
 }
