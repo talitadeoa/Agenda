@@ -1133,6 +1133,126 @@
     color: var(--color-theme-text-secondary);
   }
 
+  .project-task-subtoggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-theme-text-secondary);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast, 150ms) var(--ease-out, ease),
+      color var(--duration-fast, 150ms) var(--ease-out, ease);
+  }
+
+  .project-task-subtoggle:hover {
+    background: var(--color-theme-surface-muted);
+    color: var(--color-theme-accent-strong);
+  }
+
+  .project-task-subtoggle:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--color-theme-bg-secondary),
+      0 0 0 4px var(--color-theme-accent-primary);
+  }
+
+  .project-task-chevron {
+    transition: transform var(--duration-fast, 150ms) var(--ease-out, ease);
+  }
+
+  .project-task-chevron.is-expanded {
+    transform: rotate(90deg);
+  }
+
+  .project-task-subtask-add {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-theme-text-secondary);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast, 150ms) var(--ease-out, ease),
+      color var(--duration-fast, 150ms) var(--ease-out, ease);
+  }
+
+  .project-task-row:has([contenteditable="true"]:focus) .project-task-subtask-add {
+    display: inline-flex;
+  }
+
+  @supports not selector(:has(*)) {
+    .project-task-row:focus-within .project-task-subtask-add {
+      display: inline-flex;
+    }
+  }
+
+  .project-task-subtask-add:hover {
+    background: var(--color-theme-surface-muted);
+    color: var(--color-theme-text-primary);
+  }
+
+  .project-task-subtask-add:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--color-theme-bg-secondary),
+      0 0 0 4px var(--color-theme-accent-primary);
+  }
+
+  .project-subtasks {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0 8px 8px 40px;
+    padding: 0 0 0 10px;
+    border-left: 2px solid var(--color-theme-border);
+    list-style: none;
+  }
+
+  .project-subtask {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 3px 0;
+  }
+
+  .project-subtask-check {
+    display: inline-flex;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* Vence o alvo global de `.checkbox-input`: a subtarefa desenha no tamanho
+     da linha, como o checkbox da tarefa. */
+  .project-subtask .project-task-checkbox {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    min-height: 18px;
+    margin-top: 3px;
+  }
+
+  .project-task-subtask-text {
+    flex: 1;
+    min-width: 0;
+    outline: none;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--color-theme-text-primary);
+  }
+
   .project-task-add-row {
     margin-top: 12px;
   }
@@ -1595,6 +1715,41 @@
     margin-top: 0;
   }
 
+  .project-task-subtoggle {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .project-task-subtask-add {
+    width: 44px;
+    height: 44px;
+  }
+
+  .project-subtasks {
+    margin-left: 42px;
+  }
+
+  .project-subtask {
+    gap: 10px;
+  }
+
+  .project-subtask-check {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -11px;
+  }
+
+  .project-subtask .project-task-checkbox {
+    margin-top: 0;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+  }
+
   .project-empty {
     padding-top: 8vh;
   }
@@ -1620,6 +1775,9 @@
   .project-detail-cover-clear,
   .project-color-dot,
   .project-task-row,
+  .project-task-subtoggle,
+  .project-task-subtask-add,
+  .project-task-chevron,
   .project-routine-row,
   .project-routine-remove,
   .project-completed-toggle svg,

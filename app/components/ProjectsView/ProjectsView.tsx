@@ -15,6 +15,11 @@ import {
   useProjectTasks,
 } from "@features/projects";
 import { useDragReorder } from "@features/interaction";
+import {
+  addSubtask,
+  removeSubtask,
+  updateSubtask,
+} from "@features/backlog/domain/subtasks";
 import { useProjectTaskSchedule } from "@features/projects/hooks/useProjectTaskSchedule";
 import { ProjectProgressRing } from "~/components/ProjectProgressRing";
 import { ResizeDivider } from "../ResizeDivider";
@@ -864,55 +869,198 @@ function ProjectTaskRow({
   onUpdate: (updates: Partial<BacklogItem>) => void;
   onRemove: () => void;
 }) {
+  const subtasks = task.subtasks ?? [];
+  const hasSubtasks = subtasks.length > 0;
+  const subtaskCompleted = subtasks.filter((subtask) => subtask.completed).length;
+  const [expanded, setExpanded] = useState(false);
+  const [focusedSubtaskId, setFocusedSubtaskId] = useState<string | null>(null);
   const currentSection = task.section?.trim() ?? "";
   const hasSectionOptions = sectionOptions.length > 0;
 
+  const handleSubtaskUpdate = (
+    subtaskId: string,
+    updates: Parameters<typeof updateSubtask>[2],
+  ) => {
+    onUpdate({ subtasks: updateSubtask(subtasks, subtaskId, updates) });
+  };
+
+  const handleAddSubtask = () => {
+    const next = addSubtask(subtasks);
+    const created = next[next.length - 1];
+    onUpdate({ subtasks: next });
+    setFocusedSubtaskId(created?.id ?? null);
+    setExpanded(true);
+  };
+
+  const handleSubtaskEnter = (subtaskId: string) => {
+    const index = subtasks.findIndex((subtask) => subtask.id === subtaskId);
+    const created = addSubtask([])[0];
+    const next = [...subtasks];
+    next.splice(index + 1, 0, created);
+    onUpdate({ subtasks: next });
+    setFocusedSubtaskId(next[index + 1]?.id ?? null);
+  };
+
+  const handleSubtaskRemove = (subtaskId: string) => {
+    onUpdate({ subtasks: removeSubtask(subtasks, subtaskId) });
+  };
+
   return (
-    <div className={`project-task-row ${task.completed ? "completed" : ""}`}>
-      <label className="project-task-check">
-        <input
-          type="checkbox"
-          className={`project-task-checkbox checkbox-input checkbox-${checkboxStyle}`}
-          checked={task.completed}
-          aria-label={task.text || "Tarefa"}
-          onChange={(event) => onUpdate({ completed: event.target.checked })}
+    <>
+      <div className={`project-task-row ${task.completed ? "completed" : ""}`}>
+        <label className="project-task-check">
+          <input
+            type="checkbox"
+            className={`project-task-checkbox checkbox-input checkbox-${checkboxStyle}`}
+            checked={task.completed}
+            aria-label={task.text || "Tarefa"}
+            onChange={(event) => onUpdate({ completed: event.target.checked })}
+          />
+        </label>
+        <EditableCell
+          text={task.text}
+          onTextChange={(text) => onUpdate({ text })}
+          onEnter={onAddAfter}
+          onBackspaceEmpty={onRemove}
+          shouldFocus={focusedTaskId === task.id}
+          onFocused={onFocused}
+          placeholder="Tarefa…"
+          className="project-task-text"
+          completed={task.completed}
         />
-      </label>
-      <EditableCell
-        text={task.text}
-        onTextChange={(text) => onUpdate({ text })}
-        onEnter={onAddAfter}
-        onBackspaceEmpty={onRemove}
-        shouldFocus={focusedTaskId === task.id}
-        onFocused={onFocused}
-        placeholder="Tarefa…"
-        className="project-task-text"
-        completed={task.completed}
-      />
-      {hasSectionOptions && (
-        <select
-          className="project-task-section-select"
-          value={currentSection}
-          aria-label="Seção da tarefa"
-          title="Seção da tarefa"
-          onChange={(event) =>
-            onUpdate({ section: event.target.value || undefined })
-          }
+        {hasSubtasks && (
+          <button
+            type="button"
+            className="project-task-subtoggle"
+            aria-expanded={expanded}
+            title={expanded ? "Recolher subtarefas" : "Mostrar subtarefas"}
+            onMouseDown={(e) => e.preventDefault()}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              setExpanded((value) => !value);
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setExpanded((value) => !value);
+            }}
+          >
+            <span>
+              {subtaskCompleted}/{subtasks.length}
+            </span>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              aria-hidden="true"
+              className={`project-task-chevron${expanded ? " is-expanded" : ""}`}
+            >
+              <polyline points="9 6 15 12 9 18" />
+            </svg>
+          </button>
+        )}
+        {hasSectionOptions && (
+          <select
+            className="project-task-section-select"
+            value={currentSection}
+            aria-label="Seção da tarefa"
+            title="Seção da tarefa"
+            onChange={(event) =>
+              onUpdate({ section: event.target.value || undefined })
+            }
+          >
+            <option value="">Sem seção</option>
+            {sectionOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
+        <ProjectDatePicker
+          value={scheduledDate}
+          taskTitle={task.text}
+          onSelect={onSelectDate}
+        />
+        <button
+          type="button"
+          className="project-task-subtask-add"
+          title="Adicionar subtarefa"
+          aria-label={`Adicionar subtarefa em ${task.text || "tarefa"}`}
+          onMouseDown={(e) => e.preventDefault()}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            handleAddSubtask();
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleAddSubtask();
+          }}
         >
-          <option value="">Sem seção</option>
-          {sectionOptions.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      {hasSubtasks && expanded && (
+        <ul className="project-subtasks">
+          {subtasks.map((subtask) => (
+            <li key={subtask.id} className="project-subtask">
+              <label className="project-subtask-check">
+                <input
+                  type="checkbox"
+                  className={`project-task-checkbox checkbox-input checkbox-${checkboxStyle}`}
+                  checked={subtask.completed}
+                  aria-label={
+                    subtask.completed
+                      ? `Marcar ${subtask.text || "subtarefa"} como não concluída`
+                      : `Concluir ${subtask.text || "subtarefa"}`
+                  }
+                  onChange={(event) =>
+                    handleSubtaskUpdate(subtask.id, {
+                      completed: event.target.checked,
+                    })
+                  }
+                  onMouseDown={(event) => event.stopPropagation()}
+                />
+              </label>
+              <EditableCell
+                text={subtask.text}
+                onTextChange={(text) =>
+                  handleSubtaskUpdate(subtask.id, { text })
+                }
+                onEnter={() => handleSubtaskEnter(subtask.id)}
+                onBackspaceEmpty={() => handleSubtaskRemove(subtask.id)}
+                shouldFocus={focusedSubtaskId === subtask.id}
+                onFocused={() => setFocusedSubtaskId(null)}
+                placeholder="Subtarefa..."
+                className="project-task-subtask-text"
+                completed={subtask.completed}
+              />
+            </li>
           ))}
-        </select>
+        </ul>
       )}
-      <ProjectDatePicker
-        value={scheduledDate}
-        taskTitle={task.text}
-        onSelect={onSelectDate}
-      />
-    </div>
+    </>
   );
 }
 
