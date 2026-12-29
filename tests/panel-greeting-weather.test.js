@@ -185,8 +185,14 @@ test("arte da saudação reage ao clima em tempo real via data-weather", () => {
   }
 });
 
-test("clima do painel: usa a localização do dispositivo quando disponível", () => {
+test("clima do painel: geolocalização desativada usa só o observador padrão", () => {
   const hook = read("app/routes/painel/usePanelWeather.ts");
+  assert.match(hook, /const USE_DEVICE_LOCATION = false/);
+  assert.match(
+    hook,
+    /if \(!USE_DEVICE_LOCATION\) return Promise\.resolve\(null\)/,
+  );
+  // O código de geolocalização continua no arquivo para reativação futura.
   assert.match(hook, /navigator\.geolocation\.getCurrentPosition/);
   assert.match(hook, /position\.coords\.latitude/);
   assert.match(hook, /position\.coords\.longitude/);

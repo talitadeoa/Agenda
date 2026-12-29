@@ -6,6 +6,9 @@ import {
 
 const WEATHER_REFRESH_MS = 10 * 60_000;
 const GEOLOCATION_TIMEOUT_MS = 8_000;
+// Localização do dispositivo desativada por ora: a arte usa só o observador
+// padrão (Natal/RN). O código fica aqui para reativar trocando para true.
+const USE_DEVICE_LOCATION = false;
 
 interface UserCoords {
   latitude: number;
@@ -16,6 +19,7 @@ let cachedCoords: UserCoords | null = null;
 let pendingCoords: Promise<UserCoords | null> | null = null;
 
 function requestUserCoords(): Promise<UserCoords | null> {
+  if (!USE_DEVICE_LOCATION) return Promise.resolve(null);
   if (cachedCoords) return Promise.resolve(cachedCoords);
   if (pendingCoords) return pendingCoords;
   if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -48,9 +52,10 @@ function requestUserCoords(): Promise<UserCoords | null> {
 }
 
 /**
- * Clima atual em tempo real para a arte da saudação. Usa a localização do
- * dispositivo quando permitida (fallback: observador padrão) e atualiza a cada
- * 10 minutos, ao voltar para a aba e ao recuperar a conexão.
+ * Clima atual em tempo real para a arte da saudação. Usa o observador padrão
+ * (Natal/RN) — a geolocalização do dispositivo está desativada em
+ * USE_DEVICE_LOCATION — e atualiza a cada 10 minutos, ao voltar para a aba e
+ * ao recuperar a conexão.
  */
 export function usePanelWeather(): PanelWeatherKind {
   const [weather, setWeather] = useState<PanelWeatherKind>("clear");
