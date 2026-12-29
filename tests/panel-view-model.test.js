@@ -758,14 +758,14 @@ test("citação: travada por índice e só muda ao avançar", () => {
   assert.ok(resolvePanelQuote(-1).text.length > 0);
 });
 
-test("divisor: deslogado nasce metade/metade, logado mantém o padrão", () => {
+test("divisor: deslogado dá 60% para tarefas e 40% para contexto, logado mantém o padrão", () => {
   assert.equal(
     resolvePanelContextDefaultWidth({
       layoutWidth: 1000,
       gap: 26,
       isAuthenticated: false,
     }),
-    487,
+    390,
   );
   assert.equal(
     resolvePanelContextDefaultWidth({

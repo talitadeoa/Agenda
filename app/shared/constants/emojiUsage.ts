@@ -12,6 +12,9 @@ export const EMOJI_RECENTS_LIMIT = 12;
 /** Tamanho máximo da nota opcional do dia. */
 export const DAY_MOOD_NOTE_MAX_LENGTH = 280;
 
+/** Emoji exibido no humor quando o dia ainda não tem um escolhido. */
+export const DAY_MOOD_EMPTY_EMOJI = "🙂";
+
 /**
  * Grupos do catálogo (`emojiCatalog.ts`) na ordem exibida no seletor. O
  * catálogo completo é carregado sob demanda (dynamic import); estes são só

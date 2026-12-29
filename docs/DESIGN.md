@@ -420,8 +420,8 @@ clássica v1 continua acessível em `/painel-v1` e a rota antiga `/painel-v2`
 redireciona para `/painel`.
 
 - **Divisor**: a coluna de contexto nasce em 340px para quem está logado; para
-  quem não está logado o divisor nasce no meio (metade para cada coluna),
-  descontando o vão entre elas (`resolvePanelContextDefaultWidth`), sem
+  quem não está logado a coluna de contexto fica com 40% e rotinas/tarefas com
+  60%, descontando o vão entre elas (`resolvePanelContextDefaultWidth`), sem
   sobrescrever uma largura já salva.
 - **Coluna esquerda**: Rotinas compactas no topo (subtarefas expansíveis);
   Tarefas do dia como área principal (checkbox, edição inline por

@@ -24,10 +24,13 @@ export const PANEL_CONTEXT_DEFAULT_WIDTH = 340;
 export const PANEL_CONTEXT_MIN_WIDTH = 240;
 export const PANEL_CONTEXT_MAX_WIDTH = 720;
 
+/** Fração da largura útil da coluna de contexto quando não há login. */
+export const PANEL_CONTEXT_OPEN_RATIO = 0.4;
+
 /**
  * Largura padrão da coluna de contexto (saudação/projetos). Quem não está
- * logado começa com o divisor no meio: metade para rotinas/tarefas e metade
- * para a coluna de contexto, descontando o espaço do divisor.
+ * logado começa com 40% para a coluna de contexto e 60% para
+ * rotinas/tarefas, descontando o espaço do divisor.
  */
 export function resolvePanelContextDefaultWidth(params: {
   layoutWidth: number;
@@ -37,10 +40,12 @@ export function resolvePanelContextDefaultWidth(params: {
   const { layoutWidth, gap, isAuthenticated } = params;
   const safeGap = Number.isFinite(gap) && gap > 0 ? gap : 0;
   if (!isAuthenticated && layoutWidth > safeGap) {
-    const half = Math.round((layoutWidth - safeGap) / 2);
+    const width = Math.round(
+      (layoutWidth - safeGap) * PANEL_CONTEXT_OPEN_RATIO,
+    );
     return Math.max(
       PANEL_CONTEXT_MIN_WIDTH,
-      Math.min(PANEL_CONTEXT_MAX_WIDTH, half),
+      Math.min(PANEL_CONTEXT_MAX_WIDTH, width),
     );
   }
   return PANEL_CONTEXT_DEFAULT_WIDTH;

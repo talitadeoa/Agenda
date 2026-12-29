@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDayMood } from "@features/dayMood";
 import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
-import { DAY_MOOD_NOTE_MAX_LENGTH } from "@shared/constants/emojiUsage";
+import {
+  DAY_MOOD_EMPTY_EMOJI,
+  DAY_MOOD_NOTE_MAX_LENGTH,
+} from "@shared/constants/emojiUsage";
 import { EmojiPicker } from "~/components/EmojiPicker";
 import { PanelSection } from "./PanelSection";
 import type { PanelMood as PanelMoodData } from "./panelViewModel";
@@ -187,7 +190,7 @@ export function PanelMood({ mood, loaded, dateStr }: PanelMoodProps) {
             title="Clique para escolher o humor de hoje"
           >
             <span className="panel-mood-emoji" aria-hidden="true">
-              {emoji || "🫥"}
+              {emoji || DAY_MOOD_EMPTY_EMOJI}
             </span>
           </button>
 

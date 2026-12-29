@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDayMood } from "@features/dayMood";
 import {
+  DAY_MOOD_EMPTY_EMOJI,
   DAY_MOOD_NOTE_MAX_LENGTH,
   EMOJI_RECENTS_LIMIT,
 } from "@shared/constants/emojiUsage";
@@ -127,7 +128,7 @@ export function DayMoodModal({ isOpen, date, onClose }: DayMoodModalProps) {
         <header className="day-mood-modal-header">
           <div className="day-mood-modal-heading">
             <span className="day-mood-modal-preview" aria-hidden>
-              {emoji || "🫥"}
+              {emoji || DAY_MOOD_EMPTY_EMOJI}
             </span>
             <div>
               <h2 className="day-mood-modal-title">Humor do dia</h2>
