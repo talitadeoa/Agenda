@@ -79,7 +79,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       }
     }
 
-    const lat = -23.5505, lon = -46.6333, rad = Math.PI / 180;
+    const lat = -5.7945, lon = -35.211, rad = Math.PI / 180;
     const now = new Date();
     let isDay = true;
     const anchor = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12);

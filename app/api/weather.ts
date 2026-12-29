@@ -2,7 +2,7 @@
  * Weather Service
  *
  * Clima atual para a arte do painel via Open-Meteo (sem chave de API).
- * Usa o mesmo observador padrão do app (São Paulo), igual ao sol/lua.
+ * Usa o mesmo observador padrão do app (Natal, RN), igual ao sol/lua.
  */
 
 import { DEFAULT_LATITUDE, DEFAULT_LONGITUDE } from "@shared/utils/sunTimes";

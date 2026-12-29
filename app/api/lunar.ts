@@ -19,8 +19,8 @@ const Astronomy = (astronomy as { default?: typeof astronomy }).default ?? astro
 
 // ── Observer & timezone ─────────────────────────────────────────────
 
-const DEFAULT_OBSERVER = new Astronomy.Observer(-23.5505, -46.6333, 0);
-const TIMEZONE = "America/Sao_Paulo";
+const DEFAULT_OBSERVER = new Astronomy.Observer(-5.7945, -35.211, 0);
+const TIMEZONE = "America/Fortaleza";
 const UTC_OFFSET_H = -3;
 
 // ── Helpers ───────────────────────────────────────────────────────────

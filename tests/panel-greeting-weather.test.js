@@ -33,7 +33,7 @@ test("clima do painel: códigos WMO viram variações visuais da arte", () => {
   }
 });
 
-test("clima do painel: consulta Open-Meteo com o observador padrão", async () => {
+test("clima do painel: consulta Open-Meteo com o observador padrão (Natal/RN)", async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url, init) => {
@@ -50,8 +50,8 @@ test("clima do painel: consulta Open-Meteo com o observador padrão", async () =
     assert.equal(calls.length, 1);
     assert.match(calls[0].url, /^https:\/\/api\.open-meteo\.com\/v1\/forecast\?/);
     assert.match(calls[0].url, /current=weather_code/);
-    assert.match(calls[0].url, /latitude=-23\.5505/);
-    assert.match(calls[0].url, /longitude=-46\.6333/);
+    assert.match(calls[0].url, /latitude=-5\.7945/);
+    assert.match(calls[0].url, /longitude=-35\.211/);
 
     globalThis.fetch = async () => ({ ok: false });
     assert.equal(await fetchPanelWeather({}), null);

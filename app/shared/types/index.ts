@@ -232,7 +232,7 @@ export type SeasonEventKey =
   | "september-equinox"
   | "december-solstice";
 
-/** Solstício ou equinócio, datado pelo calendário de São Paulo. */
+/** Solstício ou equinócio, datado pelo calendário de Natal (RN). */
 export interface SeasonEvent {
   key: SeasonEventKey;
   kind: "equinox" | "solstice";

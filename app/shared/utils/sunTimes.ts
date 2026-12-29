@@ -3,7 +3,7 @@
  *
  * Local sunrise/sunset computed with astronomy-engine (VSOP87 models),
  * zero network requests. Uses the same observer as the lunar service
- * (São Paulo) since the app has no user location configured.
+ * (Natal, RN) since the app has no user location configured.
  */
 
 import * as astronomy from "astronomy-engine";
@@ -13,8 +13,8 @@ import * as astronomy from "astronomy-engine";
 // are missing.
 const Astronomy = (astronomy as { default?: typeof astronomy }).default ?? astronomy;
 
-export const DEFAULT_LATITUDE = -23.5505;
-export const DEFAULT_LONGITUDE = -46.6333;
+export const DEFAULT_LATITUDE = -5.7945;
+export const DEFAULT_LONGITUDE = -35.211;
 
 export interface SunTimes {
   sunrise: Date | null;

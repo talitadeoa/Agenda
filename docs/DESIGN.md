@@ -210,7 +210,7 @@ Contrato:
   legado `Agenda_ui_settings` + `Agenda_theme` (migrado por `parseThemePrefs`).
 - Troca automatica: `resolveThemeSelection` escolhe o slot claro/escuro conforme
   `isDaylight` (nascer/pôr do sol calculados offline em `shared/utils/sunTimes.ts`,
-  observador padrao em Sao Paulo).
+  observador padrao em Natal (RN)).
 
 ### Checklist: adicionar um tema
 

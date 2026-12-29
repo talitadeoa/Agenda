@@ -2,7 +2,7 @@
  * Seasons Service
  *
  * Solstices and equinoxes computed locally with astronomy-engine.
- * Labels follow the southern hemisphere, matching the app's São Paulo observer.
+ * Labels follow the southern hemisphere, matching the app's Natal (RN) observer.
  */
 
 import * as astronomy from "astronomy-engine";
@@ -13,7 +13,7 @@ import type { SeasonEvent, SeasonEventKey } from "@shared/types";
 // are missing.
 const Astronomy = (astronomy as { default?: typeof astronomy }).default ?? astronomy;
 
-const TIMEZONE = "America/Sao_Paulo";
+const TIMEZONE = "America/Fortaleza";
 
 const dateFormatter = new Intl.DateTimeFormat("en-CA", {
   year: "numeric",

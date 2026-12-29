@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { getSeasonEventForDate, getSeasonEvents } from "../app/api/seasons.ts";
 
-test("getSeasonEvents returns the four 2026 events on São Paulo dates", () => {
+test("getSeasonEvents returns the four 2026 events on Natal dates", () => {
   const events = getSeasonEvents(2026);
 
   assert.deepEqual(Object.keys(events).sort(), [
@@ -34,7 +34,7 @@ test("equinoxes and solstices carry southern-hemisphere seasons", () => {
   assert.equal(events["2026-12-21"].season, "Verão");
 });
 
-test("getSeasonEventForDate looks up by the São Paulo calendar day", () => {
+test("getSeasonEventForDate looks up by the Natal calendar day", () => {
   assert.equal(getSeasonEventForDate("2026-09-22")?.key, "september-equinox");
   assert.equal(getSeasonEventForDate("2026-09-23"), null);
   assert.equal(getSeasonEventForDate("2026-01-15"), null);
