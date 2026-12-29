@@ -1256,7 +1256,7 @@
   .panel-v2
   .panel-add-btn {
   border: 1px solid var(--panel-v2-dark-line);
-  background-color: transparent;
+  background-color: var(--color-theme-bg-primary);
   background-image: none;
   box-shadow: none;
   backdrop-filter: none;
@@ -1294,7 +1294,7 @@
   .panel-v2
   .panel-add-btn:disabled:hover {
   border-color: var(--panel-v2-dark-line);
-  background-color: transparent;
+  background-color: var(--color-theme-bg-primary);
   background-image: none;
   color: var(--color-theme-text-secondary);
   box-shadow: none;
@@ -1310,7 +1310,7 @@
   .panel-v2
   .panel-pinned-link {
   border: 1px solid var(--panel-v2-dark-line);
-  background-color: transparent;
+  background-color: var(--color-theme-bg-primary);
   background-image: none;
   box-shadow: none;
   backdrop-filter: none;

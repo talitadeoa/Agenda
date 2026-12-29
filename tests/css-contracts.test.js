@@ -452,3 +452,23 @@ test("pílula de data e botões Páginas/Painel no escuro usam o chapado do labo
   // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
   assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
 });
+
+test("botões de Páginas do painel no escuro usam fundo chapado opaco", () => {
+  const css = compactCss(loadCss("app/styles/painel-v2.css"));
+  const darkScope =
+    /\[data-surface="glass"]:is\( \[data-theme="dark"], \[data-theme="catppuccin"], \[data-theme="obsidian-forge"], \[data-theme="midnight"], \[data-theme="dracula-night"] \) \.panel-v2/;
+
+  const pinned = css.match(
+    new RegExp(`${darkScope.source} \\.panel-pinned-link \\{([^}]*)\\}`),
+  );
+  assert.notEqual(pinned, null, "regra escura do link de página ausente");
+  assert.match(pinned[1], /border:\s*1px solid var\(--panel-v2-dark-line\);/);
+  assert.match(pinned[1], /background-color:\s*var\(--color-theme-bg-primary\);/);
+  assert.match(pinned[1], /background-image:\s*none;/);
+
+  const add = css.match(
+    new RegExp(`${darkScope.source} \\.panel-add-btn \\{([^}]*)\\}`),
+  );
+  assert.notEqual(add, null, "regra escura do Nova página ausente");
+  assert.match(add[1], /background-color:\s*var\(--color-theme-bg-primary\);/);
+});
