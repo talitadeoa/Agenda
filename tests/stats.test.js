@@ -16,6 +16,7 @@ import {
   topWords,
   wordsByMoonPhase,
 } from "../app/features/stats/domain/computeStats.ts";
+import { testGroup } from "./helpers/test.js";
 
 const activityNote = fixtureFactory({
   id: "n1",
@@ -29,7 +30,8 @@ const activityNote = fixtureFactory({
   createdAt: null,
 });
 
-test("activityLevel maps counts to five GitHub-like intensity levels", () => {
+testGroup("stats: activityLevel maps counts to five GitHub-like intensity levels (+2)", [
+  ["activityLevel maps counts to five GitHub-like intensity levels", () => {
   assert.equal(activityLevel(0), 0);
   assert.equal(activityLevel(1), 1);
   assert.equal(activityLevel(2), 2);
@@ -37,9 +39,8 @@ test("activityLevel maps counts to five GitHub-like intensity levels", () => {
   assert.equal(activityLevel(4), 3);
   assert.equal(activityLevel(6), 3);
   assert.equal(activityLevel(7), 4);
-});
-
-test("buildActivityHeatmap counts creations and completions, excluding routine creation", () => {
+}],
+  ["buildActivityHeatmap counts creations and completions, excluding routine creation", () => {
   const heatmap = buildActivityHeatmap(
     [
       activityNote({ createdAt: "2026-11-17T10:00:00.000Z" }),
@@ -58,9 +59,8 @@ test("buildActivityHeatmap counts creations and completions, excluding routine c
   assert.equal(day.count, 4);
   assert.equal(day.level, 3);
   assert.equal(heatmap.total, 4);
-});
-
-test("buildActivityHeatmap falls back to note date when timestamps are missing", () => {
+}],
+  ["buildActivityHeatmap falls back to note date when timestamps are missing", () => {
   const heatmap = buildActivityHeatmap(
     [
       activityNote({ date: "2026-11-18" }),
@@ -75,7 +75,8 @@ test("buildActivityHeatmap falls back to note date when timestamps are missing",
   assert.equal(day.created, 2);
   assert.equal(day.completed, 1);
   assert.equal(day.count, 3);
-});
+}],
+]);
 
 test("buildActivityHeatmap builds Sunday-aligned weeks and marks future days", () => {
   const heatmap = buildActivityHeatmap([], "2026-11-19", 2);
@@ -108,7 +109,8 @@ const task = fixtureFactory({
   parentId: null,
 });
 
-test("tasksByMoonPhase counts completed tasks per main phase in cycle order", () => {
+testGroup("stats: tasksByMoonPhase counts completed tasks per main phase in cycle order (+2)", [
+  ["tasksByMoonPhase counts completed tasks per main phase in cycle order", () => {
   const notes = [
     task({ date: "2026-02-01" }),
     task({ date: "2026-02-01" }),
@@ -126,9 +128,8 @@ test("tasksByMoonPhase counts completed tasks per main phase in cycle order", ()
     result.map((point) => point.completed),
     [2, 0, 1, 0],
   );
-});
-
-test("tasksByMoonPhase ignores routines, non-checkbox and incomplete notes", () => {
+}],
+  ["tasksByMoonPhase ignores routines, non-checkbox and incomplete notes", () => {
   const notes = [
     task({ date: "2026-02-01", routineId: "routine-1" }),
     task({ date: "2026-02-01", isCheckbox: false }),
@@ -140,17 +141,18 @@ test("tasksByMoonPhase ignores routines, non-checkbox and incomplete notes", () 
   const nova = result.find((point) => point.phase === "nova");
 
   assert.equal(nova.completed, 1);
-});
-
-test("tasksByMoonPhase returns all four phases with zero counts when empty", () => {
+}],
+  ["tasksByMoonPhase returns all four phases with zero counts when empty", () => {
   const result = tasksByMoonPhase([], resolvePhase);
 
   assert.equal(result.length, 4);
   assert.ok(result.every((point) => point.completed === 0));
   assert.ok(result.every((point) => point.label && point.name && point.emoji));
-});
+}],
+]);
 
-test("wordsByMoonPhase expõe shortLabel para o seletor de fases", () => {
+testGroup("stats: wordsByMoonPhase expõe shortLabel para o seletor de fases (+2)", [
+  ["wordsByMoonPhase expõe shortLabel para o seletor de fases", () => {
   const groups = wordsByMoonPhase([
     task({ date: "2026-02-01", text: "estudar" }),
     task({ date: "2026-02-02", text: "correr" }),
@@ -161,9 +163,8 @@ test("wordsByMoonPhase expõe shortLabel para o seletor de fases", () => {
     assert.equal(typeof group.shortLabel, "string");
     assert.ok(group.shortLabel.length > 0);
   }
-});
-
-test("topWords devolve as palavras de todas as fases juntas", () => {
+}],
+  ["topWords devolve as palavras de todas as fases juntas", () => {
   const notes = [
     task({ date: "2026-02-01", text: "estudar codigo" }),
     task({ date: "2026-02-02", text: "correr estudar" }),
@@ -182,9 +183,8 @@ test("topWords devolve as palavras de todas as fases juntas", () => {
       .filter((item) => item.word === "estudar")
       .reduce((total, item) => total + item.count, 0),
   );
-});
-
-test("nuvem mostra todas as fases quando nenhuma está selecionada", () => {
+}],
+  ["nuvem mostra todas as fases quando nenhuma está selecionada", () => {
   const source = compactCss(
     read("app/components/StatisticsView/StatisticsView.tsx"),
   );
@@ -195,7 +195,8 @@ test("nuvem mostra todas as fases quando nenhuma está selecionada", () => {
   );
   assert.match(source, /aria-pressed=\{activeMoonGroup === null\}/);
   assert.match(source, /Todas as fases/);
-});
+}],
+]);
 
 test("useStats alimenta moonAllWords com todas as palavras do período", () => {
   const source = compactCss(read("app/features/stats/hooks/useStats.ts"));
@@ -250,7 +251,8 @@ const LEITURA_WEEKDAY = {
 const note = createRoutineNote({ routineId: ACADEMIA_ID, completed: true });
 const periodNote = createRoutineNote({ routineId: ROUTINE_ID });
 
-test("computeRoutineStats conta subtarefas separadas das ocorrências pai", async (t) => {
+testGroup("stats: computeRoutineStats conta subtarefas separadas das ocorrências pai (+2)", [
+  ["computeRoutineStats conta subtarefas separadas das ocorrências pai", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -269,9 +271,8 @@ test("computeRoutineStats conta subtarefas separadas das ocorrências pai", asyn
   assert.equal(stat.subtaskCompleted, 2);
   assert.equal(stat.subtaskExpected, 2);
   assert.equal(stat.subtaskRate, 1);
-});
-
-test("subtarefas de rotinas sem template não têm taxa esperada", async (t) => {
+}],
+  ["subtarefas de rotinas sem template não têm taxa esperada", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -284,9 +285,8 @@ test("subtarefas de rotinas sem template não têm taxa esperada", async (t) => 
   assert.equal(stat.subtaskCompleted, 1);
   assert.equal(stat.subtaskExpected, null);
   assert.equal(stat.subtaskRate, null);
-});
-
-test("subtarefas de rotina apagada ou anterior à criação ficam fora", async (t) => {
+}],
+  ["subtarefas de rotina apagada ou anterior à criação ficam fora", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -300,9 +300,11 @@ test("subtarefas de rotina apagada ou anterior à criação ficam fora", async (
   const [stat] = mod.computeRoutineStats(notes, [routine], "2026-01-01", "2026-02-28");
 
   assert.equal(stat.subtaskCompleted, 1);
-});
+}],
+]);
 
-test("resolveRoutineChartWindow devolve a semana corrente terminando no domingo", async (t) => {
+testGroup("stats: resolveRoutineChartWindow devolve a semana corrente terminando no domingo (+2)", [
+  ["resolveRoutineChartWindow devolve a semana corrente terminando no domingo", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -315,9 +317,8 @@ test("resolveRoutineChartWindow devolve a semana corrente terminando no domingo"
   );
 
   assert.deepEqual(window, { startDate: "2026-11-23", endDate: "2026-11-29" });
-});
-
-test("resolveRoutineChartWindow no modo range agrega N semanas", async (t) => {
+}],
+  ["resolveRoutineChartWindow no modo range agrega N semanas", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -338,9 +339,8 @@ test("resolveRoutineChartWindow no modo range agrega N semanas", async (t) => {
   );
 
   assert.deepEqual(previous, { startDate: "2026-10-05", endDate: "2026-11-01" });
-});
-
-test("buildRoutineChartBuckets usa os sete dias da semana no modo semana", async (t) => {
+}],
+  ["buildRoutineChartBuckets usa os sete dias da semana no modo semana", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -350,9 +350,11 @@ test("buildRoutineChartBuckets usa os sete dias da semana no modo semana", async
   assert.equal(buckets[0].key, "2026-11-23");
   assert.match(buckets[0].label, /^Seg/);
   assert.equal(buckets[6].key, "2026-11-29");
-});
+}],
+]);
 
-test("buildRoutineChartBuckets usa uma entrada por semana no modo range", async (t) => {
+testGroup("stats: buildRoutineChartBuckets usa uma entrada por semana no modo range (+2)", [
+  ["buildRoutineChartBuckets usa uma entrada por semana no modo range", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -361,9 +363,8 @@ test("buildRoutineChartBuckets usa uma entrada por semana no modo range", async 
   assert.equal(buckets.length, 4);
   assert.equal(buckets[0].key, "2026-11-02");
   assert.equal(buckets[3].key, "2026-11-23");
-});
-
-test("buildRoutineChartBuckets agrega por mês em ranges acima de 12 semanas", async (t) => {
+}],
+  ["buildRoutineChartBuckets agrega por mês em ranges acima de 12 semanas", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -386,9 +387,8 @@ test("buildRoutineChartBuckets agrega por mês em ranges acima de 12 semanas", a
   assert.ok(buckets.length >= 12 && buckets.length <= 14);
   assert.match(buckets[0].key, /^\d{4}-\d{2}$/);
   assert.match(buckets[buckets.length - 1].key, /^\d{4}-\d{2}$/);
-});
-
-test("computeRoutineBucketSeries separa pai e subtarefas por bucket", async (t) => {
+}],
+  ["computeRoutineBucketSeries separa pai e subtarefas por bucket", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -407,9 +407,11 @@ test("computeRoutineBucketSeries separa pai e subtarefas por bucket", async (t) 
   assert.deepEqual(series.subtasks, [1, 1, 0, 0, 0, 0, 0]);
   assert.equal(series.totalParents, 2);
   assert.equal(series.totalSubtasks, 2);
-});
+}],
+]);
 
-test("computeRoutineBucketSeries agrega por semana no modo range", async (t) => {
+testGroup("stats: computeRoutineBucketSeries agrega por semana no modo range (+2)", [
+  ["computeRoutineBucketSeries agrega por semana no modo range", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -424,9 +426,8 @@ test("computeRoutineBucketSeries agrega por semana no modo range", async (t) => 
 
   assert.deepEqual(series.parents, [1, 0, 0, 1]);
   assert.deepEqual(series.subtasks, [1, 0, 0, 0]);
-});
-
-test("computeRoutineBucketSeries ordena pelo total e ignora rotinas sem dados", async (t) => {
+}],
+  ["computeRoutineBucketSeries ordena pelo total e ignora rotinas sem dados", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -450,9 +451,8 @@ test("computeRoutineBucketSeries ordena pelo total e ignora rotinas sem dados", 
     series.map((item) => item.routineId),
     [ROUTINE_ID, OTHER_ID],
   );
-});
-
-test("rotina criada hoje só conta ocorrências a partir da data de criação", async (t) => {
+}],
+  ["rotina criada hoje só conta ocorrências a partir da data de criação", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -469,9 +469,11 @@ test("rotina criada hoje só conta ocorrências a partir da data de criação", 
 
   assert.equal(stats.length, 1);
   assert.equal(stats[0].expected, 1);
-});
+}],
+]);
 
-test("ocorrências anteriores à criação da rotina não contam nas estatísticas", async (t) => {
+testGroup("stats: ocorrências anteriores à criação da rotina não contam nas estatísticas (+2)", [
+  ["ocorrências anteriores à criação da rotina não contam nas estatísticas", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -493,9 +495,8 @@ test("ocorrências anteriores à criação da rotina não contam nas estatístic
   assert.equal(stats[0].completed, 1);
   assert.equal(stats[0].expected, 1);
   assert.equal(stats[0].rate, 1);
-});
-
-test("rotina apagada não aparece nas estatísticas", async (t) => {
+}],
+  ["rotina apagada não aparece nas estatísticas", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -506,9 +507,8 @@ test("rotina apagada não aparece nas estatísticas", async (t) => {
   const stats = mod.computeRoutineStats(notes, [], "2026-11-01", "2026-11-30");
 
   assert.deepEqual(stats, []);
-});
-
-test("rotina criada depois da janela consultada não aparece", async (t) => {
+}],
+  ["rotina criada depois da janela consultada não aparece", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -523,9 +523,11 @@ test("rotina criada depois da janela consultada não aparece", async (t) => {
   const stats = mod.computeRoutineStats([], [routine], "2026-11-01", "2026-11-30");
 
   assert.deepEqual(stats, []);
-});
+}],
+]);
 
-test("computeRoutineWeekdayByRoutine ignora rotina apagada e dias anteriores à criação", async (t) => {
+testGroup("stats: computeRoutineWeekdayByRoutine ignora rotina apagada e dias anteriores à criação (+2)", [
+  ["computeRoutineWeekdayByRoutine ignora rotina apagada e dias anteriores à criação", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -548,9 +550,8 @@ test("computeRoutineWeekdayByRoutine ignora rotina apagada e dias anteriores à 
   assert.equal(series.length, 1);
   assert.equal(series[0].total, 1);
   assert.equal(series[0].points[1], 1);
-});
-
-test("matcher só considera a rotina a partir da data de criação", async () => {
+}],
+  ["matcher só considera a rotina a partir da data de criação", async () => {
   const { matchesRoutine, matchesLunarRoutine } = await import(
     "../app/features/routines/domain/routineSchedule.ts"
   );
@@ -567,9 +568,8 @@ test("matcher só considera a rotina a partir da data de criação", async () =>
   };
   assert.equal(matchesLunarRoutine(lunar, new Date("2026-11-16T12:00:00"), lunarData), false);
   assert.equal(matchesLunarRoutine(lunar, new Date("2026-11-24T12:00:00"), lunarData), true);
-});
-
-test("computeRoutineSubtaskBucketSeries devolve uma série por subtarefa", async (t) => {
+}],
+  ["computeRoutineSubtaskBucketSeries devolve uma série por subtarefa", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -600,9 +600,11 @@ test("computeRoutineSubtaskBucketSeries devolve uma série por subtarefa", async
   assert.deepEqual(alongar.values, [0, 2, 0, 0, 0, 0, 0]);
   assert.equal(alongar.total, 2);
   assert.equal(alongar.routineText, "Academia");
-});
+}],
+]);
 
-test("subtarefas iguais em rotinas diferentes ficam em séries separadas", async (t) => {
+testGroup("stats: subtarefas iguais em rotinas diferentes ficam em séries separadas (+2)", [
+  ["subtarefas iguais em rotinas diferentes ficam em séries separadas", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -625,9 +627,8 @@ test("subtarefas iguais em rotinas diferentes ficam em séries separadas", async
     [ACADEMIA_ID, LEITURA_ID].sort(),
   );
   for (const item of series) assert.equal(item.total, 1);
-});
-
-test("computeRoutineSubtaskBucketSeries agrega por semana no modo range", async (t) => {
+}],
+  ["computeRoutineSubtaskBucketSeries agrega por semana no modo range", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -646,9 +647,8 @@ test("computeRoutineSubtaskBucketSeries agrega por semana no modo range", async 
   );
 
   assert.deepEqual(series.values, [2, 0, 0, 1]);
-});
-
-test("computeRoutineSubtaskBucketSeries ignora pai, não concluídas e rotina apagada", async (t) => {
+}],
+  ["computeRoutineSubtaskBucketSeries ignora pai, não concluídas e rotina apagada", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -668,9 +668,11 @@ test("computeRoutineSubtaskBucketSeries ignora pai, não concluídas e rotina ap
   );
 
   assert.deepEqual(series, []);
-});
+}],
+]);
 
-test("computeRoutineSubtaskWeekday devolve uma série por subtarefa", async (t) => {
+testGroup("stats: computeRoutineSubtaskWeekday devolve uma série por subtarefa (+2)", [
+  ["computeRoutineSubtaskWeekday devolve uma série por subtarefa", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -691,9 +693,8 @@ test("computeRoutineSubtaskWeekday devolve uma série por subtarefa", async (t) 
   assert.deepEqual(alongar.points, [0, 0, 0, 1, 0, 0, 0]);
   assert.equal(alongar.total, 1);
   assert.equal(series[0].text, "Aquecer");
-});
-
-test("computeRoutineSubtaskWeekday respeita a criação da rotina", async (t) => {
+}],
+  ["computeRoutineSubtaskWeekday respeita a criação da rotina", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -708,9 +709,8 @@ test("computeRoutineSubtaskWeekday respeita a criação da rotina", async (t) =>
   assert.equal(series.length, 1);
   assert.deepEqual(series[0].points, [0, 0, 0, 1, 0, 0, 0]);
   assert.equal(series[0].total, 1);
-});
-
-test("subtaskColor deriva da cor da rotina e diferencia as subtarefas", async () => {
+}],
+  ["subtaskColor deriva da cor da rotina e diferencia as subtarefas", async () => {
   const { routineColor, subtaskColor } = await import(
     "../app/components/StatisticsView/palette.ts"
   );
@@ -720,9 +720,11 @@ test("subtaskColor deriva da cor da rotina e diferencia as subtarefas", async ()
   assert.notEqual(subtaskColor(0, 1), subtaskColor(0, 2));
   assert.match(subtaskColor(0, 1), /color-mix\(in srgb, var\(--color-theme-accent-primary\)/);
   assert.match(subtaskColor(1, 0), /var\(--color-theme-accent-secondary\)/);
-});
+}],
+]);
 
-test("gera uma série por rotina com contagem por dia da semana", async (t) => {
+testGroup("stats: gera uma série por rotina com contagem por dia da semana (+2)", [
+  ["gera uma série por rotina com contagem por dia da semana", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -748,9 +750,8 @@ test("gera uma série por rotina com contagem por dia da semana", async (t) => {
 
   assert.equal(leitura.points[2], 1);
   assert.equal(leitura.total, 1);
-});
-
-test("ordena as rotinas pelo total de conclusões", async (t) => {
+}],
+  ["ordena as rotinas pelo total de conclusões", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -766,9 +767,8 @@ test("ordena as rotinas pelo total de conclusões", async (t) => {
     series.map((item) => item.routineId),
     [LEITURA_ID, ACADEMIA_ID],
   );
-});
-
-test("ignora ocorrências anteriores à criação da rotina", async (t) => {
+}],
+  ["ignora ocorrências anteriores à criação da rotina", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -782,9 +782,11 @@ test("ignora ocorrências anteriores à criação da rotina", async (t) => {
 
   assert.deepEqual(series[0].points, [0, 0, 0, 1, 0, 0, 0]);
   assert.equal(series[0].total, 1);
-});
+}],
+]);
 
-test("separa subtarefas das ocorrências pai por dia da semana", async (t) => {
+testGroup("stats: separa subtarefas das ocorrências pai por dia da semana (+2)", [
+  ["separa subtarefas das ocorrências pai por dia da semana", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -801,9 +803,8 @@ test("separa subtarefas das ocorrências pai por dia da semana", async (t) => {
   assert.equal(series[0].total, 1);
   assert.deepEqual(series[0].subtaskPoints, [0, 1, 0, 1, 0, 0, 0]);
   assert.equal(series[0].subtaskTotal, 2);
-});
-
-test("mantém na série a rotina que só tem subtarefas concluídas", async (t) => {
+}],
+  ["mantém na série a rotina que só tem subtarefas concluídas", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -817,9 +818,8 @@ test("mantém na série a rotina que só tem subtarefas concluídas", async (t) 
   assert.equal(series.length, 1);
   assert.equal(series[0].total, 0);
   assert.equal(series[0].subtaskTotal, 1);
-});
-
-test("ignora rotina apagada e rotinas sem conclusão", async (t) => {
+}],
+  ["ignora rotina apagada e rotinas sem conclusão", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);
   if (!mod) return;
 
@@ -836,7 +836,8 @@ test("ignora rotina apagada e rotinas sem conclusão", async (t) => {
     [ACADEMIA_ID],
   );
   assert.equal(series[0].total, 1);
-});
+}],
+]);
 
 test("expõe o texto da rotina para a legenda", async (t) => {
   const mod = await loadComputeStatsOrSkip(t);

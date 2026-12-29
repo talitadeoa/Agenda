@@ -11,6 +11,7 @@ import {
   semesterLabel,
   splitBySemester,
 } from "../app/features/lunations/domain/lunationSemesters.ts";
+import { testGroup } from "./helpers/test.js";
 
 const moon = (date) => ({
   date,
@@ -20,15 +21,15 @@ const moon = (date) => ({
   emoji: "🌕",
 });
 
-test("lunationSemester splits the year in two halves", () => {
+testGroup("lunations: lunationSemester splits the year in two halves (+2)", [
+  ["lunationSemester splits the year in two halves", () => {
   assert.equal(SEMESTER_COUNT, 2);
   assert.equal(lunationSemester("2026-01-03"), 0);
   assert.equal(lunationSemester("2026-06-29"), 0);
   assert.equal(lunationSemester("2026-07-01"), 1);
   assert.equal(lunationSemester("2026-12-31"), 1);
-});
-
-test("splitBySemester keeps the chronological order inside each half", () => {
+}],
+  ["splitBySemester keeps the chronological order inside each half", () => {
   const buckets = splitBySemester([
     moon("2026-01-03"),
     moon("2026-08-12"),
@@ -43,50 +44,51 @@ test("splitBySemester keeps the chronological order inside each half", () => {
       ["2026-08-12", "2026-11-24"],
     ],
   );
-});
-
-test("splitBySemester always returns one bucket per semester", () => {
+}],
+  ["splitBySemester always returns one bucket per semester", () => {
   assert.deepEqual(splitBySemester([]), [[], []]);
   assert.deepEqual(splitBySemester([moon("2026-09-05")]), [
     [],
     [moon("2026-09-05")],
   ]);
-});
+}],
+]);
 
-test("clampSemester keeps the index inside the available semesters", () => {
+testGroup("lunations: clampSemester keeps the index inside the available semesters (+2)", [
+  ["clampSemester keeps the index inside the available semesters", () => {
   assert.equal(clampSemester(-3), 0);
   assert.equal(clampSemester(0), 0);
   assert.equal(clampSemester(1), 1);
   assert.equal(clampSemester(7), 1);
-});
-
-test("semesterLabel names the months of each half", () => {
+}],
+  ["semesterLabel names the months of each half", () => {
   assert.equal(semesterLabel(0), "JAN – JUN");
   assert.equal(semesterLabel(1), "JUL – DEZ");
   assert.equal(semesterLabel(9), "JUL – DEZ");
-});
-
-test("getSemesterSwipeTarget moves on a long drag past the threshold", () => {
+}],
+  ["getSemesterSwipeTarget moves on a long drag past the threshold", () => {
   assert.equal(getSemesterSwipeTarget(0, -90, 0), 1);
   assert.equal(getSemesterSwipeTarget(1, 90, 0), 0);
-});
+}],
+]);
 
-test("getSemesterSwipeTarget ignores short and slow drags", () => {
+testGroup("lunations: getSemesterSwipeTarget ignores short and slow drags (+2)", [
+  ["getSemesterSwipeTarget ignores short and slow drags", () => {
   assert.equal(getSemesterSwipeTarget(0, -20, 0), 0);
   assert.equal(getSemesterSwipeTarget(0, 20, 0), 0);
-});
-
-test("getSemesterSwipeTarget honors a fast flick regardless of distance", () => {
+}],
+  ["getSemesterSwipeTarget honors a fast flick regardless of distance", () => {
   assert.equal(getSemesterSwipeTarget(0, -16, -0.9), 1);
   assert.equal(getSemesterSwipeTarget(1, 16, 0.9), 0);
-});
-
-test("getSemesterSwipeTarget never leaves the semester range", () => {
+}],
+  ["getSemesterSwipeTarget never leaves the semester range", () => {
   assert.equal(getSemesterSwipeTarget(0, 120, 0), 0);
   assert.equal(getSemesterSwipeTarget(1, -120, 0), 1);
-});
+}],
+]);
 
-test("applySemesterResistance rubber-bands past the edges", () => {
+testGroup("lunations: applySemesterResistance rubber-bands past the edges (+2)", [
+  ["applySemesterResistance rubber-bands past the edges", () => {
   assert.equal(applySemesterResistance(-40, false, true), -40);
   assert.equal(applySemesterResistance(40, true, false), 40);
 
@@ -95,9 +97,8 @@ test("applySemesterResistance rubber-bands past the edges", () => {
 
   const clampedRight = applySemesterResistance(40, false, true);
   assert.ok(clampedRight > 0 && clampedRight < 40);
-});
-
-test("lunationNoteId is stable and UUID-shaped", () => {
+}],
+  ["lunationNoteId is stable and UUID-shaped", () => {
   const id = lunationNoteId("2026-11-17");
 
   assert.equal(id, lunationNoteId("2026-11-17"));
@@ -105,21 +106,21 @@ test("lunationNoteId is stable and UUID-shaped", () => {
     id,
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/,
   );
-});
-
-test("lunationNoteId differs per date", () => {
+}],
+  ["lunationNoteId differs per date", () => {
   assert.notEqual(lunationNoteId("2026-11-17"), lunationNoteId("2026-11-18"));
-});
+}],
+]);
 
-test("isLunationNote matches only the note created for that date", () => {
+testGroup("lunations: isLunationNote matches only the note created for that date (+2)", [
+  ["isLunationNote matches only the note created for that date", () => {
   const id = lunationNoteId("2026-11-17");
 
   assert.equal(isLunationNote(id, "2026-11-17"), true);
   assert.equal(isLunationNote(id, "2026-11-18"), false);
   assert.equal(isLunationNote("another-id", "2026-11-17"), false);
-});
-
-test("mergeLunationTexts keeps edits made while a reload is in flight", async () => {
+}],
+  ["mergeLunationTexts keeps edits made while a reload is in flight", async () => {
   const { mergeLunationTexts } = await import("../app/shared/utils/lunarUtils.ts");
 
   const loaded = { "2026-03-18": "", "2026-04-17": "nota antiga" };
@@ -128,9 +129,8 @@ test("mergeLunationTexts keeps edits made while a reload is in flight", async ()
 
   assert.equal(merged["2026-03-18"], "nota recém-escrita");
   assert.equal(merged["2026-04-17"], "nota antiga");
-});
-
-test("mergeLunationTexts lets persisted values win when there is no pending edit", async () => {
+}],
+  ["mergeLunationTexts lets persisted values win when there is no pending edit", async () => {
   const { mergeLunationTexts } = await import("../app/shared/utils/lunarUtils.ts");
 
   const loaded = { "2026-03-18": "vinda do servidor" };
@@ -138,7 +138,8 @@ test("mergeLunationTexts lets persisted values win when there is no pending edit
   const merged = mergeLunationTexts(loaded, current, new Set());
 
   assert.equal(merged["2026-03-18"], "vinda do servidor");
-});
+}],
+]);
 
 test("mergeLunationTexts ignores dirty dates that are not cached yet", async () => {
   const { mergeLunationTexts } = await import("../app/shared/utils/lunarUtils.ts");

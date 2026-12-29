@@ -37,8 +37,10 @@ import {
   syncRoutineNotesForDate,
   syncRoutineTemplateNotes,
 } from "../app/features/notes/domain/routineGeneration.ts";
+import { testGroup } from "./helpers/test.js";
 
-test("describeRoutine descreve daily, weekly, monthly e lunar", () => {
+testGroup("routines-domain: describeRoutine descreve daily, weekly, monthly e lunar (+1)", [
+  ["describeRoutine descreve daily, weekly, monthly e lunar", () => {
   assert.equal(
     describeRoutine({ id: "1", text: "x", type: "daily", days: [1, 2, 3, 4, 5] }),
     "toda semana · seg, ter, qua, qui, sex",
@@ -55,9 +57,8 @@ test("describeRoutine descreve daily, weekly, monthly e lunar", () => {
     describeRoutine({ id: "1", text: "x", type: "lunar", moonPhase: "full" }),
     "a cada lua cheia",
   );
-});
-
-test("sanitizeRoutine preserva lunar, monthDays e cai para daily em tipo desconhecido", () => {
+}],
+  ["sanitizeRoutine preserva lunar, monthDays e cai para daily em tipo desconhecido", () => {
   const lunar = sanitizeRoutine({ type: "lunar", text: "Lua", moonPhase: "full" });
   assert.equal(lunar.type, "lunar");
   assert.equal(lunar.moonPhase, "full");
@@ -72,7 +73,8 @@ test("sanitizeRoutine preserva lunar, monthDays e cai para daily em tipo desconh
   assert.equal(monthly.lastDayOfMonth, true);
 
   assert.equal(sanitizeRoutine({ type: "nope", text: "x" }).type, "daily");
-});
+}],
+]);
 
 const TODAY = "2026-11-23";
 
@@ -95,7 +97,8 @@ const plainNote = (id, date) => ({
   parentId: null,
 });
 
-test("rotina só materializa ocorrência e sincroniza template no dia corrente", () => {
+testGroup("routines-domain: rotina só materializa ocorrência e sincroniza template no dia corrente (+2)", [
+  ["rotina só materializa ocorrência e sincroniza template no dia corrente", () => {
   assert.equal(isRoutineMaterializationDay({ currentDate: TODAY, today: TODAY }), true);
   assert.equal(isRoutineMaterializationDay({ currentDate: "2026-11-22", today: TODAY }), false);
   assert.equal(isRoutineMaterializationDay({ currentDate: "2026-11-24", today: TODAY }), false);
@@ -104,9 +107,8 @@ test("rotina só materializa ocorrência e sincroniza template no dia corrente",
   assert.equal(isRoutineSyncDay({ currentDate: TODAY, today: TODAY }), true);
   assert.equal(isRoutineSyncDay({ currentDate: "2026-11-21", today: TODAY }), false);
   assert.equal(isRoutineSyncDay({ currentDate: "2026-11-30", today: TODAY }), false);
-});
-
-test("seleciona apenas ocorrências de rotina em dias futuros", () => {
+}],
+  ["seleciona apenas ocorrências de rotina em dias futuros", () => {
   const notes = [
     routineNote("passado", "2026-11-20"),
     routineNote("hoje", "2026-11-23"),
@@ -121,9 +123,8 @@ test("seleciona apenas ocorrências de rotina em dias futuros", () => {
     "futuro-2",
     "filha-futura",
   ]);
-});
-
-test("não seleciona nada quando só existe passado e hoje", () => {
+}],
+  ["não seleciona nada quando só existe passado e hoje", () => {
   const notes = [
     routineNote("passado", "2026-11-20"),
     routineNote("hoje", "2026-11-23"),
@@ -131,7 +132,8 @@ test("não seleciona nada quando só existe passado e hoje", () => {
   ];
 
   assert.deepEqual(selectFutureRoutineNoteIds(notes, TODAY), []);
-});
+}],
+]);
 
 test("remove ocorrências de rotina futuras e preserva as demais notas", () => {
   const notes = [
@@ -149,13 +151,13 @@ test("remove ocorrências de rotina futuras e preserva as demais notas", () => {
 
 const d = (y, m, day) => new Date(y, m - 1, day, 12);
 
-test("daily matches only selected weekdays", () => {
+testGroup("routines-domain: daily matches only selected weekdays (+2)", [
+  ["daily matches only selected weekdays", () => {
   const r = { id: "1", text: "x", type: "daily", days: [1, 3] };
   assert.equal(matchesRoutine(r, d(2026, 10, 12)), true); // segunda
   assert.equal(matchesRoutine(r, d(2026, 10, 13)), false); // terça
-});
-
-test("weekly matches selected weekdays every 1 week", () => {
+}],
+  ["weekly matches selected weekdays every 1 week", () => {
   const r = {
     id: "1",
     text: "x",
@@ -167,9 +169,8 @@ test("weekly matches selected weekdays every 1 week", () => {
   assert.equal(matchesRoutine(r, d(2026, 10, 12)), true); // seg (semana inicial)
   assert.equal(matchesRoutine(r, d(2026, 10, 14)), true); // qua
   assert.equal(matchesRoutine(r, d(2026, 10, 19)), true); // seg da semana seguinte
-});
-
-test("weekly interval=2 skips the off week", () => {
+}],
+  ["weekly interval=2 skips the off week", () => {
   const r = {
     id: "1",
     text: "x",
@@ -182,9 +183,11 @@ test("weekly interval=2 skips the off week", () => {
   assert.equal(matchesRoutine(r, d(2026, 10, 14)), true); // semana 0 (on)
   assert.equal(matchesRoutine(r, d(2026, 10, 19)), false); // semana 1 (off)
   assert.equal(matchesRoutine(r, d(2026, 10, 26)), true); // semana 2 (on)
-});
+}],
+]);
 
-test("weekly without days falls back to startDate weekday", () => {
+testGroup("routines-domain: weekly without days falls back to startDate weekday (+2)", [
+  ["weekly without days falls back to startDate weekday", () => {
   const r = {
     id: "1",
     text: "x",
@@ -194,16 +197,14 @@ test("weekly without days falls back to startDate weekday", () => {
   };
   assert.equal(matchesRoutine(r, d(2026, 10, 12)), true);
   assert.equal(matchesRoutine(r, d(2026, 10, 13)), false);
-});
-
-test("biweekly matches selected weekdays every 2 weeks", () => {
+}],
+  ["biweekly matches selected weekdays every 2 weeks", () => {
   const r = { id: "1", text: "x", type: "biweekly", days: [1], startDate: "2026-10-12" };
   assert.equal(matchesRoutine(r, d(2026, 10, 12)), true);
   assert.equal(matchesRoutine(r, d(2026, 10, 19)), false);
   assert.equal(matchesRoutine(r, d(2026, 10, 26)), true);
-});
-
-test("monthly matches multiple days and last day", () => {
+}],
+  ["monthly matches multiple days and last day", () => {
   const multi = { id: "1", text: "x", type: "monthly", monthDays: [5, 20] };
   assert.equal(matchesRoutine(multi, d(2026, 10, 5)), true);
   assert.equal(matchesRoutine(multi, d(2026, 10, 6)), false);
@@ -212,27 +213,29 @@ test("monthly matches multiple days and last day", () => {
   assert.equal(matchesRoutine(last, d(2026, 10, 31)), true); // outubro tem 31
   assert.equal(matchesRoutine(last, d(2026, 11, 30)), true); // novembro tem 30
   assert.equal(matchesRoutine(last, d(2026, 11, 29)), false);
-});
+}],
+]);
 
-test("monthly legacy monthlyDay still works", () => {
+testGroup("routines-domain: monthly legacy monthlyDay still works (+2)", [
+  ["monthly legacy monthlyDay still works", () => {
   const legacy = { id: "1", text: "x", type: "monthly", monthlyDay: 10 };
   assert.equal(matchesRoutine(legacy, d(2026, 10, 10)), true);
   assert.equal(matchesRoutine(legacy, d(2026, 10, 11)), false);
-});
-
-test("isLastDayOfMonth detects month end", () => {
+}],
+  ["isLastDayOfMonth detects month end", () => {
   assert.equal(isLastDayOfMonth(d(2026, 2, 28)), true); // 2026 não é bissexto
   assert.equal(isLastDayOfMonth(d(2026, 2, 27)), false);
-});
-
-test("matchesLunarRoutine compares phase from lunar data", () => {
+}],
+  ["matchesLunarRoutine compares phase from lunar data", () => {
   const lunarData = { "2026-10-12": { emoji: "🌕" } };
   const r = { id: "1", text: "x", type: "lunar", moonPhase: "full" };
   assert.equal(matchesLunarRoutine(r, d(2026, 10, 12), lunarData), true);
   assert.equal(matchesLunarRoutine(r, d(2026, 10, 13), lunarData), false);
-});
+}],
+]);
 
-test("normalizeRoutineForType mantém weekly/monthly e migra monthlyDay legado", () => {
+testGroup("routines-domain: normalizeRoutineForType mantém weekly/monthly e migra monthlyDay legado (+2)", [
+  ["normalizeRoutineForType mantém weekly/monthly e migra monthlyDay legado", () => {
   const weekly = normalizeRoutineForType({ id: "1", text: "x", type: "weekly" });
   assert.deepEqual(weekly.days, [1, 2, 3, 4, 5]);
   assert.equal(weekly.weekInterval, 1);
@@ -254,14 +257,12 @@ test("normalizeRoutineForType mantém weekly/monthly e migra monthlyDay legado",
     monthlyDay: 12,
   });
   assert.deepEqual(legacy.monthDays, [12]);
-});
-
-test("buildFrequencyConfig serializa monthly", () => {
+}],
+  ["buildFrequencyConfig serializa monthly", () => {
   const cfg = buildFrequencyConfig({ id: "1", text: "x", type: "monthly", monthDays: [5, 20] });
   assert.deepEqual(cfg, { monthDays: [5, 20], lastDayOfMonth: false });
-});
-
-test("toRoutineFrequencyConfig serializa weekly, monthly e lunar", () => {
+}],
+  ["toRoutineFrequencyConfig serializa weekly, monthly e lunar", () => {
   assert.deepEqual(
     toRoutineFrequencyConfig({
       id: "1",
@@ -286,9 +287,11 @@ test("toRoutineFrequencyConfig serializa weekly, monthly e lunar", () => {
     toRoutineFrequencyConfig({ id: "1", text: "x", type: "lunar", moonPhase: "last-quarter" }),
     { moon_phase: "last-quarter" },
   );
-});
+}],
+]);
 
-test("mapDbRoutineRow lê weekly, monthly legado e lunar", () => {
+testGroup("routines-domain: mapDbRoutineRow lê weekly, monthly legado e lunar (+2)", [
+  ["mapDbRoutineRow lê weekly, monthly legado e lunar", () => {
   const legacy = mapDbRoutineRow({
     id: "1",
     text: "x",
@@ -314,24 +317,24 @@ test("mapDbRoutineRow lê weekly, monthly legado e lunar", () => {
     frequency_config: { moon_phase: "last-quarter" },
   });
   assert.equal(backLunar.moonPhase, "last-quarter");
-});
-
-test("routineFieldsFromFrequencyConfig maps moon_phase to moonPhase", () => {
+}],
+  ["routineFieldsFromFrequencyConfig maps moon_phase to moonPhase", () => {
   assert.deepEqual(routineFieldsFromFrequencyConfig({ moon_phase: "last-quarter" }), {
     moonPhase: "last-quarter",
   });
   assert.deepEqual(routineFieldsFromFrequencyConfig({ moonPhase: "new" }), {
     moonPhase: "new",
   });
-});
-
-test("sanitizeRoutine preserva paused apenas quando true", () => {
+}],
+  ["sanitizeRoutine preserva paused apenas quando true", () => {
   assert.equal(sanitizeRoutine({ text: "x", paused: true }).paused, true);
   assert.equal(sanitizeRoutine({ text: "x", paused: false }).paused, undefined);
   assert.equal(sanitizeRoutine({ text: "x" }).paused, undefined);
-});
+}],
+]);
 
-test("normalizeRoutineForType preserva paused e projectId", () => {
+testGroup("routines-domain: normalizeRoutineForType preserva paused e projectId (+2)", [
+  ["normalizeRoutineForType preserva paused e projectId", () => {
   const projectId = "11111111-1111-4111-8111-111111111111";
   const normalized = normalizeRoutineForType({
     id: "11111111-1111-4111-8111-111111111112",
@@ -342,9 +345,8 @@ test("normalizeRoutineForType preserva paused e projectId", () => {
   });
   assert.equal(normalized.paused, true);
   assert.equal(normalized.projectId, projectId);
-});
-
-test("paused sobrevive ao frequency_config (build e API)", () => {
+}],
+  ["paused sobrevive ao frequency_config (build e API)", () => {
   const routine = {
     id: "11111111-1111-4111-8111-111111111113",
     text: "x",
@@ -370,9 +372,8 @@ test("paused sobrevive ao frequency_config (build e API)", () => {
     routineFieldsFromFrequencyConfig({ paused: false }).paused,
     undefined,
   );
-});
-
-test("rotina pausada fica fora do plano de notificações", () => {
+}],
+  ["rotina pausada fica fora do plano de notificações", () => {
   const routine = {
     id: "r1",
     text: "Pausada",
@@ -398,7 +399,8 @@ test("rotina pausada fica fora do plano de notificações", () => {
     plan.some((item) => item.kind === "routine"),
     false,
   );
-});
+}],
+]);
 
 test("botão de pausar existe na linha compartilhada por desktop e mobile", () => {
   const row = read("app/components/RoutineRow/RoutineRow.tsx");
@@ -417,7 +419,8 @@ const ROUTINE_ID = "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 const SUBTASK_ID = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 const USER_ID = "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
-test("sanitizeRoutine keeps valid subtasks and drops empty ones", () => {
+testGroup("routines-domain: sanitizeRoutine keeps valid subtasks and drops empty ones (+2)", [
+  ["sanitizeRoutine keeps valid subtasks and drops empty ones", () => {
   const routine = sanitizeRoutine({
     type: "daily",
     text: "Academia",
@@ -430,14 +433,12 @@ test("sanitizeRoutine keeps valid subtasks and drops empty ones", () => {
   assert.equal(routine.subtasks.length, 1);
   assert.equal(routine.subtasks[0].text, "Fazer alongamento");
   assert.ok(routine.subtasks[0].id.length > 0);
-});
-
-test("sanitizeRoutine omits subtasks when none are valid", () => {
+}],
+  ["sanitizeRoutine omits subtasks when none are valid", () => {
   const routine = sanitizeRoutine({ type: "daily", text: "x" });
   assert.equal(routine.subtasks, undefined);
-});
-
-test("normalizeRoutineForType preserves subtasks", () => {
+}],
+  ["normalizeRoutineForType preserves subtasks", () => {
   const normalized = normalizeRoutineForType({
     id: ROUTINE_ID,
     text: "Academia",
@@ -448,9 +449,11 @@ test("normalizeRoutineForType preserves subtasks", () => {
   });
 
   assert.deepEqual(normalized.subtasks, [{ id: SUBTASK_ID, text: "Alongar" }]);
-});
+}],
+]);
 
-test("mapDbRoutineRow reads subtasks from the row", () => {
+testGroup("routines-domain: mapDbRoutineRow reads subtasks from the row (+1)", [
+  ["mapDbRoutineRow reads subtasks from the row", () => {
   const routine = mapDbRoutineRow({
     id: ROUTINE_ID,
     text: "Academia",
@@ -460,9 +463,8 @@ test("mapDbRoutineRow reads subtasks from the row", () => {
   });
 
   assert.deepEqual(routine.subtasks, [{ id: SUBTASK_ID, text: "Alongar" }]);
-});
-
-test("toDbRoutineRow writes subtasks", () => {
+}],
+  ["toDbRoutineRow writes subtasks", () => {
   const db = toDbRoutineRow(
     {
       id: ROUTINE_ID,
@@ -475,12 +477,14 @@ test("toDbRoutineRow writes subtasks", () => {
   );
 
   assert.deepEqual(db.subtasks, [{ id: SUBTASK_ID, text: "Alongar" }]);
-});
+}],
+]);
 
 const DAY = "2026-11-27";
 const OTHER_DAY = "2026-11-28";
 
-test("buildRoutineNotes expands a routine into a parent plus subtasks", () => {
+testGroup("routines-domain: buildRoutineNotes expands a routine into a parent plus subtasks (+1)", [
+  ["buildRoutineNotes expands a routine into a parent plus subtasks", () => {
   const notes = buildRoutineNotes(
     {
       id: ROUTINE_ID,
@@ -505,9 +509,8 @@ test("buildRoutineNotes expands a routine into a parent plus subtasks", () => {
   assert.equal(firstChild.parentId, parent.id);
   assert.equal(firstChild.routineId, ROUTINE_ID);
   assert.equal(secondChild.parentId, parent.id);
-});
-
-test("buildRoutineNotes returns a single parent when the routine has no subtasks", () => {
+}],
+  ["buildRoutineNotes returns a single parent when the routine has no subtasks", () => {
   const notes = buildRoutineNotes(
     { id: ROUTINE_ID, text: "Academia", type: "daily" },
     DAY,
@@ -515,7 +518,8 @@ test("buildRoutineNotes returns a single parent when the routine has no subtasks
 
   assert.equal(notes.length, 1);
   assert.equal(notes[0].parentId, undefined);
-});
+}],
+]);
 
 function buildTemplateNotes(subtaskTexts) {
   return buildRoutineNotes(
@@ -540,7 +544,8 @@ const EXISTING_PARENT = {
   routineId: ROUTINE_ID,
 };
 
-test("syncRoutineTemplateNotes adds missing subtasks to an existing occurrence", () => {
+testGroup("routines-domain: syncRoutineTemplateNotes adds missing subtasks to an existing occurrence (+2)", [
+  ["syncRoutineTemplateNotes adds missing subtasks to an existing occurrence", () => {
   const generated = buildTemplateNotes(["Aquecer", "Alongar"]);
   const existingChild = {
     id: "note-child",
@@ -572,9 +577,8 @@ test("syncRoutineTemplateNotes adds missing subtasks to an existing occurrence",
   assert.equal(added.routineId, ROUTINE_ID);
   assert.equal(added.completed, false);
   assert.deepEqual(result.removedIds, []);
-});
-
-test("syncRoutineTemplateNotes removes subtasks that left the template", () => {
+}],
+  ["syncRoutineTemplateNotes removes subtasks that left the template", () => {
   const generated = buildTemplateNotes(["Aquecer"]);
   const keptChild = {
     id: "note-keep",
@@ -604,9 +608,8 @@ test("syncRoutineTemplateNotes removes subtasks that left the template", () => {
     [EXISTING_PARENT.id, keptChild.id],
   );
   assert.deepEqual(result.removedIds, [removedChild.id]);
-});
-
-test("syncRoutineTemplateNotes is a no-op when the occurrence is in sync", () => {
+}],
+  ["syncRoutineTemplateNotes is a no-op when the occurrence is in sync", () => {
   const generated = buildTemplateNotes(["Aquecer"]);
   const current = [
     EXISTING_PARENT,
@@ -625,9 +628,11 @@ test("syncRoutineTemplateNotes is a no-op when the occurrence is in sync", () =>
   assert.equal(result.changed, false);
   assert.equal(result.notes, current);
   assert.deepEqual(result.removedIds, []);
-});
+}],
+]);
 
-test("syncRoutineTemplateNotes removes all children when the template has none", () => {
+testGroup("routines-domain: syncRoutineTemplateNotes removes all children when the template has none (+2)", [
+  ["syncRoutineTemplateNotes removes all children when the template has none", () => {
   const generated = buildTemplateNotes([]);
   const orphan = {
     id: "note-orphan",
@@ -646,9 +651,8 @@ test("syncRoutineTemplateNotes removes all children when the template has none",
   assert.equal(result.changed, true);
   assert.deepEqual(result.notes, [EXISTING_PARENT]);
   assert.deepEqual(result.removedIds, [orphan.id]);
-});
-
-test("syncRoutineTemplateNotes appends the whole group when the parent is missing", () => {
+}],
+  ["syncRoutineTemplateNotes appends the whole group when the parent is missing", () => {
   const generated = buildTemplateNotes(["Aquecer", "Alongar"]);
 
   const result = syncRoutineTemplateNotes(generated, []);
@@ -661,9 +665,8 @@ test("syncRoutineTemplateNotes appends the whole group when the parent is missin
   assert.equal(result.notes[0].parentId, undefined);
   assert.equal(result.notes[1].parentId, result.notes[0].id);
   assert.deepEqual(result.removedIds, []);
-});
-
-test("syncRoutineTemplateNotes orders subtasks like the template", () => {
+}],
+  ["syncRoutineTemplateNotes orders subtasks like the template", () => {
   const generated = buildTemplateNotes(["Aquecer", "Alongar"]);
   const alongar = {
     id: "note-alongar",
@@ -695,9 +698,11 @@ test("syncRoutineTemplateNotes orders subtasks like the template", () => {
   assert.equal(result.notes[1].completed, true);
   assert.equal(result.notes[2].completed, true);
   assert.deepEqual(result.removedIds, []);
-});
+}],
+]);
 
-test("syncRoutineNotesForDate syncs several routines of the same day", () => {
+testGroup("routines-domain: syncRoutineNotesForDate syncs several routines of the same day (+2)", [
+  ["syncRoutineNotesForDate syncs several routines of the same day", () => {
   const OTHER_ROUTINE_ID = "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380b22";
 
   const templates = [
@@ -732,9 +737,8 @@ test("syncRoutineNotesForDate syncs several routines of the same day", () => {
     ["Academia", "Aquecer", "Alongar", "Estudo", "Ler"],
   );
   assert.deepEqual(result.removedIds, []);
-});
-
-test("syncRoutineNotesForDate is a no-op when every routine is in sync", () => {
+}],
+  ["syncRoutineNotesForDate is a no-op when every routine is in sync", () => {
   const templates = buildTemplateNotes(["Aquecer"]);
   const current = [
     EXISTING_PARENT,
@@ -752,9 +756,8 @@ test("syncRoutineNotesForDate is a no-op when every routine is in sync", () => {
 
   assert.equal(result.changed, false);
   assert.equal(result.notes, current);
-});
-
-test("resolveIncomingRoutineSubtasks adota subtarefas externas quando mudam", () => {
+}],
+  ["resolveIncomingRoutineSubtasks adota subtarefas externas quando mudam", () => {
   const incoming = [{ id: SUBTASK_ID, text: "Alongar" }];
   const adopted = resolveIncomingRoutineSubtasks({
     incoming,
@@ -764,9 +767,11 @@ test("resolveIncomingRoutineSubtasks adota subtarefas externas quando mudam", ()
 
   assert.deepEqual(adopted, incoming);
   assert.notEqual(adopted, incoming);
-});
+}],
+]);
 
-test("resolveIncomingRoutineSubtasks ignora o eco da própria emissão", () => {
+testGroup("routines-domain: resolveIncomingRoutineSubtasks ignora o eco da própria emissão (+2)", [
+  ["resolveIncomingRoutineSubtasks ignora o eco da própria emissão", () => {
   const emitted = [{ id: SUBTASK_ID, text: "Alongar" }];
   const result = resolveIncomingRoutineSubtasks({
     incoming: emitted,
@@ -775,9 +780,8 @@ test("resolveIncomingRoutineSubtasks ignora o eco da própria emissão", () => {
   });
 
   assert.equal(result, null);
-});
-
-test("resolveIncomingRoutineSubtasks não re-renderiza quando o conteúdo é igual", () => {
+}],
+  ["resolveIncomingRoutineSubtasks não re-renderiza quando o conteúdo é igual", () => {
   const subtasks = [{ id: SUBTASK_ID, text: "Alongar" }];
   const result = resolveIncomingRoutineSubtasks({
     incoming: subtasks.map((item) => ({ ...item })),
@@ -786,15 +790,15 @@ test("resolveIncomingRoutineSubtasks não re-renderiza quando o conteúdo é igu
   });
 
   assert.equal(result, null);
-});
-
-test("RoutineRow sincroniza subtarefas quando a rotina chega depois de abrir", () => {
+}],
+  ["RoutineRow sincroniza subtarefas quando a rotina chega depois de abrir", () => {
   const row = read("app/components/RoutineRow/RoutineRow.tsx");
 
   assert.match(row, /\[routine\.id, routine\.subtasks\]/);
   assert.equal(row.includes("resolveIncomingRoutineSubtasks"), true);
   assert.equal(row.includes("lastEmittedSubtasksRef"), true);
-});
+}],
+]);
 
 test("updateRoutineLinkedNoteText leaves subtasks untouched", () => {
   const result = updateRoutineLinkedNoteText(
@@ -833,7 +837,8 @@ const ROUTINE = {
   ],
 };
 
-test("buildRoutineNotes é idempotente: gerar de novo devolve os mesmos ids", () => {
+testGroup("routines-domain: buildRoutineNotes é idempotente: gerar de novo devolve os mesmos ids (+2)", [
+  ["buildRoutineNotes é idempotente: gerar de novo devolve os mesmos ids", () => {
   const first = buildRoutineNotes(ROUTINE, DAY);
   const second = buildRoutineNotes(ROUTINE, DAY);
 
@@ -842,18 +847,16 @@ test("buildRoutineNotes é idempotente: gerar de novo devolve os mesmos ids", ()
     second.map((note) => note.id),
   );
   assert.equal(new Set(first.map((note) => note.id)).size, first.length);
-});
-
-test("buildRoutineNotes do mesmo dia nunca gera ids aleatórios", () => {
+}],
+  ["buildRoutineNotes do mesmo dia nunca gera ids aleatórios", () => {
   const id = buildRoutineNotes(ROUTINE, DAY)[0].id;
   for (let i = 0; i < 5; i++) {
     assert.equal(buildRoutineNotes(ROUTINE, DAY)[0].id, id);
   }
   // Formato UUID derivado da semente (não do `generateId` aleatório).
   assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-});
-
-test("dias diferentes têm ocorrências diferentes", () => {
+}],
+  ["dias diferentes têm ocorrências diferentes", () => {
   const today = buildRoutineNotes(ROUTINE, DAY);
   const tomorrow = buildRoutineNotes(ROUTINE, "2026-11-28");
 
@@ -861,9 +864,11 @@ test("dias diferentes têm ocorrências diferentes", () => {
     today.map((note) => note.id),
     tomorrow.map((note) => note.id),
   );
-});
+}],
+]);
 
-test("rotinas diferentes no mesmo dia têm ocorrências diferentes", () => {
+testGroup("routines-domain: rotinas diferentes no mesmo dia têm ocorrências diferentes (+2)", [
+  ["rotinas diferentes no mesmo dia têm ocorrências diferentes", () => {
   const a = buildRoutineNotes(ROUTINE, DAY);
   const b = buildRoutineNotes(
     { ...ROUTINE, id: OTHER_ROUTINE_ID, text: "Estudo" },
@@ -872,9 +877,8 @@ test("rotinas diferentes no mesmo dia têm ocorrências diferentes", () => {
 
   assert.notEqual(a[0].id, b[0].id);
   assert.ok(!b.some((note) => a.some((other) => other.id === note.id)));
-});
-
-test("subtarefas usam o id do template, não um id novo", () => {
+}],
+  ["subtarefas usam o id do template, não um id novo", () => {
   const notes = buildRoutineNotes(ROUTINE, DAY);
   const parent = notes[0];
   const children = notes.slice(1);
@@ -883,9 +887,8 @@ test("subtarefas usam o id do template, não um id novo", () => {
   assert.ok(children.every((child) => child.parentId === parent.id));
   // Ids determinísticos e distintos entre subtarefas.
   assert.equal(new Set(children.map((child) => child.id)).size, 2);
-});
-
-test("syncRoutineNotesForDate colapsa duplicatas antigas em uma ocorrência", () => {
+}],
+  ["syncRoutineNotesForDate colapsa duplicatas antigas em uma ocorrência", () => {
   const templates = buildRoutineTemplatesForDate([ROUTINE], DAY, () => true);
 
   // Base legada: três pais da mesma rotina no mesmo dia, cada um com uma
@@ -943,9 +946,11 @@ test("syncRoutineNotesForDate colapsa duplicatas antigas em uma ocorrência", ()
 
   assert.ok(result.removedIds.includes("legacy-2"));
   assert.ok(result.removedIds.includes("legacy-3"));
-});
+}],
+]);
 
-test("subtarefa nova no template ganha id estável e não vaza para o dia seguinte", () => {
+testGroup("routines-domain: subtarefa nova no template ganha id estável e não vaza para o dia seguinte (+1)", [
+  ["subtarefa nova no template ganha id estável e não vaza para o dia seguinte", () => {
   const templates = buildRoutineTemplatesForDate([ROUTINE], DAY, () => true);
   const updatedTemplate = buildRoutineTemplatesForDate(
     [
@@ -968,9 +973,8 @@ test("subtarefa nova no template ganha id estável e não vaza para o dia seguin
     third.notes.filter((note) => note.parentId).length,
     3,
   );
-});
-
-test("templates não incluem rotina que não ocorre no dia", () => {
+}],
+  ["templates não incluem rotina que não ocorre no dia", () => {
   const routines = [
     ROUTINE,
     {
@@ -989,7 +993,8 @@ test("templates não incluem rotina que não ocorre no dia", () => {
 
   assert.equal(templates.filter((note) => !note.parentId).length, 1);
   assert.equal(templates[0].routineId, ROUTINE_ID);
-});
+}],
+]);
 
 // ─── Colapso de duplicatas legadas (qualquer dia carregado) ────────────────
 const { collapseRoutineOccurrences } = await import(
@@ -1007,7 +1012,8 @@ function legacyParent(id, overrides = {}) {
   };
 }
 
-test("collapseRoutineOccurrences mantém uma ocorrência e apaga as outras", () => {
+testGroup("routines-domain: collapseRoutineOccurrences mantém uma ocorrência e apaga as outras (+2)", [
+  ["collapseRoutineOccurrences mantém uma ocorrência e apaga as outras", () => {
   const result = collapseRoutineOccurrences([
     legacyParent("p1"),
     legacyParent("p2", { text: "" }),
@@ -1020,9 +1026,8 @@ test("collapseRoutineOccurrences mantém uma ocorrência e apaga as outras", () 
     ["p1"],
   );
   assert.deepEqual(result.removedIds.sort(), ["p2", "p3"]);
-});
-
-test("collapseRoutineOccurrences prefere o pai com texto e mais subtarefas", () => {
+}],
+  ["collapseRoutineOccurrences prefere o pai com texto e mais subtarefas", () => {
   const result = collapseRoutineOccurrences([
     legacyParent("sem-texto", { text: "" }),
     legacyParent("vazio"),
@@ -1042,9 +1047,8 @@ test("collapseRoutineOccurrences prefere o pai com texto e mais subtarefas", () 
     ["cheio", "cheio-sub"],
   );
   assert.deepEqual(result.removedIds.sort(), ["sem-texto", "vazio"]);
-});
-
-test("collapseRoutineOccurrences herda subtarefas únicas dos pais descartados", () => {
+}],
+  ["collapseRoutineOccurrences herda subtarefas únicas dos pais descartados", () => {
   const result = collapseRoutineOccurrences([
     legacyParent("keeper"),
     {
@@ -1098,9 +1102,11 @@ test("collapseRoutineOccurrences herda subtarefas únicas dos pais descartados",
   assert.ok(children.every((child) => child.parentId === parents[0].id));
   assert.ok(result.removedIds.includes("keeper-sub"));
   assert.ok(result.removedIds.includes("keeper"));
-});
+}],
+]);
 
-test("collapseRoutineOccurrences reaproveita subtarefa única do pai descartado", () => {
+testGroup("routines-domain: collapseRoutineOccurrences reaproveita subtarefa única do pai descartado (+2)", [
+  ["collapseRoutineOccurrences reaproveita subtarefa única do pai descartado", () => {
   const result = collapseRoutineOccurrences([
     legacyParent("keeper"),
     {
@@ -1136,9 +1142,8 @@ test("collapseRoutineOccurrences reaproveita subtarefa única do pai descartado"
       ["dup-sub-alongar", "keeper"],
     ],
   );
-});
-
-test("collapseRoutineOccurrences preserva notas que não são rotina", () => {
+}],
+  ["collapseRoutineOccurrences preserva notas que não são rotina", () => {
   const notes = [
     { id: "livre", text: "Comprar pão", isCheckbox: true, completed: false },
     legacyParent("p1"),
@@ -1150,16 +1155,16 @@ test("collapseRoutineOccurrences preserva notas que não são rotina", () => {
     result.notes.map((note) => note.id),
     ["livre", "p1"],
   );
-});
-
-test("collapseRoutineOccurrences é no-op quando não há duplicata", () => {
+}],
+  ["collapseRoutineOccurrences é no-op quando não há duplicata", () => {
   const notes = buildRoutineNotes(ROUTINE, DAY);
   const result = collapseRoutineOccurrences(notes);
 
   assert.equal(result.changed, false);
   assert.equal(result.notes, notes);
   assert.deepEqual(result.removedIds, []);
-});
+}],
+]);
 
 test("collapseRoutineOccurrences não mexe em rotinas diferentes", () => {
   const notes = [
@@ -1177,16 +1182,16 @@ const { appendMissingRoutineOccurrences } = await import(
   "../app/features/notes/domain/routineOccurrencePolicy.ts"
 );
 
-test("appendMissingRoutineOccurrences adiciona o dia vazio uma única vez", () => {
+testGroup("routines-domain: appendMissingRoutineOccurrences adiciona o dia vazio uma única vez (+1)", [
+  ["appendMissingRoutineOccurrences adiciona o dia vazio uma única vez", () => {
   const templates = buildRoutineTemplatesForDate([ROUTINE], DAY, () => true);
   const once = appendMissingRoutineOccurrences([], templates);
   const twice = appendMissingRoutineOccurrences(once, templates);
 
   assert.equal(once.length, 3);
   assert.equal(twice, once);
-});
-
-test("appendMissingRoutineOccurrences não recria rotina já no dia", () => {
+}],
+  ["appendMissingRoutineOccurrences não recria rotina já no dia", () => {
   const templates = buildRoutineTemplatesForDate([ROUTINE], DAY, () => true);
   const current = [
     {
@@ -1200,4 +1205,5 @@ test("appendMissingRoutineOccurrences não recria rotina já no dia", () => {
 
   const merged = appendMissingRoutineOccurrences(current, templates);
   assert.equal(merged, current);
-});
+}],
+]);

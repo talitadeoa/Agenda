@@ -33,6 +33,7 @@ import {
   tableDef,
   todayLocal,
 } from "../scripts/agenda-mcp.mjs";
+import { testGroup } from "./helpers/test.js";
 
 const WRITE_TOOLS = [
   "agenda_create",
@@ -61,33 +62,33 @@ const READ_TOOLS = [
   "agenda_farol",
 ];
 
-test("every table declares writable columns inside its readable columns", () => {
+testGroup("agenda-mcp: every table declares writable columns inside its readable columns (+2)", [
+  ["every table declares writable columns inside its readable columns", () => {
   for (const [name, def] of Object.entries(TABLES)) {
     assert.ok(def.columns.includes("id"), `${name} deve expor id`);
     for (const column of def.writable) {
       assert.ok(def.columns.includes(column), `${name}.${column} nao esta em columns`);
     }
   }
-});
-
-test("user_id is never writable", () => {
+}],
+  ["user_id is never writable", () => {
   for (const [name, def] of Object.entries(TABLES)) {
     assert.ok(!def.writable.includes("user_id"), `${name} nao pode gravar user_id`);
   }
-});
-
-test("assertColumns accepts writable columns and rejects the rest", () => {
+}],
+  ["assertColumns accepts writable columns and rejects the rest", () => {
   assert.doesNotThrow(() => assertColumns("notes", { text: "oi", date: "2026-11-24" }, "write"));
   assert.throws(() => assertColumns("notes", { user_id: "x" }, "write"), /não permitida/);
   assert.throws(() => assertColumns("notes", { nope: 1 }, "write"), /não permitida/);
-});
+}],
+]);
 
-test("tableDef rejects unknown tables listing the valid ones", () => {
+testGroup("agenda-mcp: tableDef rejects unknown tables listing the valid ones (+2)", [
+  ["tableDef rejects unknown tables listing the valid ones", () => {
   assert.equal(tableDef("notes"), TABLES.notes);
   assert.throws(() => tableDef("tarefas"), /Tabela inválida: tarefas/);
-});
-
-test("encodeFilter covers plain, null, array and operator filters", () => {
+}],
+  ["encodeFilter covers plain, null, array and operator filters", () => {
   assert.equal(encodeFilter("date", "2026-11-24"), "date=eq.2026-11-24");
   assert.equal(encodeFilter("id", null), "id=is.null");
   assert.equal(encodeFilter("id", ["a", "b"]), 'id=in.("a","b")');
@@ -97,13 +98,14 @@ test("encodeFilter covers plain, null, array and operator filters", () => {
     "text=ilike.*reunião*",
   );
   assert.equal(encodeFilter("parent_id", { op: "is", value: null }), "parent_id=is.null");
-});
-
-test("encodeFilter rejects unknown operators", () => {
+}],
+  ["encodeFilter rejects unknown operators", () => {
   assert.throws(() => encodeFilter("text", { op: "drop", value: "x" }), /Operador inválido/);
-});
+}],
+]);
 
-test("buildQuery validates columns, clamps limit and keeps order", () => {
+testGroup("agenda-mcp: buildQuery validates columns, clamps limit and keeps order (+2)", [
+  ["buildQuery validates columns, clamps limit and keeps order", () => {
   const query = buildQuery("notes", {
     filters: { date: "2026-11-24" },
     select: "id,text",
@@ -116,9 +118,8 @@ test("buildQuery validates columns, clamps limit and keeps order", () => {
   assert.equal(query.get("limit"), "500");
 
   assert.throws(() => buildQuery("notes", { filters: { nope: 1 } }), /Filtro inválido/);
-});
-
-test("write tools require confirm=true in their schema", () => {
+}],
+  ["write tools require confirm=true in their schema", () => {
   const byName = new Map(TOOLS.map((tool) => [tool.name, tool]));
   for (const name of WRITE_TOOLS) {
     const tool = byName.get(name);
@@ -126,26 +127,26 @@ test("write tools require confirm=true in their schema", () => {
     assert.ok(tool.inputSchema.properties.confirm, `${name} deve expor confirm`);
     assert.ok(tool.inputSchema.required.includes("confirm"), `${name} deve exigir confirm`);
   }
-});
-
-test("read tools do not ask for confirm", () => {
+}],
+  ["read tools do not ask for confirm", () => {
   const byName = new Map(TOOLS.map((tool) => [tool.name, tool]));
   for (const name of READ_TOOLS) {
     const tool = byName.get(name);
     assert.ok(tool, `${name} deve existir`);
     assert.ok(!tool.inputSchema.properties.confirm, `${name} nao deve pedir confirm`);
   }
-});
+}],
+]);
 
-test("every tool has a description and an object schema", () => {
+testGroup("agenda-mcp: every tool has a description and an object schema (+2)", [
+  ["every tool has a description and an object schema", () => {
   for (const tool of TOOLS) {
     assert.equal(typeof tool.description, "string");
     assert.ok(tool.description.length > 10, `${tool.name} sem descricao util`);
     assert.equal(tool.inputSchema.type, "object");
   }
-});
-
-test("read tools declare readOnlyHint and write tools declare destructive only on delete", () => {
+}],
+  ["read tools declare readOnlyHint and write tools declare destructive only on delete", () => {
   const byName = new Map(TOOLS.map((tool) => [tool.name, tool]));
   for (const name of READ_TOOLS) {
     assert.equal(byName.get(name).annotations?.readOnlyHint, true, `${name} deve ser readOnlyHint`);
@@ -155,18 +156,19 @@ test("read tools declare readOnlyHint and write tools declare destructive only o
   }
   assert.equal(byName.get("agenda_delete").annotations?.destructiveHint, true);
   assert.equal(byName.get("agenda_create").annotations?.destructiveHint, false);
-});
-
-test("buildSearchOr keeps special characters inside quoted ilike values", () => {
+}],
+  ["buildSearchOr keeps special characters inside quoted ilike values", () => {
   assert.equal(buildSearchOr(["text"], "reunião"), '(text.ilike."*reunião*")');
   assert.equal(
     buildSearchOr(["text", "note"], 'a,b)("x"\n'),
     '(text.ilike."*a,b)(\\"x\\"*",note.ilike."*a,b)(\\"x\\"*")',
   );
   assert.equal(buildSearchOr(["text"], "a\nb"), '(text.ilike."*a b*")');
-});
+}],
+]);
 
-test("describeSchema exposes columns, writable and notes per table", () => {
+testGroup("agenda-mcp: describeSchema exposes columns, writable and notes per table (+2)", [
+  ["describeSchema exposes columns, writable and notes per table", () => {
   const all = describeSchema();
   assert.ok(all.tables.notes);
   assert.deepEqual(all.tables.notes.columns, TABLES.notes.columns);
@@ -178,9 +180,8 @@ test("describeSchema exposes columns, writable and notes per table", () => {
   assert.equal(all.tables.metas, undefined);
   assert.throws(() => describeSchema("metas"), /Tabela inválida/);
   assert.throws(() => describeSchema("tarefas"), /Tabela inválida/);
-});
-
-test("buildNoteTree nests subtasks under their parents", () => {
+}],
+  ["buildNoteTree nests subtasks under their parents", () => {
   const notes = [
     { id: "p1", text: "pai", parent_id: null },
     { id: "c1", text: "filha", parent_id: "p1" },
@@ -194,17 +195,18 @@ test("buildNoteTree nests subtasks under their parents", () => {
       ["p2", []],
     ],
   );
-});
-
-test("computeProjectProgress derives completed/total and null ratio for empty projects", () => {
+}],
+  ["computeProjectProgress derives completed/total and null ratio for empty projects", () => {
   assert.deepEqual(computeProjectProgress([]), { completed: 0, total: 0, ratio: null });
   assert.deepEqual(
     computeProjectProgress([{ completed: true }, { completed: false }]),
     { completed: 1, total: 2, ratio: 0.5 },
   );
-});
+}],
+]);
 
-test("dry_run previews writes without touching the network or requiring confirm", async () => {
+testGroup("agenda-mcp: dry_run previews writes without touching the network or requiring confirm (+2)", [
+  ["dry_run previews writes without touching the network or requiring confirm", async () => {
   const preview = await callTool("agenda_create", {
     table: "notes",
     data: { text: "teste" },
@@ -232,9 +234,8 @@ test("dry_run previews writes without touching the network or requiring confirm"
     dry_run: true,
   });
   assert.equal(togglePreview.completed, "(inverte)");
-});
-
-test("projects expose image_url as writable and sanitize http(s) links", () => {
+}],
+  ["projects expose image_url as writable and sanitize http(s) links", () => {
   assert.ok(TABLES.projects.columns.includes("image_url"));
   assert.ok(TABLES.projects.writable.includes("image_url"));
   assert.equal(
@@ -246,9 +247,8 @@ test("projects expose image_url as writable and sanitize http(s) links", () => {
   assert.equal(sanitizeProjectImageUrl("https://exemplo.com/a b.jpg"), "");
   assert.equal(sanitizeProjectImageUrl(""), "");
   assert.equal(sanitizeProjectImageUrl(null), "");
-});
-
-test("project tools preview writes with dry_run and validate fields without network", async () => {
+}],
+  ["project tools preview writes with dry_run and validate fields without network", async () => {
   const created = await callTool("agenda_create_project", {
     name: "Reforma",
     area: "Casa",
@@ -316,9 +316,11 @@ test("project tools preview writes with dry_run and validate fields without netw
     }),
     /Nada para atualizar/,
   );
-});
+}],
+]);
 
-test("normalizeScheduleDate accepts real dates and treats empty as clear", () => {
+testGroup("agenda-mcp: normalizeScheduleDate accepts real dates and treats empty as clear (+2)", [
+  ["normalizeScheduleDate accepts real dates and treats empty as clear", () => {
   assert.equal(normalizeScheduleDate("2027-01-05"), "2027-01-05");
   assert.equal(normalizeScheduleDate(" 2027-01-05 "), "2027-01-05");
   assert.equal(normalizeScheduleDate(""), null);
@@ -326,9 +328,8 @@ test("normalizeScheduleDate accepts real dates and treats empty as clear", () =>
   assert.equal(normalizeScheduleDate(undefined), null);
   assert.throws(() => normalizeScheduleDate("05/01/2027"), /date inválida/);
   assert.throws(() => normalizeScheduleDate("2027-02-30"), /data real/);
-});
-
-test("resolveBacklogTask resolves by id, exact text and case-insensitive fallback", () => {
+}],
+  ["resolveBacklogTask resolves by id, exact text and case-insensitive fallback", () => {
   const tasks = [
     { id: "t1", text: "Prazos", project_id: "p1" },
     { id: "t2", text: "Revisar", project_id: "p1" },
@@ -350,9 +351,8 @@ test("resolveBacklogTask resolves by id, exact text and case-insensitive fallbac
       ),
     /Mais de uma tarefa/,
   );
-});
-
-test("attachProjectTaskSchedules maps scheduled_date from parent source_id notes", () => {
+}],
+  ["attachProjectTaskSchedules maps scheduled_date from parent source_id notes", () => {
   const tasks = [
     { id: "t1", text: "a" },
     { id: "t2", text: "b" },
@@ -374,9 +374,11 @@ test("attachProjectTaskSchedules maps scheduled_date from parent source_id notes
     scheduled_date: null,
     scheduled_note_id: null,
   });
-});
+}],
+]);
 
-test("findProjectTaskScheduleCandidates finds linked notes and orphan same-text notes", () => {
+testGroup("agenda-mcp: findProjectTaskScheduleCandidates finds linked notes and orphan same-text notes (+2)", [
+  ["findProjectTaskScheduleCandidates finds linked notes and orphan same-text notes", () => {
   const task = { id: "t-new", project_id: "p1", text: "Prazos" };
   const parentNotes = [
     { id: "linked", parent_id: null, project_id: "p1", source_id: "t-new", text: "Outro" },
@@ -393,9 +395,8 @@ test("findProjectTaskScheduleCandidates finds linked notes and orphan same-text 
   assert.deepEqual(linked.map((note) => note.id), ["linked"]);
   assert.deepEqual(orphans.map((note) => note.id), ["orphan"]);
   assert.deepEqual(candidates.map((note) => note.id), ["linked", "orphan"]);
-});
-
-test("planProjectTaskSchedule creates linked parent and subtasks without duplicating", () => {
+}],
+  ["planProjectTaskSchedule creates linked parent and subtasks without duplicating", () => {
   const task = {
     id: "t1",
     project_id: "p1",
@@ -447,9 +448,8 @@ test("planProjectTaskSchedule creates linked parent and subtasks without duplica
     ],
   );
   assert.deepEqual(plan.delete_parent_ids, []);
-});
-
-test("planProjectTaskSchedule moves parent and children dates together", () => {
+}],
+  ["planProjectTaskSchedule moves parent and children dates together", () => {
   const task = { id: "t1", project_id: "p1", text: "Live" };
   const parentNotes = [
     { id: "n1", date: "2027-01-05", text: "Live", parent_id: null, project_id: "p1", source_id: "t1" },
@@ -487,9 +487,11 @@ test("planProjectTaskSchedule moves parent and children dates together", () => {
   assert.equal(same.action, "unchanged");
   assert.equal(same.parent_update, null);
   assert.deepEqual(same.child_updates, []);
-});
+}],
+]);
 
-test("planProjectTaskSchedule adopts orphan scheduled note instead of creating duplicate", () => {
+testGroup("agenda-mcp: planProjectTaskSchedule adopts orphan scheduled note instead of creating duplicate (+2)", [
+  ["planProjectTaskSchedule adopts orphan scheduled note instead of creating duplicate", () => {
   const task = { id: "t-new", project_id: "p1", text: "Prazos" };
   const parentNotes = [
     { id: "orphan", date: "2027-01-05", text: "Prazos", parent_id: null, project_id: "p1", source_id: "t-old" },
@@ -513,9 +515,8 @@ test("planProjectTaskSchedule adopts orphan scheduled note instead of creating d
   assert.deepEqual(plan.child_updates, [{ id: "c1", data: { date: "2027-02-01" } }]);
   assert.equal(plan.parent_insert, null);
   assert.deepEqual(plan.delete_parent_ids, []);
-});
-
-test("planProjectTaskSchedule dedupes repeated schedules preferring the target date", () => {
+}],
+  ["planProjectTaskSchedule dedupes repeated schedules preferring the target date", () => {
   const task = { id: "t1", project_id: "p1", text: "Live" };
   const parentNotes = [
     { id: "a", date: "2027-01-05", text: "Live", parent_id: null, project_id: "p1", source_id: "t1" },
@@ -534,9 +535,8 @@ test("planProjectTaskSchedule dedupes repeated schedules preferring the target d
   assert.equal(plan.parent_update, null);
   assert.deepEqual(plan.delete_parent_ids, ["a"]);
   assert.deepEqual(plan.delete_child_ids, ["ca"]);
-});
-
-test("planProjectTaskSchedule clears dates deleting parent and children notes", () => {
+}],
+  ["planProjectTaskSchedule clears dates deleting parent and children notes", () => {
   const task = { id: "t1", project_id: "p1", text: "Live" };
   const parentNotes = [
     { id: "n1", date: "2027-01-05", text: "Live", parent_id: null, project_id: "p1", source_id: "t1" },
@@ -572,9 +572,11 @@ test("planProjectTaskSchedule clears dates deleting parent and children notes", 
       }),
     /não pertence a um projeto/,
   );
-});
+}],
+]);
 
-test("schedule tool validates date and task identity before network", async () => {
+testGroup("agenda-mcp: schedule tool validates date and task identity before network (+2)", [
+  ["schedule tool validates date and task identity before network", async () => {
   await assert.rejects(
     callTool("agenda_schedule_project_task", {
       task_id: "x",
@@ -601,9 +603,8 @@ test("schedule tool validates date and task identity before network", async () =
     }),
     /Informe project_id ou project_name/,
   );
-});
-
-test("resolveStatsWindow resolves presets, offsets and custom ranges", () => {
+}],
+  ["resolveStatsWindow resolves presets, offsets and custom ranges", () => {
   assert.deepEqual(
     resolveStatsWindow({ preset: "30d", offset: 0, today: "2026-12-25" }),
     { preset: "30d", startDate: "2026-11-26", endDate: "2026-12-25" },
@@ -625,9 +626,8 @@ test("resolveStatsWindow resolves presets, offsets and custom ranges", () => {
     { preset: "custom", startDate: "2026-12-21", endDate: "2026-12-25" },
   );
   assert.throws(() => resolveStatsWindow({ preset: "nope" }), /preset inválido/);
-});
-
-test("computeAgendaStats returns digested tasks, routines and mood stats", () => {
+}],
+  ["computeAgendaStats returns digested tasks, routines and mood stats", () => {
   const stats = computeAgendaStats({
     notes: [
       {
@@ -758,9 +758,11 @@ test("computeAgendaStats returns digested tasks, routines and mood stats", () =>
   assert.equal(stats.mood.frequency[0].emoji, "🙂");
   assert.equal(stats.mood.notes[0].note, "Dia produtivo");
   assert.equal(stats.mood.note_rate, 0.2);
-});
+}],
+]);
 
-test("resources expose docs and schema", () => {
+testGroup("agenda-mcp: resources expose docs and schema (+1)", [
+  ["resources expose docs and schema", () => {
   const schema = readResource("agenda://schema");
   assert.equal(schema.mimeType, "application/json");
   assert.match(schema.text, /"notes"/);
@@ -770,16 +772,16 @@ test("resources expose docs and schema", () => {
   assert.match(agents.text, /Agenda/);
 
   assert.throws(() => readResource("agenda://nope"), /Resource desconhecido/);
-});
-
-test("todayLocal returns an ISO date in America/Sao_Paulo", () => {
+}],
+  ["todayLocal returns an ISO date in America/Sao_Paulo", () => {
   const today = todayLocal();
   assert.match(today, /^\d{4}-\d{2}-\d{2}$/);
   const expected = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(
     new Date(),
   );
   assert.equal(today, expected);
-});
+}],
+]);
 
 
 const TOKEN = "token-de-teste";
@@ -811,14 +813,14 @@ function initializeRequest() {
   });
 }
 
-test("extractBearerToken accepts Bearer case-insensitively and rejects other schemes", () => {
+testGroup("agenda-mcp: extractBearerToken accepts Bearer case-insensitively and rejects other schemes (+2)", [
+  ["extractBearerToken accepts Bearer case-insensitively and rejects other schemes", () => {
   assert.equal(extractBearerToken("Bearer abc"), "abc");
   assert.equal(extractBearerToken("bearer   abc  "), "abc");
   assert.equal(extractBearerToken("Basic abc"), "");
   assert.equal(extractBearerToken(undefined), "");
-});
-
-test("isAuthorized checks Authorization Bearer and X-API-Key", () => {
+}],
+  ["isAuthorized checks Authorization Bearer and X-API-Key", () => {
   const bearer = new Request(ENDPOINT, { headers: { authorization: `Bearer ${TOKEN}` } });
   const apiKey = new Request(ENDPOINT, { headers: { "x-api-key": TOKEN } });
   const wrong = new Request(ENDPOINT, { headers: { authorization: "Bearer nope" } });
@@ -829,15 +831,16 @@ test("isAuthorized checks Authorization Bearer and X-API-Key", () => {
   assert.equal(isAuthorized(wrong, TOKEN), false);
   assert.equal(isAuthorized(none, TOKEN), false);
   assert.equal(isAuthorized(bearer, ""), false);
-});
-
-test("remote handler fails closed without MCP_AUTH_TOKEN", async () => {
+}],
+  ["remote handler fails closed without MCP_AUTH_TOKEN", async () => {
   const response = await handleMcpRequest(initializeRequest(), { token: "" });
   assert.equal(response.status, 503);
   assert.match((await response.json()).error, /MCP_AUTH_TOKEN/);
-});
+}],
+]);
 
-test("remote handler rejects missing or wrong token with 401 and WWW-Authenticate", async () => {
+testGroup("agenda-mcp: remote handler rejects missing or wrong token with 401 and WWW-Authenticate (+2)", [
+  ["remote handler rejects missing or wrong token with 401 and WWW-Authenticate", async () => {
   const missing = await handleMcpRequest(
     post({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, { authorization: "" }),
     { token: TOKEN },
@@ -853,9 +856,8 @@ test("remote handler rejects missing or wrong token with 401 and WWW-Authenticat
     { token: TOKEN },
   );
   assert.equal(wrong.status, 401);
-});
-
-test("remote handler rejects non-POST methods with 405 and Allow: POST", async () => {
+}],
+  ["remote handler rejects non-POST methods with 405 and Allow: POST", async () => {
   const get = new Request(ENDPOINT, {
     method: "GET",
     headers: { authorization: `Bearer ${TOKEN}`, accept: "text/event-stream" },
@@ -863,16 +865,16 @@ test("remote handler rejects non-POST methods with 405 and Allow: POST", async (
   const response = await handleMcpRequest(get, { token: TOKEN });
   assert.equal(response.status, 405);
   assert.equal(response.headers.get("allow"), "POST");
-});
-
-test("remote handler answers initialize over stateless Streamable HTTP", async () => {
+}],
+  ["remote handler answers initialize over stateless Streamable HTTP", async () => {
   const response = await handleMcpRequest(initializeRequest(), { token: TOKEN });
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") || "", /application\/json/);
   const payload = await response.json();
   assert.equal(payload.result.serverInfo.name, "agenda");
   assert.ok(payload.result.capabilities.tools);
-});
+}],
+]);
 
 test("remote handler exposes tools/list and requires auth for it too", async () => {
   const unauthorized = await handleMcpRequest(
@@ -918,7 +920,8 @@ function invokeVercelHandler({ method = "POST", body, headers = {} }) {
   });
 }
 
-test("Vercel Node handler bridges request/response and fails closed without token", async () => {
+testGroup("agenda-mcp: Vercel Node handler bridges request/response and fails closed without token (+1)", [
+  ["Vercel Node handler bridges request/response and fails closed without token", async () => {
   const previous = process.env.MCP_AUTH_TOKEN;
   delete process.env.MCP_AUTH_TOKEN;
   try {
@@ -928,9 +931,8 @@ test("Vercel Node handler bridges request/response and fails closed without toke
   } finally {
     if (previous !== undefined) process.env.MCP_AUTH_TOKEN = previous;
   }
-});
-
-test("Vercel Node handler answers initialize with bearer token", async () => {
+}],
+  ["Vercel Node handler answers initialize with bearer token", async () => {
   const previous = process.env.MCP_AUTH_TOKEN;
   process.env.MCP_AUTH_TOKEN = TOKEN;
   try {
@@ -958,4 +960,5 @@ test("Vercel Node handler answers initialize with bearer token", async () => {
     if (previous === undefined) delete process.env.MCP_AUTH_TOKEN;
     else process.env.MCP_AUTH_TOKEN = previous;
   }
-});
+}],
+]);

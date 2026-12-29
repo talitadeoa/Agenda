@@ -37,6 +37,7 @@ import {
   projectPanelConstellationSky,
   wrapPanelAzimuth,
 } from "../app/routes/painel/panelGreetingConstellations.ts";
+import { testGroup } from "./helpers/test.js";
 
 function cubicAt(p0, p1, p2, p3, t) {
   const inv = 1 - t;
@@ -194,7 +195,8 @@ function panelArtFixture() {
   };
 }
 
-test("arte da saudação usa paleta própria fixa, independente do tema", () => {
+testGroup("panel-greeting: arte da saudação usa paleta própria fixa, independente do tema (+2)", [
+  ["arte da saudação usa paleta própria fixa, independente do tema", () => {
   const { css, tsx } = panelArtFixture();
 
   const paletteBlock = paletteBlockFrom(css);
@@ -271,9 +273,8 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
   assert.match(tsx, /resolvePanelSkyState\(hours, skyWidth, moonRoute\)/);
   assert.match(tsx, /panel-greeting-art-reflection--sun/);
   assert.match(tsx, /panel-greeting-art-reflection--moon/);
-});
-
-test("céu da arte é próprio de cada período e não segue o tema", () => {
+}],
+  ["céu da arte é próprio de cada período e não segue o tema", () => {
   const { css, tsx } = panelArtFixture();
 
   assert.match(tsx, /id=\{`panel-greeting-sky-\$\{skyPeriod\}`\}/);
@@ -303,9 +304,8 @@ test("céu da arte é próprio de cada período e não segue o tema", () => {
     /\.panel-greeting\s*\{[^}]*background-color:\s*var\(--panel-greeting-fallback\)/,
     "cartão da saudação ainda depende do fundo do tema",
   );
-});
-
-test("ondas da arte rolam um período completo e balançam na vertical", () => {
+}],
+  ["ondas da arte rolam um período completo e balançam na vertical", () => {
   const { css, tsx, artCss } = panelArtFixture();
 
   // A arte segue sem pontilhados nem os elementos antigos removidos.
@@ -381,9 +381,11 @@ test("ondas da arte rolam um período completo e balançam na vertical", () => {
   ]);
   assert.match(reducedMotionBlock, /transition:\s*none/);
   assert.match(reducedMotionBlock, /animation:\s*none/);
-});
+}],
+]);
 
-test("estrelas cadentes aparecem de vez em quando só no entardecer e à noite", () => {
+testGroup("panel-greeting: estrelas cadentes aparecem de vez em quando só no entardecer e à noite (+2)", [
+  ["estrelas cadentes aparecem de vez em quando só no entardecer e à noite", () => {
   const { css, tsx, artCss } = panelArtFixture();
 
   assert.match(tsx, /panel-greeting-art-shooting-stars/);
@@ -418,9 +420,8 @@ test("estrelas cadentes aparecem de vez em quando só no entardecer e à noite",
 
   const reducedMotionBlock = reducedMotionBlockFrom(css);
   assert.match(reducedMotionBlock, /\.panel-greeting-art-shooting-star/);
-});
-
-test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
+}],
+  ["palmeiras na areia balançam com paleta própria e pausam juntas", () => {
   const { css, tsx, artCss, paletteBlock } = panelArtFixture();
 
   assertPaletteTokens(paletteBlock, [
@@ -787,9 +788,8 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     /\.panel-greeting-art-palm-frond-group\s*\{[^}]*will-change:\s*auto/,
     "reduced motion deve liberar as camadas de composição",
   );
-});
-
-test("caranguejos aparecem de vez em quando nos dois lados da areia", () => {
+}],
+  ["caranguejos aparecem de vez em quando nos dois lados da areia", () => {
   const { css, tsx, artCss, paletteBlock } = panelArtFixture();
 
   assertPaletteTokens(paletteBlock, [
@@ -892,9 +892,11 @@ test("caranguejos aparecem de vez em quando nos dois lados da areia", () => {
     /\.panel-greeting-art-crab,/,
     "reduced motion deve esconder o caranguejo (opacidade base 0)",
   );
-});
+}],
+]);
 
-test("farol tem feixe oscilante, reflexo e luz própria por período", () => {
+testGroup("panel-greeting: farol tem feixe oscilante, reflexo e luz própria por período (+2)", [
+  ["farol tem feixe oscilante, reflexo e luz própria por período", () => {
   const { css, tsx, artCss, paletteBlock } = panelArtFixture();
 
   assertPaletteTokens(paletteBlock, [
@@ -1044,9 +1046,8 @@ test("farol tem feixe oscilante, reflexo e luz própria por período", () => {
     ".panel-greeting-art-beacon-halo",
     ".panel-greeting-art-beacon-reflection",
   ]);
-});
-
-test("cenário ganha detalhes mais realistas sem perder a paleta fixa", () => {
+}],
+  ["cenário ganha detalhes mais realistas sem perder a paleta fixa", () => {
   const { css, tsx, artCss } = panelArtFixture();
 
   // Sol/lua com halo radial suave (sem disco de borda dura).
@@ -1130,9 +1131,8 @@ test("cenário ganha detalhes mais realistas sem perder a paleta fixa", () => {
     ".panel-greeting-art-glint",
     ".panel-greeting-art-reflection-row",
   ]);
-});
-
-test("citação fica logo abaixo da saudação, sobre o céu", () => {
+}],
+  ["citação fica logo abaixo da saudação, sobre o céu", () => {
   const css = read("app/styles/painel.css");
   const quoteBlock = css.slice(
     css.indexOf(".panel-quote {"),
@@ -1150,9 +1150,11 @@ test("citação fica logo abaixo da saudação, sobre o céu", () => {
     compactBlock.indexOf(".panel-quote-text {"),
   );
   assert.match(compactQuote, /margin-top:\s*8px;/);
-});
+}],
+]);
 
-test("arte da saudação tem variações de CSS para todos os períodos do dia", () => {
+testGroup("panel-greeting: arte da saudação tem variações de CSS para todos os períodos do dia (+2)", [
+  ["arte da saudação tem variações de CSS para todos os períodos do dia", () => {
   const { css, tsx } = panelArtFixture();
 
   assert.match(tsx, /className="panel-greeting-art"[\s\S]*?data-time=\{period\}/);
@@ -1166,9 +1168,8 @@ test("arte da saudação tem variações de CSS para todos os períodos do dia",
       `período ${period} sem regra de arte no CSS`,
     );
   }
-});
-
-test("céu da saudação: sol de dia, lua à noite e troca no horizonte", () => {
+}],
+  ["céu da saudação: sol de dia, lua à noite e troca no horizonte", () => {
   const noon = resolvePanelSkyState(12);
   assert.equal(noon.sun.opacity, 1);
   assertClose(noon.sun.progress, 0.5);
@@ -1196,9 +1197,8 @@ test("céu da saudação: sol de dia, lua à noite e troca no horizonte", () => 
   const sunset = resolvePanelSkyState(18);
   assertClose(sunset.sun.progress, 1);
   assertClose(sunset.moon.progress, 0);
-});
-
-test("céu da saudação: arco mais alto no meio e hora normalizada", () => {
+}],
+  ["céu da saudação: arco mais alto no meio e hora normalizada", () => {
   const start = pointOnPanelSkyArc(0);
   const middle = pointOnPanelSkyArc(0.5);
   const end = pointOnPanelSkyArc(1);
@@ -1225,9 +1225,11 @@ test("céu da saudação: arco mais alto no meio e hora normalizada", () => {
   assert.equal(normalizePanelClock(-6), 18);
   assert.equal(normalizePanelClock(Number.NaN), 0);
   assert.equal(resolvePanelSkyState(30).sun.progress, resolvePanelSkyState(6).sun.progress);
-});
+}],
+]);
 
-test("céu da saudação: lua segue a rota real de nascer/pôr", () => {
+testGroup("panel-greeting: céu da saudação: lua segue a rota real de nascer/pôr (+2)", [
+  ["céu da saudação: lua segue a rota real de nascer/pôr", () => {
   const fullMoonRoute = [{ rise: 18, set: 30 }];
   const evening = resolvePanelSkyState(21, undefined, fullMoonRoute);
   assert.equal(evening.sun.opacity, 0);
@@ -1256,9 +1258,8 @@ test("céu da saudação: lua segue a rota real de nascer/pôr", () => {
   const crossing = resolvePanelSkyState(1, undefined, [{ rise: 22, set: 34 }]);
   assertClose(crossing.moon.progress, 0.25);
   assertClose(crossing.moon.opacity, 1);
-});
-
-test("rota lunar real muda de horário conforme o dia e a fase", () => {
+}],
+  ["rota lunar real muda de horário conforme o dia e a fase", () => {
   const full = computeMoonSkyRoute("2026-12-24");
   const fresh = computeMoonSkyRoute("2027-01-07");
   assert.ok(full.length > 0, "lua cheia sem janela acima do horizonte");
@@ -1295,9 +1296,8 @@ test("rota lunar real muda de horário conforme o dia e a fase", () => {
     fullNightNext.rise - fullNight.rise > 0.5,
     "a lua deve nascer mais tarde (~50 min) de um dia para o outro",
   );
-});
-
-test("fase da lua: desenha crescente, cheia e quarto nos lados certos", () => {
+}],
+  ["fase da lua: desenha crescente, cheia e quarto nos lados certos", () => {
   const waxingQuarter = resolvePanelMoonPath(20, 0.5, true);
   assert.match(waxingQuarter, /^M 0 -20 A 20 20 0 0 1 0 20 A 0\.01 20 0 0 0 0 -20 Z$/);
 
@@ -1315,9 +1315,11 @@ test("fase da lua: desenha crescente, cheia e quarto nos lados certos", () => {
 
   const fallback = resolvePanelMoonPath(0, Number.NaN, true);
   assert.match(fallback, /^M 0 -1 /);
-});
+}],
+]);
 
-test("catálogo de constelações tem os signos, estrelas válidas e índices no limite", () => {
+testGroup("panel-greeting: catálogo de constelações tem os signos, estrelas válidas e índices no limite (+2)", [
+  ["catálogo de constelações tem os signos, estrelas válidas e índices no limite", () => {
   const ids = PANEL_CATALOG_CONSTELLATIONS.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length, "ids de constelação repetidos");
   for (const zodiac of [
@@ -1361,9 +1363,8 @@ test("catálogo de constelações tem os signos, estrelas válidas e índices no
       }
     }
   }
-});
-
-test("céu de constelações usa o observador de Natal/RN e gira com a hora", () => {
+}],
+  ["céu de constelações usa o observador de Natal/RN e gira com a hora", () => {
   assertClose(PANEL_OBSERVER_LATITUDE, -5.7945);
   assertClose(PANEL_OBSERVER_LONGITUDE, -35.211);
 
@@ -1417,9 +1418,8 @@ test("céu de constelações usa o observador de Natal/RN e gira com a hora", ()
     constellations: [],
     fieldStarIndices: [],
   });
-});
-
-test("projeção leste: N→L→S, domo comprimido e largura do viewBox", () => {
+}],
+  ["projeção leste: N→L→S, domo comprimido e largura do viewBox", () => {
   assert.equal(PANEL_CONSTELLATION_WINDOW.centerAz, 90);
   assert.equal(PANEL_CONSTELLATION_WINDOW.halfWidthAz, 90);
   assert.equal(wrapPanelAzimuth(0, 90), -90);
@@ -1475,9 +1475,11 @@ test("projeção leste: N→L→S, domo comprimido e largura do viewBox", () => 
     constellations: [],
     fieldStars: [],
   });
-});
+}],
+]);
 
-test("projeção descarta constelação cortada, esmaece na borda e filtra campo", () => {
+testGroup("panel-greeting: projeção descarta constelação cortada, esmaece na borda e filtra campo (+2)", [
+  ["projeção descarta constelação cortada, esmaece na borda e filtra campo", () => {
   const outside = makeSky(
     [
       { alt: 40, az: 90, mag: 1 },
@@ -1528,9 +1530,8 @@ test("projeção descarta constelação cortada, esmaece na borda e filtra campo
     [0, 1, 2],
   );
   assert.equal(projectPanelConstellationSky(hiddenField).fieldStars.length, 1);
-});
-
-test("constelações na arte aparecem só à noite, sem rótulos e com reduced motion", () => {
+}],
+  ["constelações na arte aparecem só à noite, sem rótulos e com reduced motion", () => {
   const { css, tsx, artCss, paletteBlock } = panelArtFixture();
 
   assertPaletteTokens(paletteBlock, [
@@ -1592,9 +1593,8 @@ test("constelações na arte aparecem só à noite, sem rótulos e com reduced m
   const reducedMotionBlock = reducedMotionBlockFrom(css);
   assert.match(reducedMotionBlock, /\.panel-greeting-art-constellations/);
   assert.match(reducedMotionBlock, /\.panel-greeting-art-constellation,/);
-});
-
-test("clima do painel: códigos WMO viram variações visuais da arte", () => {
+}],
+  ["clima do painel: códigos WMO viram variações visuais da arte", () => {
   for (const code of [0, 1, -1, 999, Number.NaN]) {
     assert.equal(resolvePanelWeatherKind(code), "clear");
   }
@@ -1614,9 +1614,11 @@ test("clima do painel: códigos WMO viram variações visuais da arte", () => {
   for (const code of [95, 96, 99]) {
     assert.equal(resolvePanelWeatherKind(code), "storm", `código ${code}`);
   }
-});
+}],
+]);
 
-test("clima do painel: consulta Open-Meteo com o observador padrão (Natal/RN)", async () => {
+testGroup("panel-greeting: clima do painel: consulta Open-Meteo com o observador padrão (Natal/RN) (+2)", [
+  ["clima do painel: consulta Open-Meteo com o observador padrão (Natal/RN)", async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url, init) => {
@@ -1651,9 +1653,8 @@ test("clima do painel: consulta Open-Meteo com o observador padrão (Natal/RN)",
   } finally {
     globalThis.fetch = originalFetch;
   }
-});
-
-test("arte da saudação reage ao clima em tempo real via data-weather", () => {
+}],
+  ["arte da saudação reage ao clima em tempo real via data-weather", () => {
   const { css, tsx, artCss, paletteBlock } = panelArtFixture();
   const greeting = read("app/routes/painel/PanelGreeting.tsx");
 
@@ -1741,9 +1742,8 @@ test("arte da saudação reage ao clima em tempo real via data-weather", () => {
     ".panel-greeting-art-lightning-flash",
     ".panel-greeting-art-lightning-bolt",
   ]);
-});
-
-test("clima do painel: geolocalização desativada usa só o observador padrão", () => {
+}],
+  ["clima do painel: geolocalização desativada usa só o observador padrão", () => {
   const hook = read("app/routes/painel/usePanelWeather.ts");
   assert.match(hook, /const USE_DEVICE_LOCATION = false/);
   assert.match(
@@ -1775,9 +1775,11 @@ test("clima do painel: geolocalização desativada usa só o observador padrão"
   const manifest = read("android/app/src/main/AndroidManifest.xml");
   assert.match(manifest, /ACCESS_COARSE_LOCATION/);
   assert.match(manifest, /ACCESS_FINE_LOCATION/);
-});
+}],
+]);
 
-test("clima do painel: aceita coordenadas do usuário na consulta", async () => {
+testGroup("panel-greeting: clima do painel: aceita coordenadas do usuário na consulta (+2)", [
+  ["clima do painel: aceita coordenadas do usuário na consulta", async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url) => {
@@ -1799,9 +1801,8 @@ test("clima do painel: aceita coordenadas do usuário na consulta", async () => 
   } finally {
     globalThis.fetch = originalFetch;
   }
-});
-
-test("clima: CSP libera o Open-Meteo sem depender de geolocalização", () => {
+}],
+  ["clima: CSP libera o Open-Meteo sem depender de geolocalização", () => {
   for (const path of ["vercel.json", "config/deploy/vercel.json"]) {
     const config = JSON.parse(read(path));
     const headers = config.headers[0].headers;
@@ -1815,9 +1816,8 @@ test("clima: CSP libera o Open-Meteo sem depender de geolocalização", () => {
       `${path} bloqueia o Open-Meteo`,
     );
   }
-});
-
-test("vento da arte: calmaria venta menos, rajada venta mais", () => {
+}],
+  ["vento da arte: calmaria venta menos, rajada venta mais", () => {
   assert.deepEqual(resolvePanelWindVisual(NEUTRAL_WIND_KMH), {
     sway: 1,
     time: 1,
@@ -1841,7 +1841,8 @@ test("vento da arte: calmaria venta menos, rajada venta mais", () => {
 
   assert.deepEqual(resolvePanelWindVisual(Number.NaN), { sway: 1, time: 1 });
   assert.deepEqual(resolvePanelWindVisual(-10), resolvePanelWindVisual(0));
-});
+}],
+]);
 
 test("vento da arte: arte recebe a velocidade e liga variáveis CSS", () => {
   const { css, tsx, artCss } = panelArtFixture();

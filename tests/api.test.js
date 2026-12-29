@@ -52,6 +52,7 @@ import { syncLocalDataToSupabase } from "../app/api/sync.ts";
 import { __realtimeTestHooks } from "../app/core/realtime/useRealtimeChannel.ts";
 import { STORAGE_KEYS } from "../app/shared/utils/localStorageSync.ts";
 import { withMockWindow, withMockWindowAsync } from "./helpers/window.js";
+import { testGroup } from "./helpers/test.js";
 
 const MAPPER_IDS = {
   note: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
@@ -62,7 +63,8 @@ const MAPPER_IDS = {
   parent: "f0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
 };
 
-test("notes mapper converts db row to domain and domain to db row", () => {
+testGroup("api: notes mapper converts db row to domain and domain to db row (+2)", [
+  ["notes mapper converts db row to domain and domain to db row", () => {
   const domain = mapDbNoteToNoteBlock({
     id: MAPPER_IDS.note,
     text: "Task",
@@ -110,9 +112,8 @@ test("notes mapper converts db row to domain and domain to db row", () => {
     project_id: null,
     source_id: null,
   });
-});
-
-test("notes mapper preserves time blocking schedule", () => {
+}],
+  ["notes mapper preserves time blocking schedule", () => {
   const domain = mapDbNoteToNoteBlock({
     id: MAPPER_IDS.note,
     text: "Bloco",
@@ -141,9 +142,8 @@ test("notes mapper preserves time blocking schedule", () => {
 
   assert.equal(db.start_time, "09:15");
   assert.equal(db.end_time, "10:45");
-});
-
-test("toDbBacklogRow maps and sanitizes backlog items", () => {
+}],
+  ["toDbBacklogRow maps and sanitizes backlog items", () => {
   const db = toDbBacklogRow(
     {
       id: MAPPER_IDS.backlog,
@@ -164,9 +164,11 @@ test("toDbBacklogRow maps and sanitizes backlog items", () => {
     section: null,
     order: 0,
   });
-});
+}],
+]);
 
-test("toDbPageRow maps page timestamps and user id", () => {
+testGroup("api: toDbPageRow maps page timestamps and user id (+2)", [
+  ["toDbPageRow maps page timestamps and user id", () => {
   const db = toDbPageRow(
     {
       id: MAPPER_IDS.page,
@@ -185,9 +187,8 @@ test("toDbPageRow maps page timestamps and user id", () => {
   assert.equal(db.updated_at, "2026-02-21T01:00:00.000Z");
   assert.ok(typeof db.content === "string");
   assert.ok(!db.content.includes("<script>"));
-});
-
-test("routine mappers generate frequency config and db row", () => {
+}],
+  ["routine mappers generate frequency config and db row", () => {
   const frequency = toRoutineFrequencyConfig({
     id: MAPPER_IDS.routine,
     text: "Gym",
@@ -213,9 +214,8 @@ test("routine mappers generate frequency config and db row", () => {
   assert.equal(db.type, "monthly");
   assert.equal(db.start_date, "2026-02-01");
   assert.deepEqual(db.frequency_config, { monthDays: [15], lastDayOfMonth: false });
-});
-
-test("notes mapper preserva projectId e sourceId no round-trip", () => {
+}],
+  ["notes mapper preserva projectId e sourceId no round-trip", () => {
   const projectId = MAPPER_IDS.parent;
   const sourceId = MAPPER_IDS.backlog;
 
@@ -249,7 +249,8 @@ test("notes mapper preserva projectId e sourceId no round-trip", () => {
   });
   assert.equal(semVinculo.projectId, undefined);
   assert.equal(semVinculo.sourceId, undefined);
-});
+}],
+]);
 
 test("backlog mapper lê e grava order manual", () => {
   const mapped = mapDbBacklogRow({
@@ -299,7 +300,8 @@ function withCapturedConsole(method, fn) {
   });
 }
 
-test("auth API returns stable fallback responses when Supabase is unavailable", async () => {
+testGroup("api: auth API returns stable fallback responses when Supabase is unavailable (+2)", [
+  ["auth API returns stable fallback responses when Supabase is unavailable", async () => {
   assert.equal(onAuthStateChange(() => {}), null);
 
   const session = await getAuthSession();
@@ -320,9 +322,8 @@ test("auth API returns stable fallback responses when Supabase is unavailable", 
   const exchange = await exchangeCodeForSession("code");
   assert.equal(exchange.data.session, null);
   assert.equal(exchange.error?.message, "Supabase is not initialized");
-});
-
-test("notes remote API handles unavailable Supabase without throwing", async () => {
+}],
+  ["notes remote API handles unavailable Supabase without throwing", async () => {
   assert.equal(remoteAdapter.isAvailable(), false);
 
   await withCapturedConsole("error", async () => {
@@ -371,9 +372,8 @@ test("notes remote API handles unavailable Supabase without throwing", async () 
     const preview = await fetchCalendarPreviewByDates(IDS.user, ["2026-02-21"]);
     assert.deepEqual(preview, {});
   });
-});
-
-test("notes local adapter updates and deletes routine-linked notes across dates", () => {
+}],
+  ["notes local adapter updates and deletes routine-linked notes across dates", () => {
   withMockWindow(() => {
     localAdapter.save("2026-02-21", [
       {
@@ -430,9 +430,11 @@ test("notes local adapter updates and deletes routine-linked notes across dates"
     );
     assert.equal(day2AfterDelete.length, 0);
   });
-});
+}],
+]);
 
-test("getLocalVisibleNotesByDate returns only non-routine notes with non-empty text", () => {
+testGroup("api: getLocalVisibleNotesByDate returns only non-routine notes with non-empty text (+2)", [
+  ["getLocalVisibleNotesByDate returns only non-routine notes with non-empty text", () => {
   withMockWindow(() => {
     localAdapter.save("2026-02-23", [
       {
@@ -477,9 +479,8 @@ test("getLocalVisibleNotesByDate returns only non-routine notes with non-empty t
       },
     ]);
   });
-});
-
-test("getLocalVisibleNotesByDate includes routine notes when requested", () => {
+}],
+  ["getLocalVisibleNotesByDate includes routine notes when requested", () => {
   withMockWindow(() => {
     localAdapter.save("2026-02-24", [
       {
@@ -504,9 +505,8 @@ test("getLocalVisibleNotesByDate includes routine notes when requested", () => {
       ["Nota", "Rotina"],
     );
   });
-});
-
-test("backlog/pages/routines APIs return fallback errors when Supabase is unavailable", async () => {
+}],
+  ["backlog/pages/routines APIs return fallback errors when Supabase is unavailable", async () => {
   const backlogList = await fetchBacklogByUser(IDS.user);
   assert.equal(backlogList.data, null);
   assert.equal(backlogList.error?.message, "Supabase is not initialized");
@@ -571,9 +571,11 @@ test("backlog/pages/routines APIs return fallback errors when Supabase is unavai
 
   const routineDelete = await deleteRoutineById(IDS.user, IDS.routineA);
   assert.equal(routineDelete.error?.message, "Supabase is not initialized");
-});
+}],
+]);
 
-test("local persistence adapters for backlog/pages/routines roundtrip via localStorage", () => {
+testGroup("api: local persistence adapters for backlog/pages/routines roundtrip via localStorage (+2)", [
+  ["local persistence adapters for backlog/pages/routines roundtrip via localStorage", () => {
   withMockWindow(() => {
     saveLocalBacklog([{ id: IDS.backlog, text: "Backlog", completed: false }]);
     saveLocalPages([
@@ -598,9 +600,8 @@ test("local persistence adapters for backlog/pages/routines roundtrip via localS
     assert.equal(loadLocalPages().length, 1);
     assert.equal(loadLocalRoutines().length, 1);
   });
-});
-
-test("syncLocalDataToSupabase exits safely when Supabase is unavailable", async () => {
+}],
+  ["syncLocalDataToSupabase exits safely when Supabase is unavailable", async () => {
   await withCapturedConsole("warn", async (warnCalls) => {
     await withMockWindowAsync(async (localStorage) => {
       localStorage.setItem(
@@ -628,9 +629,8 @@ test("syncLocalDataToSupabase exits safely when Supabase is unavailable", async 
 
     assert.equal(hadSupabaseWarning, true);
   });
-});
-
-test("deleteByRoutineId apaga as ocorrências de todos os dias, inclusive passados", () => {
+}],
+  ["deleteByRoutineId apaga as ocorrências de todos os dias, inclusive passados", () => {
   withMockWindow(() => {
     localAdapter.save("2026-02-21", [
       {
@@ -667,7 +667,8 @@ test("deleteByRoutineId apaga as ocorrências de todos os dias, inclusive passad
     );
     assert.deepEqual(localAdapter.load("2026-02-22"), []);
   });
-});
+}],
+]);
 
 test("resolveRoutineStartDate usa o dia local, não o dia UTC", async () => {
   const { resolveRoutineStartDate } = await import("../app/api/routines.ts");
@@ -689,7 +690,8 @@ function withCapturedConsoleError(fn) {
   });
 }
 
-test("realtime notify dispatches only to listeners of matching table", () => {
+testGroup("api: realtime notify dispatches only to listeners of matching table (+1)", [
+  ["realtime notify dispatches only to listeners of matching table", () => {
   __realtimeTestHooks.resetRealtimeStateForTests();
 
   let notesCount = 0;
@@ -717,9 +719,8 @@ test("realtime notify dispatches only to listeners of matching table", () => {
 
   assert.equal(notesCount, 1);
   assert.equal(backlogCount, 0);
-});
-
-test("realtime notify isolates listener failures and logs errors", async () => {
+}],
+  ["realtime notify isolates listener failures and logs errors", async () => {
   __realtimeTestHooks.resetRealtimeStateForTests();
 
   let healthyListenerCount = 0;
@@ -752,4 +753,5 @@ test("realtime notify isolates listener failures and logs errors", async () => {
       true,
     );
   });
-});
+}],
+]);

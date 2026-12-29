@@ -16,8 +16,10 @@ import {
 } from "../app/shared/utils/localStorageSync.ts";
 import { withMockWindow } from "./helpers/window.js";
 import { createSessionCache } from "../app/shared/utils/sessionCache.ts";
+import { testGroup } from "./helpers/test.js";
 
-test("sanitizeAuthError maps known errors to friendly messages", () => {
+testGroup("shared-utils: sanitizeAuthError maps known errors to friendly messages (+2)", [
+  ["sanitizeAuthError maps known errors to friendly messages", () => {
   assert.equal(
     sanitizeAuthError(new Error("Invalid login credentials")),
     "Email ou senha incorretos.",
@@ -32,14 +34,12 @@ test("sanitizeAuthError maps known errors to friendly messages", () => {
     sanitizeAuthError("something unexpected"),
     "Ocorreu um erro. Tente novamente.",
   );
-});
-
-test("formatDateForURL formats in YYYY-MM-DD", () => {
+}],
+  ["formatDateForURL formats in YYYY-MM-DD", () => {
   assert.equal(formatDateForURL(new Date(2026, 0, 5)), "2026-01-05");
   assert.equal(formatDateForURL(new Date(2026, 11, 25)), "2026-12-25");
-});
-
-test("getWeekDateRange returns Monday through Sunday of the given week", () => {
+}],
+  ["getWeekDateRange returns Monday through Sunday of the given week", () => {
   // 2026-02-26 is a Thursday.
   const { dates } = getWeekDateRange(new Date(2026, 1, 26));
   assert.deepEqual(dates, [
@@ -56,9 +56,11 @@ test("getWeekDateRange returns Monday through Sunday of the given week", () => {
   const sunday = getWeekDateRange(new Date(2026, 2, 1));
   assert.equal(sunday.dates[0], "2026-02-23");
   assert.equal(sunday.dates[6], "2026-03-01");
-});
+}],
+]);
 
-test("getWeekDateRange supports starting the week on Sunday", () => {
+testGroup("shared-utils: getWeekDateRange supports starting the week on Sunday (+2)", [
+  ["getWeekDateRange supports starting the week on Sunday", () => {
   // 2026-02-26 is a Thursday.
   const { dates } = getWeekDateRange(new Date(2026, 1, 26), 0);
   assert.deepEqual(dates, [
@@ -81,9 +83,8 @@ test("getWeekDateRange supports starting the week on Sunday", () => {
     getWeekDateRange(new Date(2026, 1, 26), 1).dates,
     getWeekDateRange(new Date(2026, 1, 26)).dates,
   );
-});
-
-test("parseDateFromURL parses valid date and falls back on invalid input", () => {
+}],
+  ["parseDateFromURL parses valid date and falls back on invalid input", () => {
   const parsed = parseDateFromURL("2026-06-15");
   assert.equal(parsed.getFullYear(), 2026);
   assert.equal(parsed.getMonth(), 5);
@@ -91,9 +92,8 @@ test("parseDateFromURL parses valid date and falls back on invalid input", () =>
 
   const fallback = parseDateFromURL("invalid-date");
   assert.ok(!Number.isNaN(fallback.getTime()));
-});
-
-test("localStorageSync get/set roundtrip", () => {
+}],
+  ["localStorageSync get/set roundtrip", () => {
   withMockWindow(() => {
     const key = STORAGE_KEYS.BACKLOG;
     const payload = [{ id: "1", text: "Task", completed: false }];
@@ -102,9 +102,11 @@ test("localStorageSync get/set roundtrip", () => {
     const loaded = getLocalData(key);
     assert.deepEqual(loaded, payload);
   });
-});
+}],
+]);
 
-test("getLocalData returns [] when window is undefined", () => {
+testGroup("shared-utils: getLocalData returns [] when window is undefined (+2)", [
+  ["getLocalData returns [] when window is undefined", () => {
   const prevWindow = globalThis.window;
   const prevLocalStorage = globalThis.localStorage;
 
@@ -117,9 +119,8 @@ test("getLocalData returns [] when window is undefined", () => {
     if (prevWindow !== undefined) globalThis.window = prevWindow;
     if (prevLocalStorage !== undefined) globalThis.localStorage = prevLocalStorage;
   }
-});
-
-test("getLocalNoteDates extracts date suffixes from note keys", () => {
+}],
+  ["getLocalNoteDates extracts date suffixes from note keys", () => {
   withMockWindow((localStorage) => {
     localStorage.setItem(`${STORAGE_KEYS.NOTES_PREFIX}2026-02-20`, "[]");
     localStorage.setItem(`${STORAGE_KEYS.NOTES_PREFIX}2026-02-21`, "[]");
@@ -128,9 +129,8 @@ test("getLocalNoteDates extracts date suffixes from note keys", () => {
     const dates = getLocalNoteDates().sort();
     assert.deepEqual(dates, ["2026-02-20", "2026-02-21"]);
   });
-});
-
-test("hasLocalDataToSync only considers supported keys with non-empty arrays", () => {
+}],
+  ["hasLocalDataToSync only considers supported keys with non-empty arrays", () => {
   withMockWindow((localStorage) => {
     localStorage.setItem("unrelated", JSON.stringify([1, 2]));
     assert.equal(hasLocalDataToSync(), false);
@@ -141,7 +141,8 @@ test("hasLocalDataToSync only considers supported keys with non-empty arrays", (
     localStorage.setItem(STORAGE_KEYS.BACKLOG, JSON.stringify([{ id: "1" }]));
     assert.equal(hasLocalDataToSync(), true);
   });
-});
+}],
+]);
 
 test("hasLocalDataToSync considera humores do dia e histórico local", () => {
   withMockWindow((localStorage) => {
@@ -166,7 +167,8 @@ function freshImport() {
   return import(`${ENV_MODULE}?t=${Math.random()}`);
 }
 
-test("getEnv não explode quando `process` não existe (browser sem .env)", async () => {
+testGroup("shared-utils: getEnv não explode quando `process` não existe (browser sem .env) (+2)", [
+  ["getEnv não explode quando `process` não existe (browser sem .env)", async () => {
   const originalProcess = globalThis.process;
   // @ts-expect-error simula browser: sem `process`
   delete globalThis.process;
@@ -183,17 +185,15 @@ test("getEnv não explode quando `process` não existe (browser sem .env)", asyn
     // @ts-expect-error limpa o stub
     delete globalThis.window;
   }
-});
-
-test("getEnv lê credenciais de import.meta.env quando disponíveis", async () => {
+}],
+  ["getEnv lê credenciais de import.meta.env quando disponíveis", async () => {
   const { getEnv } = await freshImport();
   const env = getEnv();
   // Sem `.env` no ambiente de teste, não há credenciais reais.
   assert.equal(typeof env.hasSupabaseCredentials, "boolean");
   assert.equal(typeof env.isProd, "boolean");
-});
-
-test("getEnv prioriza SUPABASE_URL/SUPABASE_ANON_KEY (sem prefixo VITE_)", async () => {
+}],
+  ["getEnv prioriza SUPABASE_URL/SUPABASE_ANON_KEY (sem prefixo VITE_)", async () => {
   const original = { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY };
   process.env.SUPABASE_URL = "https://exemplo.supabase.co";
   process.env.SUPABASE_ANON_KEY = "chave-publica";
@@ -209,15 +209,16 @@ test("getEnv prioriza SUPABASE_URL/SUPABASE_ANON_KEY (sem prefixo VITE_)", async
     if (original.key === undefined) delete process.env.SUPABASE_ANON_KEY;
     else process.env.SUPABASE_ANON_KEY = original.key;
   }
-});
+}],
+]);
 
-test("createSessionCache returns undefined for missing keys", () => {
+testGroup("shared-utils: createSessionCache returns undefined for missing keys (+2)", [
+  ["createSessionCache returns undefined for missing keys", () => {
   const cache = createSessionCache();
   assert.equal(cache.get("a"), undefined);
   assert.equal(cache.has("a"), false);
-});
-
-test("createSessionCache getOrLoad loads once and reuses the value", async () => {
+}],
+  ["createSessionCache getOrLoad loads once and reuses the value", async () => {
   const cache = createSessionCache();
   let loads = 0;
 
@@ -233,9 +234,8 @@ test("createSessionCache getOrLoad loads once and reuses the value", async () =>
   assert.equal(loads, 1);
   assert.deepEqual(first, { desktop: { firstSeenDate: "2026-02-20" } });
   assert.equal(first, second);
-});
-
-test("createSessionCache getOrLoad dedupes concurrent loaders", async () => {
+}],
+  ["createSessionCache getOrLoad dedupes concurrent loaders", async () => {
   const cache = createSessionCache();
   let loads = 0;
   let release = () => {};
@@ -255,9 +255,11 @@ test("createSessionCache getOrLoad dedupes concurrent loaders", async () => {
   assert.equal(loads, 1);
   assert.deepEqual(results[0], { value: 1 });
   assert.equal(results[0], results[1]);
-});
+}],
+]);
 
-test("createSessionCache does not cache a rejected load", async () => {
+testGroup("shared-utils: createSessionCache does not cache a rejected load (+1)", [
+  ["createSessionCache does not cache a rejected load", async () => {
   const cache = createSessionCache();
   let loads = 0;
 
@@ -275,9 +277,8 @@ test("createSessionCache does not cache a rejected load", async () => {
 
   assert.equal(loads, 2);
   assert.deepEqual(value, { ok: true });
-});
-
-test("createSessionCache set/clear control the cached value per key", async () => {
+}],
+  ["createSessionCache set/clear control the cached value per key", async () => {
   const cache = createSessionCache();
 
   cache.set("u1", { a: 1 });
@@ -290,4 +291,5 @@ test("createSessionCache set/clear control the cached value per key", async () =
 
   cache.clear();
   assert.equal(cache.has("u2"), false);
-});
+}],
+]);

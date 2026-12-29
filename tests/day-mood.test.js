@@ -23,6 +23,7 @@ import {
   resolveRecentEmojis,
 } from "../app/shared/utils/emojiCatalog.ts";
 import { searchEmojis } from "../app/shared/utils/emojiSearch.ts";
+import { testGroup } from "./helpers/test.js";
 
 const ID = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 const ID_2 = "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
@@ -56,7 +57,8 @@ function historyEntry(overrides = {}) {
   };
 }
 
-test("primeiro registro do dia cria evento de histórico", () => {
+testGroup("day-mood: primeiro registro do dia cria evento de histórico (+2)", [
+  ["primeiro registro do dia cria evento de histórico", () => {
   const plan = resolveDayMoodUpdate({
     current: undefined,
     input: { date: "2026-11-24", emoji: "🌙", note: " dia calmo " },
@@ -72,9 +74,8 @@ test("primeiro registro do dia cria evento de histórico", () => {
   assert.equal(plan.historyEntry.note, "dia calmo");
   assert.equal(plan.historyEntry.selectedAt, NOW.toISOString());
   assert.notEqual(plan.historyEntry.id, plan.dayMood.id);
-});
-
-test("trocar o emoji atualiza o registro e cria um novo evento", () => {
+}],
+  ["trocar o emoji atualiza o registro e cria um novo evento", () => {
   const current = dayMood({ emoji: "😀", id: ID });
 
   const plan = resolveDayMoodUpdate({
@@ -90,9 +91,8 @@ test("trocar o emoji atualiza o registro e cria um novo evento", () => {
   assert.equal(plan.dayMood.emoji, "🎉");
   assert.equal(plan.dayMood.date, "2026-11-24");
   assert.equal(plan.historyEntry.emoji, "🎉");
-});
-
-test("atualizar só a nota não cria evento de histórico", () => {
+}],
+  ["atualizar só a nota não cria evento de histórico", () => {
   const current = dayMood({ emoji: "😀" });
 
   const plan = resolveDayMoodUpdate({
@@ -106,9 +106,11 @@ test("atualizar só a nota não cria evento de histórico", () => {
   assert.equal(plan.historyEntry, null);
   assert.equal(plan.dayMood.note, "nota nova");
   assert.equal(plan.dayMood.id, current.id);
-});
+}],
+]);
 
-test("registro sem emoji não entra no histórico", () => {
+testGroup("day-mood: registro sem emoji não entra no histórico (+2)", [
+  ["registro sem emoji não entra no histórico", () => {
   const plan = resolveDayMoodUpdate({
     current: dayMood({ emoji: "😀" }),
     input: { date: "2026-11-24", emoji: "   ", note: "" },
@@ -118,9 +120,8 @@ test("registro sem emoji não entra no histórico", () => {
 
   assert.equal(plan.shouldRecordHistory, false);
   assert.equal(plan.dayMood.emoji, "");
-});
-
-test("timeline ordena do mais novo para o mais antigo e inclui registros sem histórico", () => {
+}],
+  ["timeline ordena do mais novo para o mais antigo e inclui registros sem histórico", () => {
   const timeline = buildDayMoodTimeline(
     [
       dayMood({
@@ -150,9 +151,8 @@ test("timeline ordena do mais novo para o mais antigo e inclui registros sem his
     timeline.map((entry) => entry.emoji),
     ["☀️", "😀", "🌙"],
   );
-});
-
-test("timeline não duplica evento já registrado para o mesmo dia e emoji", () => {
+}],
+  ["timeline não duplica evento já registrado para o mesmo dia e emoji", () => {
   const timeline = buildDayMoodTimeline(
     [dayMood({ date: "2026-11-24", emoji: "😀" })],
     [
@@ -167,9 +167,11 @@ test("timeline não duplica evento já registrado para o mesmo dia e emoji", () 
 
   assert.equal(timeline.length, 1);
   assert.equal(timeline[0].id, "h1");
-});
+}],
+]);
 
-test("computeEmojiFrequency conta seleções e dias distintos", () => {
+testGroup("day-mood: computeEmojiFrequency conta seleções e dias distintos (+2)", [
+  ["computeEmojiFrequency conta seleções e dias distintos", () => {
   const timeline = [
     historyEntry({ id: "1", date: "2026-11-24", emoji: "😀", selectedAt: "2026-11-24T12:00:00.000Z" }),
     historyEntry({ id: "2", date: "2026-11-23", emoji: "😀", selectedAt: "2026-11-23T12:00:00.000Z" }),
@@ -189,9 +191,8 @@ test("computeEmojiFrequency conta seleções e dias distintos", () => {
   assert.equal(second.emoji, "🌙");
   assert.equal(second.count, 2);
   assert.equal(second.days, 2);
-});
-
-test("recentEmojisFromTimeline devolve emojis únicos na ordem do mais novo", () => {
+}],
+  ["recentEmojisFromTimeline devolve emojis únicos na ordem do mais novo", () => {
   const recent = recentEmojisFromTimeline(
     [
       historyEntry({ id: "1", emoji: "😀", selectedAt: "2026-11-24T12:00:00.000Z" }),
@@ -203,9 +204,8 @@ test("recentEmojisFromTimeline devolve emojis únicos na ordem do mais novo", ()
   );
 
   assert.deepEqual(recent, ["😀", "🌙"]);
-});
-
-test("dayMoodNotesWithText só devolve dias com nota, do mais recente", () => {
+}],
+  ["dayMoodNotesWithText só devolve dias com nota, do mais recente", () => {
   const notes = dayMoodNotesWithText([
     dayMood({ id: "1", date: "2026-11-20", note: "" }),
     dayMood({ id: "2", date: "2026-11-21", note: "dia bom" }),
@@ -220,9 +220,11 @@ test("dayMoodNotesWithText só devolve dias com nota, do mais recente", () => {
       ["2026-11-21", "dia bom"],
     ],
   );
-});
+}],
+]);
 
-test("emojiDistributionByMonth agrupa seleções por mês", () => {
+testGroup("day-mood: emojiDistributionByMonth agrupa seleções por mês (+2)", [
+  ["emojiDistributionByMonth agrupa seleções por mês", () => {
   const months = emojiDistributionByMonth([
     historyEntry({ id: "1", date: "2026-11-24", emoji: "😀" }),
     historyEntry({ id: "2", date: "2026-11-02", emoji: "😀" }),
@@ -236,9 +238,8 @@ test("emojiDistributionByMonth agrupa seleções por mês", () => {
       ["2026-10", 0],
     ],
   );
-});
-
-test("filterTimelineByRange respeita início e fim do período", () => {
+}],
+  ["filterTimelineByRange respeita início e fim do período", () => {
   const filtered = filterTimelineByRange(
     [
       historyEntry({ id: "1", date: "2026-11-24" }),
@@ -253,9 +254,8 @@ test("filterTimelineByRange respeita início e fim do período", () => {
     filtered.map((entry) => entry.id),
     ["1", "2"],
   );
-});
-
-test("sanitizeDayMood normaliza emoji, nota e data", () => {
+}],
+  ["sanitizeDayMood normaliza emoji, nota e data", () => {
   const safe = sanitizeDayMood({
     id: ID,
     date: "2026-11-24",
@@ -273,9 +273,11 @@ test("sanitizeDayMood normaliza emoji, nota e data", () => {
   const invalid = sanitizeDayMood({ date: "24/11/2026", emoji: "x".repeat(40) });
   assert.equal(invalid.date, "");
   assert.equal(invalid.emoji.length <= 8, true);
-});
+}],
+]);
 
-test("sanitizeDayMoodHistoryEntry exige data válida e usa fallback de horário", () => {
+testGroup("day-mood: sanitizeDayMoodHistoryEntry exige data válida e usa fallback de horário (+2)", [
+  ["sanitizeDayMoodHistoryEntry exige data válida e usa fallback de horário", () => {
   const safe = sanitizeDayMoodHistoryEntry({
     id: ID,
     date: "2026-11-24",
@@ -286,9 +288,8 @@ test("sanitizeDayMoodHistoryEntry exige data válida e usa fallback de horário"
 
   assert.equal(safe.date, "2026-11-24");
   assert.equal(safe.selectedAt, "2026-11-24T12:00:00.000Z");
-});
-
-test("reducer guarda registro por dia e histórico ordenado", () => {
+}],
+  ["reducer guarda registro por dia e histórico ordenado", () => {
   const older = historyEntry({ id: "h1", selectedAt: "2026-11-22T10:00:00.000Z" });
   const newer = historyEntry({ id: "h2", selectedAt: "2026-11-24T10:00:00.000Z" });
 
@@ -306,9 +307,8 @@ test("reducer guarda registro por dia e histórico ordenado", () => {
     state.history.map((entry) => entry.id),
     ["h2", "h1"],
   );
-});
-
-test("reducer substitui evento existente no upsert (sem duplicar)", () => {
+}],
+  ["reducer substitui evento existente no upsert (sem duplicar)", () => {
   const entry = historyEntry({ id: "h1" });
 
   let state = dayMoodReducer(
@@ -318,9 +318,11 @@ test("reducer substitui evento existente no upsert (sem duplicar)", () => {
   state = dayMoodReducer(state, dayMoodActions.upsert(dayMood(), entry));
 
   assert.equal(state.history.length, 1);
-});
+}],
+]);
 
-test("searchEmojis encontra por rótulo, palavra-chave e emoji exato", () => {
+testGroup("day-mood: searchEmojis encontra por rótulo, palavra-chave e emoji exato (+2)", [
+  ["searchEmojis encontra por rótulo, palavra-chave e emoji exato", () => {
   const entries = [
     { emoji: "😀", label: "rosto risonho", keywords: "feliz sorriso" },
     { emoji: "🌙", label: "lua", keywords: "noite dormir" },
@@ -340,9 +342,8 @@ test("searchEmojis encontra por rótulo, palavra-chave e emoji exato", () => {
     ["🌙"],
   );
   assert.equal(searchEmojis(entries, "").length, 3);
-});
-
-test("filterEmojiGroups remove grupos sem resultado e resolveRecentEmojis deduplica", () => {
+}],
+  ["filterEmojiGroups remove grupos sem resultado e resolveRecentEmojis deduplica", () => {
   const groups = [
     {
       key: "smileys",
@@ -369,9 +370,8 @@ test("filterEmojiGroups remove grupos sem resultado e resolveRecentEmojis dedupl
     recents.map((entry) => entry.emoji),
     ["✈️", "😀"],
   );
-});
-
-test("DayMoodProvider revalida humor ao voltar o foco, a visibilidade e a rede", () => {
+}],
+  ["DayMoodProvider revalida humor ao voltar o foco, a visibilidade e a rede", () => {
   const source = read("app/features/dayMood/store/context.tsx");
 
   assert.match(source, /visibilitychange/);
@@ -380,9 +380,11 @@ test("DayMoodProvider revalida humor ao voltar o foco, a visibilidade e a rede",
   assert.match(source, /addEventListener\("storage", handleStorage\)/);
   assert.match(source, /STORAGE_KEYS\.DAY_MOODS/);
   assert.match(source, /pendingSavesRef/);
-});
+}],
+]);
 
-test("DayMoodModal não retorna antes dos hooks (ordem de hooks estável)", () => {
+testGroup("day-mood: DayMoodModal não retorna antes dos hooks (ordem de hooks estável) (+2)", [
+  ["DayMoodModal não retorna antes dos hooks (ordem de hooks estável)", () => {
   const source = read("app/components/DayMood/DayMoodModal.tsx");
 
   const earlyReturn = source.indexOf("if (!isOpen) return null;");
@@ -398,9 +400,8 @@ test("DayMoodModal não retorna antes dos hooks (ordem de hooks estável)", () =
     lastHook < earlyReturn,
     "todo hook deve vir antes do `if (!isOpen) return null;`",
   );
-});
-
-test("humor sem registro usa o emoji felizinho padrão no painel e no modal", () => {
+}],
+  ["humor sem registro usa o emoji felizinho padrão no painel e no modal", () => {
   const painelMood = read("app/routes/painel/PanelMood.tsx");
   const modal = read("app/components/DayMood/DayMoodModal.tsx");
   const constants = read("app/shared/constants/emojiUsage.ts");
@@ -410,15 +411,15 @@ test("humor sem registro usa o emoji felizinho padrão no painel e no modal", ()
   assert.match(modal, /emoji \|\| DAY_MOOD_EMPTY_EMOJI/);
   assert.doesNotMatch(painelMood, /🫥/);
   assert.doesNotMatch(modal, /🫥/);
-});
-
-test("visualização dia não mostra humor ao lado da data no desktop nem no mobile", () => {
+}],
+  ["visualização dia não mostra humor ao lado da data no desktop nem no mobile", () => {
   const desktopDay = read("app/routes/agenda/AgendaNotesContent.tsx");
   const mobileDay = read("app/layouts/mobile/MobileShell.tsx");
 
   assert.doesNotMatch(desktopDay, /DayMoodBadge/);
   assert.doesNotMatch(mobileDay, /DayMoodBadge/);
-});
+}],
+]);
 
 test("humor continua disponível no menu e no painel de hoje", () => {
   const userMenu = read("app/components/UserMenu/UserMenu.tsx");

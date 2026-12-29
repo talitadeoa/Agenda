@@ -6,6 +6,7 @@ import {
   shouldPersistLocalFallback,
 } from "../app/shared/utils/localFallback.ts";
 import { selectNotesToSync } from "../app/shared/utils/syncNoteDedupe.ts";
+import { testGroup } from "./helpers/test.js";
 
 const ROUTINE_ID = "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
@@ -13,7 +14,8 @@ function note(id, extra = {}) {
   return { id, text: id, isCheckbox: true, completed: false, ...extra };
 }
 
-test("fallback local não grava estado da conta logo após o logoff", () => {
+testGroup("logoff-login-sync: fallback local não grava estado da conta logo após o logoff (+2)", [
+  ["fallback local não grava estado da conta logo após o logoff", () => {
   assert.equal(
     shouldPersistLocalFallback({
       isLoggedIn: false,
@@ -24,9 +26,8 @@ test("fallback local não grava estado da conta logo após o logoff", () => {
     }),
     false,
   );
-});
-
-test("fallback local grava normalmente para usuário anônimo", () => {
+}],
+  ["fallback local grava normalmente para usuário anônimo", () => {
   assert.equal(
     shouldPersistLocalFallback({
       isLoggedIn: false,
@@ -37,9 +38,8 @@ test("fallback local grava normalmente para usuário anônimo", () => {
     }),
     true,
   );
-});
-
-test("fallback local ignora logado, não carregado e snapshot repetido", () => {
+}],
+  ["fallback local ignora logado, não carregado e snapshot repetido", () => {
   const base = {
     isLoggedIn: false,
     isLoaded: true,
@@ -54,16 +54,17 @@ test("fallback local ignora logado, não carregado e snapshot repetido", () => {
     shouldPersistLocalFallback({ ...base, previousJson: "[]" }),
     false,
   );
-});
+}],
+]);
 
-test("isRemoteToAnonymousTransition identifica apenas a saída da conta", () => {
+testGroup("logoff-login-sync: isRemoteToAnonymousTransition identifica apenas a saída da conta (+2)", [
+  ["isRemoteToAnonymousTransition identifica apenas a saída da conta", () => {
   assert.equal(isRemoteToAnonymousTransition("user-1", null), true);
   assert.equal(isRemoteToAnonymousTransition("user-1", "user-2"), false);
   assert.equal(isRemoteToAnonymousTransition(null, "user-1"), false);
   assert.equal(isRemoteToAnonymousTransition(undefined, null), false);
-});
-
-test("selectNotesToSync descarta o que já existe no servidor por id", () => {
+}],
+  ["selectNotesToSync descarta o que já existe no servidor por id", () => {
   const local = [note("n1"), note("n2")];
   const remote = [{ id: "n1" }];
 
@@ -71,9 +72,8 @@ test("selectNotesToSync descarta o que já existe no servidor por id", () => {
     selectNotesToSync(local, remote).map((item) => item.id),
     ["n2"],
   );
-});
-
-test("selectNotesToSync não recria ocorrência de rotina já existente na data", () => {
+}],
+  ["selectNotesToSync não recria ocorrência de rotina já existente na data", () => {
   const local = [
     note("novo-pai", { routineId: ROUTINE_ID }),
     note("novo-filho", { routineId: ROUTINE_ID, parentId: "novo-pai" }),
@@ -87,9 +87,11 @@ test("selectNotesToSync não recria ocorrência de rotina já existente na data"
     selectNotesToSync(local, remote).map((item) => item.id),
     ["avulsa"],
   );
-});
+}],
+]);
 
-test("selectNotesToSync mantém subtarefas apenas quando o pai é enviado", () => {
+testGroup("logoff-login-sync: selectNotesToSync mantém subtarefas apenas quando o pai é enviado (+1)", [
+  ["selectNotesToSync mantém subtarefas apenas quando o pai é enviado", () => {
   const local = [
     note("pai", { routineId: ROUTINE_ID }),
     note("filha", { routineId: ROUTINE_ID, parentId: "pai" }),
@@ -101,13 +103,13 @@ test("selectNotesToSync mantém subtarefas apenas quando o pai é enviado", () =
     selectNotesToSync(local, remote).map((item) => item.id),
     ["pai", "filha"],
   );
-});
-
-test("selectNotesToSync remove ids repetidos e vazios do lote", () => {
+}],
+  ["selectNotesToSync remove ids repetidos e vazios do lote", () => {
   const local = [note("n1"), note("n1"), note(""), note("n2")];
 
   assert.deepEqual(
     selectNotesToSync(local, []).map((item) => item.id),
     ["n1", "n2"],
   );
-});
+}],
+]);

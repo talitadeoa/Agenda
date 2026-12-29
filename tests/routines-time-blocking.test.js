@@ -43,13 +43,15 @@ import {
   describeRoutineTimeChip,
 } from "../app/features/routines/domain/routineDescription.ts";
 import { buildNotificationPlan } from "../app/features/notifications/domain/buildNotificationPlan.ts";
+import { testGroup } from "./helpers/test.js";
 
 const ROUTINE_ID = "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 const USER_ID = "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
 const OTHER_ID = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
-test("sanitizeRoutine quantiza e exige início para guardar o horário", () => {
+testGroup("routines-time-blocking: sanitizeRoutine quantiza e exige início para guardar o horário (+2)", [
+  ["sanitizeRoutine quantiza e exige início para guardar o horário", () => {
   const withTime = sanitizeRoutine({
     type: "weekly",
     text: "Alongar",
@@ -67,9 +69,8 @@ test("sanitizeRoutine quantiza e exige início para guardar o horário", () => {
   const withoutTime = sanitizeRoutine({ type: "weekly", text: "x" });
   assert.equal(withoutTime.startTime, undefined);
   assert.equal(withoutTime.endTime, undefined);
-});
-
-test("routineSchedule completa a duração e ignora horário inválido", () => {
+}],
+  ["routineSchedule completa a duração e ignora horário inválido", () => {
   const filled = routineSchedule({ id: "1", text: "x", type: "weekly", startTime: "09:00" });
   assert.equal(filled.startTime, "09:00");
   assert.equal(filled.endTime, "09:30");
@@ -85,9 +86,8 @@ test("routineSchedule completa a duração e ignora horário inválido", () => {
 
   assert.equal(routineSchedule({ id: "1", text: "x", type: "weekly" }), null);
   assert.equal(routineSchedule({ id: "1", text: "x", type: "weekly", startTime: "24:00" }), null);
-});
-
-test("editar o horário pelo menu preserva a duração e permite remover", () => {
+}],
+  ["editar o horário pelo menu preserva a duração e permite remover", () => {
   const routine = { id: "1", text: "x", type: "weekly", startTime: "09:00", endTime: "10:00" };
 
   const moved = resolveRoutineStartChange(routine, "14:00");
@@ -104,9 +104,11 @@ test("editar o horário pelo menu preserva a duração e permite remover", () =>
 
   assert.deepEqual(normalizeRoutineSchedule("9:00", "9:00"), { startTime: "09:00" });
   assert.deepEqual(normalizeRoutineSchedule("", "10:00"), {});
-});
+}],
+]);
 
-test("buildRoutineNotes agenda a ocorrência quando a rotina tem horário", () => {
+testGroup("routines-time-blocking: buildRoutineNotes agenda a ocorrência quando a rotina tem horário (+2)", [
+  ["buildRoutineNotes agenda a ocorrência quando a rotina tem horário", () => {
   const scheduledNotes = buildRoutineNotes(
     {
       id: ROUTINE_ID,
@@ -129,9 +131,8 @@ test("buildRoutineNotes agenda a ocorrência quando a rotina tem horário", () =
     "2026-11-30",
   );
   assert.equal(unscheduledNotes[0].startTime, undefined);
-});
-
-test("template com horário move a ocorrência do dia (permanência)", () => {
+}],
+  ["template com horário move a ocorrência do dia (permanência)", () => {
   const generated = buildRoutineNotes(
     { id: ROUTINE_ID, text: "Academia", type: "daily", days: [1], startTime: "07:00" },
     "2026-11-30",
@@ -152,9 +153,8 @@ test("template com horário move a ocorrência do dia (permanência)", () => {
   assert.equal(result.changed, true);
   assert.equal(result.notes[0].startTime, "07:00");
   assert.equal(result.notes[0].endTime, "07:30");
-});
-
-test("rotina sem horário não apaga o horário dado no dia", () => {
+}],
+  ["rotina sem horário não apaga o horário dado no dia", () => {
   const generated = buildRoutineNotes(
     { id: ROUTINE_ID, text: "Academia", type: "daily", days: [1] },
     "2026-11-30",
@@ -174,9 +174,11 @@ test("rotina sem horário não apaga o horário dado no dia", () => {
   const result = syncRoutineTemplateNotes(generated, current);
   assert.equal(result.changed, false);
   assert.equal(result.notes[0].startTime, "18:00");
-});
+}],
+]);
 
-test("horário da rotina viaja no frequency_config (sem coluna nova)", () => {
+testGroup("routines-time-blocking: horário da rotina viaja no frequency_config (sem coluna nova) (+2)", [
+  ["horário da rotina viaja no frequency_config (sem coluna nova)", () => {
   const routine = {
     id: ROUTINE_ID,
     text: "Academia",
@@ -214,9 +216,8 @@ test("horário da rotina viaja no frequency_config (sem coluna nova)", () => {
     frequency_config: { days: [1] },
   });
   assert.equal(legacy.startTime, undefined);
-});
-
-test("normalizeRoutineForType preserva o horário ao trocar a recorrência", () => {
+}],
+  ["normalizeRoutineForType preserva o horário ao trocar a recorrência", () => {
   const normalized = normalizeRoutineForType({
     id: ROUTINE_ID,
     text: "Academia",
@@ -227,17 +228,18 @@ test("normalizeRoutineForType preserva o horário ao trocar a recorrência", () 
   });
   assert.equal(normalized.startTime, "06:00");
   assert.equal(normalized.endTime, "07:00");
-});
-
-test("ids de prévia de rotina são reconhecíveis e estáveis", () => {
+}],
+  ["ids de prévia de rotina são reconhecíveis e estáveis", () => {
   const id = buildRoutinePreviewId(ROUTINE_ID);
   assert.equal(isRoutinePreviewId(id), true);
   assert.equal(routineIdFromPreviewId(id), ROUTINE_ID);
   assert.equal(isRoutinePreviewId(ROUTINE_ID), false);
   assert.equal(routineIdFromPreviewId(ROUTINE_ID), null);
-});
+}],
+]);
 
-test("prévias de rotina cobrem todos os dias visíveis com ocorrência", () => {
+testGroup("routines-time-blocking: prévias de rotina cobrem todos os dias visíveis com ocorrência (+2)", [
+  ["prévias de rotina cobrem todos os dias visíveis com ocorrência", () => {
   const previews = buildRoutineTimeBlockPreviews({
     routines: [
       {
@@ -265,9 +267,8 @@ test("prévias de rotina cobrem todos os dias visíveis com ocorrência", () => 
     "2026-11-24",
     "2026-11-30",
   ]);
-});
-
-test("ocorrência do dia usa o horário atual da rotina (mesmo fora do dia corrente)", () => {
+}],
+  ["ocorrência do dia usa o horário atual da rotina (mesmo fora do dia corrente)", () => {
   const routines = [
     { id: ROUTINE_ID, text: "Academia", type: "daily", startTime: "07:00", endTime: "08:00" },
     { id: OTHER_ID, text: "Sem horário", type: "daily" },
@@ -294,9 +295,8 @@ test("ocorrência do dia usa o horário atual da rotina (mesmo fora do dia corre
     routines,
   );
   assert.equal(untouched["2026-11-23"][0].startTime, "10:00");
-});
-
-test("prévia de rotina vira bloco na grade e é descartada pela ocorrência real", () => {
+}],
+  ["prévia de rotina vira bloco na grade e é descartada pela ocorrência real", () => {
   const previews = {
     "2026-11-24": [
       { id: buildRoutinePreviewId(ROUTINE_ID), text: "Academia", isCheckbox: true, completed: false, routineId: ROUTINE_ID, startTime: "06:00", endTime: "07:00" },
@@ -319,9 +319,11 @@ test("prévia de rotina vira bloco na grade e é descartada pela ocorrência rea
   );
   assert.equal(withOccurrence["2026-11-24"].length, 1);
   assert.equal(withOccurrence["2026-11-24"][0].id, "note-parent");
-});
+}],
+]);
 
-test("prévia é descartada quando a ocorrência real já existe", () => {
+testGroup("routines-time-blocking: prévia é descartada quando a ocorrência real já existe (+1)", [
+  ["prévia é descartada quando a ocorrência real já existe", () => {
   const previews = {
     "2026-11-24": [
       { id: buildRoutinePreviewId(ROUTINE_ID), text: "Academia", startTime: "06:00" },
@@ -348,9 +350,8 @@ test("prévia é descartada quando a ocorrência real já existe", () => {
   const empty = mergeRoutineTimeBlockPreviews({}, previews);
   assert.equal(empty["2026-11-24"].length, 1);
   assert.equal(isRoutinePreviewId(empty["2026-11-24"][0].id), true);
-});
-
-test("prévia de rotina não entra na régua 'Sem horário'", () => {
+}],
+  ["prévia de rotina não entra na régua 'Sem horário'", () => {
   const unscheduled = selectUnscheduledNotes([
     {
       id: buildRoutinePreviewId(ROUTINE_ID),
@@ -362,7 +363,8 @@ test("prévia de rotina não entra na régua 'Sem horário'", () => {
     { id: OTHER_ID, text: "Tarefa", isCheckbox: true, completed: false },
   ]);
   assert.deepEqual(unscheduled.map((note) => note.id), [OTHER_ID]);
-});
+}],
+]);
 
 const MONDAY = "2026-11-30";
 const WEDNESDAY = "2026-12-02";
@@ -378,7 +380,8 @@ const gymRoutine = (overrides = {}) => ({
   ...overrides,
 });
 
-test("sanitizeRoutine normaliza horários por dia e descarta lixo", () => {
+testGroup("routines-time-blocking: sanitizeRoutine normaliza horários por dia e descarta lixo (+2)", [
+  ["sanitizeRoutine normaliza horários por dia e descarta lixo", () => {
   const routine = sanitizeRoutine({
     type: "weekly",
     text: "Academia",
@@ -406,9 +409,8 @@ test("sanitizeRoutine normaliza horários por dia e descarta lixo", () => {
     weekdayTimes: { 9: { startTime: "10:00" } },
   });
   assert.equal(withoutOverrides.weekdayTimes, undefined);
-});
-
-test("routineScheduleOnDate usa o horário do dia e cai no padrão", () => {
+}],
+  ["routineScheduleOnDate usa o horário do dia e cai no padrão", () => {
   const routine = gymRoutine({
     weekdayTimes: { 3: { startTime: "19:00", endTime: "20:30" } },
   });
@@ -440,9 +442,8 @@ test("routineScheduleOnDate usa o horário do dia e cai no padrão", () => {
   assert.equal(routineScheduleOnDate(onlyWednesday, MONDAY), null);
   assert.equal(routineScheduleOnDate(onlyWednesday, WEDNESDAY)?.endTime, "19:30");
   assert.equal(routineSchedule(onlyWednesday), null);
-});
-
-test("editar horário na grade respeita o dia da rotina", () => {
+}],
+  ["editar horário na grade respeita o dia da rotina", () => {
   const routine = gymRoutine({
     weekdayTimes: { 3: { startTime: "19:00", endTime: "20:00" } },
   });
@@ -466,9 +467,11 @@ test("editar horário na grade respeita o dia da rotina", () => {
   assert.deepEqual(applyRoutineScheduleChange(routine, 3, {}), {
     weekdayTimes: undefined,
   });
-});
+}],
+]);
 
-test("editar o horário padrão não mexe nos horários por dia", () => {
+testGroup("routines-time-blocking: editar o horário padrão não mexe nos horários por dia (+2)", [
+  ["editar o horário padrão não mexe nos horários por dia", () => {
   const routine = gymRoutine({
     weekdayTimes: { 3: { startTime: "19:00", endTime: "20:00" } },
   });
@@ -481,9 +484,8 @@ test("editar o horário padrão não mexe nos horários por dia", () => {
     startTime: undefined,
     endTime: undefined,
   });
-});
-
-test("horários por dia viajam no frequency_config", () => {
+}],
+  ["horários por dia viajam no frequency_config", () => {
   const routine = gymRoutine({
     weekdayTimes: { 1: { startTime: "06:00", endTime: "07:00" }, 3: { startTime: "19:00" } },
   });
@@ -521,9 +523,8 @@ test("horários por dia viajam no frequency_config", () => {
     frequency_config: { days: [1], startTime: "07:00" },
   });
   assert.equal(legacy.weekdayTimes, undefined);
-});
-
-test("ocorrência do dia nasce no horário daquele dia da semana", () => {
+}],
+  ["ocorrência do dia nasce no horário daquele dia da semana", () => {
   const routine = gymRoutine({
     weekdayTimes: { 3: { startTime: "19:00", endTime: "20:00" } },
   });
@@ -539,9 +540,11 @@ test("ocorrência do dia nasce no horário daquele dia da semana", () => {
   // Reconciliar o dia com o template daquele dia não muda o horário.
   const synced = syncRoutineTemplateNotes(wednesday, wednesday);
   assert.equal(synced.changed, false);
-});
+}],
+]);
 
-test("grade da semana mostra cada dia no seu horário", () => {
+testGroup("routines-time-blocking: grade da semana mostra cada dia no seu horário (+2)", [
+  ["grade da semana mostra cada dia no seu horário", () => {
   const routine = gymRoutine({
     weekdayTimes: { 3: { startTime: "19:00", endTime: "20:00" } },
   });
@@ -585,9 +588,8 @@ test("grade da semana mostra cada dia no seu horário", () => {
   );
   assert.equal(applied[MONDAY][0].startTime, "07:00");
   assert.equal(applied[WEDNESDAY][0].startTime, "19:00");
-});
-
-test("chip de horário avisa quando a rotina tem horários por dia", () => {
+}],
+  ["chip de horário avisa quando a rotina tem horários por dia", () => {
   assert.equal(describeRoutineTimeChip(gymRoutine()), "07:00–08:00");
   assert.equal(
     describeRoutineTimeChip(gymRoutine({ weekdayTimes: { 3: { startTime: "19:00" } } })),
@@ -601,9 +603,8 @@ test("chip de horário avisa quando a rotina tem horários por dia", () => {
     "toda semana · seg, qua · horário por dia",
   );
   assert.equal(describeRoutine(gymRoutine()), "toda semana · seg, qua");
-});
-
-test("applyRoutineScheduleChange sempre devolve um par válido", () => {
+}],
+  ["applyRoutineScheduleChange sempre devolve um par válido", () => {
   const routine = gymRoutine();
 
   // Término antes do início não passa: a duração padrão de 30 min assume.
@@ -613,9 +614,11 @@ test("applyRoutineScheduleChange sempre devolve um par válido", () => {
       weekdayTimes: { 1: { startTime: "09:00" } },
     },
   );
-});
+}],
+]);
 
-test("notificação da rotina usa o horário do dia quando existe", () => {
+testGroup("routines-time-blocking: notificação da rotina usa o horário do dia quando existe (+2)", [
+  ["notificação da rotina usa o horário do dia quando existe", () => {
   const routine = gymRoutine({
     weekdayTimes: { 3: { startTime: "19:00", endTime: "20:00" } },
   });
@@ -642,9 +645,8 @@ test("notificação da rotina usa o horário do dia quando existe", () => {
     "2026-11-30": "07:00", // segunda: horário padrão da rotina
     "2026-12-02": "19:00", // quarta: horário do dia
   });
-});
-
-test("editor de rotina oferece horário por dia da semana", () => {
+}],
+  ["editor de rotina oferece horário por dia da semana", () => {
   const editor = read("app/components/RoutineRow/RoutineEditor.tsx");
 
   assert.equal(
@@ -658,9 +660,8 @@ test("editor de rotina oferece horário por dia da semana", () => {
     true,
     "editor precisa ler o horário efetivo do dia",
   );
-});
-
-test("grade do Time blocking informa o dia do bloco ao agendar a rotina", () => {
+}],
+  ["grade do Time blocking informa o dia do bloco ao agendar a rotina", () => {
   const view = read("app/components/TimeBlockingView/TimeBlockingView.tsx");
 
   // Arrastar/redimensionar, régua "Sem horário" e diálogo passam o dia.
@@ -673,17 +674,18 @@ test("grade do Time blocking informa o dia do bloco ao agendar a rotina", () => 
       `chamada sem o dia do bloco: ${call}`,
     );
   }
-});
+}],
+]);
 
-test("controlador grava o horário no dia quando a rotina tem horários por dia", () => {
+testGroup("routines-time-blocking: controlador grava o horário no dia quando a rotina tem horários por dia (+1)", [
+  ["controlador grava o horário no dia quando a rotina tem horários por dia", () => {
   const controller = read("app/routes/agenda/useAgendaController.ts");
 
   assert.equal(controller.includes("applyRoutineScheduleChange"), true);
   assert.equal(controller.includes("resolveRoutineScheduleTarget"), true);
   assert.equal(controller.includes("weekdayOfDate"), true);
-});
-
-test("CSS do horário por dia existe no system de componentes", () => {
+}],
+  ["CSS do horário por dia existe no system de componentes", () => {
   const css = read("app/styles/components.css");
 
   for (const className of [
@@ -694,4 +696,5 @@ test("CSS do horário por dia existe no system de componentes", () => {
   ]) {
     assert.equal(css.includes(className), true, `classe ausente: ${className}`);
   }
-});
+}],
+]);

@@ -37,6 +37,7 @@ import {
   selectLightTheme,
   selectThemePrefs,
 } from "../app/features/settings/store/selectors.ts";
+import { testGroup } from "./helpers/test.js";
 
 const SETTINGS_STORE_DIR = resolve(
   process.cwd(),
@@ -47,36 +48,36 @@ const contractsFile = resolve(SETTINGS_STORE_DIR, "contracts.ts");
 const uiContextFile = resolve(SETTINGS_STORE_DIR, "uiContext.tsx");
 const storeIndexFile = resolve(SETTINGS_STORE_DIR, "index.ts");
 
-test("settings store exposes shared contracts module", () => {
+testGroup("settings: settings store exposes shared contracts module (+2)", [
+  ["settings store exposes shared contracts module", () => {
   assert.equal(existsSync(contractsFile), true);
 
   const contractsSource = read(contractsFile);
   assert.match(contractsSource, /export interface UiSettingsContextValue/);
   assert.match(contractsSource, /export interface UiSettingsProviderProps/);
   assert.doesNotMatch(contractsSource, /DataMaintenanceContextValue/);
-});
-
-test("ui provider consumes shared contracts instead of redeclaring types", () => {
+}],
+  ["ui provider consumes shared contracts instead of redeclaring types", () => {
   const uiSource = read(uiContextFile);
 
   assert.match(uiSource, /from "\.\/contracts"/);
   assert.doesNotMatch(uiSource, /export interface UiSettingsContextValue/);
-});
-
-test("store barrel exports ui context value/provider types from shared contracts", () => {
+}],
+  ["store barrel exports ui context value/provider types from shared contracts", () => {
   const source = read(storeIndexFile);
   assert.match(source, /export type \{[\s\S]*UiSettingsContextValue/);
   assert.match(source, /from "\.\/contracts"/);
-});
+}],
+]);
 
-test("settings context assertion throws explicit error", () => {
+testGroup("settings: settings context assertion throws explicit error (+2)", [
+  ["settings context assertion throws explicit error", () => {
   assert.throws(
     () => assertUiSettingsContext(undefined),
     /UI settings hooks must be used within UiSettingsProvider/,
   );
-});
-
-test("resolveStoredThemeState normalizes invalid values", () => {
+}],
+  ["resolveStoredThemeState normalizes invalid values", () => {
   const themeSet = new Set(["light", "midnight"]);
 
   const state = resolveStoredThemeState({
@@ -91,9 +92,8 @@ test("resolveStoredThemeState normalizes invalid values", () => {
     theme: "midnight",
     checkboxStyle: "minimal",
   });
-});
-
-test("resolveStoredUiSettings returns defaults when payload is invalid", () => {
+}],
+  ["resolveStoredUiSettings returns defaults when payload is invalid", () => {
   const resolved = resolveStoredUiSettings("{invalid", {
     primaryView: "notes",
   });
@@ -101,9 +101,11 @@ test("resolveStoredUiSettings returns defaults when payload is invalid", () => {
   assert.deepEqual(resolved, {
     primaryView: "notes",
   });
-});
+}],
+]);
 
-test("resolveStoredUiSettings ignores legacy orientation and theme keys", () => {
+testGroup("settings: resolveStoredUiSettings ignores legacy orientation and theme keys (+2)", [
+  ["resolveStoredUiSettings ignores legacy orientation and theme keys", () => {
   const defaults = {
     primaryView: "notes",
     showMoonPhase: false,
@@ -122,18 +124,16 @@ test("resolveStoredUiSettings ignores legacy orientation and theme keys", () => 
     resolveStoredUiSettings(JSON.stringify({ calendarRange: "week" }), defaults),
     { ...defaults, calendarRange: "week" },
   );
-});
-
-test("resolveThemeColorFromCssVar trims value and falls back when empty", () => {
+}],
+  ["resolveThemeColorFromCssVar trims value and falls back when empty", () => {
   assert.equal(
     resolveThemeColorFromCssVar("  #fffbf7  ", "#101a2b"),
     "#fffbf7",
   );
   assert.equal(resolveThemeColorFromCssVar("", "#101a2b"), "#101a2b");
   assert.equal(resolveThemeColorFromCssVar(null, "#101a2b"), "#101a2b");
-});
-
-test("setThemeColorMetaContent updates existing theme-color meta", () => {
+}],
+  ["setThemeColorMetaContent updates existing theme-color meta", () => {
   const metaNode = {
     attributes: { name: "theme-color", content: "#111111" },
     setAttribute(key, value) {
@@ -158,7 +158,8 @@ test("setThemeColorMetaContent updates existing theme-color meta", () => {
 
   setThemeColorMetaContent(doc, "#fffbf7");
   assert.equal(metaNode.attributes.content, "#fffbf7");
-});
+}],
+]);
 
 test("setThemeColorMetaContent creates theme-color meta when missing", () => {
   const appendedNodes = [];
@@ -193,7 +194,8 @@ test("setThemeColorMetaContent creates theme-color meta when missing", () => {
 const SAO_PAULO_NOON = new Date(Date.UTC(2026, 0, 15, 15));
 const SAO_PAULO_MIDNIGHT = new Date(Date.UTC(2026, 0, 16, 3));
 
-test("resolveThemeSelection with a single light slot keeps that light theme all day", () => {
+testGroup("settings: resolveThemeSelection with a single light slot keeps that light theme all day (+2)", [
+  ["resolveThemeSelection with a single light slot keeps that light theme all day", () => {
   assert.equal(
     resolveThemeSelection({ lightTheme: "crystal", darkTheme: null }, SAO_PAULO_NOON),
     "crystal",
@@ -202,9 +204,8 @@ test("resolveThemeSelection with a single light slot keeps that light theme all 
     resolveThemeSelection({ lightTheme: "crystal", darkTheme: null }, SAO_PAULO_MIDNIGHT),
     "crystal",
   );
-});
-
-test("resolveThemeSelection with a single dark slot keeps that dark theme by day and night", () => {
+}],
+  ["resolveThemeSelection with a single dark slot keeps that dark theme by day and night", () => {
   assert.equal(
     resolveThemeSelection({ lightTheme: null, darkTheme: "dracula-night" }, SAO_PAULO_NOON),
     "dracula-night",
@@ -213,21 +214,21 @@ test("resolveThemeSelection with a single dark slot keeps that dark theme by day
     resolveThemeSelection({ lightTheme: null, darkTheme: "dracula-night" }, SAO_PAULO_MIDNIGHT),
     "dracula-night",
   );
-});
-
-test("resolveThemeSelection with both slots follows the sun", () => {
+}],
+  ["resolveThemeSelection with both slots follows the sun", () => {
   const selection = { lightTheme: "golden-hour", darkTheme: "midnight" };
   assert.equal(resolveThemeSelection(selection, SAO_PAULO_NOON), "golden-hour");
   assert.equal(resolveThemeSelection(selection, SAO_PAULO_MIDNIGHT), "midnight");
-});
+}],
+]);
 
-test("resolveThemeSelection with no slot falls back to the sun-driven defaults", () => {
+testGroup("settings: resolveThemeSelection with no slot falls back to the sun-driven defaults (+2)", [
+  ["resolveThemeSelection with no slot falls back to the sun-driven defaults", () => {
   const empty = { lightTheme: null, darkTheme: null };
   assert.equal(resolveThemeSelection(empty, SAO_PAULO_NOON), DEFAULT_LIGHT_THEME);
   assert.equal(resolveThemeSelection(empty, SAO_PAULO_MIDNIGHT), DEFAULT_DARK_THEME);
-});
-
-test("resolveThemeSelection ignores a slot filled with a theme of the wrong tone", () => {
+}],
+  ["resolveThemeSelection ignores a slot filled with a theme of the wrong tone", () => {
   assert.equal(
     resolveThemeSelection({ lightTheme: "midnight", darkTheme: null }, SAO_PAULO_NOON),
     DEFAULT_LIGHT_THEME,
@@ -236,9 +237,8 @@ test("resolveThemeSelection ignores a slot filled with a theme of the wrong tone
     resolveThemeSelection({ lightTheme: null, darkTheme: "paper" }, SAO_PAULO_MIDNIGHT),
     DEFAULT_DARK_THEME,
   );
-});
-
-test("toggleThemeSlot selects a theme and clears it when clicked again", () => {
+}],
+  ["toggleThemeSlot selects a theme and clears it when clicked again", () => {
   assert.deepEqual(
     toggleThemeSlot({ lightTheme: null, darkTheme: null }, "paper"),
     { lightTheme: "paper", darkTheme: null },
@@ -255,9 +255,11 @@ test("toggleThemeSlot selects a theme and clears it when clicked again", () => {
     toggleThemeSlot({ lightTheme: "paper", darkTheme: "midnight" }, "midnight"),
     { lightTheme: "paper", darkTheme: null },
   );
-});
+}],
+]);
 
-test("parseThemePrefs normalizes payloads and migrates the legacy autoTheme flag", () => {
+testGroup("settings: parseThemePrefs normalizes payloads and migrates the legacy autoTheme flag (+1)", [
+  ["parseThemePrefs normalizes payloads and migrates the legacy autoTheme flag", () => {
   assert.deepEqual(parseThemePrefs("{invalid"), {
     lightTheme: null,
     darkTheme: null,
@@ -305,9 +307,8 @@ test("parseThemePrefs normalizes payloads and migrates the legacy autoTheme flag
     parseThemePrefs(JSON.stringify({ autoTheme: true, theme: "paper" })),
     { lightTheme: null, darkTheme: null, updatedAt: null },
   );
-});
-
-test("resolveStoredUiSettings no longer owns the theme slots", () => {
+}],
+  ["resolveStoredUiSettings no longer owns the theme slots", () => {
   const defaults = {
     primaryView: "notes",
     showMoonPhase: false,
@@ -326,7 +327,8 @@ test("resolveStoredUiSettings no longer owns the theme slots", () => {
   assert.equal("autoTheme" in resolved, false);
   assert.equal("lightTheme" in resolved, false);
   assert.equal("barOrientation" in resolved, false);
-});
+}],
+]);
 
 function createStorage(seed) {
   return {
@@ -336,7 +338,8 @@ function createStorage(seed) {
   };
 }
 
-test("resolveThemePrefsFromStorage prefers the new prefs key", () => {
+testGroup("settings: resolveThemePrefsFromStorage prefers the new prefs key (+2)", [
+  ["resolveThemePrefsFromStorage prefers the new prefs key", () => {
   const storage = createStorage({
     Agenda_theme_prefs: JSON.stringify({
       lightTheme: "crystal",
@@ -352,9 +355,8 @@ test("resolveThemePrefsFromStorage prefers the new prefs key", () => {
     darkTheme: "dracula-night",
     updatedAt: "2026-11-22T12:00:00.000Z",
   });
-});
-
-test("resolveThemePrefsFromStorage migrates the legacy fixed theme", () => {
+}],
+  ["resolveThemePrefsFromStorage migrates the legacy fixed theme", () => {
   const storage = createStorage({
     Agenda_ui_settings: JSON.stringify({
       autoTheme: false,
@@ -369,9 +371,8 @@ test("resolveThemePrefsFromStorage migrates the legacy fixed theme", () => {
     darkTheme: null,
     updatedAt: null,
   });
-});
-
-test("resolveThemePrefsFromStorage does not pin the last applied theme", () => {
+}],
+  ["resolveThemePrefsFromStorage does not pin the last applied theme", () => {
   assert.deepEqual(
     resolveThemePrefsFromStorage(
       createStorage({
@@ -381,9 +382,11 @@ test("resolveThemePrefsFromStorage does not pin the last applied theme", () => {
     ),
     { lightTheme: null, darkTheme: null, updatedAt: null },
   );
-});
+}],
+]);
 
-test("resolveThemePrefsFromStorage migrates the legacy sun mode keeping both slots", () => {
+testGroup("settings: resolveThemePrefsFromStorage migrates the legacy sun mode keeping both slots (+2)", [
+  ["resolveThemePrefsFromStorage migrates the legacy sun mode keeping both slots", () => {
   const storage = createStorage({
     Agenda_ui_settings: JSON.stringify({
       autoTheme: true,
@@ -398,17 +401,15 @@ test("resolveThemePrefsFromStorage migrates the legacy sun mode keeping both slo
     darkTheme: "midnight",
     updatedAt: null,
   });
-});
-
-test("resolveThemePrefsFromStorage returns an empty selection for a fresh install", () => {
+}],
+  ["resolveThemePrefsFromStorage returns an empty selection for a fresh install", () => {
   assert.deepEqual(resolveThemePrefsFromStorage(createStorage({})), {
     lightTheme: null,
     darkTheme: null,
     updatedAt: null,
   });
-});
-
-test("resolveThemePrefsSync adopts the remote prefs when they are newer", () => {
+}],
+  ["resolveThemePrefsSync adopts the remote prefs when they are newer", () => {
   const local = {
     lightTheme: "paper",
     darkTheme: null,
@@ -424,9 +425,11 @@ test("resolveThemePrefsSync adopts the remote prefs when they are newer", () => 
     prefs: remote,
     shouldPush: false,
   });
-});
+}],
+]);
 
-test("resolveThemePrefsSync pushes the local prefs when they are newer or unknown remotely", () => {
+testGroup("settings: resolveThemePrefsSync pushes the local prefs when they are newer or unknown remotely (+2)", [
+  ["resolveThemePrefsSync pushes the local prefs when they are newer or unknown remotely", () => {
   const local = {
     lightTheme: "paper",
     darkTheme: null,
@@ -453,9 +456,8 @@ test("resolveThemePrefsSync pushes the local prefs when they are newer or unknow
       shouldPush: false,
     },
   );
-});
-
-test("resolveThemePrefsSync keeps the remote prefs when timestamps tie", () => {
+}],
+  ["resolveThemePrefsSync keeps the remote prefs when timestamps tie", () => {
   const local = {
     lightTheme: "paper",
     darkTheme: null,
@@ -471,9 +473,8 @@ test("resolveThemePrefsSync keeps the remote prefs when timestamps tie", () => {
     prefs: remote,
     shouldPush: false,
   });
-});
-
-test("theme prefs mappers round-trip through the profiles payload", () => {
+}],
+  ["theme prefs mappers round-trip through the profiles payload", () => {
   const prefs = {
     lightTheme: "golden-hour",
     darkTheme: null,
@@ -497,18 +498,19 @@ test("theme prefs mappers round-trip through the profiles payload", () => {
     darkTheme: null,
     updatedAt: null,
   });
-});
+}],
+]);
 
-test("ThemeSelector no longer renders the fixed sun toggle", () => {
+testGroup("settings: ThemeSelector no longer renders the fixed sun toggle (+2)", [
+  ["ThemeSelector no longer renders the fixed sun toggle", () => {
   const source = read("app/components/ThemeSelector/ThemeSelector.tsx");
 
   assert.doesNotMatch(source, /Acompanhar o sol/);
   assert.doesNotMatch(source, /onAutoThemeChange/);
   assert.match(source, /onToggleTheme/);
   assert.match(source, /theme-circle-btn \$\{isApplied \? "active" : ""\} \$\{isSelected \? "selected" : ""\}/);
-});
-
-test("mobile e barras desktop compartilham o seletor de temas do menu do usuário", () => {
+}],
+  ["mobile e barras desktop compartilham o seletor de temas do menu do usuário", () => {
   const drawer = read("app/layouts/mobile/MobileDrawer.tsx");
   const userMenu = read("app/components/UserMenu/UserMenu.tsx");
 
@@ -521,16 +523,17 @@ test("mobile e barras desktop compartilham o seletor de temas do menu do usuári
   assert.doesNotMatch(userMenu, /Acompanhar o sol/);
   assert.doesNotMatch(userMenu, /setAutoTheme/);
   assert.match(userMenu, /<ThemeSelector/);
-});
-
-test("theme selection CSS styles the saved-but-not-applied slot", () => {
+}],
+  ["theme selection CSS styles the saved-but-not-applied slot", () => {
   const components = compactCss(read("app/styles/components.css"));
   const glass = compactCss(read("app/styles/glass.css"));
   assert.match(components, /\.theme-circle-btn\.selected:not\(\.active\) \.theme-circle \{/);
   assert.match(glass, /\[data-surface="glass"\] \.theme-circle-btn\.selected:not\(\.active\) \.theme-circle \{/);
-});
+}],
+]);
 
-test("settings reducer stores both theme slots from setThemePrefs", () => {
+testGroup("settings: settings reducer stores both theme slots from setThemePrefs (+2)", [
+  ["settings reducer stores both theme slots from setThemePrefs", () => {
   const next = settingsReducer(
     initialSettingsState,
     settingsActions.setThemePrefs({
@@ -551,38 +554,36 @@ test("settings reducer stores both theme slots from setThemePrefs", () => {
     updatedAt: "2026-11-22T12:00:00.000Z",
   });
   assert.equal("autoTheme" in initialSettingsState, false);
-});
-
-test("themes are grouped by tone and the old names are gone", () => {
+}],
+  ["themes are grouped by tone and the old names are gone", () => {
   assert.ok(LIGHT_THEMES.some((theme) => theme.id === "golden-hour"));
   assert.ok(LIGHT_THEMES.some((theme) => theme.id === "dracula-light"));
   assert.ok(DARK_THEMES.some((theme) => theme.id === "dracula-night"));
   assert.ok(DARK_THEMES.some((theme) => theme.id === "catppuccin"));
   assert.equal(THEME_ORDER.includes("sunrise"), false);
   assert.equal(THEME_ORDER.includes("golden-night"), false);
-});
-
-test("catppuccin abre os temas escuros e os padroes sao cristal/catppuccin", () => {
+}],
+  ["catppuccin abre os temas escuros e os padroes sao cristal/catppuccin", () => {
   assert.equal(DARK_THEMES[0].id, "catppuccin");
   assert.equal(DEFAULT_LIGHT_THEME, "crystal");
   assert.equal(DEFAULT_DARK_THEME, "catppuccin");
-});
+}],
+]);
 
-test("resolveThemeForTimeOfDay picks the chosen light theme during the day", () => {
+testGroup("settings: resolveThemeForTimeOfDay picks the chosen light theme during the day (+2)", [
+  ["resolveThemeForTimeOfDay picks the chosen light theme during the day", () => {
   assert.equal(
     resolveThemeForTimeOfDay("golden-hour", "dracula-night", SAO_PAULO_NOON),
     "golden-hour",
   );
-});
-
-test("resolveThemeForTimeOfDay picks the chosen dark theme at night", () => {
+}],
+  ["resolveThemeForTimeOfDay picks the chosen dark theme at night", () => {
   assert.equal(
     resolveThemeForTimeOfDay("golden-hour", "dracula-night", SAO_PAULO_MIDNIGHT),
     "dracula-night",
   );
-});
-
-test("resolveThemePreference only accepts themes of the expected tone", () => {
+}],
+  ["resolveThemePreference only accepts themes of the expected tone", () => {
   assert.equal(
     resolveThemePreference("golden-hour", "light", "paper"),
     "golden-hour",
@@ -592,9 +593,11 @@ test("resolveThemePreference only accepts themes of the expected tone", () => {
     resolveThemePreference("unknown", "dark", "midnight"),
     "midnight",
   );
-});
+}],
+]);
 
-test("settings state no longer carries a surface style", () => {
+testGroup("settings: settings state no longer carries a surface style (+2)", [
+  ["settings state no longer carries a surface style", () => {
   assert.equal("surfaceStyle" in initialSettingsState, false);
 
   const next = settingsReducer(
@@ -608,9 +611,8 @@ test("settings state no longer carries a surface style", () => {
     ),
     false,
   );
-});
-
-test("resolveStoredThemeState resolves only theme and checkbox style", () => {
+}],
+  ["resolveStoredThemeState resolves only theme and checkbox style", () => {
   const resolved = resolveStoredThemeState({
     storedTheme: "crystal",
     storedCheckbox: "rounded",
@@ -620,9 +622,8 @@ test("resolveStoredThemeState resolves only theme and checkbox style", () => {
   });
 
   assert.deepEqual(resolved, { theme: "crystal", checkboxStyle: "rounded" });
-});
-
-test("theme pickers expose no surface selector", () => {
+}],
+  ["theme pickers expose no surface selector", () => {
   const themeSelector = read("app/components/ThemeSelector/ThemeSelector.tsx");
   const mobileDrawer = read("app/layouts/mobile/MobileDrawer.tsx");
   const useTheme = read("app/features/settings/hooks/useTheme.ts");
@@ -642,18 +643,19 @@ test("theme pickers expose no surface selector", () => {
   for (const source of [useTheme, header, verticalNav]) {
     assert.doesNotMatch(source, /surfaceStyle/);
   }
-});
+}],
+]);
 
-test("crystal (glass) surface is the single fixed base", () => {
+testGroup("settings: crystal (glass) surface is the single fixed base (+2)", [
+  ["crystal (glass) surface is the single fixed base", () => {
   const root = read("app/root.tsx");
   const uiContext = read("app/features/settings/store/uiContext.tsx");
 
   assert.match(root, /data-surface="glass"/);
   assert.doesNotMatch(uiContext, /Agenda_surface_style/);
   assert.doesNotMatch(uiContext, /data-surface/);
-});
-
-test("flat surface styles and its toggle UI are gone", () => {
+}],
+  ["flat surface styles and its toggle UI are gone", () => {
   const cssFiles = [
     "app/styles/themes.css",
     "app/styles/glass.css",
@@ -672,9 +674,8 @@ test("flat surface styles and its toggle UI are gone", () => {
   assert.equal(components.includes(".mobile-surface-option"), false);
   assert.equal(mobile.includes(".mobile-surface-toggle"), false);
   assert.equal(mobile.includes(".mobile-surface-option"), false);
-});
-
-test("theme pickers no longer explain the sun-following rule", () => {
+}],
+  ["theme pickers no longer explain the sun-following rule", () => {
   const themeSelector = read("app/components/ThemeSelector/ThemeSelector.tsx");
   const mobileDrawer = read("app/layouts/mobile/MobileDrawer.tsx");
   const components = read("app/styles/components.css");
@@ -690,4 +691,5 @@ test("theme pickers no longer explain the sun-following rule", () => {
 
   assert.equal(components.includes(".theme-picker-hint"), false);
   assert.equal(mobile.includes(".mobile-theme-hint"), false);
-});
+}],
+]);

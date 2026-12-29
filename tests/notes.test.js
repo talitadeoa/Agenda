@@ -43,6 +43,7 @@ import {
   resolveCollapsedParentId,
   resolveIndentParent,
 } from "../app/features/notes/domain/subtasks.ts";
+import { testGroup } from "./helpers/test.js";
 
 const note = fixtureFactory({
   id: "n1",
@@ -55,7 +56,8 @@ function noteWithText(id, text = "Tarefa") {
   return { id, text, isCheckbox: true, completed: false };
 }
 
-test("resolveVisibleDayNotes keeps the loaded notes when the state belongs to the current day", () => {
+testGroup("notes: resolveVisibleDayNotes keeps the loaded notes when the state belongs to the current day (+2)", [
+  ["resolveVisibleDayNotes keeps the loaded notes when the state belongs to the current day", () => {
   const stateNotes = [noteWithText("n1")];
 
   const visible = resolveVisibleDayNotes({
@@ -66,9 +68,8 @@ test("resolveVisibleDayNotes keeps the loaded notes when the state belongs to th
   });
 
   assert.deepEqual(visible.map((item) => item.id), ["n1"]);
-});
-
-test("resolveVisibleDayNotes never renders the previous day's notes for the new day", () => {
+}],
+  ["resolveVisibleDayNotes never renders the previous day's notes for the new day", () => {
   const visible = resolveVisibleDayNotes({
     stateDate: "2026-02-20",
     stateNotes: [noteWithText("ontem")],
@@ -76,9 +77,8 @@ test("resolveVisibleDayNotes never renders the previous day's notes for the new 
   });
 
   assert.deepEqual(visible, []);
-});
-
-test("resolveVisibleDayNotes uses the cached notes of the new day when available", () => {
+}],
+  ["resolveVisibleDayNotes uses the cached notes of the new day when available", () => {
   const visible = resolveVisibleDayNotes({
     stateDate: "2026-02-20",
     stateNotes: [noteWithText("ontem")],
@@ -87,9 +87,11 @@ test("resolveVisibleDayNotes uses the cached notes of the new day when available
   });
 
   assert.deepEqual(visible.map((item) => item.id), ["hoje"]);
-});
+}],
+]);
 
-test("resolveDayNotesLoaded is false while a day without cache is loading", () => {
+testGroup("notes: resolveDayNotesLoaded is false while a day without cache is loading (+2)", [
+  ["resolveDayNotesLoaded is false while a day without cache is loading", () => {
   assert.equal(
     resolveDayNotesLoaded({
       stateDate: "2026-02-20",
@@ -119,9 +121,8 @@ test("resolveDayNotesLoaded is false while a day without cache is loading", () =
     }),
     false,
   );
-});
-
-test("notes reducer tags the notes with the day they belong to", () => {
+}],
+  ["notes reducer tags the notes with the day they belong to", () => {
   const state = notesReducer(
     initialNotesState,
     notesActions.setNotesForDate("2026-02-21", [noteWithText("n1")]),
@@ -129,9 +130,8 @@ test("notes reducer tags the notes with the day they belong to", () => {
 
   assert.equal(selectNotesDate(state), "2026-02-21");
   assert.deepEqual(state.notes.map((item) => item.id), ["n1"]);
-});
-
-test("notes reducer keeps the day when only the notes list changes", () => {
+}],
+  ["notes reducer keeps the day when only the notes list changes", () => {
   const withDate = notesReducer(
     initialNotesState,
     notesActions.setNotesForDate("2026-02-21", [noteWithText("n1")]),
@@ -140,9 +140,11 @@ test("notes reducer keeps the day when only the notes list changes", () => {
 
   assert.equal(selectNotesDate(updated), "2026-02-21");
   assert.deepEqual(updated.notes.map((item) => item.id), ["n2"]);
-});
+}],
+]);
 
-test("isDayNotesReady blocks writes until the selected day is the loaded one", () => {
+testGroup("notes: isDayNotesReady blocks writes until the selected day is the loaded one (+2)", [
+  ["isDayNotesReady blocks writes until the selected day is the loaded one", () => {
   assert.equal(
     isDayNotesReady({ stateDate: "2026-02-20", currentDate: "2026-02-21" }),
     false,
@@ -152,9 +154,8 @@ test("isDayNotesReady blocks writes until the selected day is the loaded one", (
     true,
   );
   assert.equal(isDayNotesReady({ stateDate: null, currentDate: "2026-02-21" }), false);
-});
-
-test("selectLiveDayNotes drops empty notes and routines when excluded", () => {
+}],
+  ["selectLiveDayNotes drops empty notes and routines when excluded", () => {
   const notes = [
     note({ id: "keep", text: "Nota" }),
     note({ id: "empty", text: "   " }),
@@ -173,9 +174,8 @@ test("selectLiveDayNotes drops empty notes and routines when excluded", () => {
     }).map((n) => n.id),
     ["keep", "routine", "focused-empty"],
   );
-});
-
-test("selectLiveDayNotes mantém rascunho vazio visível depois que o foco sai", () => {
+}],
+  ["selectLiveDayNotes mantém rascunho vazio visível depois que o foco sai", () => {
   const notes = [
     note({ id: "keep", text: "Nota" }),
     note({ id: "draft", text: "" }),
@@ -190,9 +190,11 @@ test("selectLiveDayNotes mantém rascunho vazio visível depois que o foco sai",
     }).map((n) => n.id),
     ["keep", "draft"],
   );
-});
+}],
+]);
 
-test("overlayLiveDayNotes keeps cached data while the day is still loading", () => {
+testGroup("notes: overlayLiveDayNotes keeps cached data while the day is still loading (+2)", [
+  ["overlayLiveDayNotes keeps cached data while the day is still loading", () => {
   const cached = {
     "2026-02-20": [note({ id: "cached-20" })],
     "2026-02-21": [note({ id: "cached-21" })],
@@ -207,9 +209,8 @@ test("overlayLiveDayNotes keeps cached data while the day is still loading", () 
 
   assert.equal(result, cached);
   assert.deepEqual(result["2026-02-21"].map((n) => n.id), ["cached-21"]);
-});
-
-test("overlayLiveDayNotes replaces the current day once it is loaded", () => {
+}],
+  ["overlayLiveDayNotes replaces the current day once it is loaded", () => {
   const cached = {
     "2026-02-21": [note({ id: "cached-21" })],
   };
@@ -223,9 +224,8 @@ test("overlayLiveDayNotes replaces the current day once it is loaded", () => {
 
   assert.deepEqual(result["2026-02-21"].map((n) => n.id), ["live-21"]);
   assert.deepEqual(cached["2026-02-21"].map((n) => n.id), ["cached-21"]);
-});
-
-test("overlayLiveDayNotes does not create an empty entry for an unloaded empty day", () => {
+}],
+  ["overlayLiveDayNotes does not create an empty entry for an unloaded empty day", () => {
   const cached = { "2026-02-20": [note({ id: "cached-20" })] };
 
   const result = overlayLiveDayNotes({
@@ -237,9 +237,11 @@ test("overlayLiveDayNotes does not create an empty entry for an unloaded empty d
 
   assert.equal(result, cached);
   assert.equal("2026-02-22" in result, false);
-});
+}],
+]);
 
-test("overlayLiveDayNotes leaves an empty loaded day untouched", () => {
+testGroup("notes: overlayLiveDayNotes leaves an empty loaded day untouched (+2)", [
+  ["overlayLiveDayNotes leaves an empty loaded day untouched", () => {
   const cached = {};
 
   const result = overlayLiveDayNotes({
@@ -250,9 +252,8 @@ test("overlayLiveDayNotes leaves an empty loaded day untouched", () => {
   });
 
   assert.equal(result, cached);
-});
-
-test("groupNotesByParent separates roots and direct children", () => {
+}],
+  ["groupNotesByParent separates roots and direct children", () => {
   const notes = [
     note({ id: "parent" }),
     note({ id: "child-1", parentId: "parent" }),
@@ -271,9 +272,8 @@ test("groupNotesByParent separates roots and direct children", () => {
     childrenByParent.parent.map((item) => item.id),
     ["child-1", "child-2"],
   );
-});
-
-test("resolveIndentParent returns the nearest previous root checkbox task", () => {
+}],
+  ["resolveIndentParent returns the nearest previous root checkbox task", () => {
   const notes = [
     note({ id: "task-1" }),
     note({ id: "note-1", isCheckbox: false }),
@@ -287,9 +287,11 @@ test("resolveIndentParent returns the nearest previous root checkbox task", () =
   // Already-nested notes are not eligible for indenting.
   const nested = [note({ id: "parent" }), note({ id: "child", parentId: "parent" })];
   assert.equal(resolveIndentParent(nested, "child"), null);
-});
+}],
+]);
 
-test("resolveChildInsertIndex inserts right after the last existing child", () => {
+testGroup("notes: resolveChildInsertIndex inserts right after the last existing child (+2)", [
+  ["resolveChildInsertIndex inserts right after the last existing child", () => {
   const contiguous = [
     note({ id: "parent" }),
     note({ id: "c1", parentId: "parent" }),
@@ -307,9 +309,8 @@ test("resolveChildInsertIndex inserts right after the last existing child", () =
     note({ id: "c1", parentId: "parent" }),
   ];
   assert.equal(resolveChildInsertIndex(scattered, "parent"), 3);
-});
-
-test("applyCompletion changes only the target note and never the parent", () => {
+}],
+  ["applyCompletion changes only the target note and never the parent", () => {
   const notes = [
     note({ id: "parent" }),
     note({ id: "c1", parentId: "parent", completed: false }),
@@ -321,9 +322,8 @@ test("applyCompletion changes only the target note and never the parent", () => 
   assert.equal(next.find((n) => n.id === "c1").completed, true);
   assert.equal(next.find((n) => n.id === "c2").completed, false);
   assert.equal(next.find((n) => n.id === "parent").completed, false);
-});
-
-test("collectDescendantIds collects recursively", () => {
+}],
+  ["collectDescendantIds collects recursively", () => {
   const notes = [
     note({ id: "root" }),
     note({ id: "child", parentId: "root" }),
@@ -336,7 +336,8 @@ test("collectDescendantIds collects recursively", () => {
     "grandchild",
   ]);
   assert.deepEqual(collectDescendantIds(notes, "sibling"), []);
-});
+}],
+]);
 
 test("resolveCollapsedParentId collapses only when every subtask is completed", () => {
   const notes = [
@@ -366,7 +367,8 @@ const ITEM_ID = "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 const SUB_ID = "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 const USER_ID = "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
-test("addSubtask cria subtarefa vazia e mantém as anteriores", () => {
+testGroup("notes: addSubtask cria subtarefa vazia e mantém as anteriores (+2)", [
+  ["addSubtask cria subtarefa vazia e mantém as anteriores", () => {
   const next = addSubtask([{ id: SUB_ID, text: "Balões", completed: true }]);
 
   assert.equal(next.length, 2);
@@ -374,9 +376,8 @@ test("addSubtask cria subtarefa vazia e mantém as anteriores", () => {
   assert.equal(next[1].text, "");
   assert.equal(next[1].completed, false);
   assert.ok(next[1].id);
-});
-
-test("updateSubtask grava e limpa o horário de conclusão", () => {
+}],
+  ["updateSubtask grava e limpa o horário de conclusão", () => {
   const subtasks = [{ id: SUB_ID, text: "Balões", completed: false }];
 
   const done = updateSubtask(subtasks, SUB_ID, { completed: true });
@@ -386,9 +387,8 @@ test("updateSubtask grava e limpa o horário de conclusão", () => {
   const reopened = updateSubtask(done, SUB_ID, { completed: false });
   assert.equal(reopened[0].completed, false);
   assert.equal(reopened[0].completedAt, undefined);
-});
-
-test("updateSubtask preserva a data original ao remarcar", () => {
+}],
+  ["updateSubtask preserva a data original ao remarcar", () => {
   const subtasks = [
     {
       id: SUB_ID,
@@ -400,9 +400,11 @@ test("updateSubtask preserva a data original ao remarcar", () => {
 
   const next = updateSubtask(subtasks, SUB_ID, { completed: true });
   assert.equal(next[0].completedAt, "2026-11-10T08:00:00.000Z");
-});
+}],
+]);
 
-test("updateSubtask altera só a subtarefa indicada", () => {
+testGroup("notes: updateSubtask altera só a subtarefa indicada (+2)", [
+  ["updateSubtask altera só a subtarefa indicada", () => {
   const subtasks = [
     { id: SUB_ID, text: "Balões", completed: false },
     { id: "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12", text: "Bolo", completed: false },
@@ -411,9 +413,8 @@ test("updateSubtask altera só a subtarefa indicada", () => {
   const next = updateSubtask(subtasks, SUB_ID, { text: "Balões azuis" });
   assert.equal(next[0].text, "Balões azuis");
   assert.equal(next[1].text, "Bolo");
-});
-
-test("removeSubtask tira apenas a subtarefa indicada", () => {
+}],
+  ["removeSubtask tira apenas a subtarefa indicada", () => {
   const subtasks = [
     { id: SUB_ID, text: "Balões", completed: false },
     { id: "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12", text: "Bolo", completed: false },
@@ -423,9 +424,8 @@ test("removeSubtask tira apenas a subtarefa indicada", () => {
     removeSubtask(subtasks, SUB_ID).map((subtask) => subtask.text),
     ["Bolo"],
   );
-});
-
-test("sanitizeBacklogSubtasks mantém ordem e texto vazio editável", () => {
+}],
+  ["sanitizeBacklogSubtasks mantém ordem e texto vazio editável", () => {
   const subtasks = sanitizeBacklogSubtasks([
     { id: SUB_ID, text: "<b>Balões</b>", completed: true },
     { text: "", completed: false },
@@ -436,18 +436,19 @@ test("sanitizeBacklogSubtasks mantém ordem e texto vazio editável", () => {
   assert.equal(subtasks[0].completed, true);
   assert.equal(subtasks[1].text, "");
   assert.ok(subtasks[1].id);
-});
+}],
+]);
 
-test("sanitizeBacklogItem preserva quebras de linha do texto", () => {
+testGroup("notes: sanitizeBacklogItem preserva quebras de linha do texto (+2)", [
+  ["sanitizeBacklogItem preserva quebras de linha do texto", () => {
   const item = sanitizeBacklogItem({
     id: ITEM_ID,
     text: "Comprar pão\n- leite\n- café",
     completed: false,
   });
   assert.equal(item.text, "Comprar pão\n- leite\n- café");
-});
-
-test("sanitizeBacklogItem guarda as subtarefas da pendência", () => {
+}],
+  ["sanitizeBacklogItem guarda as subtarefas da pendência", () => {
   const item = sanitizeBacklogItem({
     id: ITEM_ID,
     text: "Festa",
@@ -457,9 +458,8 @@ test("sanitizeBacklogItem guarda as subtarefas da pendência", () => {
 
   assert.equal(item.subtasks.length, 1);
   assert.equal(item.subtasks[0].text, "Balões");
-});
-
-test("mapDbBacklogRow lê as subtarefas do jsonb", () => {
+}],
+  ["mapDbBacklogRow lê as subtarefas do jsonb", () => {
   const item = mapDbBacklogRow({
     id: ITEM_ID,
     text: "Festa",
@@ -472,7 +472,8 @@ test("mapDbBacklogRow lê as subtarefas do jsonb", () => {
   assert.deepEqual(item.subtasks, [
     { id: SUB_ID, text: "Balões", completed: true },
   ]);
-});
+}],
+]);
 
 test("toDbBacklogRow envia as subtarefas", () => {
   const row = toDbBacklogRow(
@@ -493,30 +494,31 @@ test("toDbBacklogRow envia as subtarefas", () => {
 const NOTE_ID = "3f4a1c62-9d5e-4c1a-8f2b-6a7c8d9e0f11";
 const OTHER_ID = "8b7c6d5e-4f3a-4b2c-9d1e-0f1a2b3c4d5e";
 
-test("resolveCompletedAt grava a data na primeira conclusão", () => {
+testGroup("notes: resolveCompletedAt grava a data na primeira conclusão (+2)", [
+  ["resolveCompletedAt grava a data na primeira conclusão", () => {
   const now = new Date("2026-11-17T14:32:00.000Z");
   assert.equal(
     resolveCompletedAt(true, undefined, now),
     "2026-11-17T14:32:00.000Z",
   );
-});
-
-test("resolveCompletedAt preserva a data de uma tarefa já concluída", () => {
+}],
+  ["resolveCompletedAt preserva a data de uma tarefa já concluída", () => {
   const previous = "2026-11-10T08:00:00.000Z";
   assert.equal(
     resolveCompletedAt(true, previous, new Date("2026-11-17T14:32:00.000Z")),
     previous,
   );
-});
-
-test("resolveCompletedAt apaga a data ao desmarcar", () => {
+}],
+  ["resolveCompletedAt apaga a data ao desmarcar", () => {
   assert.equal(
     resolveCompletedAt(false, "2026-11-10T08:00:00.000Z"),
     undefined,
   );
-});
+}],
+]);
 
-test("normalizeCompletedAt ignora valores inválidos", () => {
+testGroup("notes: normalizeCompletedAt ignora valores inválidos (+2)", [
+  ["normalizeCompletedAt ignora valores inválidos", () => {
   assert.equal(normalizeCompletedAt(undefined), undefined);
   assert.equal(normalizeCompletedAt(""), undefined);
   assert.equal(normalizeCompletedAt("ontem"), undefined);
@@ -525,9 +527,8 @@ test("normalizeCompletedAt ignora valores inválidos", () => {
     normalizeCompletedAt("2026-11-17T14:32:00-03:00"),
     "2026-11-17T17:32:00.000Z",
   );
-});
-
-test("sanitizeNoteBlock só mantém completedAt em tarefa concluída", () => {
+}],
+  ["sanitizeNoteBlock só mantém completedAt em tarefa concluída", () => {
   const completed = sanitizeNoteBlock({
     id: NOTE_ID,
     text: "Tarefa",
@@ -545,9 +546,8 @@ test("sanitizeNoteBlock só mantém completedAt em tarefa concluída", () => {
     completedAt: "2026-11-17T14:32:00.000Z",
   });
   assert.equal(reopened.completedAt, undefined);
-});
-
-test("sanitizeBacklogItem só mantém completedAt em item concluído", () => {
+}],
+  ["sanitizeBacklogItem só mantém completedAt em item concluído", () => {
   const completed = sanitizeBacklogItem({
     id: OTHER_ID,
     text: "Pendência",
@@ -563,9 +563,11 @@ test("sanitizeBacklogItem só mantém completedAt em item concluído", () => {
     completedAt: "2026-11-17T14:32:00.000Z",
   });
   assert.equal(reopened.completedAt, undefined);
-});
+}],
+]);
 
-test("mapDbNoteToNoteBlock lê completed_at do banco", () => {
+testGroup("notes: mapDbNoteToNoteBlock lê completed_at do banco (+2)", [
+  ["mapDbNoteToNoteBlock lê completed_at do banco", () => {
   const note = mapDbNoteToNoteBlock({
     id: NOTE_ID,
     text: "Tarefa",
@@ -574,9 +576,8 @@ test("mapDbNoteToNoteBlock lê completed_at do banco", () => {
     completed_at: "2026-11-17T14:32:00.000Z",
   });
   assert.equal(note.completedAt, "2026-11-17T14:32:00.000Z");
-});
-
-test("toDbRow envia completed_at e usa null ao desmarcar", () => {
+}],
+  ["toDbRow envia completed_at e usa null ao desmarcar", () => {
   const done = toDbRow(
     {
       id: NOTE_ID,
@@ -598,9 +599,8 @@ test("toDbRow envia completed_at e usa null ao desmarcar", () => {
     "2026-11-17",
   );
   assert.equal(reopened.completed_at, null);
-});
-
-test("toDbBacklogRow envia completed_at e usa null ao desmarcar", () => {
+}],
+  ["toDbBacklogRow envia completed_at e usa null ao desmarcar", () => {
   const done = toDbBacklogRow(
     {
       id: OTHER_ID,
@@ -617,9 +617,11 @@ test("toDbBacklogRow envia completed_at e usa null ao desmarcar", () => {
     "user-1",
   );
   assert.equal(reopened.completed_at, null);
-});
+}],
+]);
 
-test("applyCompletion grava a data ao concluir e apaga ao desmarcar", () => {
+testGroup("notes: applyCompletion grava a data ao concluir e apaga ao desmarcar (+2)", [
+  ["applyCompletion grava a data ao concluir e apaga ao desmarcar", () => {
   const notes = [
     { id: NOTE_ID, text: "Tarefa", isCheckbox: true, completed: false },
   ];
@@ -635,9 +637,8 @@ test("applyCompletion grava a data ao concluir e apaga ao desmarcar", () => {
   const reopened = applyCompletion(done, NOTE_ID, false);
   assert.equal(reopened[0].completedAt, undefined);
   assert.equal(reopened[0].completed, false);
-});
-
-test("applyCompletion preserva a data original ao remarcar", () => {
+}],
+  ["applyCompletion preserva a data original ao remarcar", () => {
   const notes = [
     {
       id: NOTE_ID,
@@ -650,9 +651,8 @@ test("applyCompletion preserva a data original ao remarcar", () => {
 
   const next = applyCompletion(notes, NOTE_ID, true);
   assert.equal(next[0].completedAt, "2026-11-10T08:00:00.000Z");
-});
-
-test("mover entre dia e pendências preserva o horário de conclusão", () => {
+}],
+  ["mover entre dia e pendências preserva o horário de conclusão", () => {
   const note = {
     id: NOTE_ID,
     text: "Tarefa",
@@ -676,4 +676,5 @@ test("mover entre dia e pendências preserva o horário de conclusão", () => {
     OTHER_ID,
   );
   assert.equal(toDay?.completedAt, "2026-11-16T09:00:00.000Z");
-});
+}],
+]);

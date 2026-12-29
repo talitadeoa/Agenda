@@ -7,6 +7,7 @@ import {
   findDisallowedMobileOpenSelectors,
   findSurfaceScopeLeaks,
 } from "../scripts/css-audit.mjs";
+import { testGroup } from "./helpers/test.js";
 
 function assertOpaqueDarkSurface(body, noGlassMessage) {
   assert.match(body, /background-color:\s*var\(--color-theme-bg-primary\);/);
@@ -23,7 +24,8 @@ function assertDarkFocusRing(mobile, darkScope) {
   );
 }
 
-test("glass dark calendar overrides stay scoped to glass surface", () => {
+testGroup("css-contracts: glass dark calendar overrides stay scoped to glass surface (+2)", [
+  ["glass dark calendar overrides stay scoped to glass surface", () => {
   const css = compactCss(read("app/styles/glass.css"));
 
   assert.match(
@@ -35,9 +37,8 @@ test("glass dark calendar overrides stay scoped to glass surface", () => {
     css,
     /\[data-surface="glass"]\s*:is\(\[data-theme="dark".*?\)\s*:is\(\.calendar-day-cell\.today/,
   );
-});
-
-test("mobile primary surfaces do not depend on .open selectors", () => {
+}],
+  ["mobile primary surfaces do not depend on .open selectors", () => {
   const css = compactCss(read("app/styles/mobile.css"));
   const disallowedSelectors = [
     ":is(.mobile-menu-overlay, .mobile-fab-overlay, .pages-mobile-sheet-overlay).open",
@@ -53,9 +54,8 @@ test("mobile primary surfaces do not depend on .open selectors", () => {
       `Selector should not exist: ${selector}`,
     );
   }
-});
-
-test("mobile surfaces are controlled via data-mobile-surface attribute", () => {
+}],
+  ["mobile surfaces are controlled via data-mobile-surface attribute", () => {
   const css = compactCss(read("app/styles/mobile.css"));
   const requiredSelectors = [
     '[data-mobile-surface="menu"] .mobile-menu-overlay',
@@ -69,27 +69,27 @@ test("mobile surfaces are controlled via data-mobile-surface attribute", () => {
   for (const selector of requiredSelectors) {
     assert.equal(css.includes(selector), true, `Missing selector: ${selector}`);
   }
-});
+}],
+]);
 
-test("botão de subtarefa aparece ao editar tarefas e pendências", () => {
+testGroup("css-contracts: botão de subtarefa aparece ao editar tarefas e pendências (+2)", [
+  ["botão de subtarefa aparece ao editar tarefas e pendências", () => {
   const css = compactCss(read("app/styles/components.css"));
 
   assert.match(
     css,
     /\.note-block:has\(\[contenteditable="true"\]:focus\) \.note-action-btn--subtask, \.backlog-item:has\(\[contenteditable="true"\]:focus\) \.note-action-btn--subtask \{ @apply inline-flex; \}/,
   );
-});
-
-test("botão de subtarefa do painel aparece só com a tarefa em edição", () => {
+}],
+  ["botão de subtarefa do painel aparece só com a tarefa em edição", () => {
   const css = compactCss(read("app/styles/painel.css"));
 
   assert.match(
     css,
     /\.panel-task-add-subtask \{ display: none; \} \.panel-task:has\(\[contenteditable="true"\]:focus\) \.panel-task-add-subtask \{ display: inline-flex; \}/,
   );
-});
-
-test("setas de mover tarefa ficam horizontais apenas na visão semanal", () => {
+}],
+  ["setas de mover tarefa ficam horizontais apenas na visão semanal", () => {
   const css = compactCss(read("app/styles/components.css"));
 
   // Mensal continua com as setas giradas (empilhamento vertical).
@@ -103,7 +103,8 @@ test("setas de mover tarefa ficam horizontais apenas na visão semanal", () => {
     css,
     /\.calendar-week-layout \.note-action-btn--to-backlog svg,.*?\.calendar-week-layout \.note-action-btn--to-notes svg \{ transform: none; \}/,
   );
-});
+}],
+]);
 
 test("chip de horário do desktop só aparece com a tarefa em edição", () => {
   const css = compactCss(read("app/styles/components.css"));
@@ -136,7 +137,8 @@ function findRule(css, selectorRegex) {
 
 const NAV_BUTTON_RULE = /\.calendar-nav-btn \{[^}]*cursor-pointer[^}]*\}/;
 
-test("setas de navegação do calendário são quadradas e com ícone centralizado", () => {
+testGroup("css-contracts: setas de navegação do calendário são quadradas e com ícone centralizado (+2)", [
+  ["setas de navegação do calendário são quadradas e com ícone centralizado", () => {
   const css = compactCss(read("app/styles/components.css"));
   const base = findRule(css, NAV_BUTTON_RULE);
 
@@ -152,9 +154,8 @@ test("setas de navegação do calendário são quadradas e com ícone centraliza
   assert.notEqual(width, null, "calendar-nav-btn precisa de width explícito");
   assert.notEqual(height, null, "calendar-nav-btn precisa de height explícito");
   assert.equal(width[1], height[1]);
-});
-
-test("setas de navegação têm o raio definido em um único token", () => {
+}],
+  ["setas de navegação têm o raio definido em um único token", () => {
   const components = compactCss(read("app/styles/components.css"));
   const glass = compactCss(read("app/styles/glass.css"));
 
@@ -178,18 +179,19 @@ test("setas de navegação têm o raio definido em um único token", () => {
       .filter((value) => !value.startsWith("var(--calendar-nav-radius)")),
   );
   assert.deepEqual(literals, []);
-});
-
-test("setas de navegação medem 38px como no snapshot de temas", () => {
+}],
+  ["setas de navegação medem 38px como no snapshot de temas", () => {
   const css = compactCss(read("app/styles/components.css"));
   const base = findRule(css, NAV_BUTTON_RULE);
 
   assert.match(base, /width: 2\.375rem;/);
   assert.match(base, /height: 2\.375rem;/);
   assert.match(base, /--calendar-nav-radius: 0\.75rem;/);
-});
+}],
+]);
 
-test("setas de navegação são cartão de vidro plano, não pílula", () => {
+testGroup("css-contracts: setas de navegação são cartão de vidro plano, não pílula (+2)", [
+  ["setas de navegação são cartão de vidro plano, não pílula", () => {
   const glass = compactCss(read("app/styles/glass.css"));
 
   // Fora da pílula genérica (que arredonda em 999px e aplica gradiente).
@@ -218,9 +220,8 @@ test("setas de navegação são cartão de vidro plano, não pílula", () => {
     /radial-gradient|linear-gradient/.test(rule),
   );
   assert.deepEqual(withGradient, []);
-});
-
-test("seletor de checkbox do menu de temas mantém cantos arredondados", () => {
+}],
+  ["seletor de checkbox do menu de temas mantém cantos arredondados", () => {
   const components = compactCss(read("app/styles/components.css"));
   const glass = compactCss(read("app/styles/glass.css"));
 
@@ -241,9 +242,8 @@ test("seletor de checkbox do menu de temas mantém cantos arredondados", () => {
       `O cartão não pode usar o token das setas: ${rule}`,
     );
   }
-});
-
-test("setas do calendário recebem a textura do Pesquisar nos temas claros (desktop)", () => {
+}],
+  ["setas do calendário recebem a textura do Pesquisar nos temas claros (desktop)", () => {
   const components = compactCss(read("app/styles/components.css"));
   const layerEnd = components.indexOf('/* Modo vidro: "Páginas" e a lupa do "Pesquisar"');
   assert.notEqual(layerEnd, -1, "âncora do fim do @layer components não encontrada");
@@ -265,9 +265,11 @@ test("setas do calendário recebem a textura do Pesquisar nos temas claros (desk
     true,
     "a textura das setas precisa ficar fora do @layer components",
   );
-});
+}],
+]);
 
-test("Dia/Semana/Mês ficam só texto (sem superfície) nos temas escuros", () => {
+testGroup("css-contracts: Dia/Semana/Mês ficam só texto (sem superfície) nos temas escuros (+2)", [
+  ["Dia/Semana/Mês ficam só texto (sem superfície) nos temas escuros", () => {
   const glass = read("app/styles/glass.css");
   const compact = compactCss(glass);
   const layerEnd = compact.indexOf('html[data-surface="glass"] .header .tab');
@@ -314,9 +316,8 @@ test("Dia/Semana/Mês ficam só texto (sem superfície) nos temas escuros", () =
 
   // Fora do @layer, senão o vidro genérico volta a pintar os botões.
   assert.equal(compact.indexOf(rest[0]) > layerEnd, true);
-});
-
-test("barra horizontal escura: lupa, tema, rotinas e usuário usam pele fina sem vidro pesado", () => {
+}],
+  ["barra horizontal escura: lupa, tema, rotinas e usuário usam pele fina sem vidro pesado", () => {
   const components = compactCss(read("app/styles/components.css"));
   const themes = compactCss(read("app/styles/themes.css"));
   const layerEnd = components.indexOf('/* Modo vidro: "Páginas" e a lupa do "Pesquisar"');
@@ -347,9 +348,8 @@ test("barra horizontal escura: lupa, tema, rotinas e usuário usam pele fina sem
     themes,
     /\[data-surface="glass"]\[data-theme="dracula-night"] \{ [^}]*--glass-edge-line: rgba\(226, 232, 240, [\d.]+\);/,
   );
-});
-
-test("menu do usuário no escuro vira superfície chapada, sem luz/blur/sombra", () => {
+}],
+  ["menu do usuário no escuro vira superfície chapada, sem luz/blur/sombra", () => {
   const components = compactCss(read("app/styles/components.css"));
   const layerEnd = components.indexOf(
     '/* Modo vidro: "Páginas" e a lupa do "Pesquisar"',
@@ -376,9 +376,11 @@ test("menu do usuário no escuro vira superfície chapada, sem luz/blur/sombra",
 
   // Fora do @layer para vencer o glass.css (unlayered).
   assert.equal(components.indexOf(rule[0]) > layerEnd, true);
-});
+}],
+]);
 
-test("botões do menu lateral mobile no escuro viram azulejos chapados", () => {
+testGroup("css-contracts: botões do menu lateral mobile no escuro viram azulejos chapados (+2)", [
+  ["botões do menu lateral mobile no escuro viram azulejos chapados", () => {
   const mobile = compactCss(read("app/styles/mobile.css"));
   const layerEnd = mobile.indexOf(
     "Fica fora do @layer de propósito: o fundo de `.notes-container` em glass.css",
@@ -412,9 +414,8 @@ test("botões do menu lateral mobile no escuro viram azulejos chapados", () => {
 
   // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
   assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
-});
-
-test("pílula de data e botões Páginas/Painel no escuro usam o chapado do laboratório", () => {
+}],
+  ["pílula de data e botões Páginas/Painel no escuro usam o chapado do laboratório", () => {
   const mobile = compactCss(read("app/styles/mobile.css"));
   const layerEnd = mobile.indexOf(
     "Fica fora do @layer de propósito: o fundo de `.notes-container` em glass.css",
@@ -441,9 +442,8 @@ test("pílula de data e botões Páginas/Painel no escuro usam o chapado do labo
   assert.match(rule[0], /\[data-theme="catppuccin"]/);
   // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
   assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
-});
-
-test("botões de Páginas do painel no escuro usam fundo chapado opaco", () => {
+}],
+  ["botões de Páginas do painel no escuro usam fundo chapado opaco", () => {
   const css = compactCss(read("app/styles/painel-v2.css"));
   const darkScope =
     /\[data-surface="glass"]:is\( \[data-theme="dark"], \[data-theme="catppuccin"], \[data-theme="obsidian-forge"], \[data-theme="midnight"], \[data-theme="dracula-night"] \) \.panel-v2/;
@@ -461,9 +461,11 @@ test("botões de Páginas do painel no escuro usam fundo chapado opaco", () => {
   );
   assert.notEqual(add, null, "regra escura do Nova página ausente");
   assert.match(add[1], /background-color:\s*var\(--color-theme-bg-primary\);/);
-});
+}],
+]);
 
-test("X do menu de rotinas mobile ganha o vidro dos botões de data/páginas nos temas claros", () => {
+testGroup("css-contracts: X do menu de rotinas mobile ganha o vidro dos botões de data/páginas nos temas claros (+2)", [
+  ["X do menu de rotinas mobile ganha o vidro dos botões de data/páginas nos temas claros", () => {
   const mobile = compactCss(read("app/styles/mobile.css"));
   const lightScope =
     /\[data-surface="glass"]:is\( \[data-theme="golden-hour"], \[data-theme="paper"], \[data-theme="crystal"], \[data-theme="dracula-light"] \) \.mobile-settings-screen-close/;
@@ -477,10 +479,8 @@ test("X do menu de rotinas mobile ganha o vidro dos botões de data/páginas nos
   assert.match(body, /radial-gradient\(/);
   assert.match(body, /box-shadow:/);
   assert.match(body, /backdrop-filter:\s*var\(--glass-backdrop\);/);
-});
-
-
-test("tailwind theme colors rely on CSS variable tokens", () => {
+}],
+  ["tailwind theme colors rely on CSS variable tokens", () => {
   const colors = tailwindConfig?.theme?.extend?.colors ?? {};
   const themeTokens = colors.theme ?? {};
 
@@ -500,9 +500,8 @@ test("tailwind theme colors rely on CSS variable tokens", () => {
       `Token ${name} must map to CSS var, received: ${String(value)}`,
     );
   }
-});
-
-test("findSurfaceScopeLeaks flags dark glass selectors that miss data-surface scope", () => {
+}],
+  ["findSurfaceScopeLeaks flags dark glass selectors that miss data-surface scope", () => {
   const leakingCss = `
   :is([data-theme="dark"], [data-theme="midnight"]) :is(.calendar-day-cell.selected:not(.today)) {
     color: red;
@@ -520,7 +519,8 @@ test("findSurfaceScopeLeaks flags dark glass selectors that miss data-surface sc
   assert.equal(leaks.length, 1);
   assert.equal(leaks[0].file, "app/styles/glass.css");
   assert.equal(noLeaks.length, 0);
-});
+}],
+]);
 
 test("findDisallowedMobileOpenSelectors flags .open usage on primary mobile surfaces", () => {
   const css = `
