@@ -9,7 +9,7 @@ interface PanelWeekCalendarProps {
   onSelectDate: (dateStr: string) => void;
   onShiftWeek: (weeks: number) => void;
   onGoToday: () => void;
-  /** Abre o calendário na agenda (no mobile, a semana em lista). */
+  /** Abre o calendário na agenda (no mobile, a semana no time blocking). */
   onOpenWeek: () => void;
 }
 

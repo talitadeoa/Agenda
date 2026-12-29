@@ -753,9 +753,9 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
     navigate(`/${todayStr}`, { state: { openRoutines: true } });
   }, [navigate, todayStr]);
 
-  const openWeekListFromPanel = useCallback(() => {
+  const openWeekFromPanel = useCallback(() => {
     navigate(buildCalendarPath(selectedDateStr), {
-      state: { openWeekLayout: "list" },
+      state: { openWeekLayout: "time-blocking" },
     });
   }, [navigate, selectedDateStr]);
 
@@ -870,7 +870,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
               onSelectDate={handleSelectDate}
               onShiftWeek={handleShiftWeek}
               onGoToday={handleGoToday}
-              onOpenWeek={openWeekListFromPanel}
+              onOpenWeek={openWeekFromPanel}
             />
 
             <PanelActiveProjects

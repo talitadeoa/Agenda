@@ -22,6 +22,7 @@ import {
 } from "@shared/utils/dateUtils";
 import type { BacklogItem, NoteBlock, Page, Routine } from "@shared/types";
 import { useFeatureRuntime } from "@features/providers/FeatureRuntime";
+import type { MobileWeekLayout } from "@features/mobile/store";
 
 import {
   buildBacklogToNoteMove,
@@ -81,8 +82,8 @@ interface UseAgendaControllerParams {
 type AgendaRouteState =
   | {
       openRoutines?: boolean;
-      /** Abre a folha da semana mobile já no formato em lista. */
-      openWeekLayout?: "list";
+      /** Abre a folha da semana mobile no formato pedido (padrão: time blocking). */
+      openWeekLayout?: MobileWeekLayout;
     }
   | null;
 
