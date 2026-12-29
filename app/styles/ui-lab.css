@@ -408,11 +408,11 @@
 
 /* ── 2. Faixas de vidro ─────────────────────────────────────────────────── */
 
-.ui-lab-strip {
+.lab-strip {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 190px;
+  min-height: 120px;
   border-radius: var(--radius-glass-card);
   border: 1px solid var(--glass-border-soft);
   overflow: hidden;
@@ -435,29 +435,43 @@
     var(--color-theme-bg-secondary);
 }
 
-.ui-lab-strip-inner {
+.lab-strip-days {
   display: flex;
-  gap: 28px;
-  padding: 0 28px;
+  gap: 20px;
+  padding: 0 18px;
   width: max-content;
-  font-size: 2rem;
+  font-size: 1.25rem;
   font-weight: 650;
   letter-spacing: -0.02em;
   color: color-mix(in srgb, var(--color-theme-text-primary) 78%, transparent);
   white-space: nowrap;
 }
 
-.ui-lab-strip-edge {
+.lab-strip-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--glass-surface-bg);
+  background-image: var(--lab-surface);
+  box-shadow:
+    var(--glass-shadow-sm),
+    inset 0 1px 0 var(--glass-highlight-top),
+    inset 0 -1px 0 var(--glass-inner-shadow);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+}
+
+.lab-strip-edge {
   position: absolute;
   left: 0;
   right: 0;
-  height: 64px;
+  height: 44%;
   pointer-events: none;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-.ui-lab-strip-edge--top {
+.lab-strip-edge--top {
   top: 0;
   background: linear-gradient(
     180deg,
@@ -468,7 +482,7 @@
   mask-image: linear-gradient(180deg, rgb(0 0 0) 0%, transparent 100%);
 }
 
-.ui-lab-strip-edge--bottom {
+.lab-strip-edge--bottom {
   bottom: 0;
   background: linear-gradient(
     0deg,
@@ -479,23 +493,21 @@
   mask-image: linear-gradient(0deg, rgb(0 0 0) 0%, transparent 100%);
 }
 
-.ui-lab-strip-distort {
-  --lab-distort-filter: blur(4px);
+.lab-strip-distort {
+  --lab-distort-filter: blur(6px);
   position: absolute;
   top: 0;
-  right: 22%;
+  right: 0;
   bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30%;
-  min-width: 150px;
+  width: 46%;
   border-left: 1px solid var(--glass-border-soft);
-  border-right: 1px solid var(--glass-border-soft);
   background: color-mix(in srgb, var(--glass-surface-bg) 26%, transparent);
   backdrop-filter: var(--lab-distort-filter);
   -webkit-backdrop-filter: var(--lab-distort-filter);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -503,28 +515,35 @@
 }
 
 @supports (backdrop-filter: url(#ui-lab-distort)) {
-  .ui-lab-strip-distort {
+  .lab-strip-distort {
     --lab-distort-filter: url(#ui-lab-distort) blur(4px);
   }
 }
 
-.ui-lab-strip-caption {
+.lab-strip-fluted {
   position: absolute;
-  left: 14px;
-  bottom: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
-  border-radius: var(--radius-glass-pill);
-  border: 1px solid var(--glass-border-soft);
-  background: var(--glass-surface-bg);
-  backdrop-filter: var(--glass-backdrop);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--color-theme-text-secondary);
+  inset: 0;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--glass-surface-bg) 26%, transparent);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--glass-highlight-top) 52%, transparent) 0 2px,
+      transparent 2px 11px,
+      color-mix(in srgb, var(--color-theme-border) 40%, transparent) 11px 13px,
+      transparent 13px 22px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glass-surface-top) 40%, transparent),
+      transparent 46%,
+      color-mix(in srgb, var(--glass-surface-bottom) 38%, transparent)
+    );
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight-top),
+    inset 0 -1px 0 var(--glass-inner-shadow);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
 }
 
 /* ── 3/4. Itens de demo ─────────────────────────────────────────────────── */
@@ -1033,13 +1052,17 @@
     padding: 16px;
   }
 
-  .ui-lab-strip-inner {
-    font-size: 1.45rem;
+  .lab-strip {
+    min-height: 104px;
   }
 
-  .ui-lab-strip-distort {
-    right: 10%;
-    width: 38%;
+  .lab-strip-days {
+    gap: 16px;
+    font-size: 1.05rem;
+  }
+
+  .lab-strip-distort {
+    width: 52%;
   }
 }
 
@@ -1086,9 +1109,10 @@
   .lab-input,
   .lab-segmented,
   .lab-glass-icon,
-  .ui-lab-strip-edge,
-  .ui-lab-strip-distort,
-  .ui-lab-strip-caption,
+  .lab-strip-glass,
+  .lab-strip-edge,
+  .lab-strip-distort,
+  .lab-strip-fluted,
   .ui-lab-item {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -1096,7 +1120,8 @@
 
   .lab-card,
   .ui-lab-item,
-  .lab-btn {
+  .lab-btn,
+  .lab-strip-glass {
     background-color: var(--color-theme-bg-secondary);
   }
 }

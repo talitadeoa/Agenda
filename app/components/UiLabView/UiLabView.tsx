@@ -14,6 +14,7 @@ const SOURCES = {
   haloSegmented: "https://www.cult-ui.com/docs/components/halo-segmented",
   distortedGlass: "https://www.cult-ui.com/docs/components/distorted-glass",
   edgeBlur: "https://www.cult-ui.com/docs/components/edge-blur",
+  flutedGlass: "https://www.cult-ui.com/docs/components/fluted-glass",
   borderBeam: "https://libraries.dev/beam",
   liquidButton: "https://animate-ui.com/docs/primitives/animate-ui/liquid-button",
   metal: "https://libraries.dev/metal",
@@ -73,6 +74,26 @@ function LabIcon({ name }: { name: "calendar" | "moon" | "check" | "page" }) {
       <path d="M7 4h7l4 4v12H7z" />
       <path d="M14 4v4h4M10 13h5M10 16.5h5" />
     </svg>
+  );
+}
+
+const STRIP_DAYS = [
+  "segunda",
+  "terça",
+  "quarta",
+  "quinta",
+  "sexta",
+  "sábado",
+  "domingo",
+];
+
+function LabStripDays() {
+  return (
+    <div className="lab-strip-days" aria-hidden="true">
+      {STRIP_DAYS.map((day) => (
+        <span key={day}>{day}</span>
+      ))}
+    </div>
   );
 }
 
@@ -224,36 +245,69 @@ export function UiLabView() {
         <header className="ui-lab-section-head">
           <h2>2. Faixas de vidro</h2>
           <p>
-            Edge Blur e Distorted Glass aplicados sobre conteúdo colorido para
-            testar o desfoque nas bordas.
+            Cada opção isolada sobre o mesmo fundo colorido: vidro base, blur
+            progressivo nas bordas, distorção e canelado.
           </p>
         </header>
 
-        <div className="ui-lab-strip">
-          <div className="ui-lab-strip-inner">
-            <span>segunda</span>
-            <span>terça</span>
-            <span>quarta</span>
-            <span>quinta</span>
-            <span>sexta</span>
-            <span>sábado</span>
-            <span>domingo</span>
+        <div className="ui-lab-demo-grid">
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Vidro base</h3>
+              <span className="ui-lab-tag">referência atual</span>
+            </div>
+            <div className="lab-strip lab-strip--base">
+              <LabStripDays />
+              <div className="lab-strip-glass" aria-hidden="true" />
+            </div>
+            <p className="ui-lab-hint">
+              Receita atual do app: blur do tema, borda clara e brilho interno.
+            </p>
           </div>
-          <div
-            className="ui-lab-strip-edge ui-lab-strip-edge--top"
-            aria-hidden="true"
-          />
-          <div
-            className="ui-lab-strip-edge ui-lab-strip-edge--bottom"
-            aria-hidden="true"
-          />
-          <div className="ui-lab-strip-distort" aria-hidden="true">
-            <span>Distorted Glass</span>
-          </div>
-          <div className="ui-lab-strip-caption">
-            <span>Edge Blur</span>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Edge Blur</h3>
+              <span className="ui-lab-tag">Cult UI · adaptado</span>
+            </div>
+            <div className="lab-strip lab-strip--edge">
+              <LabStripDays />
+              <div
+                className="lab-strip-edge lab-strip-edge--top"
+                aria-hidden="true"
+              />
+              <div
+                className="lab-strip-edge lab-strip-edge--bottom"
+                aria-hidden="true"
+              />
+            </div>
             <SourceLink href={SOURCES.edgeBlur} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Distorted Glass</h3>
+              <span className="ui-lab-tag">Cult UI · adaptado</span>
+            </div>
+            <div className="lab-strip lab-strip--distort">
+              <LabStripDays />
+              <div className="lab-strip-distort" aria-hidden="true">
+                <span>Distorted</span>
+              </div>
+            </div>
             <SourceLink href={SOURCES.distortedGlass} />
+          </div>
+
+          <div className="ui-lab-item">
+            <div className="ui-lab-item-head">
+              <h3>Fluted Glass</h3>
+              <span className="ui-lab-tag">Cult UI · adaptado</span>
+            </div>
+            <div className="lab-strip lab-strip--fluted">
+              <LabStripDays />
+              <div className="lab-strip-fluted" aria-hidden="true" />
+            </div>
+            <SourceLink href={SOURCES.flutedGlass} />
           </div>
         </div>
       </section>
