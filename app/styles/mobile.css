@@ -122,9 +122,9 @@
       justify-content: space-between;
       gap: 12px;
       padding: calc(12px + var(--mobile-safe-top)) calc(16px + var(--mobile-safe-right)) 12px calc(16px + var(--mobile-safe-left));
-      background: var(--color-theme-bg-secondary);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      background: transparent;
+      border-bottom: 0;
+      box-shadow: none;
     }
 
     .mobile-pages-topbar {
@@ -184,7 +184,9 @@
     }
 
     .mobile-topbar-icon {
-      @apply flex items-center justify-center rounded-xl border border-theme-border text-theme-text-primary bg-theme-bg-secondary transition-all duration-200;
+      @apply flex items-center justify-center rounded-xl border text-theme-text-primary transition-all duration-200;
+      border-color: transparent;
+      background: transparent;
       text-decoration: none;
     }
 
@@ -226,7 +228,7 @@
     }
 
     .mobile-date-pill {
-      @apply inline-flex items-center justify-center rounded-lg border-2 border-theme-border bg-theme-bg-secondary text-theme-text-primary font-semibold transition-all duration-200;
+      @apply inline-flex items-center justify-center rounded-lg text-theme-text-primary font-semibold transition-all duration-200;
       min-height: 44px;
       padding: 0 16px;
       font-size: 0.95rem;
@@ -235,9 +237,33 @@
       max-width: min(60vw, 240px);
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
       user-select: none;
       -webkit-touch-callout: none;
+    }
+
+    /* Superfície de vidro dos cards do painel, aplicada à pílula em todos os temas. */
+    [data-surface="glass"] .mobile-date-pill {
+      border: var(--glass-border-width) solid var(--glass-border-soft);
+      background-color: var(--glass-surface-bg-strong);
+      background-image:
+        linear-gradient(
+          180deg,
+          var(--glass-surface-top) 0%,
+          var(--glass-surface-mid) 48%,
+          var(--glass-surface-bottom) 100%
+        ),
+        radial-gradient(
+          140% 110% at 0% 0%,
+          var(--glass-highlight-top) 0%,
+          var(--glass-surface-fade) 64%,
+          transparent 100%
+        );
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight-top),
+        inset 0 -1px 0 var(--glass-inner-shadow),
+        0 1px 3px rgba(0, 0, 0, 0.1);
+      backdrop-filter: var(--glass-backdrop);
+      -webkit-backdrop-filter: var(--glass-backdrop);
     }
 
     .mobile-date-pill:active {
@@ -549,9 +575,10 @@
     }
 
     .mobile-menu-item {
-      @apply w-full text-left rounded-2xl border border-theme-border bg-theme-bg-primary text-theme-text-primary transition-all duration-200 flex items-center gap-3;
-      padding: 12px 14px;
-      min-height: 64px;
+      @apply w-full text-left rounded-2xl bg-theme-bg-primary text-theme-text-primary transition-all duration-200 flex items-center gap-3;
+      padding: 10px 12px;
+      min-height: 56px;
+      border: 0;
       box-shadow: none;
       line-height: 1.2;
       overflow: visible;
@@ -594,7 +621,8 @@
       height: 40px;
       border-radius: 12px;
       background: var(--color-theme-bg-tertiary);
-      @apply flex items-center justify-center border border-theme-border text-theme-text-primary;
+      @apply flex items-center justify-center text-theme-text-primary;
+      border: 0;
       flex-shrink: 0;
       line-height: 0;
       overflow: visible;
