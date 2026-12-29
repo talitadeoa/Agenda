@@ -440,7 +440,11 @@ redireciona para `/painel`.
   (sobre o céu) e arte que acompanha o
   período do dia (`dawn`, `morning`, `afternoon`, `dusk`,
   `night` — nuvens, estrelas, estrelas cadentes ocasionais no entardecer e à
-  noite, pássaros, mar com ondas que rolam em parallax,
+  noite, constelações reais na janela leste (N → L → S, observador de
+  Natal/RN, sem rótulos e só quando o período é `night`; catálogo em
+  `app/api/constellationCatalog.ts`, posições em `computePanelConstellationSky`
+  e projeção pura em `projectPanelConstellationSky`), pássaros, mar com ondas
+  que rolam em parallax,
   espuma e areia da praia, com a arrebentação avançando e recuando na areia,
   variam por `resolvePanelTimePeriod`). O sol percorre um arco que cruza todo o horizonte
   entre 6h e 18h e a lua segue a rota real de nascer/pôr do dia selecionado

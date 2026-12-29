@@ -2,11 +2,14 @@ import {
   memo,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
 } from "react";
+import { computePanelConstellationSky } from "@api/constellations";
 import type { PanelTimePeriod } from "./panelViewModel";
+import { projectPanelConstellationSky } from "./panelGreetingConstellations";
 import {
   PANEL_SKY_WIDTH,
   resolvePanelMoonPath,
@@ -230,6 +233,14 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
   const hours =
     now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   const sky = resolvePanelSkyState(hours, skyWidth, moonRoute);
+  const constellationSky = useMemo(
+    () => computePanelConstellationSky(now),
+    [now],
+  );
+  const constellations = useMemo(
+    () => projectPanelConstellationSky(constellationSky, skyWidth),
+    [constellationSky, skyWidth],
+  );
   const moonPath = resolvePanelMoonPath(
     MOON_RADIUS,
     moonIllumination,
@@ -510,6 +521,40 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               height={VIEWBOX_HEIGHT}
               fill={`url(#panel-greeting-sky-${skyPeriod})`}
             />
+          ))}
+        </g>
+
+        <g className="panel-greeting-art-constellations" aria-hidden="true">
+          {constellations.fieldStars.map((star, index) => (
+            <circle
+              key={`field-${index}`}
+              className="panel-greeting-art-constellation-star panel-greeting-art-constellation-star--field"
+              cx={star.x}
+              cy={star.y}
+              r={star.r}
+              opacity={star.opacity}
+            />
+          ))}
+          {constellations.constellations.map((constellation) => (
+            <g
+              key={constellation.id}
+              className="panel-greeting-art-constellation"
+              opacity={constellation.opacity}
+            >
+              <path
+                className="panel-greeting-art-constellation-lines"
+                d={constellation.linePath}
+              />
+              {constellation.stars.map((star, index) => (
+                <circle
+                  key={index}
+                  className="panel-greeting-art-constellation-star panel-greeting-art-constellation-star--bright"
+                  cx={star.x}
+                  cy={star.y}
+                  r={star.r}
+                />
+              ))}
+            </g>
           ))}
         </g>
 

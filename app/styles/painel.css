@@ -1106,6 +1106,9 @@
   --panel-art-moon-cool: #bfdbfe;
   --panel-art-star: #fcd34d;
   --panel-art-star-cool: #93c5fd;
+  --panel-art-constellation-line: #a9c6ff;
+  --panel-art-constellation-star: #dbe7ff;
+  --panel-art-constellation-star-bright: #f4f8ff;
   --panel-art-cloud: #a8b7cf;
   --panel-art-arc: #94a3b8;
   --panel-art-sea-top: #7cc7e8;
@@ -2513,6 +2516,36 @@
 
 .panel-greeting-art[data-time="night"] .panel-greeting-art-shells {
   opacity: 0.16;
+}
+
+.panel-greeting-art-constellations {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.panel-greeting-art[data-time="night"] .panel-greeting-art-constellations {
+  opacity: 1;
+}
+
+.panel-greeting-art-constellation {
+  transition: opacity 900ms linear;
+}
+
+.panel-greeting-art-constellation-lines {
+  fill: none;
+  stroke: var(--panel-art-constellation-line);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.62;
+}
+
+.panel-greeting-art-constellation-star {
+  fill: var(--panel-art-constellation-star);
+}
+
+.panel-greeting-art-constellation-star--bright {
+  fill: var(--panel-art-constellation-star-bright);
 }
 
 .panel-greeting-art-star {
@@ -4147,6 +4180,8 @@
   .panel-greeting-art-moon-glow,
   .panel-greeting-art-sun-rays,
   .panel-greeting-art-cloud,
+  .panel-greeting-art-constellations,
+  .panel-greeting-art-constellation,
   .panel-greeting-art-star,
   .panel-greeting-art-shooting-star,
   .panel-greeting-art-bird,
