@@ -241,31 +241,6 @@
       -webkit-touch-callout: none;
     }
 
-    /* Superfície de vidro dos cards do painel, aplicada à pílula em todos os temas. */
-    [data-surface="glass"] .mobile-date-pill {
-      border: var(--glass-border-width) solid var(--glass-border-soft);
-      background-color: var(--glass-surface-bg-strong);
-      background-image:
-        linear-gradient(
-          180deg,
-          var(--glass-surface-top) 0%,
-          var(--glass-surface-mid) 48%,
-          var(--glass-surface-bottom) 100%
-        ),
-        radial-gradient(
-          140% 110% at 0% 0%,
-          var(--glass-highlight-top) 0%,
-          var(--glass-surface-fade) 64%,
-          transparent 100%
-        );
-      box-shadow:
-        inset 0 1px 0 var(--glass-highlight-top),
-        inset 0 -1px 0 var(--glass-inner-shadow),
-        0 1px 3px rgba(0, 0, 0, 0.1);
-      backdrop-filter: var(--glass-backdrop);
-      -webkit-backdrop-filter: var(--glass-backdrop);
-    }
-
     .mobile-date-pill:active {
       transform: translateY(1px) scale(0.98);
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -582,6 +557,36 @@
       box-shadow: none;
       line-height: 1.2;
       overflow: visible;
+    }
+
+    /* Textura de vidro dos cards do painel: pílula da data, botões do topbar
+       (o avatar fica sem moldura) e itens do menu lateral. */
+    [data-surface="glass"] :where(
+      .mobile-date-pill,
+      .mobile-topbar-icon:not(.mobile-avatar-button),
+      .mobile-menu-item
+    ) {
+      border: var(--glass-border-width) solid var(--glass-border-soft);
+      background-color: var(--glass-surface-bg-strong);
+      background-image:
+        linear-gradient(
+          180deg,
+          var(--glass-surface-top) 0%,
+          var(--glass-surface-mid) 48%,
+          var(--glass-surface-bottom) 100%
+        ),
+        radial-gradient(
+          140% 110% at 0% 0%,
+          var(--glass-highlight-top) 0%,
+          var(--glass-surface-fade) 64%,
+          transparent 100%
+        );
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight-top),
+        inset 0 -1px 0 var(--glass-inner-shadow),
+        0 1px 3px rgba(0, 0, 0, 0.1);
+      backdrop-filter: var(--glass-backdrop);
+      -webkit-backdrop-filter: var(--glass-backdrop);
     }
 
     .mobile-menu-item:hover {
