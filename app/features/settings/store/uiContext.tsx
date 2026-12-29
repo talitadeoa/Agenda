@@ -174,7 +174,7 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
 
     const themeColor = resolveThemeColorFromCssVar(
       getComputedStyle(document.documentElement).getPropertyValue(
-        "--color-theme-bg-secondary",
+        "--color-theme-bg-primary",
       ),
     );
     setThemeColorMetaContent(document, themeColor);
