@@ -421,9 +421,9 @@ function buildFronds(specs: FrondSpec[]): PanelPalmFrond[] {
 const leftTrunk = buildTrunk({
   center: [
     { x: 0, y: 0 },
-    { x: -3, y: -46 },
-    { x: 10, y: -94 },
-    { x: 30, y: -130 },
+    { x: -5, y: -62 },
+    { x: 14, y: -132 },
+    { x: 42, y: -182 },
   ],
   halfWidths: [10.2, 8.4, 6.2, 4.2],
   ringTs: [0.07, 0.145, 0.22, 0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.79, 0.87, 0.94],
@@ -432,9 +432,9 @@ const leftTrunk = buildTrunk({
 const rightTrunk = buildTrunk({
   center: [
     { x: 0, y: 0 },
-    { x: 5, y: -62 },
-    { x: -18, y: -128 },
-    { x: -44, y: -188 },
+    { x: 6, y: -78 },
+    { x: -20, y: -162 },
+    { x: -48, y: -240 },
   ],
   halfWidths: [8.4, 7, 5.3, 3.4],
   ringTs: [0.06, 0.14, 0.23, 0.31, 0.4, 0.49, 0.58, 0.67, 0.76, 0.85, 0.93],
@@ -444,7 +444,7 @@ const rightTrunk = buildTrunk({
 // copa cheia com folhas longas e bem cheias.
 export const PALM_LEFT: PanelPalmGeometry = {
   ...leftTrunk,
-  crown: { x: 30, y: -130 },
+  crown: { x: 42, y: -182 },
   fronds: buildFronds([
     { angle: 82, length: 48, droop: 0.16, width: 17, leaflets: 19, tone: "back" },
     { angle: -52, length: 64, droop: 0.3, width: 19.5, leaflets: 25, tone: "back" },
@@ -465,7 +465,7 @@ export const PALM_LEFT: PanelPalmGeometry = {
 // folhas mais curtas e mais espaçadas.
 export const PALM_RIGHT: PanelPalmGeometry = {
   ...rightTrunk,
-  crown: { x: -44, y: -188 },
+  crown: { x: -48, y: -240 },
   fronds: buildFronds([
     { angle: 62, length: 42, droop: 0.2, width: 15, leaflets: 15, tone: "back" },
     { angle: -110, length: 52, droop: 0.34, width: 16.5, leaflets: 17, tone: "back" },
