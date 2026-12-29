@@ -107,7 +107,7 @@ export default function Migrar() {
         <button
           type="button"
           onClick={handleLinkGoogle}
-          className="w-full py-2 px-4 bg-theme-accent-primary text-theme-bg-primary font-semibold rounded-lg hover:opacity-90 transition-opacity"
+          className="halo-btn w-full py-2 px-4 bg-theme-accent-primary text-theme-bg-primary font-semibold rounded-lg hover:opacity-90 transition-opacity"
         >
           Vincular conta Google
         </button>

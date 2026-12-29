@@ -725,45 +725,11 @@ html[data-theme="golden-hour"][data-surface="glass"] .header .tab.active {
   color: #6b2737;
 }
 
-/* Temas escuros: os botões Dia/Semana/Mês da barra horizontal ficam só texto,
-   sem a pílula de vidro. O selecionado continua colorido — e sem a textura de
-   vidro por cima, que sobre os acentos escuros só lavava a cor.
+/* Temas escuros: o botão selecionado de Dia/Semana/Mês continua colorido — e
+   sem a textura de vidro por cima, que sobre os acentos escuros só lavava a
+   cor. O repouso e o hover dos botões vêm do Halo Button (`halo.css`).
    Fica FORA do @layer de propósito: precisa vencer o vidro genérico dos
    botões e as regras claras do próprio switcher. */
-html[data-surface="glass"]:is(
-    [data-theme="catppuccin"],
-    [data-theme="obsidian-forge"],
-    [data-theme="midnight"],
-    [data-theme="dracula-night"]
-  )
-  .agenda-view-switcher:not(.agenda-view-switcher--nav)
-  .agenda-view-switcher-btn:not(.active) {
-  background: transparent;
-  background-color: transparent;
-  background-image: none;
-  border-color: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  color: var(--color-theme-text-secondary);
-}
-
-html[data-surface="glass"]:is(
-    [data-theme="catppuccin"],
-    [data-theme="obsidian-forge"],
-    [data-theme="midnight"],
-    [data-theme="dracula-night"]
-  )
-  .agenda-view-switcher:not(.agenda-view-switcher--nav)
-  .agenda-view-switcher-btn:not(.active):hover {
-  background: transparent;
-  background-color: transparent;
-  background-image: none;
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--color-theme-text-primary);
-}
-
 html[data-surface="glass"]:is(
     [data-theme="catppuccin"],
     [data-theme="obsidian-forge"],

@@ -37,6 +37,7 @@ export function PanelPending({
       className="panel-pending-card"
       data-open={isOpen ? "true" : "false"}
       aria-label="Pendências"
+      data-panel-card
     >
       <header className="panel-pending-head">
         <PanelPendingToggle

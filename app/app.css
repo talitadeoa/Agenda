@@ -12,6 +12,7 @@
 @import "./styles/painel-v2.css";
 @import "./styles/christmas.css";
 @import "./styles/ui-lab.css";
+@import "./styles/halo.css";
 
 /* Mobile-only layer */
 @import "./styles/mobile.css" screen and (max-width: 1024px);

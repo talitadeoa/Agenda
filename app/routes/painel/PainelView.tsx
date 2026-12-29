@@ -54,6 +54,7 @@ import { PanelPending } from "./PanelPending";
 import { PanelPinnedPages } from "./PanelPinnedPages";
 import { PanelRoutines } from "./PanelRoutines";
 import { PanelWeekCalendar } from "./PanelWeekCalendar";
+import { usePanelCardInteraction } from "./usePanelCardInteraction";
 import {
   buildPanelActiveProjects,
   buildPanelDayTasks,
@@ -123,6 +124,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
   const navigate = useNavigate();
   const isV2 = variant === "v2";
   const panelPath = isV2 ? PANEL_PATH : PANEL_V1_PATH;
+  usePanelCardInteraction();
   const { displayName, user } = useAuth();
   const isAuthenticated = Boolean(user);
   const { checkboxStyle } = useTheme();

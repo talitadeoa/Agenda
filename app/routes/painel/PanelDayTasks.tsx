@@ -43,7 +43,11 @@ export function PanelDayTasks({
   const isEmpty = group.open.length === 0 && group.completed.length === 0;
 
   return (
-    <section className="panel-card panel-tasks" aria-label="Tarefas do dia">
+    <section
+      className="panel-card panel-tasks"
+      aria-label="Tarefas do dia"
+      data-panel-card
+    >
       <Link className="panel-tasks-head" to={openDayPath} title="Abrir dia">
         <div className="panel-tasks-heading">
           <h2 className="panel-card-title">Tarefas do dia</h2>

@@ -30,7 +30,11 @@ export function PanelRoutines({
   };
 
   return (
-    <section className="panel-card panel-routines" aria-label="Rotinas">
+    <section
+      className="panel-card panel-routines"
+      aria-label="Rotinas"
+      data-panel-card
+    >
       <div className="panel-card-head">
         <h2 className="panel-card-title">Rotinas</h2>
         {loaded && routines.length > 0 && (

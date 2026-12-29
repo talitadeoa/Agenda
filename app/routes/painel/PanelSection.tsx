@@ -78,6 +78,7 @@ export function PanelSection({
     <section
       className={`panel-section${className ? ` ${className}` : ""}`}
       aria-label={title}
+      data-panel-card
     >
       <div
         className="panel-section-head"

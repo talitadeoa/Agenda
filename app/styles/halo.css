@@ -1,0 +1,1074 @@
+/* ============================================================================
+   Halo (Cult UI, adaptado no /laboratorio).
+
+   - Temas escuros: botões e campos (input/textarea/select/busca) assumem a
+     receita do Halo Button e do Halo Input (`ui-lab.css`: `.lab-btn` +
+     `.lab-btn--halo`, `.lab-input-wrap` + `.lab-input`). O formato de cada
+     botão (raio, tamanho, padding) é preservado; só a pele muda.
+   - Todos os temas: o card do painel em interação ganha o Border Beam discreto
+     do laboratório e o efeito sai ao clicar fora/em outro card.
+
+   Fica fora do @layer de propósito: precisa vencer o vidro genérico dos
+   componentes e os ajustes escuros anteriores. O `/laboratorio` fica de fora
+   para continuar sendo a bancada de comparação.
+   ========================================================================= */
+
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  ) {
+  --halo-rim: linear-gradient(
+    140deg,
+    var(--glass-border-bright) 0%,
+    transparent 34%,
+    color-mix(in srgb, var(--color-theme-accent-primary) 40%, transparent) 72%,
+    color-mix(in srgb, var(--color-theme-accent-secondary) 30%, transparent)
+      100%
+  );
+  --halo-surface: var(--color-theme-glass);
+  --halo-border: var(--glass-border-soft);
+  --halo-border-strong: var(--glass-border-bright);
+  --halo-highlight: var(--glass-highlight-top);
+  --halo-inner: var(--glass-inner-shadow);
+  --halo-shadow-sm: var(--glass-shadow-sm);
+  --halo-shadow-md: var(--glass-shadow-md);
+  --halo-shadow-press: var(--glass-shadow-press);
+  --halo-backdrop: var(--glass-backdrop);
+  --halo-focus-ring: color-mix(
+    in srgb,
+    var(--color-theme-accent-primary) 42%,
+    transparent
+  );
+}
+
+/* ── Halo Button ─────────────────────────────────────────────────────────── */
+
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.active):not(.is-active):not(.is-on):not(.is-paused):not(.pinned):not(
+        [aria-pressed="true"]
+      ):not([aria-selected="true"]):not([data-empty="true"]):not(
+        .note-action-btn--to-notes
+      ):not(.note-action-btn--to-backlog)
+  ) {
+  border: 1px solid var(--halo-border);
+  background-color: var(--halo-surface);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--halo-highlight) 42%, transparent) 0%,
+    transparent 52%
+  );
+  box-shadow:
+    var(--halo-shadow-sm),
+    inset 0 1px 0 var(--halo-highlight),
+    inset 0 -1px 0 var(--halo-inner);
+  backdrop-filter: var(--halo-backdrop);
+  -webkit-backdrop-filter: var(--halo-backdrop);
+}
+
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.note-action-btn--to-notes):not(.note-action-btn--to-backlog)
+  ) {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Rim em gradiente (halo) mascarado por dentro da borda do botão. */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.note-action-btn--to-notes):not(.note-action-btn--to-backlog):not(
+        [data-empty="true"]
+      )
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--halo-rim);
+  opacity: 0.62;
+  transform: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  -webkit-mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  mask-composite: exclude;
+}
+
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.note-action-btn--to-notes):not(.note-action-btn--to-backlog):not(
+        [data-empty="true"]
+      )
+  ):hover::before,
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.note-action-btn--to-notes):not(.note-action-btn--to-backlog):not(
+        [data-empty="true"]
+      )
+  ):focus-visible::before {
+  opacity: 1;
+}
+
+/* Hover: sobe 1px, acende a borda e troca a sombra como no laboratório. */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.active):not(.is-active):not(.is-on):not(.is-paused):not(.pinned):not(
+        [aria-pressed="true"]
+      ):not([aria-selected="true"]):not([data-empty="true"]):not(
+        .note-action-btn--to-notes
+      ):not(.note-action-btn--to-backlog)
+  ):hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--halo-border-strong);
+  box-shadow:
+    var(--halo-shadow-md),
+    inset 0 1px 0 var(--halo-highlight),
+    inset 0 -1px 0 var(--halo-inner);
+}
+
+/* Press: afunda levemente e troca para a sombra de pressionado. */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.active):not(.is-active):not(.is-on):not(.is-paused):not(.pinned):not(
+        [aria-pressed="true"]
+      ):not([aria-selected="true"]):not([data-empty="true"]):not(
+        .note-action-btn--to-notes
+      ):not(.note-action-btn--to-backlog)
+  ):active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow:
+    var(--halo-shadow-press),
+    inset 0 1px 0 var(--halo-highlight);
+}
+
+/* Foco visível no padrão do lab: anel duplo do tema. */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn,
+    .icon-btn,
+    .tab,
+    .agenda-view-switcher-btn,
+    .calendar-nav-btn,
+    .lunar-nav-btn,
+    .layout-toggle-btn,
+    .vertical-nav-btn,
+    .vertical-nav-tab,
+    .note-action-btn,
+    .routine-segment-btn,
+    .moon-mode-toggle,
+    .calendar-classic-today-btn,
+    .calendar-view-today-btn,
+    .calendar-sidebar-card-action,
+    .calendar-week-column-add,
+    .page-action-btn,
+    .page-to-backlog-btn,
+    .page-pin-btn,
+    .halo-btn,
+    .panel-add-btn,
+    .panel-week-nav-btn,
+    .panel-pinned-link,
+    .panel-pending-toggle,
+    .panel-mood-emoji-button,
+    .panel-quote-refresh,
+    .panel-task-add-subtask,
+    .panel-task-to-backlog,
+    .projects-sidebar-add,
+    .project-detail-edit,
+    .project-detail-archive,
+    .project-detail-delete,
+    .project-detail-cover-clear,
+    .project-task-date-btn,
+    .project-date-nav,
+    .project-date-foot-btn,
+    .project-section-remove,
+    .project-routine-remove,
+    .routine-stepper-btn,
+    .routine-day-btn,
+    .routine-perday-toggle,
+    .routine-pause-btn,
+    .routine-subtask-add-btn,
+    .routine-time-clear,
+    .routine-weekday-time-clear,
+    .time-blocking-add-btn,
+    .time-blocking-delete-btn,
+    .time-blocking-kind-btn,
+    .time-blocking-subtask-add,
+    .time-blocking-unscheduled-item,
+    .stats-back,
+    .stats-window-btn,
+    .lunations-back,
+    .lunations-year-btn,
+    .lunations-semester,
+    .mobile-topbar-icon,
+    .mobile-date-pill,
+    .mobile-calendar-today,
+    .mobile-week-add,
+    .mobile-week-backlog,
+    .mobile-week-go,
+    .mobile-week-nav,
+    .mobile-week-layout-toggle,
+    .mobile-moon-toggle,
+    .mobile-fab-main,
+    .mobile-login-btn,
+    .mobile-settings-screen-close,
+    .panel-mobile-date-pill,
+    .panel-mobile-pages-link
+  ):where(
+    :not(.active):not(.is-active):not(.is-on):not(.is-paused):not(.pinned):not(
+        [aria-pressed="true"]
+      ):not([aria-selected="true"]):not([data-empty="true"]):not(
+        .note-action-btn--to-notes
+      ):not(.note-action-btn--to-backlog)
+  ):focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-theme-bg-secondary),
+    0 0 0 4px var(--color-theme-accent-primary);
+}
+
+/* Botões que eram preenchidos com acento viram vidro; o texto deixa de ser
+   `bg-primary` (escuro nos temas escuros) e acompanha o texto do tema. */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .btn-primary,
+    .calendar-classic-today-btn,
+    .mobile-fab-main,
+    .halo-btn
+  ) {
+  color: var(--color-theme-text-primary);
+}
+
+/* O FAB aberto gira para virar "×"; o hover/press do halo não pode perder o giro. */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(.mobile-fab.open .mobile-fab-main):hover {
+  transform: rotate(45deg);
+}
+
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(.mobile-fab.open .mobile-fab-main):active {
+  transform: rotate(45deg) scale(0.92);
+}
+
+/* ── Halo Input ──────────────────────────────────────────────────────────── */
+
+/* Campos de texto/área/seletor diretos: preenchimento fosco por dentro e borda
+   em gradiente de 1px por fora (o mesmo anel do `.lab-input-wrap`). */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="color"]):not([type="hidden"]):not(.lab-input):not(
+        .header-search-input
+      ):not(.emoji-picker-search-input):not(.mobile-search-input),
+    textarea:not(.lab-input),
+    select:not(.lab-input)
+  ) {
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--halo-highlight) 42%, transparent) 0%,
+      transparent 52%
+    ),
+    linear-gradient(var(--halo-surface), var(--halo-surface)),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--halo-border-strong) 82%, transparent) 0%,
+      transparent 46%,
+      color-mix(in srgb, var(--color-theme-accent-primary) 34%, transparent)
+        100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, padding-box, border-box;
+  box-shadow: inset 0 1px 0 var(--halo-highlight);
+  backdrop-filter: var(--halo-backdrop);
+  -webkit-backdrop-filter: var(--halo-backdrop);
+  outline: none;
+}
+
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="color"]):not([type="hidden"]):not(.lab-input):not(
+        .header-search-input
+      ):not(.emoji-picker-search-input):not(.mobile-search-input),
+    textarea:not(.lab-input),
+    select:not(.lab-input)
+  ):focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 var(--halo-highlight),
+    0 0 0 2px var(--halo-focus-ring);
+}
+
+/* Buscas com pill próprio (lupa do header, emoji e menu mobile) e o gatilho de
+   horário do time blocking: o halo vai no contêiner; o input fica transparente. */
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(
+    .header-search,
+    .emoji-picker-search,
+    .mobile-search-panel,
+    .time-blocking-time-trigger
+  ) {
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--halo-highlight) 42%, transparent) 0%,
+      transparent 52%
+    ),
+    linear-gradient(var(--halo-surface), var(--halo-surface)),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--halo-border-strong) 82%, transparent) 0%,
+      transparent 46%,
+      color-mix(in srgb, var(--color-theme-accent-primary) 34%, transparent)
+        100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, padding-box, border-box;
+  box-shadow: inset 0 1px 0 var(--halo-highlight);
+  backdrop-filter: var(--halo-backdrop);
+  -webkit-backdrop-filter: var(--halo-backdrop);
+  outline: none;
+}
+
+:root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(.header-search, .emoji-picker-search, .mobile-search-panel):focus-within,
+  :root[data-surface="glass"]:not(:has(.ui-lab)):is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  :is(.time-blocking-time-trigger):focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 var(--halo-highlight),
+    0 0 0 2px var(--halo-focus-ring);
+}
+
+/* ── Cards do painel em interação: Border Beam discreto (todos os temas) ─── */
+
+[data-panel-card] {
+  position: relative;
+}
+
+[data-panel-card][data-panel-card-active="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(
+    115deg,
+    transparent 35%,
+    color-mix(in srgb, var(--color-theme-accent-primary) 45%, transparent) 47%,
+    var(--glass-highlight-top) 50%,
+    color-mix(in srgb, var(--color-theme-accent-secondary) 35%, transparent) 53%,
+    transparent 65%
+  );
+  background-size: 200% 100%;
+  background-repeat: repeat;
+  animation: panel-card-beam-sweep 9s linear infinite;
+  -webkit-mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  mask-composite: exclude;
+}
+
+@keyframes panel-card-beam-sweep {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-panel-card][data-panel-card-active="true"]::before {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-surface="glass"]:not(:has(.ui-lab)):is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    :is(
+      .btn,
+      .icon-btn,
+      .tab,
+      .agenda-view-switcher-btn,
+      .calendar-nav-btn,
+      .lunar-nav-btn,
+      .layout-toggle-btn,
+      .vertical-nav-btn,
+      .vertical-nav-tab,
+      .note-action-btn,
+      .routine-segment-btn,
+      .moon-mode-toggle,
+      .calendar-classic-today-btn,
+      .calendar-view-today-btn,
+      .calendar-sidebar-card-action,
+      .calendar-week-column-add,
+      .page-action-btn,
+      .page-to-backlog-btn,
+      .page-pin-btn,
+      .halo-btn,
+      .panel-add-btn,
+      .panel-week-nav-btn,
+      .panel-pinned-link,
+      .panel-pending-toggle,
+      .panel-mood-emoji-button,
+      .panel-quote-refresh,
+      .panel-task-add-subtask,
+      .panel-task-to-backlog,
+      .projects-sidebar-add,
+      .project-detail-edit,
+      .project-detail-archive,
+      .project-detail-delete,
+      .project-detail-cover-clear,
+      .project-task-date-btn,
+      .project-date-nav,
+      .project-date-foot-btn,
+      .project-section-remove,
+      .project-routine-remove,
+      .routine-stepper-btn,
+      .routine-day-btn,
+      .routine-perday-toggle,
+      .routine-pause-btn,
+      .routine-subtask-add-btn,
+      .routine-time-clear,
+      .routine-weekday-time-clear,
+      .time-blocking-add-btn,
+      .time-blocking-delete-btn,
+      .time-blocking-kind-btn,
+      .time-blocking-subtask-add,
+      .time-blocking-unscheduled-item,
+      .stats-back,
+      .stats-window-btn,
+      .lunations-back,
+      .lunations-year-btn,
+      .lunations-semester,
+      .mobile-topbar-icon,
+      .mobile-date-pill,
+      .mobile-calendar-today,
+      .mobile-week-add,
+      .mobile-week-backlog,
+      .mobile-week-go,
+      .mobile-week-nav,
+      .mobile-week-layout-toggle,
+      .mobile-moon-toggle,
+      .mobile-fab-main,
+      .mobile-login-btn,
+      .mobile-settings-screen-close,
+      .panel-mobile-date-pill,
+      .panel-mobile-pages-link
+    ) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
