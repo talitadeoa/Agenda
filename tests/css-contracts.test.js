@@ -472,3 +472,19 @@ test("botões de Páginas do painel no escuro usam fundo chapado opaco", () => {
   assert.notEqual(add, null, "regra escura do Nova página ausente");
   assert.match(add[1], /background-color:\s*var\(--color-theme-bg-primary\);/);
 });
+
+test("X do menu de rotinas mobile ganha o vidro dos botões de data/páginas nos temas claros", () => {
+  const mobile = compactCss(loadCss("app/styles/mobile.css"));
+  const lightScope =
+    /\[data-surface="glass"]:is\( \[data-theme="golden-hour"], \[data-theme="paper"], \[data-theme="crystal"], \[data-theme="dracula-light"] \) \.mobile-settings-screen-close/;
+  const rule = mobile.match(new RegExp(`${lightScope.source} \\{([^}]*)\\}`));
+  assert.notEqual(rule, null, "regra clara do X do menu de rotinas ausente");
+
+  const body = rule[1];
+  assert.match(body, /border:\s*var\(--glass-border-width\) solid var\(--glass-border-soft\);/);
+  assert.match(body, /background-color:\s*var\(--glass-surface-bg-strong\);/);
+  assert.match(body, /linear-gradient\(/);
+  assert.match(body, /radial-gradient\(/);
+  assert.match(body, /box-shadow:/);
+  assert.match(body, /backdrop-filter:\s*var\(--glass-backdrop\);/);
+});
