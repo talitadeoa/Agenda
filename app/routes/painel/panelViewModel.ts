@@ -20,6 +20,32 @@ export function resolvePanelDocumentTitle(displayName: string | null): string {
   return firstName ? `Agenda de ${firstName}` : "Agenda";
 }
 
+export const PANEL_CONTEXT_DEFAULT_WIDTH = 340;
+export const PANEL_CONTEXT_MIN_WIDTH = 240;
+export const PANEL_CONTEXT_MAX_WIDTH = 720;
+
+/**
+ * Largura padrão da coluna de contexto (saudação/projetos). Quem não está
+ * logado começa com o divisor no meio: metade para rotinas/tarefas e metade
+ * para a coluna de contexto, descontando o espaço do divisor.
+ */
+export function resolvePanelContextDefaultWidth(params: {
+  layoutWidth: number;
+  gap: number;
+  isAuthenticated: boolean;
+}): number {
+  const { layoutWidth, gap, isAuthenticated } = params;
+  const safeGap = Number.isFinite(gap) && gap > 0 ? gap : 0;
+  if (!isAuthenticated && layoutWidth > safeGap) {
+    const half = Math.round((layoutWidth - safeGap) / 2);
+    return Math.max(
+      PANEL_CONTEXT_MIN_WIDTH,
+      Math.min(PANEL_CONTEXT_MAX_WIDTH, half),
+    );
+  }
+  return PANEL_CONTEXT_DEFAULT_WIDTH;
+}
+
 export interface PanelWeekDay {
   date: string;
   dayNumber: number;

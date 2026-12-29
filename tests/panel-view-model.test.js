@@ -8,6 +8,10 @@ import {
   buildPanelPending,
   buildPanelRoutines,
   buildPanelWeekDays,
+  PANEL_CONTEXT_DEFAULT_WIDTH,
+  PANEL_CONTEXT_MAX_WIDTH,
+  PANEL_CONTEXT_MIN_WIDTH,
+  resolvePanelContextDefaultWidth,
   resolvePanelDocumentTitle,
   resolvePanelGreeting,
   resolvePanelTimePeriod,
@@ -752,4 +756,47 @@ test("citação: travada por índice e só muda ao avançar", () => {
   assert.ok(first.author.length > 0);
   assert.notDeepEqual(resolvePanelQuote(1), first);
   assert.ok(resolvePanelQuote(-1).text.length > 0);
+});
+
+test("divisor: deslogado nasce metade/metade, logado mantém o padrão", () => {
+  assert.equal(
+    resolvePanelContextDefaultWidth({
+      layoutWidth: 1000,
+      gap: 26,
+      isAuthenticated: false,
+    }),
+    487,
+  );
+  assert.equal(
+    resolvePanelContextDefaultWidth({
+      layoutWidth: 1000,
+      gap: 26,
+      isAuthenticated: true,
+    }),
+    PANEL_CONTEXT_DEFAULT_WIDTH,
+  );
+  assert.equal(
+    resolvePanelContextDefaultWidth({
+      layoutWidth: 0,
+      gap: 26,
+      isAuthenticated: false,
+    }),
+    PANEL_CONTEXT_DEFAULT_WIDTH,
+  );
+  assert.equal(
+    resolvePanelContextDefaultWidth({
+      layoutWidth: 200,
+      gap: 26,
+      isAuthenticated: false,
+    }),
+    PANEL_CONTEXT_MIN_WIDTH,
+  );
+  assert.equal(
+    resolvePanelContextDefaultWidth({
+      layoutWidth: 5000,
+      gap: 26,
+      isAuthenticated: false,
+    }),
+    PANEL_CONTEXT_MAX_WIDTH,
+  );
 });

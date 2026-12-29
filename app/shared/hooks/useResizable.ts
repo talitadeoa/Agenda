@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 interface UseResizableCoreOptions {
   axis: "x" | "y";
@@ -14,6 +14,11 @@ interface UseResizableCoreOptions {
   useRaf?: boolean;
   /** Capture the pointer on the divider element. */
   usePointerCapture?: boolean;
+  /**
+   * Segue mudanças de `defaultSize` enquanto o usuário não redimensionou e
+   * não há largura salva (ex.: largura padrão calculada após medir o layout).
+   */
+  followDefault?: boolean;
 }
 
 interface ResizableCoreReturn {
@@ -34,10 +39,12 @@ export function useResizableCore({
   saveStored,
   useRaf = false,
   usePointerCapture = false,
+  followDefault = false,
 }: UseResizableCoreOptions): ResizableCoreReturn {
   const [size, setSize] = useState(defaultSize);
   const [isResizing, setIsResizing] = useState(false);
   const sizeRef = useRef(size);
+  const userAdjustedRef = useRef(false);
   const startPosRef = useRef(0);
   const startSizeRef = useRef(0);
   const pendingSizeRef = useRef<number | null>(null);
@@ -60,6 +67,13 @@ export function useResizableCore({
       setSize(stored);
     }
   }, [loadStored, min, max]);
+
+  useLayoutEffect(() => {
+    if (!followDefault || userAdjustedRef.current) return;
+    if (loadStored() !== null) return;
+    sizeRef.current = defaultSize;
+    setSize(defaultSize);
+  }, [defaultSize, followDefault, loadStored]);
 
   const clamp = useCallback(
     (value: number) => Math.max(min, Math.min(max, value)),
@@ -116,6 +130,7 @@ export function useResizableCore({
 
       startPosRef.current = axis === "x" ? e.clientX : e.clientY;
       startSizeRef.current = sizeRef.current;
+      userAdjustedRef.current = true;
       setIsResizing(true);
       document.body.classList.add(bodyClass);
 
@@ -185,6 +200,7 @@ export function useResizableCore({
   );
 
   const resetSize = useCallback(() => {
+    userAdjustedRef.current = false;
     commitSize(defaultSize);
     saveStored(defaultSize);
   }, [defaultSize, saveStored]);

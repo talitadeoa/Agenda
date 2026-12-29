@@ -190,12 +190,12 @@ Contrato:
 | Tom | `ThemeName` | Rotulo |
 |---|---|---|
 | claro | `golden-hour` | Golden Hour |
-| claro | `paper` | Folha Limpa (default claro) |
-| claro | `crystal` | Cristal |
+| claro | `paper` | Folha Limpa |
+| claro | `crystal` | Cristal (default claro) |
 | claro | `dracula-light` | Dracula Claro |
+| escuro | `catppuccin` | Catppuccin (default escuro) |
 | escuro | `obsidian-forge` | Forja Obsidiana |
-| escuro | `catppuccin` | Catppuccin |
-| escuro | `midnight` | Meia-noite (default escuro) |
+| escuro | `midnight` | Meia-noite |
 | escuro | `dracula-night` | Dracula |
 
 - A fonte da verdade dos nomes/rotulos/swatches e
@@ -381,8 +381,9 @@ Todo controle interativo entrega:
 Tres estilos selecionaveis pelo usuario (`CheckboxStyle`):
 `minimal` (quadrado arredondado 40%, contorno), `rounded` (mesmo formato de
 quadrado arredondado 40%, preenchido com gradiente) e `bold` (mesmo formato de
-quadrado arredondado 40%, com borda grossa e halo). Aplicados como
-`checkbox-${style}` junto de `checkbox-input`; o raio vem de `--checkbox-radius`.
+quadrado arredondado 40%, com borda grossa e halo), este ultimo o padrao.
+Aplicados como `checkbox-${style}` junto de `checkbox-input`; o raio vem de
+`--checkbox-radius`.
 
 ### 6.8 Linha em edicao (destaque sutil)
 
@@ -418,6 +419,10 @@ em qualquer largura — no mobile, `/` redireciona para o painel
 clássica v1 continua acessível em `/painel-v1` e a rota antiga `/painel-v2`
 redireciona para `/painel`.
 
+- **Divisor**: a coluna de contexto nasce em 340px para quem está logado; para
+  quem não está logado o divisor nasce no meio (metade para cada coluna),
+  descontando o vão entre elas (`resolvePanelContextDefaultWidth`), sem
+  sobrescrever uma largura já salva.
 - **Coluna esquerda**: Rotinas compactas no topo (subtarefas expansíveis);
   Tarefas do dia como área principal (checkbox, edição inline por
   `EditableCell`, subtarefas, concluir, **+ Tarefa** abaixo da última tarefa,

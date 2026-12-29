@@ -36,18 +36,18 @@ const THEME_OPTIONS: ThemeOption[] = [
     swatch: ["#fbf8ff", "#8b5cf6", "#db2777", "#0e7490"],
   },
   {
-    id: "obsidian-forge",
-    label: "Forja Obsidiana",
-    description: "Noite industrial com lava laranja, jade e limao acido",
-    tone: "dark",
-    swatch: ["#0f1419", "#ff7a1a", "#2dd4a8", "#c4f053"],
-  },
-  {
     id: "catppuccin",
     label: "Catppuccin",
     description: "Mocha: base azulada profunda com mauve, azul e rosa pastel",
     tone: "dark",
     swatch: ["#1e1e2e", "#cba6f7", "#89b4fa", "#f5c2e7"],
+  },
+  {
+    id: "obsidian-forge",
+    label: "Forja Obsidiana",
+    description: "Noite industrial com lava laranja, jade e limao acido",
+    tone: "dark",
+    swatch: ["#0f1419", "#ff7a1a", "#2dd4a8", "#c4f053"],
   },
   {
     id: "midnight",
@@ -70,8 +70,8 @@ export const LIGHT_THEMES = THEME_OPTIONS.filter((t) => t.tone === "light");
 export const DARK_THEMES = THEME_OPTIONS.filter((t) => t.tone === "dark");
 export const KNOWN_THEME_SET = new Set<ThemeName>(THEME_ORDER);
 
-export const DEFAULT_LIGHT_THEME: ThemeName = "paper";
-export const DEFAULT_DARK_THEME: ThemeName = "midnight";
+export const DEFAULT_LIGHT_THEME: ThemeName = "crystal";
+export const DEFAULT_DARK_THEME: ThemeName = "catppuccin";
 
 export function getThemeOption(theme: ThemeName): ThemeOption {
   return THEME_OPTIONS.find((option) => option.id === theme) ?? THEME_OPTIONS[0];

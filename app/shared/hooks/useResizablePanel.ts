@@ -14,6 +14,8 @@ interface PanelConfig {
   maxWidth: number;
   /** Which side the panel is on (affects drag direction) */
   side: "left" | "right";
+  /** Segue mudanças de `defaultWidth` enquanto não há largura salva/ajustada. */
+  followDefault?: boolean;
 }
 
 interface UseResizablePanelReturn {
@@ -47,7 +49,7 @@ function savePanelSize(key: string, width: number) {
 }
 
 export function useResizablePanel(config: PanelConfig): UseResizablePanelReturn {
-  const { key, defaultWidth, minWidth, maxWidth, side } = config;
+  const { key, defaultWidth, minWidth, maxWidth, side, followDefault } = config;
 
   const loadStored = useCallback(() => {
     const value = loadSavedSizes()[key];
@@ -70,6 +72,7 @@ export function useResizablePanel(config: PanelConfig): UseResizablePanelReturn 
     saveStored,
     useRaf: true,
     usePointerCapture: true,
+    followDefault,
   });
 
   return { width: size, isResizing, startResize, resetWidth: resetSize };

@@ -103,7 +103,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     if (lightTheme && darkTheme) theme = isDay ? lightTheme : darkTheme;
     else if (lightTheme) theme = lightTheme;
     else if (darkTheme) theme = darkTheme;
-    else theme = isDay ? "paper" : "midnight";
+    else theme = isDay ? "crystal" : "catppuccin";
 
     if (theme) {
       document.documentElement.setAttribute("data-theme", theme);

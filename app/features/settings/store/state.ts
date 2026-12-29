@@ -17,11 +17,11 @@ export interface SettingsState {
 }
 
 export const initialSettingsState: SettingsState = {
-  theme: "paper",
+  theme: "crystal",
   lightTheme: null,
   darkTheme: null,
   themePrefsUpdatedAt: null,
-  checkboxStyle: "minimal",
+  checkboxStyle: "bold",
   primaryView: "notes",
   showMoonPhase: false,
   calendarRange: "month",

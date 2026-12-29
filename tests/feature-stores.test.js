@@ -193,6 +193,11 @@ test("settings reducer updates theme and selector reflects it", () => {
   assert.equal(selectTheme(state), "midnight");
 });
 
+test("padrões quando não há preferência salva: Cristal e checkbox Negrito", () => {
+  assert.equal(initialSettingsState.theme, "crystal");
+  assert.equal(initialSettingsState.checkboxStyle, "bold");
+});
+
 test("settings reducer supports patching multiple fields", () => {
   const patched = settingsReducer(
     initialSettingsState,

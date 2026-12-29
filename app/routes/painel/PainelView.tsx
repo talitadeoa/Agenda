@@ -1,7 +1,9 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
 } from "react";
@@ -59,6 +61,9 @@ import {
   buildPanelPending,
   buildPanelRoutines,
   buildPanelWeekDays,
+  PANEL_CONTEXT_MAX_WIDTH,
+  PANEL_CONTEXT_MIN_WIDTH,
+  resolvePanelContextDefaultWidth,
   resolvePanelDocumentTitle,
   selectPanelPinnedPages,
   selectPanelRecentPages,
@@ -119,6 +124,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
   const isV2 = variant === "v2";
   const panelPath = isV2 ? PANEL_PATH : PANEL_V1_PATH;
   const { displayName, user } = useAuth();
+  const isAuthenticated = Boolean(user);
   const { checkboxStyle } = useTheme();
   const { notifyFeedback } = useFeatureRuntime();
   const {
@@ -186,12 +192,45 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
     clearTaskSchedule,
     syncTaskCompletion,
   } = useProjectTaskSchedules(activeProjectIds);
+  const panelLayoutRef = useRef<HTMLDivElement>(null);
+  const [panelLayoutMetrics, setPanelLayoutMetrics] = useState({
+    width: 0,
+    gap: 0,
+  });
+  useLayoutEffect(() => {
+    const element = panelLayoutRef.current;
+    if (!element) return;
+    const read = () => {
+      const gap = Number.parseFloat(
+        getComputedStyle(element).getPropertyValue("--panel-column-gap"),
+      );
+      const next = {
+        width: element.clientWidth,
+        gap: Number.isFinite(gap) ? gap : 0,
+      };
+      setPanelLayoutMetrics((previous) =>
+        previous.width === next.width && previous.gap === next.gap
+          ? previous
+          : next,
+      );
+    };
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const contextPanel = useResizablePanel({
     key: "panel-context",
-    defaultWidth: 340,
-    minWidth: 240,
-    maxWidth: 720,
+    defaultWidth: resolvePanelContextDefaultWidth({
+      layoutWidth: panelLayoutMetrics.width,
+      gap: panelLayoutMetrics.gap,
+      isAuthenticated,
+    }),
+    minWidth: PANEL_CONTEXT_MIN_WIDTH,
+    maxWidth: PANEL_CONTEXT_MAX_WIDTH,
     side: "right",
+    followDefault: true,
   });
   const [selectedDateStr, setSelectedDateStr] = useState(todayStr);
   const [pendingOpen, setPendingOpen] = useState(readPendingOpenPreference);
@@ -753,6 +792,7 @@ export function PainelView({ today, variant = "v1" }: PainelViewProps) {
 
         <div className="panel-body">
         <div
+          ref={panelLayoutRef}
           className="panel-layout"
           data-resizing={contextPanel.isResizing ? "true" : "false"}
           style={
