@@ -345,7 +345,6 @@
       padding-bottom: calc(190px + var(--mobile-safe-bottom));
       padding-left: calc(20px + var(--mobile-safe-left));
       padding-right: calc(20px + var(--mobile-safe-right));
-      background: transparent;
       touch-action: pan-y;
       overscroll-behavior-y: contain;
     }
@@ -1614,4 +1613,10 @@
     }
   }
 
+  /* Fica fora do @layer de propósito: o fundo de `.notes-container` em
+     glass.css é unlayered e venceria a regra em camada. Assim o container do
+     dia no mobile expõe o mesmo gradiente do body do desktop. */
+  [data-surface="glass"] .notes-container.notes-container-mobile {
+    background: transparent;
+  }
 }
