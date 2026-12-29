@@ -14,7 +14,6 @@ import {
 } from "../app/shared/utils/sunTimes.ts";
 import { stageFromFraction } from "../app/shared/utils/lunarUtils.ts";
 import { mainPhaseByStage } from "../app/shared/constants/lunar.ts";
-import { testGroup } from "./helpers/test.js";
 
 const MINUTE = 60_000;
 const SYNODIC_MONTH_DAYS = 29.53059;
@@ -36,8 +35,7 @@ function mainPhaseShares() {
   );
 }
 
-testGroup("astronomy: Christmas season opens two months before Christmas and lasts until January 7 (+2)", [
-  ["Christmas season opens two months before Christmas and lasts until January 7", () => {
+test("Christmas season opens two months before Christmas and lasts until January 7", () => {
   assert.equal(isChristmasSeason(new Date(2026, 9, 24, 23, 59, 59, 999)), false);
   assert.equal(isChristmasSeason(new Date(2026, 9, 25, 0, 0, 0, 0)), true);
   assert.equal(isChristmasSeason(new Date(2026, 11, 25, 23, 59, 59, 999)), true);
@@ -47,8 +45,9 @@ testGroup("astronomy: Christmas season opens two months before Christmas and las
   assert.equal(isChristmasSeason(new Date(2026, 0, 1, 12)), true);
   assert.equal(isChristmasSeason(new Date(2026, 0, 8, 12)), false);
   assert.equal(isChristmasSeason(new Date(2026, 8, 22, 12)), false);
-}],
-  ["getChristmasSeasonWindow returns the local October 25 to January 7 window", () => {
+});
+
+test("getChristmasSeasonWindow returns the local October 25 to January 7 window", () => {
   const { start, end } = getChristmasSeasonWindow(2027);
 
   assert.equal(start.getFullYear(), 2027);
@@ -60,14 +59,13 @@ testGroup("astronomy: Christmas season opens two months before Christmas and las
   assert.equal(end.getDate(), 7);
   assert.equal(end.getHours(), 23);
   assert.equal(end.getMinutes(), 59);
-}],
-  ["isChristmasSeason rejects an invalid date", () => {
-  assert.equal(isChristmasSeason(new Date(Number.NaN)), false);
-}],
-]);
+});
 
-testGroup("astronomy: getSeasonEvents returns the four 2026 events on Natal dates (+2)", [
-  ["getSeasonEvents returns the four 2026 events on Natal dates", () => {
+test("isChristmasSeason rejects an invalid date", () => {
+  assert.equal(isChristmasSeason(new Date(Number.NaN)), false);
+});
+
+test("getSeasonEvents returns the four 2026 events on Natal dates", () => {
   const events = getSeasonEvents(2026);
 
   assert.deepEqual(Object.keys(events).sort(), [
@@ -76,8 +74,9 @@ testGroup("astronomy: getSeasonEvents returns the four 2026 events on Natal date
     "2026-09-22",
     "2026-12-21",
   ]);
-}],
-  ["equinoxes and solstices carry southern-hemisphere seasons", () => {
+});
+
+test("equinoxes and solstices carry southern-hemisphere seasons", () => {
   const events = getSeasonEvents(2026);
 
   assert.deepEqual(events["2026-03-20"], {
@@ -95,28 +94,29 @@ testGroup("astronomy: getSeasonEvents returns the four 2026 events on Natal date
   assert.equal(events["2026-09-22"].season, "Primavera");
   assert.equal(events["2026-12-21"].kind, "solstice");
   assert.equal(events["2026-12-21"].season, "Verão");
-}],
-  ["getSeasonEventForDate looks up by the Natal calendar day", () => {
+});
+
+test("getSeasonEventForDate looks up by the Natal calendar day", () => {
   assert.equal(getSeasonEventForDate("2026-09-22")?.key, "september-equinox");
   assert.equal(getSeasonEventForDate("2026-09-23"), null);
   assert.equal(getSeasonEventForDate("2026-01-15"), null);
-}],
-]);
+});
 
-testGroup("astronomy: getSeasonEvents handles years where the December solstice crosses midnight UTC (+2)", [
-  ["getSeasonEvents handles years where the December solstice crosses midnight UTC", () => {
+test("getSeasonEvents handles years where the December solstice crosses midnight UTC", () => {
   const events = getSeasonEvents(2027);
 
   assert.equal(events["2027-12-21"]?.key, "december-solstice");
   assert.equal(events["2027-09-23"]?.key, "september-equinox");
-}],
-  ["getSunTimes returns sunrise before sunset", () => {
+});
+
+test("getSunTimes returns sunrise before sunset", () => {
   const times = getSunTimes(new Date(Date.UTC(2026, 0, 15, 15)));
   assert.ok(times.sunrise instanceof Date);
   assert.ok(times.sunset instanceof Date);
   assert.ok(times.sunrise.getTime() < times.sunset.getTime());
-}],
-  ["getSunTimes is close to the equinox at the equator", () => {
+});
+
+test("getSunTimes is close to the equinox at the equator", () => {
   const times = getSunTimes(new Date(Date.UTC(2026, 2, 21, 12)), 0, 0);
 
   assert.equal(times.polarDay, false);
@@ -128,11 +128,9 @@ testGroup("astronomy: getSeasonEvents handles years where the December solstice 
     Math.abs(times.sunset.getTime() - Date.UTC(2026, 2, 21, 18)) < 20 * MINUTE,
     "equinox sunset should be near 18:00 UTC",
   );
-}],
-]);
+});
 
-testGroup("astronomy: getSunTimes flags polar day and polar night (+2)", [
-  ["getSunTimes flags polar day and polar night", () => {
+test("getSunTimes flags polar day and polar night", () => {
   const polarDay = getSunTimes(new Date(Date.UTC(2026, 5, 21, 12)), 80, 0);
   assert.equal(polarDay.polarDay, true);
   assert.equal(polarDay.sunrise, null);
@@ -140,22 +138,22 @@ testGroup("astronomy: getSunTimes flags polar day and polar night (+2)", [
   const polarNight = getSunTimes(new Date(Date.UTC(2026, 11, 21, 12)), 80, 0);
   assert.equal(polarNight.polarDay, false);
   assert.equal(polarNight.sunrise, null);
-}],
-  ["isDaylight follows the sun for the default observer", () => {
+});
+
+test("isDaylight follows the sun for the default observer", () => {
   assert.equal(isDaylight(new Date(Date.UTC(2026, 0, 15, 15))), true);
   assert.equal(isDaylight(new Date(Date.UTC(2026, 0, 16, 3))), false);
   assert.equal(isDaylight(new Date(), DEFAULT_LATITUDE, DEFAULT_LONGITUDE), isDaylight(new Date()));
-}],
-  ["isDaylight is always true during a polar day", () => {
+});
+
+test("isDaylight is always true during a polar day", () => {
   assert.equal(
     isDaylight(new Date(Date.UTC(2026, 5, 21, 3)), 80, 0),
     true,
   );
-}],
-]);
+});
 
-testGroup("astronomy: stageFromFraction acerta as fases principais exatas (+2)", [
-  ["stageFromFraction acerta as fases principais exatas", () => {
+test("stageFromFraction acerta as fases principais exatas", () => {
   assert.equal(stageFromFraction(0), "new");
   assert.equal(stageFromFraction(0.25), "first-quarter");
   assert.equal(stageFromFraction(0.5), "full");
@@ -163,16 +161,18 @@ testGroup("astronomy: stageFromFraction acerta as fases principais exatas (+2)",
   assert.equal(stageFromFraction(null), "new");
   assert.equal(stageFromFraction(1), "new");
   assert.equal(stageFromFraction(-0.25), "last-quarter");
-}],
-  ["todos os oito estágios aparecem ao longo do ciclo", () => {
+});
+
+test("todos os oito estágios aparecem ao longo do ciclo", () => {
   const seen = new Set();
   for (let step = 0; step < SAMPLE_STEPS; step += 1) {
     seen.add(stageFromFraction(step / SAMPLE_STEPS));
   }
 
   assert.equal(seen.size, 8);
-}],
-  ["fases principais duram cerca de uma semana cada", () => {
+});
+
+test("fases principais duram cerca de uma semana cada", () => {
   const days = mainPhaseShares();
   const values = Object.values(days);
   const shortest = Math.min(...values);
@@ -191,8 +191,7 @@ testGroup("astronomy: stageFromFraction acerta as fases principais exatas (+2)",
     longest - shortest <= 1.2,
     `diferença entre fases: ${(longest - shortest).toFixed(2)} dias`,
   );
-}],
-]);
+});
 
 test("Lua Nova e Lua Cheia ficam maiores que os ~3,7 dias anteriores", () => {
   const days = mainPhaseShares();

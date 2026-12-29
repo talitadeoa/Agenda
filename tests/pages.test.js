@@ -11,7 +11,6 @@ import {
 } from "../app/features/pages/store/pageSyncService.ts";
 import { toDbPageRow, toPageFromRealtimeRow } from "../app/api/pages.ts";
 import { sanitizePage } from "../app/shared/utils/validation.ts";
-import { testGroup } from "./helpers/test.js";
 
 const PAGE_A_ID = "11111111-1111-4111-8111-111111111111";
 const PAGE_B_ID = "22222222-2222-4222-8222-222222222222";
@@ -29,8 +28,7 @@ function page(overrides = {}) {
   };
 }
 
-testGroup("pages: sortPagesPinnedFirst keeps pinned pages first preserving relative order (+2)", [
-  ["sortPagesPinnedFirst keeps pinned pages first preserving relative order", () => {
+test("sortPagesPinnedFirst keeps pinned pages first preserving relative order", () => {
   const sorted = sortPagesPinnedFirst([
     page({ id: PAGE_A_ID, title: "A", pinned: false }),
     page({ id: PAGE_B_ID, title: "B", pinned: true }),
@@ -41,8 +39,9 @@ testGroup("pages: sortPagesPinnedFirst keeps pinned pages first preserving relat
     sorted.map((item) => item.id),
     [PAGE_B_ID, PAGE_C_ID, PAGE_A_ID],
   );
-}],
-  ["filterPages applies search before pinned-first ordering", () => {
+});
+
+test("filterPages applies search before pinned-first ordering", () => {
   const filtered = filterPages(
     [
       page({ id: PAGE_A_ID, title: "Compras", pinned: false }),
@@ -56,13 +55,13 @@ testGroup("pages: sortPagesPinnedFirst keeps pinned pages first preserving relat
     filtered.map((item) => item.id),
     [PAGE_B_ID, PAGE_A_ID],
   );
-}],
-  ["sanitizePage defaults pinned to false and preserves a boolean flag", () => {
+});
+
+test("sanitizePage defaults pinned to false and preserves a boolean flag", () => {
   assert.equal(sanitizePage(page()).pinned, false);
   assert.equal(sanitizePage(page({ pinned: true })).pinned, true);
   assert.equal(sanitizePage(page({ pinned: "true" })).pinned, false);
-}],
-]);
+});
 
 test("toDbPageRow persists the pinned flag", () => {
   const db = toDbPageRow(page({ pinned: true }), "user-1");
@@ -81,8 +80,7 @@ function realtimeRow(overrides = {}) {
   };
 }
 
-testGroup("pages: toPageFromRealtimeRow maps snake_case realtime row fields to domain page (+2)", [
-  ["toPageFromRealtimeRow maps snake_case realtime row fields to domain page", () => {
+test("toPageFromRealtimeRow maps snake_case realtime row fields to domain page", () => {
   const page = toPageFromRealtimeRow(realtimeRow());
 
   assert.equal(page.id, PAGE_A_ID);
@@ -93,8 +91,9 @@ testGroup("pages: toPageFromRealtimeRow maps snake_case realtime row fields to d
   assert.equal(page.user_id, "user-1");
   assert.equal(page.pinned, false);
   assert.equal(toPageFromRealtimeRow(realtimeRow({ pinned: true })).pinned, true);
-}],
-  ["sanitizePagesCollection sanitizes rows from list-based sources", () => {
+});
+
+test("sanitizePagesCollection sanitizes rows from list-based sources", () => {
   const pages = sanitizePagesCollection([
     { ...realtimeRow(), createdAt: "2026-02-26T10:00:00.000Z", updatedAt: "2026-02-26T10:05:00.000Z" },
     {
@@ -109,8 +108,9 @@ testGroup("pages: toPageFromRealtimeRow maps snake_case realtime row fields to d
   assert.equal(pages.length, 2);
   assert.equal(pages[0].id, PAGE_A_ID);
   assert.equal(pages[1].id, PAGE_B_ID);
-}],
-  ["applyRealtimePageEvent handles INSERT, UPDATE and DELETE deterministically", () => {
+});
+
+test("applyRealtimePageEvent handles INSERT, UPDATE and DELETE deterministically", () => {
   const base = [
     toPageFromRealtimeRow(realtimeRow()),
   ];
@@ -165,8 +165,7 @@ testGroup("pages: toPageFromRealtimeRow maps snake_case realtime row fields to d
     removed.map((page) => page.id),
     [PAGE_B_ID],
   );
-}],
-]);
+});
 
 test("applyRealtimePageEvent ignores unknown events and malformed payloads", () => {
   const base = [toPageFromRealtimeRow(realtimeRow())];

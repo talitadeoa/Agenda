@@ -33,7 +33,6 @@ import {
   selectSelectedProjectId,
 } from "../app/features/projects/store/selectors.ts";
 import { fixtureFactory } from "./helpers/fixtures.js";
-import { testGroup } from "./helpers/test.js";
 
 const PROJECT_A = "11111111-1111-4111-8111-111111111111";
 const PROJECT_B = "22222222-2222-4222-8222-222222222222";
@@ -60,8 +59,7 @@ function task(id, projectId, overrides = {}) {
   };
 }
 
-testGroup("projects: computeProjectProgress deriva concluídas e fração das tarefas (+2)", [
-  ["computeProjectProgress deriva concluídas e fração das tarefas", () => {
+test("computeProjectProgress deriva concluídas e fração das tarefas", () => {
   const progress = computeProjectProgress([
     task("t1", PROJECT_A, { completed: true }),
     task("t2", PROJECT_A),
@@ -72,14 +70,16 @@ testGroup("projects: computeProjectProgress deriva concluídas e fração das ta
   assert.equal(progress.total, 4);
   assert.equal(progress.completed, 2);
   assert.equal(progress.ratio, 0.5);
-}],
-  ["projeto vazio devolve ratio null, nunca 100%", () => {
+});
+
+test("projeto vazio devolve ratio null, nunca 100%", () => {
   const progress = computeProjectProgress([]);
   assert.equal(progress.total, 0);
   assert.equal(progress.completed, 0);
   assert.equal(progress.ratio, null);
-}],
-  ["selectProjectTasks ignora tarefas de outros projetos e sem projeto", () => {
+});
+
+test("selectProjectTasks ignora tarefas de outros projetos e sem projeto", () => {
   const tasks = [
     task("t1", PROJECT_A),
     task("t2", PROJECT_B),
@@ -91,11 +91,9 @@ testGroup("projects: computeProjectProgress deriva concluídas e fração das ta
     ["t1"],
   );
   assert.deepEqual(selectProjectTasks(tasks, null), []);
-}],
-]);
+});
 
-testGroup("projects: buildProjectProgressSummaries monta resumo pronto por projeto (+2)", [
-  ["buildProjectProgressSummaries monta resumo pronto por projeto", () => {
+test("buildProjectProgressSummaries monta resumo pronto por projeto", () => {
   const summaries = buildProjectProgressSummaries(
     [project(), project({ id: PROJECT_B, name: "Projeto B" })],
     [task("t1", PROJECT_A, { completed: true }), task("t2", PROJECT_A)],
@@ -114,8 +112,9 @@ testGroup("projects: buildProjectProgressSummaries monta resumo pronto por proje
       { id: PROJECT_B, completed: 0, total: 0, ratio: null },
     ],
   );
-}],
-  ["groupProjectsByArea agrupa preservando ordem e deixa o grupo vazio por último", () => {
+});
+
+test("groupProjectsByArea agrupa preservando ordem e deixa o grupo vazio por último", () => {
   const groups = groupProjectsByArea([
     project({ id: "p1", name: "Solto", area: "" }),
     project({ id: "p2", name: "Casa 1", area: "Casa" }),
@@ -134,8 +133,9 @@ testGroup("projects: buildProjectProgressSummaries monta resumo pronto por proje
       { area: "Projetos", names: ["Solto"] },
     ],
   );
-}],
-  ["sortProjectsByOrder ordena por order e depois por nome", () => {
+});
+
+test("sortProjectsByOrder ordena por order e depois por nome", () => {
   const sorted = sortProjectsByOrder([
     project({ id: "p1", name: "Zeta", order: 2 }),
     project({ id: "p2", name: "Alfa", order: 0 }),
@@ -146,11 +146,9 @@ testGroup("projects: buildProjectProgressSummaries monta resumo pronto por proje
     sorted.map((item) => item.name),
     ["Alfa", "Beta", "Zeta"],
   );
-}],
-]);
+});
 
-testGroup("projects: filterProjects procura nome, área, descrição e texto das tarefas (+2)", [
-  ["filterProjects procura nome, área, descrição e texto das tarefas", () => {
+test("filterProjects procura nome, área, descrição e texto das tarefas", () => {
   const projects = [
     project({ id: "p1", name: "Reforma", area: "Casa", description: "" }),
     project({ id: "p2", name: "Blog", area: "Trabalho", description: "escrever semanalmente" }),
@@ -166,8 +164,9 @@ testGroup("projects: filterProjects procura nome, área, descrição e texto das
     ["p2"],
   );
   assert.equal(filterProjects(projects, "", tasks).length, 2);
-}],
-  ["splitProjectTasks separa pendentes de concluídas na ordem original", () => {
+});
+
+test("splitProjectTasks separa pendentes de concluídas na ordem original", () => {
   const tasks = [
     task("t1", PROJECT_A, { completed: true }),
     task("t2", PROJECT_A),
@@ -177,8 +176,9 @@ testGroup("projects: filterProjects procura nome, área, descrição e texto das
   const { pending, completed } = splitProjectTasks(tasks);
   assert.deepEqual(pending.map((item) => item.id), ["t2"]);
   assert.deepEqual(completed.map((item) => item.id), ["t1", "t3"]);
-}],
-  ["groupTasksBySection desenha tarefas soltas antes das seções nomeadas", () => {  const tasks = [
+});
+
+test("groupTasksBySection desenha tarefas soltas antes das seções nomeadas", () => {  const tasks = [
     task("t1", PROJECT_A, { section: "Esta semana" }),
     task("t2", PROJECT_A),
     task("t3", PROJECT_A, { section: "Em breve" }),
@@ -198,11 +198,9 @@ testGroup("projects: filterProjects procura nome, área, descrição e texto das
       { section: "Em breve", ids: ["t3"] },
     ],
   );
-}],
-]);
+});
 
-testGroup("projects: detachProjectTasks devolve só as tarefas do projeto, sem vínculo (+2)", [
-  ["detachProjectTasks devolve só as tarefas do projeto, sem vínculo", () => {
+test("detachProjectTasks devolve só as tarefas do projeto, sem vínculo", () => {
   const tasks = [
     task("t1", PROJECT_A, { section: "Esta semana" }),
     task("t2", PROJECT_B),
@@ -217,8 +215,9 @@ testGroup("projects: detachProjectTasks devolve só as tarefas do projeto, sem v
   // Não muta a entrada.
   assert.equal(tasks[0].projectId, PROJECT_A);
   assert.equal(tasks[0].section, "Esta semana");
-}],
-  ["selectProjectRoutines devolve só as rotinas do projeto", async () => {
+});
+
+test("selectProjectRoutines devolve só as rotinas do projeto", async () => {
   const { selectProjectRoutines } = await import(
     "../app/features/projects/domain/projectProgress.ts"
   );
@@ -233,8 +232,9 @@ testGroup("projects: detachProjectTasks devolve só as tarefas do projeto, sem v
     ["r1"],
   );
   assert.deepEqual(selectProjectRoutines(routines, null), []);
-}],
-  ["sortProjectTasks respeita order e preserva a ordem de chegada em empate", () => {
+});
+
+test("sortProjectTasks respeita order e preserva a ordem de chegada em empate", () => {
   const sorted = sortProjectTasks([
     task("t3", PROJECT_A, { order: 2 }),
     task("t1", PROJECT_A, { order: 0 }),
@@ -254,11 +254,9 @@ testGroup("projects: detachProjectTasks devolve só as tarefas do projeto, sem v
   const input = [task("t2", PROJECT_A, { order: 1 }), task("t1", PROJECT_A, { order: 0 })];
   sortProjectTasks(input);
   assert.deepEqual(input.map((item) => item.id), ["t2", "t1"]);
-}],
-]);
+});
 
-testGroup("projects: selectProjectTasks devolve as tarefas do projeto na ordem manual (+1)", [
-  ["selectProjectTasks devolve as tarefas do projeto na ordem manual", () => {
+test("selectProjectTasks devolve as tarefas do projeto na ordem manual", () => {
   const tasks = [
     task("t3", PROJECT_A, { order: 2 }),
     task("t1", PROJECT_A, { order: 0 }),
@@ -269,8 +267,9 @@ testGroup("projects: selectProjectTasks devolve as tarefas do projeto na ordem m
     selectProjectTasks(tasks, PROJECT_A).map((item) => item.id),
     ["t1", "t4", "t3"],
   );
-}],
-  ["buildProjectTaskReorder move a tarefa e renumera 0..n-1", () => {
+});
+
+test("buildProjectTaskReorder move a tarefa e renumera 0..n-1", () => {
   const tasks = [
     task("t1", PROJECT_A, { order: 0 }),
     task("t2", PROJECT_A, { order: 1 }),
@@ -290,8 +289,7 @@ testGroup("projects: selectProjectTasks devolve as tarefas do projeto na ordem m
   assert.deepEqual(buildProjectTaskReorder(tasks, "t1", "t1"), []);
   assert.deepEqual(buildProjectTaskReorder(tasks, "nao-existe", "t1"), []);
   assert.deepEqual(buildProjectTaskReorder(tasks, "t1", "nao-existe"), []);
-}],
-]);
+});
 
 const PROJECT_ID = "11111111-1111-4111-8111-111111111111";
 const USER_ID = "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
@@ -307,8 +305,7 @@ const storeProject = fixtureFactory({
   updatedAt: "2026-12-01T10:00:00.000Z",
 });
 
-testGroup("projects: sanitizeProject aplica defaults e trima os textos (+2)", [
-  ["sanitizeProject aplica defaults e trima os textos", () => {
+test("sanitizeProject aplica defaults e trima os textos", () => {
   const safe = sanitizeProject({
     name: "  <b>Reforma da sala</b>  ",
     description: "  trocar <i>piso</i> ",
@@ -322,8 +319,9 @@ testGroup("projects: sanitizeProject aplica defaults e trima os textos (+2)", [
   assert.equal(safe.imageUrl, "");
   assert.equal(safe.archived, false);
   assert.ok(safe.id);
-}],
-  ["sanitizeProject aceita link http(s) de imagem e descarta outros valores", () => {
+});
+
+test("sanitizeProject aceita link http(s) de imagem e descarta outros valores", () => {
   assert.equal(
     sanitizeProject({ imageUrl: "  https://cdn.exemplo.com/capa.jpg?x=1 " })
       .imageUrl,
@@ -343,20 +341,20 @@ testGroup("projects: sanitizeProject aplica defaults e trima os textos (+2)", [
   );
   assert.equal(sanitizeProject({ imageUrl: "não é link" }).imageUrl, "");
   assert.equal(sanitizeProject({ imageUrl: "   " }).imageUrl, "");
-}],
-  ["sanitizeProject cai para o nome padrão quando falta nome", () => {
-  assert.equal(sanitizeProject({ name: "   " }).name, "Novo projeto");
-}],
-]);
+});
 
-testGroup("projects: sanitizeProject normaliza cor fora da faixa e absorve número cru (+2)", [
-  ["sanitizeProject normaliza cor fora da faixa e absorve número cru", () => {
+test("sanitizeProject cai para o nome padrão quando falta nome", () => {
+  assert.equal(sanitizeProject({ name: "   " }).name, "Novo projeto");
+});
+
+test("sanitizeProject normaliza cor fora da faixa e absorve número cru", () => {
   assert.equal(sanitizeProject({ color: 3 }).color, 3);
   assert.equal(sanitizeProject({ color: 9 }).color, 0);
   assert.equal(sanitizeProject({ color: -1 }).color, 0);
   assert.equal(sanitizeProject({ color: 2.5 }).color, 0);
-}],
-  ["toDbProjectRow mapeia domínio para colunas e injeta user_id", () => {
+});
+
+test("toDbProjectRow mapeia domínio para colunas e injeta user_id", () => {
   const db = toDbProjectRow(
     storeProject({
       name: "Blog",
@@ -382,8 +380,9 @@ testGroup("projects: sanitizeProject normaliza cor fora da faixa e absorve núme
     created_at: "2026-12-01T10:00:00.000Z",
     updated_at: "2026-12-01T10:00:00.000Z",
   });
-}],
-  ["mapDbProjectRow lê colunas snake_case do banco", () => {
+});
+
+test("mapDbProjectRow lê colunas snake_case do banco", () => {
   const mapped = mapDbProjectRow({
     id: PROJECT_ID,
     user_id: USER_ID,
@@ -406,11 +405,9 @@ testGroup("projects: sanitizeProject normaliza cor fora da faixa e absorve núme
   assert.equal(mapped.archived, true);
   assert.equal(mapped.order, 1);
   assert.equal(mapped.updatedAt, "2026-12-02T10:00:00.000Z");
-}],
-]);
+});
 
-testGroup("projects: toProjectFromRealtimeRow mapeia o payload e preserva a ordem (+2)", [
-  ["toProjectFromRealtimeRow mapeia o payload e preserva a ordem", () => {
+test("toProjectFromRealtimeRow mapeia o payload e preserva a ordem", () => {
   const mapped = toProjectFromRealtimeRow({
     id: PROJECT_ID,
     name: "Casa",
@@ -428,8 +425,9 @@ testGroup("projects: toProjectFromRealtimeRow mapeia o payload e preserva a orde
   assert.equal(mapped.color, 1);
   assert.equal(mapped.imageUrl, "https://cdn.exemplo.com/casa.png");
   assert.equal(mapped.order, 7);
-}],
-  ["projectsReducer cobre set, seleção, load e replaceState", () => {
+});
+
+test("projectsReducer cobre set, seleção, load e replaceState", () => {
   const setState = projectsReducer(
     initialProjectsState,
     projectsActions.setProjects([storeProject()]),
@@ -451,15 +449,14 @@ testGroup("projects: toProjectFromRealtimeRow mapeia o payload e preserva a orde
     isLoaded: false,
   }));
   assert.deepEqual(replaced, initialProjectsState);
-}],
-  ["projectsReducer devolve a mesma referência para ação desconhecida", () => {
+});
+
+test("projectsReducer devolve a mesma referência para ação desconhecida", () => {
   const next = projectsReducer(initialProjectsState, { type: "unknown" });
   assert.equal(next, initialProjectsState);
-}],
-]);
+});
 
-testGroup("projects: sanitizeBacklogItem guarda projectId e section quando são válidos (+2)", [
-  ["sanitizeBacklogItem guarda projectId e section quando são válidos", () => {
+test("sanitizeBacklogItem guarda projectId e section quando são válidos", () => {
   const item = sanitizeBacklogItem({
     text: "Comprar tinta",
     projectId: PROJECT_ID,
@@ -468,8 +465,9 @@ testGroup("projects: sanitizeBacklogItem guarda projectId e section quando são 
 
   assert.equal(item.projectId, PROJECT_ID);
   assert.equal(item.section, "Esta semana");
-}],
-  ["sanitizeBacklogItem descarta projectId inválido e section vazia", () => {
+});
+
+test("sanitizeBacklogItem descarta projectId inválido e section vazia", () => {
   const item = sanitizeBacklogItem({
     text: "Solta",
     projectId: "não-é-uuid",
@@ -478,8 +476,9 @@ testGroup("projects: sanitizeBacklogItem guarda projectId e section quando são 
 
   assert.equal(item.projectId, undefined);
   assert.equal(item.section, undefined);
-}],
-  ["excluir projeto devolve as tarefas para as Pendências (sem órfãs)", async () => {
+});
+
+test("excluir projeto devolve as tarefas para as Pendências (sem órfãs)", async () => {
   const { detachProjectTasks } = await import(
     "../app/features/projects/domain/projectProgress.ts"
   );
@@ -504,11 +503,9 @@ testGroup("projects: sanitizeBacklogItem guarda projectId e section quando são 
   );
   // A tarefa desvinculada volta a ser uma pendência visível (sem projeto).
   assert.equal(next.find((task) => task.id === "t1").projectId, undefined);
-}],
-]);
+});
 
-testGroup("projects: sanitizeBacklogItem preserva order válido e descarta inválido (+1)", [
-  ["sanitizeBacklogItem preserva order válido e descarta inválido", () => {
+test("sanitizeBacklogItem preserva order válido e descarta inválido", () => {
   assert.equal(sanitizeBacklogItem({ text: "T", order: 0 }).order, 0);
   assert.equal(sanitizeBacklogItem({ text: "T", order: 4 }).order, 4);
   assert.equal(sanitizeBacklogItem({ text: "T", order: -1 }).order, undefined);
@@ -518,8 +515,9 @@ testGroup("projects: sanitizeBacklogItem preserva order válido e descarta invá
     sanitizeBacklogItem({ text: "T", order: "2" }).order,
     undefined,
   );
-}],
-  ["sanitizeNoteBlock preserva projectId e sourceId quando são uuids válidos", () => {
+});
+
+test("sanitizeNoteBlock preserva projectId e sourceId quando são uuids válidos", () => {
   const sourceId = "22222222-2222-4222-8222-222222222222";
   const note = sanitizeNoteBlock({
     text: "Nota",
@@ -537,5 +535,4 @@ testGroup("projects: sanitizeBacklogItem preserva order válido e descarta invá
   });
   assert.equal(invalido.projectId, undefined);
   assert.equal(invalido.sourceId, undefined);
-}],
-]);
+});

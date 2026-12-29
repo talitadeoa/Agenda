@@ -10,7 +10,6 @@ import {
   shouldPlayCelebration,
 } from "../app/features/celebration/completion.ts";
 import { fixtureFactory } from "./helpers/fixtures.js";
-import { testGroup } from "./helpers/test.js";
 
 const note = fixtureFactory({
   id: "n",
@@ -19,8 +18,7 @@ const note = fixtureFactory({
   completed: false,
 });
 
-testGroup("celebration-completion: selectDayTasks ignores routine, non-checkbox and blank notes (+2)", [
-  ["selectDayTasks ignores routine, non-checkbox and blank notes", () => {
+test("selectDayTasks ignores routine, non-checkbox and blank notes", () => {
   const notes = [
     note({ id: "n1", text: "Comprar pão" }),
     note({ id: "n2", text: "Academia", routineId: "r1" }),
@@ -32,8 +30,9 @@ testGroup("celebration-completion: selectDayTasks ignores routine, non-checkbox 
     selectDayTasks(notes).map((item) => item.id),
     ["n1"],
   );
-}],
-  ["selectRoutineTasks keeps every routine checkbox, including blank rows", () => {
+});
+
+test("selectRoutineTasks keeps every routine checkbox, including blank rows", () => {
   const notes = [
     note({ id: "n1", text: "Comprar pão" }),
     note({ id: "n2", text: "Academia", routineId: "r1" }),
@@ -46,19 +45,18 @@ testGroup("celebration-completion: selectDayTasks ignores routine, non-checkbox 
     selectRoutineTasks(notes).map((item) => item.id),
     ["n2", "n3", "n4"],
   );
-}],
-  ["isDayComplete ignores unfinished routine tasks", () => {
+});
+
+test("isDayComplete ignores unfinished routine tasks", () => {
   const notes = [
     note({ id: "n1", completed: true }),
     note({ id: "n2", text: "Meditar", completed: false, routineId: "r1" }),
   ];
 
   assert.equal(isDayComplete(notes), true);
-}],
-]);
+});
 
-testGroup("celebration-completion: isRoutineComplete is true when every routine task is completed (+2)", [
-  ["isRoutineComplete is true when every routine task is completed", () => {
+test("isRoutineComplete is true when every routine task is completed", () => {
   const notes = [
     note({ id: "n1", text: "Comprar pão", completed: false }),
     note({ id: "n2", text: "Academia", completed: true, routineId: "r1" }),
@@ -66,8 +64,9 @@ testGroup("celebration-completion: isRoutineComplete is true when every routine 
   ];
 
   assert.equal(isRoutineComplete(notes), true);
-}],
-  ["isRoutineComplete is false when a blank routine row is still unchecked", () => {
+});
+
+test("isRoutineComplete is false when a blank routine row is still unchecked", () => {
   assert.equal(
     isRoutineComplete([
       note({ id: "n1", text: "Academia", completed: true, routineId: "r1" }),
@@ -75,8 +74,9 @@ testGroup("celebration-completion: isRoutineComplete is true when every routine 
     ]),
     false,
   );
-}],
-  ["isRoutineComplete is false when a routine task is pending or absent", () => {
+});
+
+test("isRoutineComplete is false when a routine task is pending or absent", () => {
   assert.equal(
     isRoutineComplete([
       note({ id: "n1", text: "Academia", completed: false, routineId: "r1" }),
@@ -84,11 +84,9 @@ testGroup("celebration-completion: isRoutineComplete is true when every routine 
     false,
   );
   assert.equal(isRoutineComplete([note({ id: "n1", completed: true })]), false);
-}],
-]);
+});
 
-testGroup("celebration-completion: buildCelebrationLabel describes the completed groups (+1)", [
-  ["buildCelebrationLabel describes the completed groups", () => {
+test("buildCelebrationLabel describes the completed groups", () => {
   assert.equal(
     buildCelebrationLabel({ day: true, routine: false, backlog: false }),
     "Dia concluído!",
@@ -109,13 +107,13 @@ testGroup("celebration-completion: buildCelebrationLabel describes the completed
     buildCelebrationLabel({ day: true, routine: true, backlog: true }),
     "Dia, rotinas e pendências concluídos!",
   );
-}],
-  ["shouldPlayCelebration plays each event exactly once", () => {
+});
+
+test("shouldPlayCelebration plays each event exactly once", () => {
   assert.equal(shouldPlayCelebration(0, 0), false);
   assert.equal(shouldPlayCelebration(1, 0), true);
   // Overlay remontado com o mesmo evento já exibido não repete o confete.
   assert.equal(shouldPlayCelebration(1, 1), false);
   // Nova celebração (id maior) volta a tocar.
   assert.equal(shouldPlayCelebration(2, 1), true);
-}],
-]);
+});

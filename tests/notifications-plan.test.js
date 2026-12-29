@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { buildNotificationPlan } from "../app/features/notifications/domain/buildNotificationPlan.ts";
-import { testGroup } from "./helpers/test.js";
 
 // 2026-03-02 é uma segunda-feira.
 const FROM = new Date(2026, 2, 2);
@@ -23,8 +22,7 @@ function dailyRoutine(overrides = {}) {
   return { id: "r-daily", text: "Academia", type: "daily", days: [1, 2, 3, 4, 5], ...overrides };
 }
 
-testGroup("notifications-plan: plano vazio quando desabilitado (+2)", [
-  ["plano vazio quando desabilitado", () => {
+test("plano vazio quando desabilitado", () => {
   const plan = buildNotificationPlan({
     from: FROM,
     settings: baseSettings({ enabled: false }),
@@ -33,8 +31,9 @@ testGroup("notifications-plan: plano vazio quando desabilitado (+2)", [
     lunarDatesByPhase: {},
   });
   assert.deepEqual(plan, []);
-}],
-  ["rotina daily gera notificação só nos dias configurados", () => {
+});
+
+test("rotina daily gera notificação só nos dias configurados", () => {
   const plan = buildNotificationPlan({
     from: FROM,
     settings: baseSettings(),
@@ -51,8 +50,9 @@ testGroup("notifications-plan: plano vazio quando desabilitado (+2)", [
   assert.equal(routines[0].time, "08:00");
   assert.equal(routines[0].title, "Academia");
   assert.equal(routines[0].routineId, "r-daily");
-}],
-  ["rotina biweekly respeita o intervalo de semanas", () => {
+});
+
+test("rotina biweekly respeita o intervalo de semanas", () => {
   const routine = {
     id: "r-bi",
     text: "Revisão",
@@ -73,11 +73,9 @@ testGroup("notifications-plan: plano vazio quando desabilitado (+2)", [
     plan.filter((item) => item.kind === "routine").map((item) => item.dateStr),
     ["2026-03-02"],
   );
-}],
-]);
+});
 
-testGroup("notifications-plan: rotina lunar não entra no plano de rotinas (+2)", [
-  ["rotina lunar não entra no plano de rotinas", () => {
+test("rotina lunar não entra no plano de rotinas", () => {
   const lunar = { id: "r-lunar", text: "Ritual", type: "lunar", moonPhase: "full" };
   const plan = buildNotificationPlan({
     from: FROM,
@@ -87,8 +85,9 @@ testGroup("notifications-plan: rotina lunar não entra no plano de rotinas (+2)"
     lunarDatesByPhase: {},
   });
   assert.deepEqual(plan.filter((item) => item.kind === "routine"), []);
-}],
-  ["tarefas só notificam quando há pendências", () => {
+});
+
+test("tarefas só notificam quando há pendências", () => {
   const plan = buildNotificationPlan({
     from: FROM,
     settings: baseSettings(),
@@ -102,8 +101,9 @@ testGroup("notifications-plan: rotina lunar não entra no plano de rotinas (+2)"
   assert.equal(tasks[0].body, "1 tarefa para concluir");
   assert.equal(tasks[1].body, "3 tarefas para concluir");
   assert.equal(tasks[0].time, "20:00");
-}],
-  ["fase lunar notifica quando habilitada e na data certa", () => {
+});
+
+test("fase lunar notifica quando habilitada e na data certa", () => {
   const plan = buildNotificationPlan({
     from: FROM,
     settings: baseSettings({ lunarEnabled: true }),
@@ -116,11 +116,9 @@ testGroup("notifications-plan: rotina lunar não entra no plano de rotinas (+2)"
   assert.deepEqual(lunarNotifs.map((item) => item.dateStr), ["2026-03-03"]);
   assert.equal(lunarNotifs[0].title, "Lua cheia");
   assert.equal(lunarNotifs[0].time, "20:00");
-}],
-]);
+});
 
-testGroup("notifications-plan: fase lunar fora da janela não entra (+2)", [
-  ["fase lunar fora da janela não entra", () => {
+test("fase lunar fora da janela não entra", () => {
   const plan = buildNotificationPlan({
     from: FROM,
     settings: baseSettings({ lunarEnabled: true }),
@@ -129,8 +127,9 @@ testGroup("notifications-plan: fase lunar fora da janela não entra (+2)", [
     lunarDatesByPhase: { new: ["2026-03-09"] },
   });
   assert.deepEqual(plan.filter((item) => item.kind === "lunar"), []);
-}],
-  ["nada fora da janela de windowDays", () => {
+});
+
+test("nada fora da janela de windowDays", () => {
   const plan = buildNotificationPlan({
     from: FROM,
     settings: baseSettings({ windowDays: 3 }),
@@ -141,8 +140,9 @@ testGroup("notifications-plan: fase lunar fora da janela não entra (+2)", [
 
   const dates = new Set(plan.map((item) => item.dateStr));
   assert.deepEqual([...dates].sort(), ["2026-03-02", "2026-03-03", "2026-03-04"]);
-}],
-  ["plano é idempotente e ordenado por data/hora", () => {
+});
+
+test("plano é idempotente e ordenado por data/hora", () => {
   const input = {
     from: FROM,
     settings: baseSettings({ lunarEnabled: true }),
@@ -158,5 +158,4 @@ testGroup("notifications-plan: fase lunar fora da janela não entra (+2)", [
 
   const keys = first.map((item) => `${item.dateStr}|${item.time}`);
   assert.deepEqual(keys, [...keys].sort());
-}],
-]);
+});

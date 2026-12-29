@@ -16,26 +16,26 @@ import {
   resolveSelectedDateState,
   shiftDateByDays,
 } from "../app/features/calendar/store/dateNavigationService.ts";
-import { testGroup } from "./helpers/test.js";
 
 function day(date, phase = "full") {
   return { date, phase };
 }
 
-testGroup("calendar: shouldShowGoToToday hides action when selected date is today (+2)", [
-  ["shouldShowGoToToday hides action when selected date is today", () => {
+test("shouldShowGoToToday hides action when selected date is today", () => {
   const now = new Date("2026-02-26T10:00:00.000Z");
   const selectedDate = new Date("2026-02-26T12:00:00.000Z");
 
   assert.equal(shouldShowGoToToday(selectedDate, now), false);
-}],
-  ["shouldShowGoToToday shows action when selected date differs from today", () => {
+});
+
+test("shouldShowGoToToday shows action when selected date differs from today", () => {
   const now = new Date("2026-02-26T10:00:00.000Z");
   const selectedDate = new Date("2026-02-24T12:00:00.000Z");
 
   assert.equal(shouldShowGoToToday(selectedDate, now), true);
-}],
-  ["createDoubleTapActionHandler triggers single tap action after threshold", () => {
+});
+
+test("createDoubleTapActionHandler triggers single tap action after threshold", () => {
   const calls = [];
   let clock = 1000;
   let nextTimerId = 0;
@@ -64,11 +64,9 @@ testGroup("calendar: shouldShowGoToToday hides action when selected date is toda
   pendingTimers.delete(timerId);
   callback();
   assert.deepEqual(calls, ["single"]);
-}],
-]);
+});
 
-testGroup("calendar: createDoubleTapActionHandler triggers double tap action and cancels pending single tap (+2)", [
-  ["createDoubleTapActionHandler triggers double tap action and cancels pending single tap", () => {
+test("createDoubleTapActionHandler triggers double tap action and cancels pending single tap", () => {
   const calls = [];
   let clock = 1000;
   let nextTimerId = 0;
@@ -95,8 +93,9 @@ testGroup("calendar: createDoubleTapActionHandler triggers double tap action and
 
   assert.deepEqual(calls, ["double"]);
   assert.equal(pendingTimers.size, 0);
-}],
-  ["createLunarCache reuses month cache across repeated day lookups", () => {
+});
+
+test("createLunarCache reuses month cache across repeated day lookups", () => {
   let monthCalls = 0;
 
   const cache = createLunarCache({
@@ -116,8 +115,9 @@ testGroup("calendar: createDoubleTapActionHandler triggers double tap action and
   assert.deepEqual(cache.getLunarDay("2026-02-20"), day("2026-02-20", "new"));
   assert.deepEqual(cache.getLunarDay("2026-02-20"), day("2026-02-20", "new"));
   assert.equal(monthCalls, 1);
-}],
-  ["createLunarCache preloads unique months once in batched getLunarDays", () => {
+});
+
+test("createLunarCache preloads unique months once in batched getLunarDays", () => {
   let monthCalls = 0;
   let dayCalls = 0;
 
@@ -148,11 +148,9 @@ testGroup("calendar: createDoubleTapActionHandler triggers double tap action and
   assert.deepEqual(out["2026-02-10"], day("2026-02-10", "cached"));
   assert.deepEqual(out["2026-02-11"], day("2026-02-11", "fallback"));
   assert.deepEqual(out["2026-03-10"], day("2026-03-10", "cached"));
-}],
-]);
+});
 
-testGroup("calendar: createLunarCache falls back to single-day computation when date is missing from month map (+2)", [
-  ["createLunarCache falls back to single-day computation when date is missing from month map", () => {
+test("createLunarCache falls back to single-day computation when date is missing from month map", () => {
   let fallbackCalls = 0;
 
   const cache = createLunarCache({
@@ -169,8 +167,9 @@ testGroup("calendar: createLunarCache falls back to single-day computation when 
 
   assert.deepEqual(cache.getLunarDay("2026-04-03"), day("2026-04-03", "fallback"));
   assert.equal(fallbackCalls, 1);
-}],
-  ["resolveSelectedDateState prefers route date when provided", () => {
+});
+
+test("resolveSelectedDateState prefers route date when provided", () => {
   const result = resolveSelectedDateState({
     dateParam: "2026-02-20",
     now: new Date("2026-02-26T10:00:00.000Z"),
@@ -178,8 +177,9 @@ testGroup("calendar: createLunarCache falls back to single-day computation when 
 
   assert.equal(result.selectedDateStr, "2026-02-20");
   assert.equal(result.selectedDate.toISOString().slice(0, 10), "2026-02-20");
-}],
-  ["resolveSelectedDateState falls back to formatted current date", () => {
+});
+
+test("resolveSelectedDateState falls back to formatted current date", () => {
   const result = resolveSelectedDateState({
     dateParam: "",
     now: new Date("2026-02-26T10:00:00.000Z"),
@@ -187,18 +187,18 @@ testGroup("calendar: createLunarCache falls back to single-day computation when 
 
   assert.equal(result.selectedDateStr, "2026-02-26");
   assert.equal(result.selectedDate.toISOString().slice(0, 10), "2026-02-26");
-}],
-]);
+});
 
-testGroup("calendar: shiftDateByDays returns a new date shifted by delta (+2)", [
-  ["shiftDateByDays returns a new date shifted by delta", () => {
+test("shiftDateByDays returns a new date shifted by delta", () => {
   const base = new Date("2026-02-26T10:00:00.000Z");
   const shifted = shiftDateByDays(base, -2);
 
   assert.equal(shifted.toISOString().slice(0, 10), "2026-02-24");
   assert.equal(base.toISOString().slice(0, 10), "2026-02-26");
-}],
-  ["formatDayTitle renders weekday, day, month and year in pt-BR", () => {
+});
+
+
+test("formatDayTitle renders weekday, day, month and year in pt-BR", () => {
   assert.equal(
     formatDayTitle(new Date(2026, 0, 5, 12)),
     "Segunda-feira, 05 de Janeiro de 2026",
@@ -207,17 +207,16 @@ testGroup("calendar: shiftDateByDays returns a new date shifted by delta (+2)", 
     formatDayTitle(new Date(2026, 0, 9, 12)),
     "Sexta-feira, 09 de Janeiro de 2026",
   );
-}],
-  ["formatDayTitle can omit the year", () => {
+});
+
+test("formatDayTitle can omit the year", () => {
   assert.equal(
     formatDayTitle(new Date(2026, 0, 5, 12), { includeYear: false }),
     "Segunda-feira, 05 de Janeiro",
   );
-}],
-]);
+});
 
-testGroup("calendar: formatDayTitleCompact renders short weekday and day without padding (+2)", [
-  ["formatDayTitleCompact renders short weekday and day without padding", () => {
+test("formatDayTitleCompact renders short weekday and day without padding", () => {
   assert.equal(
     formatDayTitleCompact(new Date(2026, 0, 5, 12)),
     "seg, 5",
@@ -230,8 +229,9 @@ testGroup("calendar: formatDayTitleCompact renders short weekday and day without
     formatDayTitleCompact(new Date(2026, 0, 11, 12)),
     "dom, 11",
   );
-}],
-  ["formatWeekRangeLabel labels a week inside one month", () => {
+});
+
+test("formatWeekRangeLabel labels a week inside one month", () => {
   assert.equal(
     formatWeekRangeLabel([
       "2026-11-17",
@@ -244,8 +244,9 @@ testGroup("calendar: formatDayTitleCompact renders short weekday and day without
     ]),
     "17 a 23 de Novembro",
   );
-}],
-  ["formatWeekRangeLabel shows both months when the week crosses a month", () => {
+});
+
+test("formatWeekRangeLabel shows both months when the week crosses a month", () => {
   assert.equal(
     formatWeekRangeLabel([
       "2026-11-30",
@@ -259,8 +260,7 @@ testGroup("calendar: formatDayTitleCompact renders short weekday and day without
     "30 de Novembro a 6 de Dezembro",
   );
   assert.equal(formatWeekRangeLabel([]), "");
-}],
-]);
+});
 
 test("formatWeekRangeLabelCompact shortens the week label for narrow headers", () => {
   assert.equal(

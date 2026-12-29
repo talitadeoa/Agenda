@@ -46,12 +46,10 @@ import {
   updateRoutineLinkedNoteText,
 } from "../app/routes/agenda/application/use-cases/routineNotesUseCases.ts";
 import { lunationNoteId } from "../app/shared/utils/lunarUtils.ts";
-import { testGroup } from "./helpers/test.js";
 
 function noop() {}
 
-testGroup("agenda-routes: buildAgendaLayoutClasses includes mode/orientation/platform markers (+2)", [
-  ["buildAgendaLayoutClasses includes mode/orientation/platform markers", () => {
+test("buildAgendaLayoutClasses includes mode/orientation/platform markers", () => {
   assert.equal(
     buildAgendaLayoutClasses({
       isPagesMode: false,
@@ -69,27 +67,28 @@ testGroup("agenda-routes: buildAgendaLayoutClasses includes mode/orientation/pla
     }),
     "layout pages-mode layout-vertical layout-mobile",
   );
-}],
-  ["shouldShowMobileAgendaShell only for mobile calendar notes surface", () => {
+});
+
+test("shouldShowMobileAgendaShell only for mobile calendar notes surface", () => {
   assert.equal(shouldShowMobileAgendaShell({ isMobile: false, activeTab: "calendar", primaryView: "notes" }), false);
   assert.equal(shouldShowMobileAgendaShell({ isMobile: true, activeTab: "pages", primaryView: "notes" }), false);
   assert.equal(shouldShowMobileAgendaShell({ isMobile: true, activeTab: "calendar", primaryView: "calendar" }), false);
   assert.equal(shouldShowMobileAgendaShell({ isMobile: true, activeTab: "calendar", primaryView: "notes" }), true);
-}],
-  ["shouldShowResizeDividers only for desktop calendar notes view", () => {
+});
+
+test("shouldShowResizeDividers only for desktop calendar notes view", () => {
   assert.equal(shouldShowResizeDividers({ isMobile: true, activeTab: "calendar", primaryView: "notes" }), false);
   assert.equal(shouldShowResizeDividers({ isMobile: false, activeTab: "pages", primaryView: "notes" }), false);
   assert.equal(shouldShowResizeDividers({ isMobile: false, activeTab: "calendar", primaryView: "calendar" }), false);
   assert.equal(shouldShowResizeDividers({ isMobile: false, activeTab: "calendar", primaryView: "notes" }), true);
-}],
-]);
+});
 
-testGroup("agenda-routes: buildBacklogSwipeResetKey is deterministic (+2)", [
-  ["buildBacklogSwipeResetKey is deterministic", () => {
+test("buildBacklogSwipeResetKey is deterministic", () => {
   assert.equal(buildBacklogSwipeResetKey("calendar", "notes", true), "calendar-notes-backlog-open");
   assert.equal(buildBacklogSwipeResetKey("pages", "calendar", false), "pages-calendar-backlog-closed");
-}],
-  ["buildAgendaPanels delegates each panel to its renderer with matching props", () => {
+});
+
+test("buildAgendaPanels delegates each panel to its renderer with matching props", () => {
   const calls = [];
 
   const calendarProps = { mode: "classic" };
@@ -129,8 +128,9 @@ testGroup("agenda-routes: buildBacklogSwipeResetKey is deterministic (+2)", [
     notesContent: { kind: "notes-node", props: notesProps },
     backlogList: { kind: "backlog-node", props: backlogProps },
   });
-}],
-  ["createAgendaControllerOutput builds view model with derived showVerticalNav", () => {
+});
+
+test("createAgendaControllerOutput builds view model with derived showVerticalNav", () => {
   const sharedNavProps = { activeTab: "calendar" };
   const desktopWorkspaceProps = { id: "desktop" };
   const mobileWorkspaceProps = { id: "mobile" };
@@ -161,11 +161,9 @@ testGroup("agenda-routes: buildBacklogSwipeResetKey is deterministic (+2)", [
   assert.equal(output.celebrationLabel, "Dia concluído!");
   assert.equal(output.showRoutinesModal, true);
   assert.equal(output.routinesModalProps, routinesModalProps);
-}],
-]);
+});
 
-testGroup("agenda-routes: createAgendaControllerOutput disables vertical nav when layout is not vertical (+2)", [
-  ["createAgendaControllerOutput disables vertical nav when layout is not vertical", () => {
+test("createAgendaControllerOutput disables vertical nav when layout is not vertical", () => {
   const output = createAgendaControllerOutput({
     layoutClasses: "layout",
     isVerticalLayout: false,
@@ -182,8 +180,9 @@ testGroup("agenda-routes: createAgendaControllerOutput disables vertical nav whe
 
   assert.equal(output.showVerticalNav, false);
   assert.equal(output.autoHideBar, false);
-}],
-  ["createAgendaLayoutState derives surface visibility and layout classes", () => {
+});
+
+test("createAgendaLayoutState derives surface visibility and layout classes", () => {
   const mobileNotes = createAgendaLayoutState({
     activeTab: "calendar",
     primaryView: "notes",
@@ -207,8 +206,9 @@ testGroup("agenda-routes: createAgendaControllerOutput disables vertical nav whe
     desktopNotes.layoutClasses,
     "layout layout-vertical layout-desktop",
   );
-}],
-  ["createAgendaModalProps maps handlers and chooses variant by platform", () => {
+});
+
+test("createAgendaModalProps maps handlers and chooses variant by platform", () => {
   let closedRoutines = 0;
 
   const desktop = createAgendaModalProps({
@@ -237,11 +237,9 @@ testGroup("agenda-routes: createAgendaControllerOutput disables vertical nav whe
   });
 
   assert.equal(mobile.variant, "screen");
-}],
-]);
+});
 
-testGroup("agenda-routes: createSharedNavProps maps values (+2)", [
-  ["createSharedNavProps maps values", () => {
+test("createSharedNavProps maps values", () => {
   const onTabChange = noop;
   const onSearchChange = noop;
   const onOpenRoutines = noop;
@@ -260,8 +258,9 @@ testGroup("agenda-routes: createSharedNavProps maps values (+2)", [
   assert.equal(props.searchQuery, "abc");
   assert.equal(props.onSearchChange, onSearchChange);
   assert.equal(props.onOpenRoutines, onOpenRoutines);
-}],
-  ["createCalendarViewBaseProps maps calendar view dependencies", () => {
+});
+
+test("createCalendarViewBaseProps maps calendar view dependencies", () => {
   const selectedDate = new Date("2026-02-25T10:00:00.000Z");
   const notes = [{ id: "n1", text: "A", isCheckbox: true, completed: false }];
   const backlog = [{ id: "b1", text: "B", completed: false }];
@@ -321,8 +320,9 @@ testGroup("agenda-routes: createSharedNavProps maps values (+2)", [
   assert.equal(props.setFocusedBacklogId, setFocusedBacklogId);
   assert.equal(props.getDatePreviewItems, getDatePreviewItems);
   assert.equal(props.searchQuery, "busca");
-}],
-  ["createDesktopCalendarViewProps merges week props over the base props", () => {
+});
+
+test("createDesktopCalendarViewProps merges week props over the base props", () => {
   const base = {
     selectedDate: new Date("2026-02-25T10:00:00.000Z"),
     searchQuery: "busca",
@@ -348,11 +348,9 @@ testGroup("agenda-routes: createSharedNavProps maps values (+2)", [
   assert.equal(props.weekDates, week.weekDates);
   assert.equal(props.onAddWeekNote, noop);
   assert.equal(props.includeRoutinePreviews, true);
-}],
-]);
+});
 
-testGroup("agenda-routes: createPagesViewBaseProps and createMobilePagesViewProps compose correctly (+2)", [
-  ["createPagesViewBaseProps and createMobilePagesViewProps compose correctly", () => {
+test("createPagesViewBaseProps and createMobilePagesViewProps compose correctly", () => {
   const pages = [{ id: "p1", title: "P", content: "", createdAt: "", updatedAt: "" }];
   const selectedPage = pages[0];
   const onAddPage = noop;
@@ -389,8 +387,9 @@ testGroup("agenda-routes: createPagesViewBaseProps and createMobilePagesViewProp
   assert.equal(mobile.onMobilePageSheetOpen, noop);
   assert.equal(mobile.onAddPage, onAddPage);
   assert.equal(mobile.searchQuery, "x");
-}],
-  ["agenda view modes map to primaryView and calendarRange", () => {
+});
+
+test("agenda view modes map to primaryView and calendarRange", () => {
   assert.deepEqual(AGENDA_VIEW_MODES, ["day", "week", "month"]);
   assert.deepEqual(selectionForMode("day"), { primaryView: "notes" });
   assert.deepEqual(selectionForMode("week"), {
@@ -401,8 +400,9 @@ testGroup("agenda-routes: createPagesViewBaseProps and createMobilePagesViewProp
     primaryView: "calendar",
     calendarRange: "month",
   });
-}],
-  ["resolveActiveMode is the inverse of selectionForMode", () => {
+});
+
+test("resolveActiveMode is the inverse of selectionForMode", () => {
   for (const mode of AGENDA_VIEW_MODES) {
     const selection = selectionForMode(mode);
     assert.equal(
@@ -411,11 +411,9 @@ testGroup("agenda-routes: createPagesViewBaseProps and createMobilePagesViewProp
     );
   }
   assert.equal(resolveActiveMode("notes", "week"), "day");
-}],
-]);
+});
 
-testGroup("agenda-routes: createDesktopWorkspaceProps maps shell state and sidebar callbacks (+2)", [
-  ["createDesktopWorkspaceProps maps shell state and sidebar callbacks", () => {
+test("createDesktopWorkspaceProps maps shell state and sidebar callbacks", () => {
   const backlogSidebarProps = {
     backlog: [{ id: "b1", text: "x", completed: false }],
     onUpdateBacklog: noop,
@@ -451,8 +449,9 @@ testGroup("agenda-routes: createDesktopWorkspaceProps maps shell state and sideb
   assert.equal(props.primaryView, "notes");
   assert.equal(props.backlogSidebarProps, backlogSidebarProps);
   assert.equal(props.onBacklogAreaClick, noop);
-}],
-  ["createMobileWorkspaceProps composes mobile shell props and applies page title fallback", () => {
+});
+
+test("createMobileWorkspaceProps composes mobile shell props and applies page title fallback", () => {
   const calendarViewBaseProps = { id: "cal-base" };
 
   const propsWithFallback = createMobileWorkspaceProps({
@@ -501,8 +500,9 @@ testGroup("agenda-routes: createDesktopWorkspaceProps maps shell state and sideb
   });
 
   assert.equal(propsWithTitle.selectedPageTitle, "Minha Página");
-}],
-  ["createAgendaDerivedCollections computes filtered lists and progress for search query", () => {
+});
+
+test("createAgendaDerivedCollections computes filtered lists and progress for search query", () => {
   const noteA = { id: "n1" };
   const noteB = { id: "n2" };
   const backlogA = { id: "b1" };
@@ -531,11 +531,9 @@ testGroup("agenda-routes: createDesktopWorkspaceProps maps shell state and sideb
   assert.deepEqual(result.filteredBacklog, [backlogA]);
   assert.equal(result.completedCount, 3);
   assert.equal(result.totalCheckboxes, 5);
-}],
-]);
+});
 
-testGroup("agenda-routes: createMobileWorkspaceProps abre o mobile na visao de dia, sem herdar a semana do desktop (+2)", [
-  ["createMobileWorkspaceProps abre o mobile na visao de dia, sem herdar a semana do desktop", () => {
+test("createMobileWorkspaceProps abre o mobile na visao de dia, sem herdar a semana do desktop", () => {
   // Bug: abrir o app no desktop na visão de SEMANA e depois reduzir a janela
   // (ou abrir no celular com o mesmo perfil) fazia o mobile herdar
   // `calendarRange: "week"`, renderizando a grade semanal espremida em 390px:
@@ -595,16 +593,18 @@ testGroup("agenda-routes: createMobileWorkspaceProps abre o mobile na visao de d
   // `weekDates` pode continuar indo para a folha da semana; o que não pode é
   // a escala (`calendarRange`) do desktop decidir a tela do celular.
   assert.equal(props.calendarViewProps.includeRoutinePreviews, true);
-}],
-  ["buildBacklogToNoteMove returns null when item does not exist", () => {
+});
+
+test("buildBacklogToNoteMove returns null when item does not exist", () => {
   const result = buildBacklogToNoteMove(
     [{ id: "b1", text: "Item", completed: false }],
     "missing",
   );
 
   assert.equal(result, null);
-}],
-  ["buildBacklogToNoteMove returns note draft for existing backlog item", () => {
+});
+
+test("buildBacklogToNoteMove returns note draft for existing backlog item", () => {
   const result = buildBacklogToNoteMove(
     [{ id: "b1", text: "Item", completed: true }],
     "b1",
@@ -615,19 +615,18 @@ testGroup("agenda-routes: createMobileWorkspaceProps abre o mobile na visao de d
     completed: true,
     subtasks: [],
   });
-}],
-]);
+});
 
-testGroup("agenda-routes: buildNoteToBacklogMove returns null when note does not exist (+2)", [
-  ["buildNoteToBacklogMove returns null when note does not exist", () => {
+test("buildNoteToBacklogMove returns null when note does not exist", () => {
   const result = buildNoteToBacklogMove(
     [{ id: "n1", text: "Item", completed: false, isCheckbox: true }],
     "missing",
   );
 
   assert.equal(result, null);
-}],
-  ["buildNoteToBacklogMove skips backlog insertion for blank text", () => {
+});
+
+test("buildNoteToBacklogMove skips backlog insertion for blank text", () => {
   const result = buildNoteToBacklogMove(
     [{ id: "n1", text: "   ", completed: false, isCheckbox: true }],
     "n1",
@@ -637,8 +636,9 @@ testGroup("agenda-routes: buildNoteToBacklogMove returns null when note does not
     shouldCreateBacklogItem: false,
     draft: null,
   });
-}],
-  ["buildNoteToBacklogMove creates backlog draft for non-empty note text", () => {
+});
+
+test("buildNoteToBacklogMove creates backlog draft for non-empty note text", () => {
   const result = buildNoteToBacklogMove(
     [{ id: "n1", text: "Note text", completed: true, isCheckbox: true }],
     "n1",
@@ -652,11 +652,9 @@ testGroup("agenda-routes: buildNoteToBacklogMove returns null when note does not
       subtasks: [],
     },
   });
-}],
-]);
+});
 
-testGroup("agenda-routes: buildNoteToBacklogMove refuses the note written in a lunation (+2)", [
-  ["buildNoteToBacklogMove refuses the note written in a lunation", () => {
+test("buildNoteToBacklogMove refuses the note written in a lunation", () => {
   const date = "2026-11-17";
   const notes = [
     {
@@ -671,8 +669,9 @@ testGroup("agenda-routes: buildNoteToBacklogMove refuses the note written in a l
     buildNoteToBacklogMove(notes, lunationNoteId(date), { date }),
     null,
   );
-}],
-  ["buildNoteToBacklogMove still moves regular notes on the same day", () => {
+});
+
+test("buildNoteToBacklogMove still moves regular notes on the same day", () => {
   const date = "2026-11-17";
   const notes = [
     { id: "n1", text: "Comprar pão", completed: false, isCheckbox: false },
@@ -682,8 +681,9 @@ testGroup("agenda-routes: buildNoteToBacklogMove refuses the note written in a l
     shouldCreateBacklogItem: true,
     draft: { text: "Comprar pão", completed: false, subtasks: [] },
   });
-}],
-  ["removeRoutineLinkedNotes removes notes associated with routine id", () => {
+});
+
+test("removeRoutineLinkedNotes removes notes associated with routine id", () => {
   const result = removeRoutineLinkedNotes(
     [
       { id: "n1", text: "Routine", completed: false, isCheckbox: true, routineId: "r1" },
@@ -694,11 +694,9 @@ testGroup("agenda-routes: buildNoteToBacklogMove refuses the note written in a l
   );
 
   assert.deepEqual(result.map((note) => note.id), ["n2", "n3"]);
-}],
-]);
+});
 
-testGroup("agenda-routes: updateRoutineLinkedNoteText updates only notes with matching routine id (+2)", [
-  ["updateRoutineLinkedNoteText updates only notes with matching routine id", () => {
+test("updateRoutineLinkedNoteText updates only notes with matching routine id", () => {
   const result = updateRoutineLinkedNoteText(
     [
       { id: "n1", text: "Old", completed: false, isCheckbox: true, routineId: "r1" },
@@ -714,16 +712,18 @@ testGroup("agenda-routes: updateRoutineLinkedNoteText updates only notes with ma
     { id: "n2", text: "Keep", completed: false, isCheckbox: true },
     { id: "n3", text: "Other", completed: false, isCheckbox: true, routineId: "r2" },
   ]);
-}],
-  ["buildPageToBacklogDrafts splits sanitized page content into backlog drafts", () => {
+});
+
+test("buildPageToBacklogDrafts splits sanitized page content into backlog drafts", () => {
   const content = "Comprar pão<br>Pagar luz<br>Estudar";
   assert.deepEqual(buildPageToBacklogDrafts(content), [
     { text: "Comprar pão", completed: false },
     { text: "Pagar luz", completed: false },
     { text: "Estudar", completed: false },
   ]);
-}],
-  ["buildPageToBacklogDrafts strips list markers, checkbox state and html, skipping blank lines", () => {
+});
+
+test("buildPageToBacklogDrafts strips list markers, checkbox state and html, skipping blank lines", () => {
   const content =
     "- Item um<br><br>  <br><strong>Item</strong> dois<br>[x] Feito<br>[ ] A fazer<br>• Com marcador";
 
@@ -734,25 +734,25 @@ testGroup("agenda-routes: updateRoutineLinkedNoteText updates only notes with ma
     { text: "A fazer", completed: false },
     { text: "Com marcador", completed: false },
   ]);
-}],
-]);
+});
 
-testGroup("agenda-routes: buildPageToBacklogDrafts decodes entities and returns empty array for empty content (+2)", [
-  ["buildPageToBacklogDrafts decodes entities and returns empty array for empty content", () => {
+test("buildPageToBacklogDrafts decodes entities and returns empty array for empty content", () => {
   assert.deepEqual(buildPageToBacklogDrafts("A &amp; B"), [
     { text: "A & B", completed: false },
   ]);
   assert.deepEqual(buildPageToBacklogDrafts(""), []);
   assert.deepEqual(buildPageToBacklogDrafts("<br>   <br>"), []);
-}],
-  ["shouldTrackCompletionTransition only tracks false-to-true transition", () => {
+});
+
+test("shouldTrackCompletionTransition only tracks false-to-true transition", () => {
   assert.equal(shouldTrackCompletionTransition(false, true), true);
   assert.equal(shouldTrackCompletionTransition(undefined, true), true);
   assert.equal(shouldTrackCompletionTransition(true, true), false);
   assert.equal(shouldTrackCompletionTransition(false, false), false);
   assert.equal(shouldTrackCompletionTransition(false, undefined), false);
-}],
-  ["partitionNotesByRoutine separates routine-linked notes from regular ones", () => {
+});
+
+test("partitionNotesByRoutine separates routine-linked notes from regular ones", () => {
   const regularA = { id: "n1", text: "Nota", completed: false, isCheckbox: false };
   const routineA = { id: "n2", text: "Academia", completed: false, isCheckbox: true, routineId: "r1" };
   const regularB = { id: "n3", text: "Tarefa", completed: true, isCheckbox: true };
@@ -762,11 +762,9 @@ testGroup("agenda-routes: buildPageToBacklogDrafts decodes entities and returns 
 
   assert.deepEqual(result.regularNotes, [regularA, regularB]);
   assert.deepEqual(result.routineNotes, [routineA, routineB]);
-}],
-]);
+});
 
-testGroup("agenda-routes: areAllRoutineTasksCompleted requires at least one routine task and all completed (+2)", [
-  ["areAllRoutineTasksCompleted requires at least one routine task and all completed", () => {
+test("areAllRoutineTasksCompleted requires at least one routine task and all completed", () => {
   assert.equal(areAllRoutineTasksCompleted([]), false);
   assert.equal(
     areAllRoutineTasksCompleted([
@@ -789,14 +787,16 @@ testGroup("agenda-routes: areAllRoutineTasksCompleted requires at least one rout
     ]),
     true,
   );
-}],
-  ["partitionNotesByRoutine returns empty groups for empty input", () => {
+});
+
+test("partitionNotesByRoutine returns empty groups for empty input", () => {
   const result = partitionNotesByRoutine([]);
 
   assert.deepEqual(result.regularNotes, []);
   assert.deepEqual(result.routineNotes, []);
-}],
-  ["buildNoteToBacklogMove leva as subtarefas junto", () => {
+});
+
+test("buildNoteToBacklogMove leva as subtarefas junto", () => {
   const notes = [
     { id: "n1", text: "Festa", completed: false, isCheckbox: true },
     { id: "c1", text: "Balões", completed: true, parentId: "n1" },
@@ -810,11 +810,9 @@ testGroup("agenda-routes: areAllRoutineTasksCompleted requires at least one rout
     { id: "c1", text: "Balões", completed: true },
     { id: "c2", text: "Bolo", completed: false },
   ]);
-}],
-]);
+});
 
-testGroup("agenda-routes: buildBacklogToNoteMove devolve as subtarefas da pendência (+2)", [
-  ["buildBacklogToNoteMove devolve as subtarefas da pendência", () => {
+test("buildBacklogToNoteMove devolve as subtarefas da pendência", () => {
   const backlog = [
     {
       id: "b1",
@@ -829,8 +827,9 @@ testGroup("agenda-routes: buildBacklogToNoteMove devolve as subtarefas da pendê
   assert.deepEqual(plan.subtasks, [
     { id: "s1", text: "Balões", completed: true },
   ]);
-}],
-  ["buildBacklogToProjectMove leva a pendência para o fim do projeto aberto", () => {
+});
+
+test("buildBacklogToProjectMove leva a pendência para o fim do projeto aberto", () => {
   const backlog = [
     { id: "b1", text: "Solta", completed: false },
     { id: "p1", text: "Tarefa 1", completed: false, projectId: "proj-1", order: 0 },
@@ -842,8 +841,9 @@ testGroup("agenda-routes: buildBacklogToNoteMove devolve as subtarefas da pendê
     projectId: "proj-1",
     order: 3,
   });
-}],
-  ["buildBacklogToProjectMove começa em 0 em projeto vazio e ignora sem projeto", () => {
+});
+
+test("buildBacklogToProjectMove começa em 0 em projeto vazio e ignora sem projeto", () => {
   const backlog = [{ id: "b1", text: "Solta", completed: false }];
 
   assert.deepEqual(buildBacklogToProjectMove(backlog, "b1", "proj-1"), {
@@ -852,11 +852,9 @@ testGroup("agenda-routes: buildBacklogToNoteMove devolve as subtarefas da pendê
   });
   assert.equal(buildBacklogToProjectMove(backlog, "b1", null), null);
   assert.equal(buildBacklogToProjectMove(backlog, "missing", "proj-1"), null);
-}],
-]);
+});
 
-testGroup("agenda-routes: buildProjectTaskToNoteDraft cria rascunho vinculado ao projeto e à tarefa (+2)", [
-  ["buildProjectTaskToNoteDraft cria rascunho vinculado ao projeto e à tarefa", () => {
+test("buildProjectTaskToNoteDraft cria rascunho vinculado ao projeto e à tarefa", () => {
   const draft = buildProjectTaskToNoteDraft(
     [
       {
@@ -877,8 +875,9 @@ testGroup("agenda-routes: buildProjectTaskToNoteDraft cria rascunho vinculado ao
     projectId: "11111111-1111-4111-8111-111111111111",
     sourceId: "b1",
   });
-}],
-  ["buildProjectTaskToNoteDraft ignora pendência solta e id inexistente", () => {
+});
+
+test("buildProjectTaskToNoteDraft ignora pendência solta e id inexistente", () => {
   assert.equal(
     buildProjectTaskToNoteDraft(
       [{ id: "b1", text: "Solta", completed: false }],
@@ -887,13 +886,13 @@ testGroup("agenda-routes: buildProjectTaskToNoteDraft cria rascunho vinculado ao
     null,
   );
   assert.equal(buildProjectTaskToNoteDraft([], "missing"), null);
-}],
-  ["findScheduledNoteForTask acha a nota já agendada pelo sourceId", () => {
+});
+
+test("findScheduledNoteForTask acha a nota já agendada pelo sourceId", () => {
   const notes = [
     { id: "n1", text: "Outra", isCheckbox: true, completed: false },
     { id: "n2", text: "Tarefa", isCheckbox: true, completed: false, sourceId: "b1" },
   ];
   assert.equal(findScheduledNoteForTask(notes, "b1")?.id, "n2");
   assert.equal(findScheduledNoteForTask(notes, "b2"), null);
-}],
-]);
+});

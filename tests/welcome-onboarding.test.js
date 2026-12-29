@@ -10,10 +10,8 @@ import {
 } from "../app/shared/utils/welcomeOnboarding.ts";
 import { withMockWindow } from "./helpers/window.js";
 import { welcomeOnboardingRemote } from "../app/api/welcomeOnboarding.ts";
-import { testGroup } from "./helpers/test.js";
 
-testGroup("welcome-onboarding: ensureLocalWelcomeDeviceState initializes first access only once per device (+2)", [
-  ["ensureLocalWelcomeDeviceState initializes first access only once per device", () => {
+test("ensureLocalWelcomeDeviceState initializes first access only once per device", () => {
   withMockWindow(() => {
     const today = "2026-02-26";
     const now = "2026-02-26T10:00:00.000Z";
@@ -29,8 +27,9 @@ testGroup("welcome-onboarding: ensureLocalWelcomeDeviceState initializes first a
     assert.equal(second.firstSeenAt, now);
     assert.equal(second.insertedAt, null);
   });
-}],
-  ["markLocalWelcomeInserted marks one-time insertion and prevents re-insertion", () => {
+});
+
+test("markLocalWelcomeInserted marks one-time insertion and prevents re-insertion", () => {
   withMockWindow(() => {
     const today = "2026-02-26";
     const now = "2026-02-26T10:00:00.000Z";
@@ -44,8 +43,9 @@ testGroup("welcome-onboarding: ensureLocalWelcomeDeviceState initializes first a
     assert.equal(updated?.insertedAt, "2026-02-26T10:01:00.000Z");
     assert.equal(shouldInsertWelcomeForDate(updated, today), false);
   });
-}],
-  ["shouldInsertWelcomeForDate is true only on first-seen date and before insertion", () => {
+});
+
+test("shouldInsertWelcomeForDate is true only on first-seen date and before insertion", () => {
   const state = {
     firstSeenDate: "2026-02-26",
     firstSeenAt: "2026-02-26T10:00:00.000Z",
@@ -58,11 +58,9 @@ testGroup("welcome-onboarding: ensureLocalWelcomeDeviceState initializes first a
     shouldInsertWelcomeForDate({ ...state, insertedAt: "2026-02-26T10:02:00.000Z" }, "2026-02-26"),
     false,
   );
-}],
-]);
+});
 
-testGroup("welcome-onboarding: resolveWelcomeInsertionMode keeps first-access device at top when both happen same day (+2)", [
-  ["resolveWelcomeInsertionMode keeps first-access device at top when both happen same day", () => {
+test("resolveWelcomeInsertionMode keeps first-access device at top when both happen same day", () => {
   const desktopFirst = {
     desktop: {
       firstSeenDate: "2026-02-26",
@@ -93,8 +91,9 @@ testGroup("welcome-onboarding: resolveWelcomeInsertionMode keeps first-access de
   assert.equal(resolveWelcomeInsertionMode("desktop", mobileFirst), "append");
   assert.equal(resolveWelcomeInsertionMode("desktop", desktopFirst), "prepend");
   assert.equal(resolveWelcomeInsertionMode("mobile", mobileFirst), "prepend");
-}],
-  ["getWelcomeNotes gera ids determinísticos por device + dia", async () => {
+});
+
+test("getWelcomeNotes gera ids determinísticos por device + dia", async () => {
   const { getWelcomeNotes } = await import(
     "../app/shared/constants/welcomeNotes.ts"
   );
@@ -114,8 +113,9 @@ testGroup("welcome-onboarding: resolveWelcomeInsertionMode keeps first-access de
     getWelcomeNotes("mobile", "2026-11-24")[0].id,
     first[0].id,
   );
-}],
-  ["hasWelcomeNotes reconhece o bloco por id e por texto legado", async () => {
+});
+
+test("hasWelcomeNotes reconhece o bloco por id e por texto legado", async () => {
   const { getWelcomeNotes, hasWelcomeNotes } = await import(
     "../app/shared/constants/welcomeNotes.ts"
   );
@@ -147,16 +147,14 @@ testGroup("welcome-onboarding: resolveWelcomeInsertionMode keeps first-access de
     hasWelcomeNotes(getWelcomeNotes("desktop", "2026-11-23"), "desktop", seedDate),
     true,
   );
-}],
-]);
+});
 
 
 const USER_ID = "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 const TODAY = "2026-02-26";
 const NOW = "2026-02-26T10:00:00.000Z";
 
-testGroup("welcome-onboarding: welcome onboarding remote adapter is safe when Supabase is unavailable (+2)", [
-  ["welcome onboarding remote adapter is safe when Supabase is unavailable", async () => {
+test("welcome onboarding remote adapter is safe when Supabase is unavailable", async () => {
   assert.equal(welcomeOnboardingRemote.isAvailable(), false);
 
   const loaded = await welcomeOnboardingRemote.loadByUser(USER_ID);
@@ -176,8 +174,9 @@ testGroup("welcome-onboarding: welcome onboarding remote adapter is safe when Su
     "2026-02-26T10:01:00.000Z",
   );
   assert.equal(marked, false);
-}],
-  ["welcome onboarding getStateForDevice loads the remote state once per session", async () => {
+});
+
+test("welcome onboarding getStateForDevice loads the remote state once per session", async () => {
   let loads = 0;
   let ensures = 0;
   const remote = {
@@ -230,8 +229,9 @@ testGroup("welcome-onboarding: welcome onboarding remote adapter is safe when Su
     firstSeenAt: NOW,
     insertedAt: null,
   });
-}],
-  ["welcome onboarding getStateForDevice prefers the device state already stored locally", async () => {
+});
+
+test("welcome onboarding getStateForDevice prefers the device state already stored locally", async () => {
   let ensures = 0;
   const remote = {
     loadByUser: async () => ({}),
@@ -263,11 +263,9 @@ testGroup("welcome-onboarding: welcome onboarding remote adapter is safe when Su
     firstSeenAt: "2026-02-20T09:00:00.000Z",
     insertedAt: null,
   });
-}],
-]);
+});
 
-testGroup("welcome-onboarding: welcome onboarding getStateForDevice does not invent device state when ensuring fails (+1)", [
-  ["welcome onboarding getStateForDevice does not invent device state when ensuring fails", async () => {
+test("welcome onboarding getStateForDevice does not invent device state when ensuring fails", async () => {
   const remote = {
     loadByUser: async () => ({}),
     ensureDeviceState: async () => null,
@@ -285,8 +283,9 @@ testGroup("welcome-onboarding: welcome onboarding getStateForDevice does not inv
   );
 
   assert.deepEqual(state, {});
-}],
-  ["welcome onboarding rememberDeviceState keeps the session cache in sync", async () => {
+});
+
+test("welcome onboarding rememberDeviceState keeps the session cache in sync", async () => {
   const userId = "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22";
   let loads = 0;
   const remote = {
@@ -331,5 +330,4 @@ testGroup("welcome-onboarding: welcome onboarding getStateForDevice does not inv
 
   assert.equal(loads, 1);
   assert.equal(state.desktop.insertedAt, "2026-02-26T10:01:00.000Z");
-}],
-]);
+});

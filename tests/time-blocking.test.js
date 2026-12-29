@@ -27,42 +27,41 @@ import {
 } from "../app/shared/utils/timeBlocking.ts";
 import { sanitizeNoteBlock } from "../app/shared/utils/validation.ts";
 import { read } from "./helpers/source.js";
-import { testGroup } from "./helpers/test.js";
 
 const NOTE_A = "3f4a1c62-9d5e-4c1a-8f2b-6a7c8d9e0f11";
 const NOTE_B = "8b7c6d5e-4f3a-4b2c-9d1e-0f1a2b3c4d5e";
 const NOTE_C = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
 
-testGroup("time-blocking: parseTimeToMinutes accepts HH:MM, H:MM:SS and 24:00 (+2)", [
-  ["parseTimeToMinutes accepts HH:MM, H:MM:SS and 24:00", () => {
+test("parseTimeToMinutes accepts HH:MM, H:MM:SS and 24:00", () => {
   assert.equal(parseTimeToMinutes("09:30"), 570);
   assert.equal(parseTimeToMinutes("9:30"), 570);
   assert.equal(parseTimeToMinutes("10:15:00"), 615);
   assert.equal(parseTimeToMinutes("24:00"), 1440);
   assert.equal(parseTimeToMinutes("24:00:00"), 1440);
-}],
-  ["parseTimeToMinutes rejects invalid values", () => {
+});
+
+test("parseTimeToMinutes rejects invalid values", () => {
   for (const value of ["", null, undefined, "25:00", "09:60", "abc", "9h"]) {
     assert.equal(parseTimeToMinutes(value), null);
   }
-}],
-  ["formatMinutesToTime pads and clamps to the day", () => {
+});
+
+test("formatMinutesToTime pads and clamps to the day", () => {
   assert.equal(formatMinutesToTime(570), "09:30");
   assert.equal(formatMinutesToTime(0), "00:00");
   assert.equal(formatMinutesToTime(1440), "24:00");
   assert.equal(formatMinutesToTime(1500), "24:00");
   assert.equal(formatMinutesToTime(-30), "00:00");
-}],
-]);
+});
 
-testGroup("time-blocking: snapMinutes rounds to the 15-minute grid (+2)", [
-  ["snapMinutes rounds to the 15-minute grid", () => {
+test("snapMinutes rounds to the 15-minute grid", () => {
   assert.equal(snapMinutes(7), 0);
   assert.equal(snapMinutes(8), 15);
   assert.equal(snapMinutes(52), 45);
   assert.equal(snapMinutes(53), 60);
-}],
-  ["resolveNoteTimes fills a default duration and flags next-day ends", () => {
+});
+
+test("resolveNoteTimes fills a default duration and flags next-day ends", () => {
   const filled = resolveNoteTimes({ startTime: "10:00" });
   assert.equal(filled?.startMin, 600);
   assert.equal(filled?.durationMin, 30);
@@ -74,26 +73,26 @@ testGroup("time-blocking: snapMinutes rounds to the 15-minute grid (+2)", [
 
   assert.equal(resolveNoteTimes({}), null);
   assert.equal(resolveNoteTimes({ startTime: "24:00" }), null);
-}],
-  ["clamp helpers keep blocks inside the day and above the minimum", () => {
+});
+
+test("clamp helpers keep blocks inside the day and above the minimum", () => {
   assert.equal(clampBlockStart(-60, 60), 0);
   assert.equal(clampBlockStart(1430, 60), 1380);
   assert.equal(clampBlockEnd(570, 570), 570 + MIN_BLOCK_MINUTES);
   assert.equal(clampBlockEnd(600, 570), 600);
   assert.equal(clampBlockEnd(2000, 570), 1440);
-}],
-]);
+});
 
-testGroup("time-blocking: move keeps duration and resize preserves the start (+2)", [
-  ["move keeps duration and resize preserves the start", () => {
+test("move keeps duration and resize preserves the start", () => {
   const moved = resolveMovedStart(600, 90, 30);
   assert.equal(moved, 630);
   assert.equal(moved + 90, 720);
 
   const resized = resolveResizedEnd(600, 660, 30);
   assert.equal(resized, 690);
-}],
-  ["drag helpers convert pixels with the 15-minute snap", () => {
+});
+
+test("drag helpers convert pixels with the 15-minute snap", () => {
   const hourHeight = 64;
   assert.equal(minutesToPixels(60, hourHeight), 64);
   assert.equal(deltaYToMinutes(64, hourHeight), 60);
@@ -101,8 +100,9 @@ testGroup("time-blocking: move keeps duration and resize preserves the start (+2
   assert.equal(deltaYToMinutes(4, hourHeight), 0);
   assert.equal(deltaYToMinutes(8, hourHeight), 15);
   assert.equal(deltaYToMinutes(15, hourHeight), 15);
-}],
-  ["buildMoveUpdate and buildResizeUpdate produce persisted times", () => {
+});
+
+test("buildMoveUpdate and buildResizeUpdate produce persisted times", () => {
   assert.deepEqual(buildMoveUpdate(600, 60), {
     startTime: "10:00",
     endTime: "11:00",
@@ -111,11 +111,9 @@ testGroup("time-blocking: move keeps duration and resize preserves the start (+2
     startTime: "10:00",
     endTime: "11:30",
   });
-}],
-]);
+});
 
-testGroup("time-blocking: assignLanes distributes overlapping blocks side by side (+2)", [
-  ["assignLanes distributes overlapping blocks side by side", () => {
+test("assignLanes distributes overlapping blocks side by side", () => {
   const lanes = assignLanes([
     { id: "a", startMin: 600, endMin: 660 },
     { id: "b", startMin: 630, endMin: 690 },
@@ -125,8 +123,9 @@ testGroup("time-blocking: assignLanes distributes overlapping blocks side by sid
   assert.deepEqual(lanes.get("a"), { lane: 0, laneCount: 2 });
   assert.deepEqual(lanes.get("b"), { lane: 1, laneCount: 2 });
   assert.deepEqual(lanes.get("c"), { lane: 0, laneCount: 1 });
-}],
-  ["buildDayTimeBlocks ignores subtasks and unscheduled notes", () => {
+});
+
+test("buildDayTimeBlocks ignores subtasks and unscheduled notes", () => {
   const blocks = buildDayTimeBlocks(
     [
       {
@@ -160,8 +159,9 @@ testGroup("time-blocking: assignLanes distributes overlapping blocks side by sid
   assert.equal(blocks[0].text, "Foco #trabalho");
   assert.equal(blocks[0].durationMin, 120);
   assert.equal(blocks[0].dateStr, "2026-11-24");
-}],
-  ["buildWeekTimeBlocks groups by date and keeps gaps free", () => {
+});
+
+test("buildWeekTimeBlocks groups by date and keeps gaps free", () => {
   const week = buildWeekTimeBlocks({
     "2026-11-24": [
       {
@@ -178,11 +178,9 @@ testGroup("time-blocking: assignLanes distributes overlapping blocks side by sid
 
   assert.equal(week["2026-11-24"].length, 1);
   assert.equal(week["2026-11-25"].length, 0);
-}],
-]);
+});
 
-testGroup("time-blocking: time window expands for blocks outside 06:00–23:00 (+2)", [
-  ["time window expands for blocks outside 06:00–23:00", () => {
+test("time window expands for blocks outside 06:00–23:00", () => {
   const window = resolveTimeWindow([
     { startMin: 5 * 60, endMin: 5 * 60 + 30 },
     { startMin: 23 * 60 + 30, endMin: 24 * 60 },
@@ -193,8 +191,9 @@ testGroup("time-blocking: time window expands for blocks outside 06:00–23:00 (
   assert.deepEqual(resolveHourMarks({ startMin: 360, endMin: 480 }), [
     360, 420, 480,
   ]);
-}],
-  ["suggestStartMinutes finds the next free slot", () => {
+});
+
+test("suggestStartMinutes finds the next free slot", () => {
   const start = suggestStartMinutes([
     { startMin: 540, endMin: 600 },
     { startMin: 600, endMin: 630 },
@@ -202,8 +201,9 @@ testGroup("time-blocking: time window expands for blocks outside 06:00–23:00 (
   assert.equal(start, 630);
 
   assert.equal(suggestStartMinutes([]), 540);
-}],
-  ["resolveSlotRangeFromOffset converte o clique no vazio em horário", () => {
+});
+
+test("resolveSlotRangeFromOffset converte o clique no vazio em horário", () => {
   const window = { startMin: 6 * 60, endMin: 23 * 60 };
 
   // Clique no topo da grade: começa na janela, com a duração padrão.
@@ -235,11 +235,9 @@ testGroup("time-blocking: time window expands for blocks outside 06:00–23:00 (
     startMin: 6 * 60,
     endMin: 6 * 60 + 15,
   });
-}],
-]);
+});
 
-testGroup("time-blocking: resolveTimeBlockDensity prioriza o texto em blocos curtos (+2)", [
-  ["resolveTimeBlockDensity prioriza o texto em blocos curtos", () => {
+test("resolveTimeBlockDensity prioriza o texto em blocos curtos", () => {
   assert.equal(resolveTimeBlockDensity(15), "compact");
   assert.equal(resolveTimeBlockDensity(30), "compact");
   assert.equal(resolveTimeBlockDensity(45), "compact");
@@ -247,8 +245,9 @@ testGroup("time-blocking: resolveTimeBlockDensity prioriza o texto em blocos cur
   assert.equal(resolveTimeBlockDensity(90), "tight");
   assert.equal(resolveTimeBlockDensity(120), "full");
   assert.equal(resolveTimeBlockDensity(Number.NaN), "full");
-}],
-  ["selectUnscheduledNotes keeps tasks without schedule only", () => {
+});
+
+test("selectUnscheduledNotes keeps tasks without schedule only", () => {
   const unscheduled = selectUnscheduledNotes([
     { id: NOTE_A, text: "Com horário", isCheckbox: true, completed: false, startTime: "09:00" },
     { id: NOTE_B, text: "Sem horário", isCheckbox: true, completed: false },
@@ -256,8 +255,9 @@ testGroup("time-blocking: resolveTimeBlockDensity prioriza o texto em blocos cur
   ]);
 
   assert.deepEqual(unscheduled.map((note) => note.id), [NOTE_B]);
-}],
-  ["sanitizeNoteBlock normalizes and clears the schedule", () => {
+});
+
+test("sanitizeNoteBlock normalizes and clears the schedule", () => {
   const scheduled = sanitizeNoteBlock({
     id: NOTE_A,
     text: "Bloco",
@@ -283,12 +283,10 @@ testGroup("time-blocking: resolveTimeBlockDensity prioriza o texto em blocos cur
     endTime: "10:20",
   });
   assert.equal(invalid.startTime, undefined);
-}],
-]);
+});
 
 
-testGroup("time-blocking: diálogo do bloco abre o editor completo da rotina (+2)", [
-  ["diálogo do bloco abre o editor completo da rotina", () => {
+test("diálogo do bloco abre o editor completo da rotina", () => {
   const dialog = read("app/components/TimeBlockingView/TimeBlockingTaskDialog.tsx");
 
   assert.equal(
@@ -308,8 +306,9 @@ testGroup("time-blocking: diálogo do bloco abre o editor completo da rotina (+2
   );
   assert.equal(dialog.includes("weekdayTimes: routineDraft.weekdayTimes"), true);
   assert.equal(dialog.includes("commitImmediately"), true);
-}],
-  ["diálogo do bloco lista as subtarefas do dia do bloco", () => {
+});
+
+test("diálogo do bloco lista as subtarefas do dia do bloco", () => {
   const dialog = read("app/components/TimeBlockingView/TimeBlockingTaskDialog.tsx");
 
   assert.equal(dialog.includes("time-blocking-subtask-list"), true);
@@ -323,8 +322,9 @@ testGroup("time-blocking: diálogo do bloco abre o editor completo da rotina (+2
     true,
     "adicionar subtarefa pelo bloco precisa criar a nota filha",
   );
-}],
-  ["grade liga rotina e subtarefas ao diálogo", () => {
+});
+
+test("grade liga rotina e subtarefas ao diálogo", () => {
   const view = read("app/components/TimeBlockingView/TimeBlockingView.tsx");
 
   assert.equal(view.includes("useRoutines()"), true);
@@ -332,11 +332,9 @@ testGroup("time-blocking: diálogo do bloco abre o editor completo da rotina (+2
   assert.match(view, /dayNotes=\{dialogDayNotes\}/);
   assert.equal(view.includes("dayNotesByDate"), true);
   assert.match(view, /onSaveRoutine=\{handleSaveRoutine\}/);
-}],
-]);
+});
 
-testGroup("time-blocking: controlador passa o caminho completo da rotina para a grade (+2)", [
-  ["controlador passa o caminho completo da rotina para a grade", () => {
+test("controlador passa o caminho completo da rotina para a grade", () => {
   const controller = read("app/routes/agenda/useAgendaController.ts");
 
   assert.equal(controller.includes("handleSaveRoutineFromBlock"), true);
@@ -344,8 +342,9 @@ testGroup("time-blocking: controlador passa o caminho completo da rotina para a 
   assert.match(controller, /onUpdateRoutine: handleSaveRoutineFromBlock/);
   assert.match(controller, /onRemoveRoutine: handleRemoveRoutine/);
   assert.match(controller, /onCreateSubtask: handleCreateBlockSubtask/);
-}],
-  ["diálogo do bloco permite subtarefas, check da tarefa e projeto no mobile", () => {
+});
+
+test("diálogo do bloco permite subtarefas, check da tarefa e projeto no mobile", () => {
   const dialog = read("app/components/TimeBlockingView/TimeBlockingTaskDialog.tsx");
   const view = read("app/components/TimeBlockingView/TimeBlockingView.tsx");
   const calendar = read("app/components/CalendarView/CalendarView.tsx");
@@ -367,8 +366,9 @@ testGroup("time-blocking: controlador passa o caminho completo da rotina para a 
   const css = read("app/styles/time-blocking.css");
   assert.match(css, /\.time-blocking-time-menu\s*\{[\s\S]*?background: var\(--color-theme-bg-secondary\);/);
   assert.match(css, /\.time-blocking-time-option\.is-selected\s*\{[\s\S]*?var\(--color-theme-accent-primary\)/);
-}],
-  ["diálogo do bloco é responsivo no sistema de componentes", () => {
+});
+
+test("diálogo do bloco é responsivo no sistema de componentes", () => {
   const css = read("app/styles/time-blocking.css");
 
   for (const className of [
@@ -388,11 +388,9 @@ testGroup("time-blocking: controlador passa o caminho completo da rotina para a 
     true,
     "no mobile as ações do diálogo precisam empilhar",
   );
-}],
-]);
+});
 
-testGroup("time-blocking: time blocking mobile não arrasta nem redimensiona bloco com toque (+1)", [
-  ["time blocking mobile não arrasta nem redimensiona bloco com toque", () => {
+test("time blocking mobile não arrasta nem redimensiona bloco com toque", () => {
   const view = read("app/components/TimeBlockingView/TimeBlockingView.tsx");
 
   assert.match(
@@ -400,8 +398,9 @@ testGroup("time-blocking: time blocking mobile não arrasta nem redimensiona blo
     /if \(isDayVariant && event\.pointerType !== "mouse"\) return;/,
     "no formato de dia o gesto de toque não pode iniciar arraste/redimensionamento",
   );
-}],
-  ["bloco do time blocking mobile permite rolar a página e esconde a alça", () => {
+});
+
+test("bloco do time blocking mobile permite rolar a página e esconde a alça", () => {
   const css = read("app/styles/time-blocking.css");
 
   assert.match(
@@ -412,5 +411,4 @@ testGroup("time-blocking: time blocking mobile não arrasta nem redimensiona blo
     css,
     /\.time-blocking-column--day \.time-blocking-resize-handle\s*\{[\s\S]*?display: none;/,
   );
-}],
-]);
+});

@@ -22,7 +22,6 @@ import {
 import { resolvePanelQuote } from "../app/routes/painel/dailyQuote.ts";
 import { fixtureFactory } from "./helpers/fixtures.js";
 import { compactCss, read } from "./helpers/source.js";
-import { testGroup } from "./helpers/test.js";
 
 const note = fixtureFactory({
   id: "n",
@@ -49,8 +48,7 @@ const project = fixtureFactory({
   updatedAt: "2026-01-01T00:00:00Z",
 });
 
-testGroup("panel-view-model: semana: 7 dias começando no domingo, isToday e isSelected (+2)", [
-  ["semana: 7 dias começando no domingo, isToday e isSelected", () => {
+test("semana: 7 dias começando no domingo, isToday e isSelected", () => {
   const days = buildPanelWeekDays("2026-12-16", "2026-12-16");
 
   assert.equal(days.length, 7);
@@ -83,23 +81,23 @@ testGroup("panel-view-model: semana: 7 dias começando no domingo, isToday e isS
   assert.equal(otherWeek.every((day) => !day.isToday), true);
   assert.equal(otherWeek[3].isSelected, true);
   assert.equal(otherWeek[3].isToday, false);
-}],
-  ["semana: shiftPanelWeek soma e subtrai preservando o dia da semana", () => {
+});
+
+test("semana: shiftPanelWeek soma e subtrai preservando o dia da semana", () => {
   assert.equal(shiftPanelWeek("2026-12-16", 1), "2026-12-23");
   assert.equal(shiftPanelWeek("2026-12-16", -1), "2026-12-09");
   assert.equal(shiftPanelWeek("2026-12-16", 0), "2026-12-16");
-}],
-  ["título da aba no painel usa o primeiro nome da conta logada", () => {
+});
+
+test("título da aba no painel usa o primeiro nome da conta logada", () => {
   assert.equal(resolvePanelDocumentTitle("Talita"), "Agenda de Talita");
   assert.equal(resolvePanelDocumentTitle("  Talita Araújo  "), "Agenda de Talita");
   assert.equal(resolvePanelDocumentTitle("Maria"), "Agenda de Maria");
   assert.equal(resolvePanelDocumentTitle(""), "Agenda");
   assert.equal(resolvePanelDocumentTitle(null), "Agenda");
-}],
-]);
+});
 
-testGroup("panel-view-model: saudação: faixas de horário e normalização de horas fora de 0..23 (+2)", [
-  ["saudação: faixas de horário e normalização de horas fora de 0..23", () => {
+test("saudação: faixas de horário e normalização de horas fora de 0..23", () => {
   assert.equal(resolvePanelGreeting(5), "Bom dia");
   assert.equal(resolvePanelGreeting(11), "Bom dia");
   assert.equal(resolvePanelGreeting(12), "Boa tarde");
@@ -109,8 +107,9 @@ testGroup("panel-view-model: saudação: faixas de horário e normalização de 
   assert.equal(resolvePanelGreeting(24), "Boa noite");
   assert.equal(resolvePanelGreeting(25), "Boa noite");
   assert.equal(resolvePanelGreeting(29), "Bom dia");
-}],
-  ["arte da saudação: período do dia por faixa de horário", () => {
+});
+
+test("arte da saudação: período do dia por faixa de horário", () => {
   assert.equal(resolvePanelTimePeriod(4), "night");
   assert.equal(resolvePanelTimePeriod(5), "dawn");
   assert.equal(resolvePanelTimePeriod(6), "dawn");
@@ -125,8 +124,9 @@ testGroup("panel-view-model: saudação: faixas de horário e normalização de 
   assert.equal(resolvePanelTimePeriod(24), "night");
   assert.equal(resolvePanelTimePeriod(29), "dawn");
   assert.equal(resolvePanelTimePeriod(Number.NaN), "night");
-}],
-  ["rotinas: ocorrência materializada vs previsão, filtro, ordem e horários", () => {
+});
+
+test("rotinas: ocorrência materializada vs previsão, filtro, ordem e horários", () => {
   const routines = [
     routine({ id: "later", text: "Alongar", order: 2, startTime: "18:00" }),
     routine({
@@ -220,11 +220,9 @@ testGroup("panel-view-model: saudação: faixas de horário e normalização de 
     subtaskCompleted: 0,
     subtaskTotal: 0,
   });
-}],
-]);
+});
 
-testGroup("panel-view-model: rotinas: previsão usa subtarefas da rotina e horário só com início (+2)", [
-  ["rotinas: previsão usa subtarefas da rotina e horário só com início", () => {
+test("rotinas: previsão usa subtarefas da rotina e horário só com início", () => {
   const items = buildPanelRoutines({
     routines: [
       routine({
@@ -313,8 +311,9 @@ testGroup("panel-view-model: rotinas: previsão usa subtarefas da rotina e horá
     isVisible: () => true,
   });
   assert.equal(occurrenceOnlyStart[0].timeLabel, "08:15");
-}],
-  ["tarefas: abertas antes das concluídas, campos e subtarefas", () => {
+});
+
+test("tarefas: abertas antes das concluídas, campos e subtarefas", () => {
   const group = buildPanelDayTasks([
     note({
       id: "a",
@@ -359,8 +358,9 @@ testGroup("panel-view-model: rotinas: previsão usa subtarefas da rotina e horá
   assert.equal(taskA.subtaskTotal, 2);
 
   assert.equal(group.open[1].startTime, undefined);
-}],
-  ["tarefas: nota vazia em foco continua visível para receber edição", () => {
+});
+
+test("tarefas: nota vazia em foco continua visível para receber edição", () => {
   const group = buildPanelDayTasks(
     [
       note({ id: "new-task", text: "" }),
@@ -405,11 +405,9 @@ testGroup("panel-view-model: rotinas: previsão usa subtarefas da rotina e horá
   assert.deepEqual(groupWithDrafts.open[1].subtasks, [
     { id: "draft-sub", text: "", completed: false },
   ]);
-}],
-]);
+});
 
-testGroup("panel-view-model: projetos no painel: só com tarefas visíveis, sem data e do dia selecionado (dia no topo), check e subtarefas (+2)", [
-  ["projetos no painel: só com tarefas visíveis, sem data e do dia selecionado (dia no topo), check e subtarefas", () => {
+test("projetos no painel: só com tarefas visíveis, sem data e do dia selecionado (dia no topo), check e subtarefas", () => {
   const projects = [
     project({ id: "later", name: "Zeladoria", order: 2, color: 3, area: "Casa" }),
     project({
@@ -559,8 +557,9 @@ testGroup("panel-view-model: projetos no painel: só com tarefas visíveis, sem 
   assert.equal(limited[1].tasks.length, 1);
   assert.equal(limited[1].completedTasks, 0);
   assert.equal(limited[1].totalTasks, 1);
-}],
-  ["pendências: só soltas (tarefas de projeto ficam de fora), ordena em lista única", () => {
+});
+
+test("pendências: só soltas (tarefas de projeto ficam de fora), ordena em lista única", () => {
   const projects = [
     project({ id: "p1", name: "Reforma", color: 2 }),
     project({ id: "p2", name: "Viagem", color: 4 }),
@@ -602,19 +601,18 @@ testGroup("panel-view-model: projetos no painel: só com tarefas visíveis, sem 
 
   assert.equal(state.items.every((item) => item.projectName === null), true);
   assert.equal(state.items.every((item) => item.projectColor === null), true);
-}],
-  ["pendências: lista vazia devolve lista vazia e contadores zerados", () => {
+});
+
+test("pendências: lista vazia devolve lista vazia e contadores zerados", () => {
   const state = buildPanelPending({ backlog: [], projects: [] });
   assert.deepEqual(state, {
     items: [],
     openCount: 0,
     totalCount: 0,
   });
-}],
-]);
+});
 
-testGroup("panel-view-model: pendências: rascunho vazio em foco continua visível e ordem é preservada (+2)", [
-  ["pendências: rascunho vazio em foco continua visível e ordem é preservada", () => {
+test("pendências: rascunho vazio em foco continua visível e ordem é preservada", () => {
   const state = buildPanelPending({
     backlog: [
       { id: "draft", text: "", completed: false },
@@ -636,8 +634,9 @@ testGroup("panel-view-model: pendências: rascunho vazio em foco continua visív
   );
   assert.equal(state.openCount, 3);
   assert.equal(state.totalCount, 3);
-}],
-  ["páginas fixadas: só pinned, ordem preservada", () => {
+});
+
+test("páginas fixadas: só pinned, ordem preservada", () => {
   const pages = [
     { id: "a", title: "A", content: "", pinned: true },
     { id: "b", title: "B", content: "", pinned: false },
@@ -649,8 +648,9 @@ testGroup("panel-view-model: pendências: rascunho vazio em foco continua visív
     ["a", "c"],
   );
   assert.deepEqual(selectPanelPinnedPages([]), []);
-}],
-  ["páginas recentes: mais editadas primeiro, sem fixadas, com limite", () => {
+});
+
+test("páginas recentes: mais editadas primeiro, sem fixadas, com limite", () => {
   const pages = [
     {
       id: "old",
@@ -695,11 +695,9 @@ testGroup("panel-view-model: pendências: rascunho vazio em foco continua visív
     ["new", "mid"],
   );
   assert.deepEqual(selectPanelRecentPages([], 5), []);
-}],
-]);
+});
 
-testGroup("panel-view-model: humor: usa o emoji mais frequente e a nota mais recente com texto (+2)", [
-  ["humor: usa o emoji mais frequente e a nota mais recente com texto", () => {
+test("humor: usa o emoji mais frequente e a nota mais recente com texto", () => {
   const mood = buildPanelMood({
     todayEmoji: "🙂",
     todayNote: "  Dia bom  ",
@@ -717,8 +715,9 @@ testGroup("panel-view-model: humor: usa o emoji mais frequente e a nota mais rec
   assert.equal(mood.todayNote, "Dia bom");
   assert.deepEqual(mood.topEmoji, { emoji: "🙂", count: 5 });
   assert.equal(mood.recentNote, "Fechamos o projeto");
-}],
-  ["humor: sem registros no período não quebra", () => {
+});
+
+test("humor: sem registros no período não quebra", () => {
   const mood = buildPanelMood({
     todayEmoji: null,
     todayNote: "",
@@ -729,8 +728,9 @@ testGroup("panel-view-model: humor: usa o emoji mais frequente e a nota mais rec
   assert.equal(mood.todayEmoji, null);
   assert.equal(mood.topEmoji, null);
   assert.equal(mood.recentNote, null);
-}],
-  ["humor: emoji vazio não conta como humor registrado", () => {
+});
+
+test("humor: emoji vazio não conta como humor registrado", () => {
   const mood = buildPanelMood({
     todayEmoji: "",
     todayNote: "Nota sem emoji",
@@ -740,19 +740,18 @@ testGroup("panel-view-model: humor: usa o emoji mais frequente e a nota mais rec
 
   assert.equal(mood.todayEmoji, null);
   assert.equal(mood.todayNote, "Nota sem emoji");
-}],
-]);
+});
 
-testGroup("panel-view-model: citação: travada por índice e só muda ao avançar (+2)", [
-  ["citação: travada por índice e só muda ao avançar", () => {
+test("citação: travada por índice e só muda ao avançar", () => {
   const first = resolvePanelQuote(0);
   assert.deepEqual(resolvePanelQuote(0), first);
   assert.ok(first.text.length > 0);
   assert.ok(first.author.length > 0);
   assert.notDeepEqual(resolvePanelQuote(1), first);
   assert.ok(resolvePanelQuote(-1).text.length > 0);
-}],
-  ["divisor: deslogado dá 60% para tarefas e 40% para contexto, logado mantém o padrão", () => {
+});
+
+test("divisor: deslogado dá 60% para tarefas e 40% para contexto, logado mantém o padrão", () => {
   assert.equal(
     resolvePanelContextDefaultWidth({
       layoutWidth: 1000,
@@ -793,15 +792,15 @@ testGroup("panel-view-model: citação: travada por índice e só muda ao avanç
     }),
     PANEL_CONTEXT_MAX_WIDTH,
   );
-}],
-  ["panel-beam.css é carregado no app", () => {
+});
+
+
+test("panel-beam.css é carregado no app", () => {
   const app = compactCss(read("app/app.css"));
   assert.match(app, /@import "\.\/styles\/panel-beam\.css";/);
-}],
-]);
+});
 
-testGroup("panel-view-model: Border Beam: só o card do painel ativo recebe o efeito, em todos os temas (+1)", [
-  ["Border Beam: só o card do painel ativo recebe o efeito, em todos os temas", () => {
+test("Border Beam: só o card do painel ativo recebe o efeito, em todos os temas", () => {
   const css = compactCss(read("app/styles/panel-beam.css"));
 
   assert.match(
@@ -824,8 +823,9 @@ testGroup("panel-view-model: Border Beam: só o card do painel ativo recebe o ef
     false,
     "o beam deve valer em todos os temas",
   );
-}],
-  ["cards do painel marcam e o hook ativa/limpa o beam na interação", () => {
+});
+
+test("cards do painel marcam e o hook ativa/limpa o beam na interação", () => {
   for (const file of [
     "app/routes/painel/PanelSection.tsx",
     "app/routes/painel/PanelPending.tsx",
@@ -844,5 +844,4 @@ testGroup("panel-view-model: Border Beam: só o card do painel ativo recebe o ef
   assert.match(hook, /setAttribute\(ACTIVE_ATTRIBUTE, "true"\)/);
   assert.match(hook, /removeAttribute\(ACTIVE_ATTRIBUTE\)/);
   assert.match(hook, /setActiveCard\(findCard\(event\.target\)\)/);
-}],
-]);
+});

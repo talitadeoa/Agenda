@@ -32,10 +32,8 @@ import {
   initialFabPressState,
   reduceFabPress,
 } from "../app/shared/utils/fabPress.ts";
-import { testGroup } from "./helpers/test.js";
 
-testGroup("gestures: shouldStartHorizontalSwipe and shouldPreventHorizontalScroll respect movement thresholds (+2)", [
-  ["shouldStartHorizontalSwipe and shouldPreventHorizontalScroll respect movement thresholds", () => {
+test("shouldStartHorizontalSwipe and shouldPreventHorizontalScroll respect movement thresholds", () => {
   assert.equal(shouldStartHorizontalSwipe(13, 5), true);
   assert.equal(shouldStartHorizontalSwipe(11, 2), false);
   assert.equal(shouldStartHorizontalSwipe(20, 19), false);
@@ -43,8 +41,9 @@ testGroup("gestures: shouldStartHorizontalSwipe and shouldPreventHorizontalScrol
   assert.equal(shouldPreventHorizontalScroll(true, 18, 9), true);
   assert.equal(shouldPreventHorizontalScroll(false, 18, 9), false);
   assert.equal(shouldPreventHorizontalScroll(true, 9, 18), false);
-}],
-  ["shouldOpenFromEdgeSwipe only opens from allowed side zones", () => {
+});
+
+test("shouldOpenFromEdgeSwipe only opens from allowed side zones", () => {
   const viewportWidth = 390;
 
   assert.equal(
@@ -101,17 +100,16 @@ testGroup("gestures: shouldStartHorizontalSwipe and shouldPreventHorizontalScrol
     }),
     false,
   );
-}],
-  ["shouldTriggerOverlayBackSwipe enforces edge guard and horizontal intent", () => {
+});
+
+test("shouldTriggerOverlayBackSwipe enforces edge guard and horizontal intent", () => {
   assert.equal(shouldTriggerOverlayBackSwipe({ startX: 30, dx: 70, dy: 10 }), true);
   assert.equal(shouldTriggerOverlayBackSwipe({ startX: 10, dx: 70, dy: 10 }), false);
   assert.equal(shouldTriggerOverlayBackSwipe({ startX: 30, dx: 50, dy: 10 }), false);
   assert.equal(shouldTriggerOverlayBackSwipe({ startX: 30, dx: 70, dy: 50 }), false);
-}],
-]);
+});
 
-testGroup("gestures: resolvePageSwipeDeleteAction returns open/close/null deterministically (+2)", [
-  ["resolvePageSwipeDeleteAction returns open/close/null deterministically", () => {
+test("resolvePageSwipeDeleteAction returns open/close/null deterministically", () => {
   assert.equal(
     resolvePageSwipeDeleteAction({
       swiping: true,
@@ -156,8 +154,9 @@ testGroup("gestures: resolvePageSwipeDeleteAction returns open/close/null determ
     }),
     null,
   );
-}],
-  ["backlog drag helpers clamp ratio, close with threshold and snap predictably", () => {
+});
+
+test("backlog drag helpers clamp ratio, close with threshold and snap predictably", () => {
   const minRatio = 0.28;
   const maxRatio = 0.78;
 
@@ -228,8 +227,9 @@ testGroup("gestures: resolvePageSwipeDeleteAction returns open/close/null determ
   assert.equal(getBacklogSnapPoint(0.37, minRatio, maxRatio), 0.38);
   assert.ok(Math.abs(getBacklogSnapPoint(0.49, minRatio, maxRatio) - 0.48) < 1e-9);
   assert.equal(getBacklogSnapPoint(0.76, minRatio, maxRatio), maxRatio);
-}],
-  ["shouldCloseBacklogFromFlick closes on a fast downward throw", () => {
+});
+
+test("shouldCloseBacklogFromFlick closes on a fast downward throw", () => {
   // Flick para baixo, mesmo sem chegar no compacto: fecha.
   assert.equal(
     shouldCloseBacklogFromFlick({
@@ -273,18 +273,17 @@ testGroup("gestures: resolvePageSwipeDeleteAction returns open/close/null determ
     }),
     true,
   );
-}],
-]);
+});
 
 
-testGroup("gestures: resolveCalendarSwipeAction distinguishes horizontal navigation from scroll (+2)", [
-  ["resolveCalendarSwipeAction distinguishes horizontal navigation from scroll", () => {
+test("resolveCalendarSwipeAction distinguishes horizontal navigation from scroll", () => {
   assert.equal(resolveCalendarSwipeAction({ dx: 60, dy: 8 }), "previous");
   assert.equal(resolveCalendarSwipeAction({ dx: -60, dy: 8 }), "next");
   assert.equal(resolveCalendarSwipeAction({ dx: 40, dy: 4 }), null);
   assert.equal(resolveCalendarSwipeAction({ dx: 60, dy: 50 }), null);
-}],
-  ["resolveTimeBlockGesture separates tap, horizontal swipe and drag", () => {
+});
+
+test("resolveTimeBlockGesture separates tap, horizontal swipe and drag", () => {
   // Toque curto dentro do slop: abre o diálogo de criação.
   assert.equal(resolveTimeBlockGesture({ dx: 0, dy: 0 }), "tap");
   assert.equal(resolveTimeBlockGesture({ dx: 8, dy: -8 }), "tap");
@@ -300,8 +299,9 @@ testGroup("gestures: resolveCalendarSwipeAction distinguishes horizontal navigat
 
   // Horizontal curto demais ainda não navega.
   assert.equal(resolveTimeBlockGesture({ dx: -30, dy: 2 }), "drag");
-}],
-  ["getSwipeReleaseVelocity uses the sample window and ignores invalid timing", () => {
+});
+
+test("getSwipeReleaseVelocity uses the sample window and ignores invalid timing", () => {
   assert.equal(getSwipeReleaseVelocity([]), 0);
   assert.equal(getSwipeReleaseVelocity([{ x: 10, t: 100 }]), 0);
 
@@ -328,11 +328,9 @@ testGroup("gestures: resolveCalendarSwipeAction distinguishes horizontal navigat
     ]),
     0,
   );
-}],
-]);
+});
 
-testGroup("gestures: shouldOpenSwipe dismisses on distance or on a fast flick (+2)", [
-  ["shouldOpenSwipe dismisses on distance or on a fast flick", () => {
+test("shouldOpenSwipe dismisses on distance or on a fast flick", () => {
   assert.equal(SWIPE_OPEN_THRESHOLD_PX, 42);
 
   // Curto em distância, mas rápido para a esquerda: abre.
@@ -342,8 +340,9 @@ testGroup("gestures: shouldOpenSwipe dismisses on distance or on a fast flick (+
   // Sem velocidade relevante, vale só a distância.
   assert.equal(shouldOpenSwipe(-70, 0.05), true);
   assert.equal(shouldOpenSwipe(-20, 0.05), false);
-}],
-  ["applySwipeResistance rubber-bands past both edges instead of stopping dead", () => {
+});
+
+test("applySwipeResistance rubber-bands past both edges instead of stopping dead", () => {
   assert.equal(applySwipeResistance(-40), -40);
   assert.equal(applySwipeResistance(0), 0);
 
@@ -352,8 +351,9 @@ testGroup("gestures: shouldOpenSwipe dismisses on distance or on a fast flick (+
 
   // Puxando além da largura revelada o excesso também é reduzido.
   assert.equal(applySwipeResistance(-100), -88);
-}],
-  ["pushSwipeSample keeps only the recent tail used for release velocity", () => {
+});
+
+test("pushSwipeSample keeps only the recent tail used for release velocity", () => {
   const samples = pushSwipeSample([], { x: 0, t: 0 });
   const withOld = pushSwipeSample(samples, { x: 10, t: 200 });
   const withNew = pushSwipeSample(withOld, { x: 40, t: 240 });
@@ -364,11 +364,9 @@ testGroup("gestures: shouldOpenSwipe dismisses on distance or on a fast flick (+
     { x: 40, t: 240 },
   ]);
   assert.equal(getSwipeReleaseVelocity(withNew), 0.75);
-}],
-]);
+});
 
-testGroup("gestures: pushSwipeSample caps the buffer so a long press cannot dilute the flick (+2)", [
-  ["pushSwipeSample caps the buffer so a long press cannot dilute the flick", () => {
+test("pushSwipeSample caps the buffer so a long press cannot dilute the flick", () => {
   let samples = [];
   for (let i = 0; i < 40; i += 1) {
     samples = pushSwipeSample(samples, { x: i * 4, t: i * 8 });
@@ -376,8 +374,9 @@ testGroup("gestures: pushSwipeSample caps the buffer so a long press cannot dilu
 
   assert.equal(samples.length <= 5, true);
   assert.equal(samples[samples.length - 1].t, 39 * 8);
-}],
-  ["getSwipeSettleTarget snaps to open or closed using distance or velocity", () => {
+});
+
+test("getSwipeSettleTarget snaps to open or closed using distance or velocity", () => {
   assert.equal(getSwipeSettleTarget(-SWIPE_OPEN_THRESHOLD_PX - 10, 0), -SWIPE_REVEAL_PX);
   assert.equal(getSwipeSettleTarget(-10, 0), 0);
 
@@ -385,14 +384,14 @@ testGroup("gestures: pushSwipeSample caps the buffer so a long press cannot dilu
   assert.equal(getSwipeSettleTarget(-12, -0.9), -SWIPE_REVEAL_PX);
   // Flick de volta para a direita fecha mesmo já revelado.
   assert.equal(getSwipeSettleTarget(-SWIPE_REVEAL_PX, 0.9), 0);
-}],
-  ["isTapWithinTolerance separa toque de deslize", () => {
+});
+
+test("isTapWithinTolerance separa toque de deslize", () => {
   assert.equal(isTapWithinTolerance(100, 100, 104, 107), true);
   assert.equal(isTapWithinTolerance(100, 100, 111, 100), false);
   assert.equal(isTapWithinTolerance(100, 100, 100, 111), false);
   assert.equal(isTapWithinTolerance(100, 100, 100, 120), false);
-}],
-]);
+});
 
 function createFrameClock() {
   let handlers = new Map();
@@ -426,8 +425,7 @@ function createFrameClock() {
   };
 }
 
-testGroup("gestures: stepSwipeSpring converges on the target and stops (+2)", [
-  ["stepSwipeSpring converges on the target and stops", () => {
+test("stepSwipeSpring converges on the target and stops", () => {
   let state = { position: -30, velocity: -600 };
   let iterations = 0;
 
@@ -438,14 +436,16 @@ testGroup("gestures: stepSwipeSpring converges on the target and stops (+2)", [
 
   assert.ok(iterations < 600, "spring should settle");
   assert.ok(Math.abs(state.position - (-84)) < 0.5);
-}],
-  ["stepSwipeSpring keeps the seeded velocity on the first frame", () => {
+});
+
+test("stepSwipeSpring keeps the seeded velocity on the first frame", () => {
   const start = { position: 0, velocity: -900 };
   const next = stepSwipeSpring(start, -84, 1 / 60);
   assert.ok(next.position < 0, "release velocity should carry the element");
   assert.ok(next.velocity < 0);
-}],
-  ["runSwipeSettle animates to target and calls onDone once", () => {
+});
+
+test("runSwipeSettle animates to target and calls onDone once", () => {
   const clock = createFrameClock();
   const prevWindow = globalThis.window;
   globalThis.window = clock.windowMock;
@@ -476,11 +476,9 @@ testGroup("gestures: stepSwipeSpring converges on the target and stops (+2)", [
   } finally {
     globalThis.window = prevWindow;
   }
-}],
-]);
+});
 
-testGroup("gestures: runSwipeSettle can be cancelled mid-flight (interruptível) (+1)", [
-  ["runSwipeSettle can be cancelled mid-flight (interruptível)", () => {
+test("runSwipeSettle can be cancelled mid-flight (interruptível)", () => {
   const clock = createFrameClock();
   const prevWindow = globalThis.window;
   globalThis.window = clock.windowMock;
@@ -508,8 +506,9 @@ testGroup("gestures: runSwipeSettle can be cancelled mid-flight (interruptível)
   } finally {
     globalThis.window = prevWindow;
   }
-}],
-  ["runSwipeSettle jumps straight to target under reduced motion", () => {
+});
+
+test("runSwipeSettle jumps straight to target under reduced motion", () => {
   const frames = [];
   let doneCount = 0;
 
@@ -526,8 +525,7 @@ testGroup("gestures: runSwipeSettle can be cancelled mid-flight (interruptível)
 
   assert.deepEqual(frames, [-84]);
   assert.equal(doneCount, 1);
-}],
-]);
+});
 
 function run(events) {
   let state = initialFabPressState;
@@ -540,8 +538,7 @@ function run(events) {
   return { state, actions };
 }
 
-testGroup("gestures: toque simples continua sendo a ação primária (+2)", [
-  ["toque simples continua sendo a ação primária", () => {
+test("toque simples continua sendo a ação primária", () => {
   const { actions } = run([
     { type: "down" },
     { type: "up" },
@@ -549,16 +546,18 @@ testGroup("gestures: toque simples continua sendo a ação primária (+2)", [
   ]);
 
   assert.deepEqual(actions, ["none", "none", "primary"]);
-}],
-  ["a pressão longa abre o menu no ato, sem depender do pointerup", () => {
+});
+
+test("a pressão longa abre o menu no ato, sem depender do pointerup", () => {
   const { actions } = run([
     { type: "down" },
     { type: "longPress" },
   ]);
 
   assert.deepEqual(actions, ["none", "openMenu"]);
-}],
-  ["pressão longa abre o menu e o click atrasado não fecha", () => {
+});
+
+test("pressão longa abre o menu e o click atrasado não fecha", () => {
   const { actions } = run([
     { type: "down" },
     { type: "longPress" },
@@ -567,11 +566,9 @@ testGroup("gestures: toque simples continua sendo a ação primária (+2)", [
   ]);
 
   assert.deepEqual(actions, ["none", "openMenu", "none", "none"]);
-}],
-]);
+});
 
-testGroup("gestures: pointerleave entre o up e o click não quebra o toque longo (+2)", [
-  ["pointerleave entre o up e o click não quebra o toque longo", () => {
+test("pointerleave entre o up e o click não quebra o toque longo", () => {
   const { actions } = run([
     { type: "down" },
     { type: "longPress" },
@@ -581,8 +578,9 @@ testGroup("gestures: pointerleave entre o up e o click não quebra o toque longo
   ]);
 
   assert.deepEqual(actions, ["none", "openMenu", "none", "none", "none"]);
-}],
-  ["pointercancel antes do pointerup não impede o menu", () => {
+});
+
+test("pointercancel antes do pointerup não impede o menu", () => {
   const { actions } = run([
     { type: "down" },
     { type: "longPress" },
@@ -591,8 +589,9 @@ testGroup("gestures: pointerleave entre o up e o click não quebra o toque longo
   ]);
 
   assert.deepEqual(actions, ["none", "openMenu", "none", "none"]);
-}],
-  ["pointercancel no meio da pressão não abre o menu", () => {
+});
+
+test("pointercancel no meio da pressão não abre o menu", () => {
   const { actions } = run([
     { type: "down" },
     { type: "cancel" },
@@ -600,11 +599,9 @@ testGroup("gestures: pointerleave entre o up e o click não quebra o toque longo
   ]);
 
   assert.deepEqual(actions, ["none", "none", "primary"]);
-}],
-]);
+});
 
-testGroup("gestures: click atrasado do toque longo é descartado uma única vez (+2)", [
-  ["click atrasado do toque longo é descartado uma única vez", () => {
+test("click atrasado do toque longo é descartado uma única vez", () => {
   const { actions } = run([
     { type: "down" },
     { type: "longPress" },
@@ -624,8 +621,9 @@ testGroup("gestures: click atrasado do toque longo é descartado uma única vez 
     "none",
     "primary",
   ]);
-}],
-  ["arrastar o dedo antes do tempo cancela e o toque vira ação primária", () => {
+});
+
+test("arrastar o dedo antes do tempo cancela e o toque vira ação primária", () => {
   const { actions } = run([
     { type: "down" },
     { type: "cancel" },
@@ -634,8 +632,9 @@ testGroup("gestures: click atrasado do toque longo é descartado uma única vez 
   ]);
 
   assert.deepEqual(actions, ["none", "none", "none", "primary"]);
-}],
-  ["sem click depois do toque longo, o próximo toque ainda funciona", () => {
+});
+
+test("sem click depois do toque longo, o próximo toque ainda funciona", () => {
   const { actions } = run([
     { type: "down" },
     { type: "longPress" },
@@ -653,8 +652,7 @@ testGroup("gestures: click atrasado do toque longo é descartado uma única vez 
     "none",
     "primary",
   ]);
-}],
-]);
+});
 
 test("pressão longa repetida no mesmo toque abre o menu uma única vez", () => {
   const { actions } = run([
