@@ -114,7 +114,7 @@ export function PanelMobileTopbar({
         aria-label="Abrir menu"
         onClick={openMobileMenu}
       >
-        <UserAvatar user={user} size={32} />
+        <UserAvatar user={user} size={32} className="mobile-topbar-avatar" />
       </button>
 
       <div className="mobile-date-controls">

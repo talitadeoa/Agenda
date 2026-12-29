@@ -95,7 +95,7 @@ export function MobileNotesTopbar({
         aria-label="Abrir menu"
         onClick={onOpenMenu}
       >
-        <UserAvatar user={user} size={32} />
+        <UserAvatar user={user} size={32} className="mobile-topbar-avatar" />
       </button>
 
       <div className="mobile-date-controls">
