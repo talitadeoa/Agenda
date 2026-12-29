@@ -70,7 +70,7 @@ export function AuthSubmitButton({
     <button
       type="submit"
       disabled={loading || disabled}
-      className="halo-btn w-full py-2 px-4 bg-theme-accent-primary text-theme-bg-primary font-semibold rounded-lg hover:opacity-90 transition-opacity focus:ring-2 focus:ring-offset-2 focus:ring-theme-accent-primary disabled:opacity-50"
+      className="w-full py-2 px-4 bg-theme-accent-primary text-theme-bg-primary font-semibold rounded-lg hover:opacity-90 transition-opacity focus:ring-2 focus:ring-offset-2 focus:ring-theme-accent-primary disabled:opacity-50"
     >
       {loading ? loadingText : children}
     </button>

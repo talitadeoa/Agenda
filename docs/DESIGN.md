@@ -41,8 +41,7 @@ Documentos relacionados:
 | `app/styles/components.css` | Classes de componente legadas (`btn`, `input`, `modal`, `icon-btn`, `tab`, `note-block`, ...) — o maior arquivo, dividir ao mexer |
 | `app/styles/mobile.css` | Uma unica media query de 1024px com todo o layer mobile |
 | `app/styles/statistics.css`, `lunations.css`, `time-blocking.css`, `projects.css`, `painel.css`, `painel-v2.css`, `christmas.css` | CSS por feature, carregado ao final |
-| `app/styles/ui-lab.css` | Bancada `/laboratorio` (referência de efeitos); escopado em `.ui-lab` |
-| `app/styles/halo.css` | Halo Button/Input nos temas escuros e Border Beam do card do painel (todos os temas); fica fora do `@layer` e fora do `/laboratorio` |
+| `app/styles/panel-beam.css` | Border Beam discreto nos cards do painel (todos os temas); fora do `@layer` |
 | `app/shared/ui/` | Primitives reutilizaveis (`UIButton`, `UIInput`, `UITextarea`, `UIDialog`, `ConfirmDialog`, `SwipeToDeleteRow`, `EditableCell`) |
 | `app/shared/ui/tokens.ts` | Nomes de classe que as primitives aplicam (`btn`, `btn-primary`, `input`, `modal`) |
 | `config/styles/tailwind.config.ts` | Config JS historica: **nao entra no build** (ver §9) |
@@ -62,8 +61,7 @@ Ordem de import em `app/app.css` (a ordem e a cascata — nao reordene):
 @import "./styles/painel.css";
 @import "./styles/painel-v2.css";
 @import "./styles/christmas.css";
-@import "./styles/ui-lab.css";
-@import "./styles/halo.css";
+@import "./styles/panel-beam.css";
 @import "./styles/mobile.css" screen and (max-width: 1024px);
 ```
 
@@ -564,37 +562,16 @@ Rota `/estatisticas` (standalone). Componentes em
 - Textos usam pluralização real via `StatisticsView/format.ts`
   (`countLabel`, `formatNumber`), sem o padrão "(s)".
 
-### 6.12 Halo (botões/campos escuros) e Border Beam dos cards do painel
+### 6.12 Border Beam dos cards do painel
 
-`app/styles/halo.css` (fora do `@layer`, importado por último antes do layer
-mobile; ignora o `/laboratorio` via `:not(:has(.ui-lab))`):
-
-- **Halo Button** — só nos 5 temas escuros (`dark`, `catppuccin`,
-  `obsidian-forge`, `midnight`, `dracula-night`). Botões de ação recebem
-  superfície fosca (`--halo-surface`: `--color-theme-glass`), borda suave e o
-  rim em gradiente mascarado (`--halo-rim`, 1,5px, `.62` em repouso → `1` no
-  hover/foco), mais hover de 1px, press `scale(0.98)` e foco em anel duplo. O
-  formato/raio/tamanho de cada botão é preservado. `.btn-primary`, "Hoje",
-  login e FAB viram halo (e o texto volta a `text-primary`); estados
-  selecionados/ativos (`.active`, `.is-active`, `.is-on`, `.is-paused`,
-  `.pinned`, `aria-pressed`, `aria-selected`) mantêm o preenchimento de acento.
-  Ficam de fora: células do calendário, swatches de tema, cards de checkbox,
-  itens de menu, bolinhas de cor e controles só-texto/ícone sem superfície
-  (títulos clicáveis, `Ver mais`, links de ação, disclosure, `×` de modal,
-  setas de mover tarefa e o laboratório).
-- **Halo Input** — mesma receita para campos dos temas escuros: preenchimento
-  fosco por dentro e borda de 1px em gradiente por fora (`background-clip:
-  padding-box, padding-box, border-box`) em `input`/`textarea`/`select` de
-  texto (fora checkboxes/radios) e nos contêineres de busca
-  (`.header-search`, `.emoji-picker-search`, `.mobile-search-panel`,
-  `.time-blocking-time-trigger`), cujo input interno fica transparente.
-- **Border Beam** — nos cards do painel (`[data-panel-card]`: Tarefas do dia,
-  Rotinas, Pendências, Calendário, Projetos e Humor), em **todos os temas** e
-  em mobile/desktop. `usePanelCardInteraction` marca
-  `data-panel-card-active="true"` no card sob `pointerdown`/`focusin` e troca ou
-  limpa ao clicar/focar fora; o `::before` desenha o feixe discreto de 9s
-  (`panel-card-beam-sweep`), com cores só dos tokens e `prefers-reduced-motion`
-  parado.
+`app/styles/panel-beam.css` desenha o Border Beam discreto (adaptado do
+`/laboratorio`) nos cards do painel marcados com `[data-panel-card]`: Tarefas
+do dia, Rotinas, Pendências, Calendário, Projetos e Humor. Vale em **todos os
+temas** e em mobile/desktop. `usePanelCardInteraction` marca
+`data-panel-card-active="true"` no card sob `pointerdown`/`focusin` e troca ou
+limpa ao clicar/focar fora; o `::before` desenha o feixe de 9s
+(`panel-card-beam-sweep`), com cores só dos tokens e `prefers-reduced-motion`
+parado.
 
 ## 7. Layout e responsividade
 

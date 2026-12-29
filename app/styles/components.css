@@ -4123,9 +4123,13 @@
     var(--glass-focus-ring);
 }
 
-/* Temas escuros: a lupa, tema, rotinas e usuário da barra horizontal mantêm o
-   canto arredondado (0.75rem) do formato atual; a pele de vidro e o rim em
-   gradiente vêm do Halo Button/Halo Input (`halo.css`). */
+/* Temas escuros: a lupa, tema, rotinas e usuário da barra horizontal
+   usam a mesma linguagem leve do botão "+" da semana e do card de pendências:
+   fundo quase transparente, borda sutil, brilho interno no topo e uma
+   linhazinha fina na base. O vidro completo deixa o botão com uma "dupla
+   camada" pesada; aqui a superfície é uma pele fina só para dar relevo.
+   Fica FORA do @layer de propósito: o vidro genérico dos .icon-btn aplica o
+   atalho `background`, que zera o background-image no hover. */
 [data-surface="glass"]:is(
     [data-theme="dark"],
     [data-theme="catppuccin"],
@@ -4135,7 +4139,25 @@
   )
   .header
   :is(.header-search, .icon-btn:not(.active)) {
+  background: var(--glass-surface-bg-subtle, rgba(255, 255, 255, 0.3));
+  border: 1px solid var(--glass-border-medium);
   border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-surface="glass"]:is(
+    [data-theme="dark"],
+    [data-theme="catppuccin"],
+    [data-theme="obsidian-forge"],
+    [data-theme="midnight"],
+    [data-theme="dracula-night"]
+  )
+  .header
+  :is(.header-search, .icon-btn:not(.active)):hover {
+  background: var(--glass-surface-bg, rgba(255, 255, 255, 0.5));
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 /* Desktop, temas claros: as setas do calendário (mês e semana) recebem a mesma

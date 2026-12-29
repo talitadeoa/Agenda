@@ -255,27 +255,37 @@ test("setas do calendário recebem a textura do Pesquisar nos temas claros (desk
   );
 });
 
-test("Dia/Semana/Mês ficam com o ativo colorido nos temas escuros (o resto é halo)", () => {
+test("Dia/Semana/Mês ficam só texto (sem superfície) nos temas escuros", () => {
   const glass = loadCss("app/styles/glass.css");
   const compact = compactCss(glass);
-  const halo = compactCss(loadCss("app/styles/halo.css"));
   const layerEnd = compact.indexOf('html[data-surface="glass"] .header .tab');
 
   // Precedência sobre o vidro genérico do @layer e sobre o switcher claro,
-  // por isso a regra do ativo mora fora do layer e cita os temas escuros.
+  // por isso a regra mora fora do layer e cita os temas escuros.
   const darkScope =
     /html\[data-surface="glass"]:is\(\s*\[data-theme="catppuccin"],\s*\[data-theme="obsidian-forge"],\s*\[data-theme="midnight"],\s*\[data-theme="dracula-night"]\s*\)\s*\.agenda-view-switcher:not\(\.agenda-view-switcher--nav\)\s*\.agenda-view-switcher-btn/;
 
-  // O repouso deixou de ser "só texto": superfície e rim vêm do Halo Button.
-  assert.equal(
-    compact.match(new RegExp(`${darkScope.source}:not\\(\\.active\\) \\{`)),
-    null,
-    "regra de repouso só-texto não deve existir mais em glass.css",
+  const rest = compact.match(
+    new RegExp(`${darkScope.source}:not\\(\\.active\\) \\{([^}]*)\\}`),
   );
-  assert.equal(
-    compact.match(new RegExp(`${darkScope.source}:not\\(\\.active\\):hover \\{`)),
-    null,
-    "regra de hover só-texto não deve existir mais em glass.css",
+  assert.notEqual(rest, null, "regra de repouso dos botões escuros ausente");
+  assert.match(rest[1], /background:\s*transparent;/);
+  assert.match(rest[1], /background-image:\s*none;/);
+  assert.match(rest[1], /box-shadow:\s*none;/);
+  assert.match(rest[1], /backdrop-filter:\s*none;/);
+
+  const hover = compact.match(
+    new RegExp(`${darkScope.source}:not\\(\\.active\\):hover \\{([^}]*)\\}`),
+  );
+  assert.notEqual(hover, null, "regra de hover dos botões escuros ausente");
+  assert.match(hover[1], /background-image:\s*none;/);
+  const hoverBackgrounds = [...hover[1].matchAll(/background-color:\s*([^;]+)/g)].map(
+    (item) => item[1].trim(),
+  );
+  assert.deepEqual(
+    hoverBackgrounds.filter((value) => value !== "transparent"),
+    [],
+    "hover escuro não deve pintar fundo",
   );
 
   // Botão selecionado continua colorido, sem a textura de vidro por cima.
@@ -290,39 +300,34 @@ test("Dia/Semana/Mês ficam com o ativo colorido nos temas escuros (o resto é h
     "o botão ativo escuro não deve carregar a textura de vidro",
   );
 
-  // Fora do @layer, senão o vidro genérico volta a pintar o ativo.
-  assert.equal(compact.indexOf(active[0]) > layerEnd, true);
-
-  // O switcher escuro em repouso é estilizado pelo Halo Button.
-  assert.match(
-    halo,
-    /\[data-theme="dark"\][\s\S]*?\.agenda-view-switcher-btn/,
-  );
-  assert.match(halo, /--halo-rim: linear-gradient/);
+  // Fora do @layer, senão o vidro genérico volta a pintar os botões.
+  assert.equal(compact.indexOf(rest[0]) > layerEnd, true);
 });
 
-test("barra horizontal escura: atalhos mantêm o raio e recebem o halo", () => {
+test("barra horizontal escura: lupa, tema, rotinas e usuário usam pele fina sem vidro pesado", () => {
   const components = compactCss(loadCss("app/styles/components.css"));
-  const halo = compactCss(loadCss("app/styles/halo.css"));
   const themes = compactCss(loadCss("app/styles/themes.css"));
   const layerEnd = components.indexOf('/* Modo vidro: "Páginas" e a lupa do "Pesquisar"');
   assert.notEqual(layerEnd, -1, "âncora do fim do @layer components não encontrada");
 
-  const darkScope =
-    /\[data-surface="glass"]:is\( \[data-theme="dark"], \[data-theme="catppuccin"], \[data-theme="obsidian-forge"], \[data-theme="midnight"], \[data-theme="dracula-night"] \) \.header :is\(/;
-  const radius = components.match(
+  const darkScope = /\[data-surface="glass"]:is\( \[data-theme="dark"], \[data-theme="catppuccin"], \[data-theme="obsidian-forge"], \[data-theme="midnight"], \[data-theme="dracula-night"] \) \.header :is\(/;
+  const texture = components.match(
     new RegExp(`${darkScope.source}\\.header-search,[^)]*\\.icon-btn[^{]*\\{([^}]*)\\}`),
   );
-  assert.notEqual(radius, null, "regra de raio da barra horizontal escura ausente");
-  assert.match(radius[1], /border-radius:\s*0\.75rem/);
+  assert.notEqual(texture, null, "regra da barra horizontal escura ausente");
 
-  // Precisa ficar fora do @layer para não depender da ordem do vidro genérico.
-  assert.equal(components.indexOf(radius[0]) > layerEnd, true);
+  const body = texture[1];
+  // Agora o botão escuro é idêntico ao card de tarefa de pendências:
+  // fundo e borda do mesmo tom, sem gradiente denso de vidro.
+  assert.match(body, /background:\s*var\(--glass-surface-bg-subtle/);
+  assert.match(body, /border:\s*1px solid var\(--glass-border-medium\)/);
+  assert.match(body, /border-radius:\s*0\.75rem/);
+  assert.match(body, /box-shadow:\s*inset 0 1px 0 rgba\(255, 255, 255, 0\.35\)/);
+  assert.equal(body.includes("var(--glass-surface-top)"), false, "não deve carregar gradiente de vidro pesado");
 
-  // A pele (vidro + rim) dos atalhos e da lupa escuros vem do Halo Button/Input.
-  assert.equal(halo.includes(".icon-btn,"), true);
-  assert.equal(halo.includes(".header-search,"), true);
-  assert.match(halo, /\[data-theme="dark"\]/);
+  // Precisa ficar fora do @layer, senão o vidro genérico dos .icon-btn volta
+  // a pintar por cima e a textura some.
+  assert.equal(components.indexOf(texture[0]) > layerEnd, true);
 
   // O token da linha existe nos dois tons, com a versão escura clara.
   assert.match(themes, /--glass-edge-line: rgba\(15, 23, 42, [\d.]+\);/);

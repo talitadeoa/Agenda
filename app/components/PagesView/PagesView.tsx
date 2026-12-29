@@ -349,7 +349,7 @@ export function PagesView({
                   <button
                     type="button"
                     onClick={() => applyFormat('bold')}
-                    className="halo-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm font-bold text-theme-text-primary transition-colors hover:bg-theme-hover"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm font-bold text-theme-text-primary transition-colors hover:bg-theme-hover"
                     title="Negrito (Ctrl+B)"
                     aria-label="Negrito"
                   >
@@ -358,7 +358,7 @@ export function PagesView({
                   <button
                     type="button"
                     onClick={() => applyFormat('italic')}
-                    className="halo-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm italic text-theme-text-primary transition-colors hover:bg-theme-hover"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm italic text-theme-text-primary transition-colors hover:bg-theme-hover"
                     title="Itálico (Ctrl+I)"
                     aria-label="Itálico"
                   >
@@ -367,7 +367,7 @@ export function PagesView({
                   <button
                     type="button"
                     onClick={() => applyFormat('underline')}
-                    className="halo-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm underline text-theme-text-primary transition-colors hover:bg-theme-hover"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-theme-border bg-theme-bg-secondary px-3 py-2 text-sm underline text-theme-text-primary transition-colors hover:bg-theme-hover"
                     title="Sublinhado (Ctrl+U)"
                     aria-label="Sublinhado"
                   >

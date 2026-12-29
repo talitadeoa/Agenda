@@ -1,0 +1,56 @@
+/* ============================================================================
+   Border Beam discreto do /laboratorio (Libraries.dev, adaptado em CSS) nos
+   cards do painel: o card sob interação ganha o feixe no `::before` e o efeito
+   sai ao clicar/focar fora ou em outro card. Vale em todos os temas, mobile e
+   desktop; as cores vêm só dos tokens do tema.
+   ========================================================================= */
+
+[data-panel-card] {
+  position: relative;
+}
+
+[data-panel-card][data-panel-card-active="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(
+    115deg,
+    transparent 35%,
+    color-mix(in srgb, var(--color-theme-accent-primary) 45%, transparent) 47%,
+    var(--glass-highlight-top) 50%,
+    color-mix(in srgb, var(--color-theme-accent-secondary) 35%, transparent) 53%,
+    transparent 65%
+  );
+  background-size: 200% 100%;
+  background-repeat: repeat;
+  animation: panel-card-beam-sweep 9s linear infinite;
+  -webkit-mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(rgb(0 0 0) 0 0) content-box,
+    linear-gradient(rgb(0 0 0) 0 0);
+  mask-composite: exclude;
+}
+
+@keyframes panel-card-beam-sweep {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-panel-card][data-panel-card-active="true"]::before {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}
