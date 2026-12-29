@@ -32,6 +32,7 @@ app/
 │   ├── stats.ts
 │   ├── sync.ts
 │   ├── themePrefs.ts
+│   ├── weather.ts
 │   └── welcomeOnboarding.ts
 ├── core/
 │   ├── auth/

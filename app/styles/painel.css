@@ -1110,6 +1110,11 @@
   --panel-art-constellation-star: #dbe7ff;
   --panel-art-constellation-star-bright: #f4f8ff;
   --panel-art-cloud: #a8b7cf;
+  --panel-art-weather-veil: #64748b;
+  --panel-art-storm-cloud: #4b5a73;
+  --panel-art-weather-cloud-light: #b6c5dd;
+  --panel-art-rain: #cfe3ff;
+  --panel-art-lightning: #f8fbff;
   --panel-art-arc: #94a3b8;
   --panel-art-sea-top: #7cc7e8;
   --panel-art-sea-bottom: #4a9cc4;
@@ -1399,6 +1404,120 @@
   opacity: 0.09;
 }
 
+.panel-greeting-art-weather-veil {
+  fill: var(--panel-art-weather-veil);
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.panel-greeting-art-weather-clouds,
+.panel-greeting-art-rain,
+.panel-greeting-art-lightning {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+  pointer-events: none;
+}
+
+.panel-greeting-art-weather-cloud {
+  fill: var(--panel-art-storm-cloud);
+  animation: panel-greeting-cloud-drift 68s ease-in-out infinite alternate;
+}
+
+.panel-greeting-art-weather-clouds > g:nth-child(2) .panel-greeting-art-weather-cloud {
+  animation-duration: 52s;
+  animation-delay: -19s;
+}
+
+.panel-greeting-art-weather-clouds > g:nth-child(3) .panel-greeting-art-weather-cloud {
+  animation-duration: 61s;
+  animation-delay: -41s;
+}
+
+.panel-greeting-art[data-weather="partly-cloudy"] .panel-greeting-art-weather-veil {
+  opacity: 0.1;
+}
+
+.panel-greeting-art[data-weather="partly-cloudy"] .panel-greeting-art-weather-cloud {
+  fill: var(--panel-art-weather-cloud-light);
+}
+
+.panel-greeting-art[data-weather="cloudy"] .panel-greeting-art-weather-veil {
+  opacity: 0.32;
+}
+
+.panel-greeting-art[data-weather="rain"] .panel-greeting-art-weather-veil {
+  opacity: 0.48;
+}
+
+.panel-greeting-art[data-weather="storm"] .panel-greeting-art-weather-veil {
+  opacity: 0.66;
+}
+
+.panel-greeting-art[data-weather="partly-cloudy"] .panel-greeting-art-clouds {
+  opacity: 0.24;
+}
+
+.panel-greeting-art[data-weather="cloudy"] .panel-greeting-art-clouds {
+  opacity: 0.4;
+}
+
+.panel-greeting-art[data-weather="rain"] .panel-greeting-art-clouds {
+  opacity: 0.52;
+}
+
+.panel-greeting-art[data-weather="storm"] .panel-greeting-art-clouds {
+  opacity: 0.62;
+}
+
+.panel-greeting-art[data-weather="partly-cloudy"] .panel-greeting-art-weather-clouds {
+  opacity: 0.46;
+}
+
+.panel-greeting-art[data-weather="cloudy"] .panel-greeting-art-weather-clouds,
+.panel-greeting-art[data-weather="rain"] .panel-greeting-art-weather-clouds,
+.panel-greeting-art[data-weather="storm"] .panel-greeting-art-weather-clouds {
+  opacity: 0.94;
+}
+
+.panel-greeting-art[data-weather="rain"] .panel-greeting-art-rain,
+.panel-greeting-art[data-weather="storm"] .panel-greeting-art-rain {
+  opacity: 0.9;
+}
+
+.panel-greeting-art[data-weather="storm"] .panel-greeting-art-lightning {
+  opacity: 1;
+}
+
+.panel-greeting-art[data-weather="rain"] .panel-greeting-art-birds,
+.panel-greeting-art[data-weather="storm"] .panel-greeting-art-birds {
+  opacity: 0;
+}
+
+.panel-greeting-art-rain-drop {
+  stroke: var(--panel-art-rain);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: panel-greeting-rain-fall 0.85s linear infinite;
+  animation-delay: var(--rain-delay, 0s);
+}
+
+.panel-greeting-art[data-weather="storm"] .panel-greeting-art-rain-drop {
+  animation-duration: 0.62s;
+}
+
+.panel-greeting-art-lightning-flash {
+  fill: var(--panel-art-lightning);
+  opacity: 0;
+  animation: panel-greeting-lightning-flash 8s ease-in-out infinite;
+}
+
+.panel-greeting-art-lightning-bolt {
+  fill: var(--panel-art-lightning);
+  opacity: 0;
+  animation: panel-greeting-lightning-bolt 8s ease-out infinite;
+}
+
 .panel-greeting-art-sea-stop-top {
   stop-color: var(--panel-art-sea-top);
 }
@@ -1492,6 +1611,10 @@
 
 .panel-greeting-art--paused .panel-greeting-art-sun-rays,
 .panel-greeting-art--paused .panel-greeting-art-cloud,
+.panel-greeting-art--paused .panel-greeting-art-weather-cloud,
+.panel-greeting-art--paused .panel-greeting-art-rain-drop,
+.panel-greeting-art--paused .panel-greeting-art-lightning-flash,
+.panel-greeting-art--paused .panel-greeting-art-lightning-bolt,
 .panel-greeting-art--paused .panel-greeting-art-star,
 .panel-greeting-art--paused .panel-greeting-art-bird,
 .panel-greeting-art--paused .panel-greeting-art-glint,
@@ -1689,6 +1812,67 @@
 
   to {
     translate: 14px 0;
+  }
+}
+
+@keyframes panel-greeting-rain-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, -28px);
+  }
+
+  12% {
+    opacity: 0.9;
+  }
+
+  78% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-9px, 92px);
+  }
+}
+
+@keyframes panel-greeting-lightning-flash {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+
+  91% {
+    opacity: 0.26;
+  }
+
+  92.5% {
+    opacity: 0.06;
+  }
+
+  94% {
+    opacity: 0.2;
+  }
+
+  95.5% {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-greeting-lightning-bolt {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+
+  91%,
+  94% {
+    opacity: 1;
+  }
+
+  95.5% {
+    opacity: 0;
   }
 }
 
@@ -4196,6 +4380,14 @@
   .panel-greeting-art-moon-glow,
   .panel-greeting-art-sun-rays,
   .panel-greeting-art-cloud,
+  .panel-greeting-art-weather-veil,
+  .panel-greeting-art-weather-clouds,
+  .panel-greeting-art-weather-cloud,
+  .panel-greeting-art-rain,
+  .panel-greeting-art-rain-drop,
+  .panel-greeting-art-lightning,
+  .panel-greeting-art-lightning-flash,
+  .panel-greeting-art-lightning-bolt,
   .panel-greeting-art-constellations,
   .panel-greeting-art-constellation,
   .panel-greeting-art-star,

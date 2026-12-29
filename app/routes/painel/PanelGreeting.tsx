@@ -8,6 +8,7 @@ import { useFarolPrefs } from "@features/settings";
 import { formatDateForURL } from "@shared/utils/dateUtils";
 import { resolvePanelQuote } from "./dailyQuote";
 import { PanelGreetingArt } from "./PanelGreetingArt";
+import { usePanelWeather } from "./usePanelWeather";
 import {
   resolvePanelGreeting,
   resolvePanelTimePeriod,
@@ -42,6 +43,7 @@ function storeQuoteIndex(index: number): void {
 
 export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
   const farolPrefs = useFarolPrefs();
+  const weather = usePanelWeather();
   const [now, setNow] = useState(() => new Date());
   const [quoteIndex, setQuoteIndex] = useState(() => readQuoteIndex());
   const [moonRoute, setMoonRoute] = useState<readonly MoonSkyWindow[] | null>(
@@ -120,6 +122,7 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
         moonWaxing={moon.waxing}
         moonRoute={moonRoute}
         farolPrefs={farolPrefs}
+        weather={weather}
       />
       <p className="panel-greeting-title">
         {greeting}

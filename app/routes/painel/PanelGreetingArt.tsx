@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { computePanelConstellationSky } from "@api/constellations";
+import type { PanelWeatherKind } from "@api/weather";
 import { DEFAULT_FAROL_PREFS, resolveFarolVisual } from "@shared/constants/farol";
 import type { FarolPrefs } from "@shared/types";
 import type { PanelTimePeriod } from "./panelViewModel";
@@ -32,6 +33,7 @@ interface PanelGreetingArtProps {
   moonWaxing: boolean;
   moonRoute?: readonly PanelMoonSkyWindow[] | null;
   farolPrefs?: FarolPrefs;
+  weather?: PanelWeatherKind;
 }
 
 const VIEWBOX_HEIGHT = 190;
@@ -105,6 +107,45 @@ const SHOOTING_STARS = [
   { name: "a", x: 0.82, y: 26, dx: -118, dy: 53, tailX: 34, tailY: -15 },
   { name: "b", x: 0.42, y: 46, dx: 112, dy: 49, tailX: -34, tailY: -15 },
 ];
+const WEATHER_CLOUDS = [
+  {
+    x: 0.02,
+    d: "M0 82c0-11 9-19 21-19 5-14 18-23 35-23 17 0 31 12 34 27 12 0 21 6 21 15H0z",
+  },
+  {
+    x: 0.42,
+    d: "M0 56c0-9 7-15 17-15 4-11 14-18 27-18 14 0 25 10 27 22 10 0 17 5 17 11H0z",
+  },
+  {
+    x: 0.68,
+    d: "M0 104c0-10 8-17 19-17 5-13 17-21 31-21 16 0 28 11 31 24 11 0 19 6 19 14H0z",
+  },
+];
+const RAIN_DROPS = [
+  { x: 0.03, y: 14, length: 10, delay: -0.12 },
+  { x: 0.07, y: 46, length: 8, delay: -0.62 },
+  { x: 0.12, y: 68, length: 11, delay: -0.3 },
+  { x: 0.16, y: 24, length: 9, delay: -0.78 },
+  { x: 0.21, y: 54, length: 12, delay: -0.44 },
+  { x: 0.25, y: 10, length: 8, delay: -0.06 },
+  { x: 0.3, y: 40, length: 10, delay: -0.52 },
+  { x: 0.34, y: 72, length: 9, delay: -0.18 },
+  { x: 0.39, y: 26, length: 11, delay: -0.7 },
+  { x: 0.44, y: 58, length: 9, delay: -0.36 },
+  { x: 0.48, y: 16, length: 12, delay: -0.84 },
+  { x: 0.53, y: 44, length: 8, delay: -0.24 },
+  { x: 0.57, y: 66, length: 10, delay: -0.58 },
+  { x: 0.62, y: 22, length: 9, delay: -0.02 },
+  { x: 0.66, y: 52, length: 11, delay: -0.66 },
+  { x: 0.71, y: 12, length: 8, delay: -0.4 },
+  { x: 0.75, y: 42, length: 10, delay: -0.76 },
+  { x: 0.79, y: 70, length: 12, delay: -0.14 },
+  { x: 0.84, y: 30, length: 9, delay: -0.48 },
+  { x: 0.88, y: 60, length: 11, delay: -0.88 },
+  { x: 0.92, y: 18, length: 8, delay: -0.28 },
+  { x: 0.96, y: 48, length: 10, delay: -0.6 },
+];
+const LIGHTNING_PATH = "M232 22l-16 30h12l-9 26 22-36h-12l9-20z";
 const SHORE_PATH =
   "M0 153C60 147 110 149 168 155c62 6 116-8 176-4 34 2 58 6 76 10";
 const SHORE_INNER_PATH =
@@ -211,6 +252,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
   moonWaxing,
   moonRoute,
   farolPrefs = DEFAULT_FAROL_PREFS,
+  weather = "clear",
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
 
@@ -277,6 +319,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
       ref={containerRef}
       className="panel-greeting-art"
       data-time={period}
+      data-weather={weather}
       style={farolStyle}
       aria-hidden="true"
     >
@@ -704,6 +747,48 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               d="M274 50q6-5 12 0q6-5 12 0"
             />
           </g>
+        </g>
+
+        <rect
+          className="panel-greeting-art-weather-veil"
+          width={skyWidth}
+          height={127}
+        />
+
+        <g className="panel-greeting-art-weather-clouds" aria-hidden="true">
+          {WEATHER_CLOUDS.map((cloud, index) => (
+            <g key={index} transform={`translate(${skyWidth * cloud.x} 0)`}>
+              <path className="panel-greeting-art-weather-cloud" d={cloud.d} />
+            </g>
+          ))}
+        </g>
+
+        <g className="panel-greeting-art-rain" aria-hidden="true">
+          {RAIN_DROPS.map((drop, index) => (
+            <line
+              key={index}
+              className="panel-greeting-art-rain-drop"
+              x1={skyWidth * drop.x}
+              y1={drop.y}
+              x2={skyWidth * drop.x - 3}
+              y2={drop.y + drop.length}
+              style={
+                { "--rain-delay": `${drop.delay}s` } as CSSProperties
+              }
+            />
+          ))}
+        </g>
+
+        <g className="panel-greeting-art-lightning" aria-hidden="true">
+          <rect
+            className="panel-greeting-art-lightning-flash"
+            width={skyWidth}
+            height={127}
+          />
+          <path
+            className="panel-greeting-art-lightning-bolt"
+            d={LIGHTNING_PATH}
+          />
         </g>
 
         <g transform={`scale(${horizonScale} 1)`}>

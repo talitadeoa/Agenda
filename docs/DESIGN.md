@@ -454,7 +454,14 @@ redireciona para `/painel`.
   feixe oscilante, pulsação, halo e reflexos na água cujo ritmo, amplitude e
   brilho vêm de `profiles.farol_prefs` (`resolveFarolVisual` converte em
   variáveis CSS `--panel-beacon-*`; a Musa ajusta via `agenda_set_farol` no
-  MCP e o `UiSettingsProvider` relê o perfil no login e periodicamente). O céu tem paleta própria
+  MCP e o `UiSettingsProvider` relê o perfil no login e periodicamente). O clima
+  em tempo real (`app/api/weather.ts` via Open-Meteo, observador padrão de São
+  Paulo, sem geolocalização; `usePanelWeather` atualiza a cada 10 min e ao
+  voltar à aba) liga `data-weather` (`partly-cloudy`, `cloudy`, `rain`,
+  `storm`; `clear` é o sol de sempre) na arte: sol entre nuvens claras no
+  parcialmente nublado, céu
+  encoberto com véu e nuvens densas, chuva em cortina e relâmpagos ocasionais
+  na tempestade, escondendo pássaros e escurecendo astros sob o véu. O céu tem paleta própria
   fixa por período (não segue o tema claro/escuro do app) e o texto da saudação
   troca de contraste junto, com animação ambiente suave desligada em
   `prefers-reduced-motion`),
