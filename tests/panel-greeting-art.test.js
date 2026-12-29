@@ -115,16 +115,43 @@ test("arte da saudação usa paleta própria fixa, independente do tema", () => 
     assert.match(paletteBlock, new RegExp(`${token}:\\s*#`), `token ${token} sem cor fixa`);
   }
 
-  for (const className of [
-    "panel-greeting-art-halo",
-    "panel-greeting-art-halo-soft",
+  for (const [className, gradientId, token] of [
+    [
+      "panel-greeting-art-halo",
+      "panel-greeting-sun-halo-gradient",
+      "sun",
+    ],
+    [
+      "panel-greeting-art-halo-soft",
+      "panel-greeting-sun-halo-soft-gradient",
+      "sun-soft",
+    ],
   ]) {
+    assert.match(tsx, new RegExp(`id="${gradientId}"`));
     assert.match(
       css,
-      new RegExp(`\\.${className}\\s*\\{[^}]*var\\(--panel-art-(?:sun|sun-soft)\\)`),
+      new RegExp(
+        `\\.${className}\\s*\\{[^}]*fill:\\s*url\\(#${gradientId}\\)`,
+      ),
+      `.${className} não usa o gradiente próprio`,
+    );
+    assert.match(
+      css,
+      new RegExp(
+        `\\.${className}-stop-core\\s*\\{[^}]*var\\(--panel-art-${token}\\)`,
+      ),
       `.${className} não usa a paleta própria`,
     );
   }
+  assert.match(tsx, /id="panel-greeting-moon-glow-gradient"/);
+  assert.match(
+    css,
+    /\.panel-greeting-art-moon-glow\s*\{[^}]*fill:\s*url\(#panel-greeting-moon-glow-gradient\)/,
+  );
+  assert.match(
+    css,
+    /\.panel-greeting-art-moon-glow-stop-core\s*\{[^}]*var\(--panel-art-moon-cool\)/,
+  );
 
   assert.match(tsx, /id="panel-greeting-sun-gradient"/);
   assert.match(tsx, /id="panel-greeting-moon-gradient"/);
@@ -703,6 +730,398 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     /\.panel-greeting-art-palm-frond-group\s*\{[^}]*will-change:\s*auto/,
     "reduced motion deve liberar as camadas de composição",
   );
+});
+
+test("caranguejos aparecem de vez em quando nos dois lados da areia", () => {
+  const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+  const artCss = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-title,"),
+  );
+  const paletteBlock = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-art svg"),
+  );
+
+  for (const token of [
+    "--panel-art-crab-shell",
+    "--panel-art-crab-shell-light",
+    "--panel-art-crab-shell-dark",
+    "--panel-art-crab-eye",
+    "--panel-art-crab-eye-shine",
+    "--panel-art-crab-shadow",
+  ]) {
+    assert.match(
+      paletteBlock,
+      new RegExp(`${token}:\\s*#`),
+      `token ${token} sem cor fixa`,
+    );
+  }
+
+  assert.match(tsx, /const CRABS = \[/);
+  assert.match(tsx, /side:\s*"left"/);
+  assert.match(tsx, /side:\s*"right"/);
+  assert.match(tsx, /CRABS\.map/);
+  assert.match(tsx, /panel-greeting-art-crabs/);
+  assert.match(tsx, /panel-greeting-art-crab--\$\{crab\.side\}/);
+  assert.match(
+    tsx,
+    /keepShellShape\(crab\.x, crab\.y, horizonScale\)/,
+    "caranguejo não pode esticar com a largura do cartão",
+  );
+  assert.match(tsx, /crab\.side === "right" \? "scale\(-1 1\)"/);
+  for (const className of [
+    "panel-greeting-art-crab-shell",
+    "panel-greeting-art-crab-shell-light",
+    "panel-greeting-art-crab-shell-dark",
+    "panel-greeting-art-crab-leg",
+    "panel-greeting-art-crab-claw",
+    "panel-greeting-art-crab-eye",
+    "panel-greeting-art-crab-eye-shine",
+    "panel-greeting-art-crab-shadow",
+  ]) {
+    assert.match(tsx, new RegExp(className), `caranguejo sem ${className}`);
+  }
+
+  // Escondido na maior parte do ciclo, entra de lado, dá uma espiada e sai.
+  const crabKeyframes = artCss.slice(
+    artCss.indexOf("@keyframes panel-greeting-crab-peek"),
+    artCss.indexOf("@keyframes panel-greeting-crab-claws"),
+  );
+  assert.match(crabKeyframes, /0%,\s*78%\s*\{[^}]*opacity:\s*0/);
+  assert.match(crabKeyframes, /96%,\s*100%\s*\{[^}]*opacity:\s*0/);
+  assert.match(crabKeyframes, /opacity:\s*1/);
+  assert.match(crabKeyframes, /translateX\(var\(--crab-enter-x/);
+  assert.match(crabKeyframes, /rotate\(/);
+  assert.match(artCss, /@keyframes panel-greeting-crab-claws/);
+
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-crab\s*\{[^}]*--crab-cycle:\s*27s;[^}]*--crab-enter-x:\s*-24px;[^}]*opacity:\s*0;[^}]*animation:\s*panel-greeting-crab-peek\s+var\(--crab-cycle\)/,
+    "caranguejo esquerdo precisa entrar da esquerda e começar escondido",
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-crab--right\s*\{[^}]*--crab-cycle:\s*34s;[^}]*--crab-delay:\s*-20s;[^}]*--crab-enter-x:\s*24px;/,
+    "caranguejo direito precisa ter ciclo e lado próprios",
+  );
+  assert.doesNotMatch(
+    artCss,
+    /\.panel-greeting-art-crab--right\s*\{[^}]*--crab-cycle:\s*27s/,
+    "os dois lados não podem aparecer sempre juntos",
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-crab-claws\s*\{[^}]*animation:\s*panel-greeting-crab-claws\s+var\(--crab-cycle/,
+  );
+
+  for (const [className, token] of [
+    ["panel-greeting-art-crab-shell", "--panel-art-crab-shell"],
+    ["panel-greeting-art-crab-shell-light", "--panel-art-crab-shell-light"],
+    ["panel-greeting-art-crab-shell-dark", "--panel-art-crab-shell-dark"],
+    ["panel-greeting-art-crab-eye", "--panel-art-crab-eye"],
+    ["panel-greeting-art-crab-eye-shine", "--panel-art-crab-eye-shine"],
+    ["panel-greeting-art-crab-shadow", "--panel-art-crab-shadow"],
+  ]) {
+    assert.match(
+      artCss,
+      new RegExp(
+        `\\.${className}\\s*\\{[^}]*var\\(${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`,
+      ),
+      `.${className} não usa a paleta própria`,
+    );
+  }
+
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-crab,/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art--paused \.panel-greeting-art-crab-claws/,
+  );
+
+  const reducedMotionBlock = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  for (const selector of [
+    ".panel-greeting-art-crab",
+    ".panel-greeting-art-crab-claws",
+  ]) {
+    assert.match(
+      reducedMotionBlock,
+      new RegExp(selector.replace(".", "\\.")),
+      `${selector} sem desligamento no reduced motion`,
+    );
+  }
+  assert.match(
+    reducedMotionBlock,
+    /\.panel-greeting-art-crab,/,
+    "reduced motion deve esconder o caranguejo (opacidade base 0)",
+  );
+});
+
+test("farol tem feixe oscilante, reflexo e luz própria por período", () => {
+  const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+  const artCss = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-title,"),
+  );
+  const paletteBlock = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-art svg"),
+  );
+
+  for (const token of [
+    "--panel-art-tower",
+    "--panel-art-tower-light",
+    "--panel-art-tower-shade",
+    "--panel-art-lantern",
+  ]) {
+    assert.match(
+      paletteBlock,
+      new RegExp(`${token}:\\s*#`),
+      `token ${token} sem cor fixa`,
+    );
+  }
+
+  for (const gradientId of [
+    "panel-greeting-tower-gradient",
+    "panel-greeting-beacon-beam-left-gradient",
+    "panel-greeting-beacon-beam-right-gradient",
+    "panel-greeting-beacon-halo-gradient",
+  ]) {
+    assert.match(tsx, new RegExp(`id="${gradientId}"`));
+  }
+  assert.match(tsx, /panel-greeting-art-beacon-beam--left/);
+  assert.match(tsx, /panel-greeting-art-beacon-beam--right/);
+  assert.match(tsx, /panel-greeting-art-beacon-beams/);
+  assert.match(tsx, /panel-greeting-art-beacon-halo/);
+  assert.match(tsx, /panel-greeting-art-beacon-reflections/);
+  assert.match(tsx, /panel-greeting-art-beacon-reflection--a/);
+  assert.match(tsx, /panel-greeting-art-beacon-reflection--b/);
+  assert.match(tsx, /panel-greeting-art-beacon-reflection--c/);
+  for (const className of [
+    "panel-greeting-art-lighthouse-door",
+    "panel-greeting-art-lighthouse-window",
+    "panel-greeting-art-lighthouse-mullions",
+    "panel-greeting-art-lighthouse-finial",
+  ]) {
+    assert.match(tsx, new RegExp(className));
+  }
+
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-tower-stop-light\s*\{[^}]*var\(--panel-art-tower-light\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-tower-stop-mid\s*\{[^}]*var\(--panel-art-tower\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-tower-stop-shade\s*\{[^}]*var\(--panel-art-tower-shade\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-lighthouse-tower\s*\{[^}]*fill:\s*url\(#panel-greeting-tower-gradient\)/,
+  );
+  for (const stop of ["near", "mid", "far"]) {
+    assert.match(
+      artCss,
+      new RegExp(
+        `\\.panel-greeting-art-beacon-stop-${stop}\\s*\\{[^}]*var\\(--panel-art-lantern\\)`,
+      ),
+    );
+  }
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-lighthouse\s*\{[^}]*--panel-beacon-beam-peak:\s*0\.1/s,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art\[data-time="dawn"\] \.panel-greeting-art-lighthouse,\s*\.panel-greeting-art\[data-time="dusk"\] \.panel-greeting-art-lighthouse\s*\{[^}]*--panel-beacon-beam-peak:\s*0\.22/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art\[data-time="night"\] \.panel-greeting-art-lighthouse\s*\{[^}]*--panel-beacon-beam-peak:\s*0\.36/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon-beams\s*\{[^}]*opacity:\s*var\(--panel-beacon-beam-peak/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon-glow\s*\{[^}]*opacity:\s*var\(--panel-beacon-glow-peak/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon-reflections\s*\{[^}]*opacity:\s*var\(--panel-beacon-reflection-peak/,
+  );
+
+  // Feixe esquerdo e direito varrem em oposição, com escala e inclinação.
+  for (const name of ["left", "right"]) {
+    const keyframes = artCss.slice(
+      artCss.indexOf(`@keyframes panel-greeting-beacon-sweep-${name}`),
+      artCss.indexOf(
+        name === "left"
+          ? "@keyframes panel-greeting-beacon-sweep-right"
+          : "@keyframes panel-greeting-beacon-glow",
+      ),
+    );
+    assert.match(keyframes, /25%\s*\{/);
+    assert.match(keyframes, /50%\s*\{/);
+    assert.match(keyframes, /75%\s*\{/);
+    assert.match(keyframes, /scaleX\(/);
+    assert.match(keyframes, /rotate\(/);
+  }
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon-beam\s*\{[^}]*transform-origin:\s*100% 50%;[^}]*animation:\s*panel-greeting-beacon-sweep-left/,
+    "feixe esquerdo precisa girar a partir do farol",
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon-beam--right\s*\{[^}]*transform-origin:\s*0% 50%;[^}]*animation-name:\s*panel-greeting-beacon-sweep-right/,
+    "feixe direito precisa girar a partir do farol",
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon-halo\s*\{[^}]*animation:\s*panel-greeting-beacon-glow/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon-reflection\s*\{[^}]*animation:\s*panel-greeting-beacon-reflection/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon\s*\{[^}]*animation:\s*panel-greeting-beacon-pulse 7\.2s/,
+  );
+
+  for (const selector of [
+    ".panel-greeting-art--paused .panel-greeting-art-beacon-beam",
+    ".panel-greeting-art--paused .panel-greeting-art-beacon-halo",
+    ".panel-greeting-art--paused .panel-greeting-art-beacon-reflection",
+  ]) {
+    assert.match(artCss, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  const reducedMotionBlock = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  for (const selector of [
+    ".panel-greeting-art-beacon-beam",
+    ".panel-greeting-art-beacon-halo",
+    ".panel-greeting-art-beacon-reflection",
+  ]) {
+    assert.match(
+      reducedMotionBlock,
+      new RegExp(selector.replace(".", "\\.")),
+      `${selector} sem desligamento no reduced motion`,
+    );
+  }
+});
+
+test("cenário ganha detalhes mais realistas sem perder a paleta fixa", () => {
+  const css = read("app/styles/painel.css");
+  const tsx = read("app/routes/painel/PanelGreetingArt.tsx");
+  const artCss = css.slice(
+    css.indexOf(".panel-greeting-art {"),
+    css.indexOf(".panel-greeting-title,"),
+  );
+
+  // Sol/lua com halo radial suave (sem disco de borda dura).
+  assert.match(tsx, /panel-greeting-sun-halo-gradient/);
+  assert.match(tsx, /panel-greeting-sun-halo-soft-gradient/);
+  assert.match(tsx, /panel-greeting-moon-glow-gradient/);
+
+  // Movimentos sutis: raios, nuvens, estrelas à noite, pássaros, brilhos e reflexo.
+  for (const name of [
+    "panel-greeting-sun-rays-turn",
+    "panel-greeting-cloud-drift",
+    "panel-greeting-star-twinkle",
+    "panel-greeting-bird-flap",
+    "panel-greeting-glint-shimmer",
+    "panel-greeting-reflection-shimmer",
+  ]) {
+    assert.match(artCss, new RegExp(`@keyframes ${name}`), `falta ${name}`);
+  }
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-sun-rays\s*\{[^}]*animation:\s*panel-greeting-sun-rays-turn/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-cloud\s*\{[^}]*animation:\s*panel-greeting-cloud-drift/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art\[data-time="dusk"\] \.panel-greeting-art-star,\s*\.panel-greeting-art\[data-time="night"\] \.panel-greeting-art-star\s*\{[^}]*animation:\s*panel-greeting-star-twinkle/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-bird\s*\{[^}]*animation:\s*panel-greeting-bird-flap/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-glint\s*\{[^}]*animation:\s*panel-greeting-glint-shimmer/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-reflection-row\s*\{[^}]*animation:\s*panel-greeting-reflection-shimmer/,
+  );
+  assert.match(
+    artCss,
+    /@keyframes panel-greeting-reflection-shimmer[\s\S]*?var\(--reflection-row-opacity/,
+  );
+
+  // Areia molhada, marcas de areia, pedrinhas e rastro do barco.
+  assert.match(tsx, /panel-greeting-art-wet-sand/);
+  assert.match(tsx, /panel-greeting-art-sand-detail/);
+  assert.match(tsx, /panel-greeting-art-sand-ripple/);
+  assert.match(tsx, /panel-greeting-art-pebble/);
+  assert.match(tsx, /panel-greeting-art-boat-wake/);
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-wet-sand\s*\{[^}]*var\(--panel-art-sea-bottom\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-sand-detail\s*\{[^}]*var\(--panel-art-sand-bottom\)/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-boat-wake\s*\{[^}]*var\(--panel-art-foam\)/,
+  );
+
+  for (const selector of [
+    ".panel-greeting-art--paused .panel-greeting-art-sun-rays",
+    ".panel-greeting-art--paused .panel-greeting-art-cloud",
+    ".panel-greeting-art--paused .panel-greeting-art-star",
+    ".panel-greeting-art--paused .panel-greeting-art-bird",
+    ".panel-greeting-art--paused .panel-greeting-art-glint",
+    ".panel-greeting-art--paused .panel-greeting-art-reflection-row",
+  ]) {
+    assert.match(artCss, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  const reducedMotionBlock = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  for (const selector of [
+    ".panel-greeting-art-sun-rays",
+    ".panel-greeting-art-cloud",
+    ".panel-greeting-art-star",
+    ".panel-greeting-art-bird",
+    ".panel-greeting-art-glint",
+    ".panel-greeting-art-reflection-row",
+  ]) {
+    assert.match(
+      reducedMotionBlock,
+      new RegExp(selector.replace(".", "\\.")),
+      `${selector} sem desligamento no reduced motion`,
+    );
+  }
 });
 
 test("citação fica logo abaixo da saudação, sobre o céu", () => {

@@ -121,6 +121,13 @@ const FOAM_BUBBLES = [
   { cx: 352, cy: 154, r: 1.2 },
   { cx: 398, cy: 160, r: 1.5 },
 ];
+// Caranguejos que dão uma espiada ocasional na areia, um de cada lado do
+// cartão. Os ciclos e atrasos são diferentes de propósito para um aparecer
+// de cada vez na maior parte do tempo.
+const CRABS = [
+  { side: "left", x: 34, y: 186 },
+  { side: "right", x: 382, y: 186 },
+] as const;
 // Coluna de reflexo do sol/lua sobre a água: faixas curtas empilhadas que
 // tremulam em tempos diferentes, acompanhando o x do astro.
 const REFLECTION_ROWS = [
@@ -283,6 +290,34 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             <stop offset="48%" stopColor="#fcd34d" />
             <stop offset="100%" stopColor="#f59e0b" />
           </radialGradient>
+          <radialGradient id="panel-greeting-sun-halo-gradient">
+            <stop
+              offset="0%"
+              className="panel-greeting-art-halo-stop-core"
+            />
+            <stop
+              offset="62%"
+              className="panel-greeting-art-halo-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-halo-stop-far"
+            />
+          </radialGradient>
+          <radialGradient id="panel-greeting-sun-halo-soft-gradient">
+            <stop
+              offset="0%"
+              className="panel-greeting-art-halo-soft-stop-core"
+            />
+            <stop
+              offset="55%"
+              className="panel-greeting-art-halo-soft-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-halo-soft-stop-far"
+            />
+          </radialGradient>
           <radialGradient
             id="panel-greeting-moon-gradient"
             cx="34%"
@@ -292,6 +327,20 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             <stop offset="0%" stopColor="#ffffff" />
             <stop offset="55%" stopColor="#f1f5f9" />
             <stop offset="100%" stopColor="#bfdbfe" />
+          </radialGradient>
+          <radialGradient id="panel-greeting-moon-glow-gradient">
+            <stop
+              offset="0%"
+              className="panel-greeting-art-moon-glow-stop-core"
+            />
+            <stop
+              offset="55%"
+              className="panel-greeting-art-moon-glow-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-moon-glow-stop-far"
+            />
           </radialGradient>
           <clipPath id="panel-greeting-moon-lit-clip">
             <path d={moonPath} />
@@ -365,6 +414,80 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
             <stop
               offset="100%"
               className="panel-greeting-art-palm-nut-stop-dark"
+            />
+          </radialGradient>
+          <linearGradient
+            id="panel-greeting-tower-gradient"
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="0"
+          >
+            <stop
+              offset="0%"
+              className="panel-greeting-art-tower-stop-light"
+            />
+            <stop
+              offset="55%"
+              className="panel-greeting-art-tower-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-tower-stop-shade"
+            />
+          </linearGradient>
+          <linearGradient
+            id="panel-greeting-beacon-beam-left-gradient"
+            x1="1"
+            y1="0.5"
+            x2="0"
+            y2="0.5"
+          >
+            <stop
+              offset="0%"
+              className="panel-greeting-art-beacon-stop-near"
+            />
+            <stop
+              offset="52%"
+              className="panel-greeting-art-beacon-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-beacon-stop-far"
+            />
+          </linearGradient>
+          <linearGradient
+            id="panel-greeting-beacon-beam-right-gradient"
+            x1="0"
+            y1="0.5"
+            x2="1"
+            y2="0.5"
+          >
+            <stop
+              offset="0%"
+              className="panel-greeting-art-beacon-stop-near"
+            />
+            <stop
+              offset="52%"
+              className="panel-greeting-art-beacon-stop-mid"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-beacon-stop-far"
+            />
+          </linearGradient>
+          <radialGradient id="panel-greeting-beacon-halo-gradient">
+            <stop
+              offset="0%"
+              className="panel-greeting-art-beacon-halo-stop-core"
+            />
+            <stop
+              offset="42%"
+              className="panel-greeting-art-beacon-halo-stop-soft"
+            />
+            <stop
+              offset="100%"
+              className="panel-greeting-art-beacon-halo-stop-far"
             />
           </radialGradient>
           {PALMS.map((palm) => (
@@ -568,15 +691,32 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                 d="M100 125h34l-4.5 4.5h-25z"
               />
             </g>
+            <path
+              className="panel-greeting-art-boat-wake"
+              d="M96 131h42M103 133.3h27"
+            />
             <g className="panel-greeting-art-lighthouse">
-              <path
-                className="panel-greeting-art-beacon-beam"
-                d="M351 97L320 88v19z"
-              />
-              <path
-                className="panel-greeting-art-beacon-beam"
-                d="M353 97l31-9v19z"
-              />
+              <g className="panel-greeting-art-beacon-beams">
+                <path
+                  className="panel-greeting-art-beacon-beam panel-greeting-art-beacon-beam--left"
+                  d="M352 97.6L314 85v25.2z"
+                  fill="url(#panel-greeting-beacon-beam-left-gradient)"
+                />
+                <path
+                  className="panel-greeting-art-beacon-beam panel-greeting-art-beacon-beam--right"
+                  d="M352 97.6l38-12.6v25.2z"
+                  fill="url(#panel-greeting-beacon-beam-right-gradient)"
+                />
+              </g>
+              <g className="panel-greeting-art-beacon-glow">
+                <circle
+                  className="panel-greeting-art-beacon-halo"
+                  cx="352"
+                  cy="97.6"
+                  r="17"
+                  fill="url(#panel-greeting-beacon-halo-gradient)"
+                />
+              </g>
               <path
                 className="panel-greeting-art-islet"
                 d="M334 129c4-5 10-6 16-5 7-3 15-2 21 5z"
@@ -592,6 +732,18 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               <path
                 className="panel-greeting-art-lighthouse-band"
                 d="M348.4 107.5l.3-3h6.6l.3 3z"
+              />
+              <path
+                className="panel-greeting-art-lighthouse-door"
+                d="M350.5 128v-3.8a1.5 1.5 0 0 1 3 0V128z"
+              />
+              <rect
+                className="panel-greeting-art-lighthouse-window"
+                x="350.8"
+                y="111"
+                width="2.4"
+                height="3.2"
+                rx="1"
               />
               <rect
                 className="panel-greeting-art-lighthouse-deck"
@@ -609,9 +761,20 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                 height="6.4"
                 rx="1"
               />
+              <g className="panel-greeting-art-lighthouse-mullions">
+                <line x1="350.3" y1="94.8" x2="350.3" y2="100.8" />
+                <line x1="353.7" y1="94.8" x2="353.7" y2="100.8" />
+              </g>
               <path
                 className="panel-greeting-art-lighthouse-roof"
                 d="M347.2 94.6L352 88.6l4.8 6z"
+              />
+              <line
+                className="panel-greeting-art-lighthouse-finial"
+                x1="352"
+                y1="88.6"
+                x2="352"
+                y2="86.4"
               />
               <circle
                 className="panel-greeting-art-beacon"
@@ -619,20 +782,29 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
                 cy="97.6"
                 r="2"
               />
-              <ellipse
-                className="panel-greeting-art-beacon-reflection"
-                cx="352"
-                cy="132"
-                rx="7"
-                ry="1"
-              />
-              <ellipse
-                className="panel-greeting-art-beacon-reflection"
-                cx="352"
-                cy="135"
-                rx="4.5"
-                ry="0.8"
-              />
+              <g className="panel-greeting-art-beacon-reflections">
+                <ellipse
+                  className="panel-greeting-art-beacon-reflection panel-greeting-art-beacon-reflection--a"
+                  cx="352"
+                  cy="132"
+                  rx="7"
+                  ry="1"
+                />
+                <ellipse
+                  className="panel-greeting-art-beacon-reflection panel-greeting-art-beacon-reflection--b"
+                  cx="352"
+                  cy="135"
+                  rx="4.5"
+                  ry="0.8"
+                />
+                <ellipse
+                  className="panel-greeting-art-beacon-reflection panel-greeting-art-beacon-reflection--c"
+                  cx="352"
+                  cy="138.2"
+                  rx="3"
+                  ry="0.65"
+                />
+              </g>
             </g>
           </g>
           <g className="panel-greeting-art-waves">
@@ -714,6 +886,10 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               d={SHORE_INNER_PATH + "V200H0z"}
               fill="url(#panel-greeting-sand-gradient)"
             />
+            <path
+              className="panel-greeting-art-wet-sand"
+              d={SHORE_INNER_PATH}
+            />
             <g className="panel-greeting-art-surf-group">
               <path
                 className="panel-greeting-art-surf-glow"
@@ -733,6 +909,52 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               ))}
             </g>
           </g>
+          <g className="panel-greeting-art-sand-detail">
+            <path
+              className="panel-greeting-art-sand-ripple"
+              d="M84 182c8-2.4 17-2.4 25 0"
+            />
+            <path
+              className="panel-greeting-art-sand-ripple"
+              d="M132 187c6-1.8 13-1.8 19 0"
+            />
+            <path
+              className="panel-greeting-art-sand-ripple"
+              d="M252 184c7-2.1 15-2.1 22 0"
+            />
+            <path
+              className="panel-greeting-art-sand-ripple"
+              d="M318 187c5-1.6 12-1.6 18 0"
+            />
+            <circle
+              className="panel-greeting-art-pebble"
+              cx="76"
+              cy="170"
+              r="0.9"
+              transform={keepShellShape(76, 170, horizonScale)}
+            />
+            <circle
+              className="panel-greeting-art-pebble"
+              cx="238"
+              cy="171.5"
+              r="1.1"
+              transform={keepShellShape(238, 171.5, horizonScale)}
+            />
+            <circle
+              className="panel-greeting-art-pebble"
+              cx="330"
+              cy="169"
+              r="0.8"
+              transform={keepShellShape(330, 169, horizonScale)}
+            />
+            <circle
+              className="panel-greeting-art-pebble"
+              cx="162"
+              cy="184"
+              r="0.9"
+              transform={keepShellShape(162, 184, horizonScale)}
+            />
+          </g>
           <g className="panel-greeting-art-shells">
             <ellipse
               cx="58"
@@ -751,6 +973,166 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
               transform={keepShellShape(194, 174.3, horizonScale)}
               d="M194 167.5 L196 172.25 L201.13 172.68 L197.23 176.05 L198.41 181.07 L194 178.4 L189.59 181.07 L190.77 176.05 L186.87 172.68 L192 172.25 Z"
             />
+          </g>
+          <g className="panel-greeting-art-crabs">
+            {CRABS.map((crab) => (
+              <g
+                key={crab.side}
+                transform={`translate(${crab.x} ${crab.y})`}
+              >
+                <g transform={keepShellShape(crab.x, crab.y, horizonScale)}>
+                  <g
+                    className={`panel-greeting-art-crab panel-greeting-art-crab--${crab.side}`}
+                  >
+                    <g
+                      className="panel-greeting-art-crab-figure"
+                      transform={
+                        crab.side === "right" ? "scale(-1 1)" : undefined
+                      }
+                    >
+                      <ellipse
+                        className="panel-greeting-art-crab-shadow"
+                        cx="0"
+                        cy="0.5"
+                        rx="9"
+                        ry="1.7"
+                      />
+                      <path
+                        className="panel-greeting-art-crab-leg"
+                        d="M-4.6 -3.4Q-7.4 -2.8 -9.6 -0.3M-3.6 -2.2Q-6.6 -1.4 -8.6 0.4M-2.4 -1.4Q-4.8 -0.6 -6.2 0.9M4.6 -3.4Q7.4 -2.8 9.6 -0.3M3.6 -2.2Q6.6 -1.4 8.6 0.4M2.4 -1.4Q4.8 -0.6 6.2 0.9"
+                      />
+                      <g className="panel-greeting-art-crab-claws">
+                        <g className="panel-greeting-art-crab-claw">
+                          <path
+                            className="panel-greeting-art-crab-arm"
+                            d="M-5 -4.2Q-7.2 -4.6 -8.2 -6.6"
+                          />
+                          <ellipse
+                            className="panel-greeting-art-crab-claw-jaw panel-greeting-art-crab-claw-jaw--upper"
+                            cx="-10"
+                            cy="-8.8"
+                            rx="2.7"
+                            ry="1.15"
+                            transform="rotate(-34 -10 -8.8)"
+                          />
+                          <ellipse
+                            className="panel-greeting-art-crab-claw-jaw"
+                            cx="-11.1"
+                            cy="-6.9"
+                            rx="2.6"
+                            ry="1.1"
+                            transform="rotate(16 -11.1 -6.9)"
+                          />
+                        </g>
+                        <g className="panel-greeting-art-crab-claw">
+                          <path
+                            className="panel-greeting-art-crab-arm"
+                            d="M5 -4.2Q7.2 -4.6 8.2 -6.6"
+                          />
+                          <ellipse
+                            className="panel-greeting-art-crab-claw-jaw panel-greeting-art-crab-claw-jaw--upper"
+                            cx="10"
+                            cy="-8.8"
+                            rx="2.7"
+                            ry="1.15"
+                            transform="rotate(34 10 -8.8)"
+                          />
+                          <ellipse
+                            className="panel-greeting-art-crab-claw-jaw"
+                            cx="11.1"
+                            cy="-6.9"
+                            rx="2.6"
+                            ry="1.1"
+                            transform="rotate(-16 11.1 -6.9)"
+                          />
+                        </g>
+                      </g>
+                      <ellipse
+                        className="panel-greeting-art-crab-shell"
+                        cx="0"
+                        cy="-3.7"
+                        rx="6.1"
+                        ry="3.8"
+                      />
+                      <ellipse
+                        className="panel-greeting-art-crab-shell-light"
+                        cx="-1.9"
+                        cy="-5.4"
+                        rx="2.7"
+                        ry="1.05"
+                      />
+                      <ellipse
+                        className="panel-greeting-art-crab-shell-dark"
+                        cx="1.5"
+                        cy="-1.7"
+                        rx="3.6"
+                        ry="1.15"
+                      />
+                      <circle
+                        className="panel-greeting-art-crab-spot"
+                        cx="-2.6"
+                        cy="-3.2"
+                        r="0.5"
+                      />
+                      <circle
+                        className="panel-greeting-art-crab-spot"
+                        cx="2.1"
+                        cy="-4.5"
+                        r="0.45"
+                      />
+                      <circle
+                        className="panel-greeting-art-crab-spot"
+                        cx="3.2"
+                        cy="-2.7"
+                        r="0.4"
+                      />
+                      <path
+                        className="panel-greeting-art-crab-mouth"
+                        d="M-1.3 -4.7Q0 -3.9 1.3 -4.7"
+                      />
+                      <line
+                        className="panel-greeting-art-crab-eye-stalk"
+                        x1="-1.9"
+                        y1="-6.5"
+                        x2="-2.4"
+                        y2="-9.1"
+                      />
+                      <line
+                        className="panel-greeting-art-crab-eye-stalk"
+                        x1="1.9"
+                        y1="-6.5"
+                        x2="2.4"
+                        y2="-9.1"
+                      />
+                      <circle
+                        className="panel-greeting-art-crab-eye"
+                        cx="-2.4"
+                        cy="-9.6"
+                        r="1.35"
+                      />
+                      <circle
+                        className="panel-greeting-art-crab-eye"
+                        cx="2.4"
+                        cy="-9.6"
+                        r="1.35"
+                      />
+                      <circle
+                        className="panel-greeting-art-crab-eye-shine"
+                        cx="-2.8"
+                        cy="-10"
+                        r="0.45"
+                      />
+                      <circle
+                        className="panel-greeting-art-crab-eye-shine"
+                        cx="2"
+                        cy="-10"
+                        r="0.45"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            ))}
           </g>
           <g className="panel-greeting-art-palms">
             {PALMS.map((palm) => {
