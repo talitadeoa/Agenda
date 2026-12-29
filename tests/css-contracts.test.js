@@ -455,3 +455,18 @@ test("pílula de data e botões Páginas/Painel adotam o Liquid Button em todos 
   // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
   assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
 });
+
+test("topbar mobile ganha a moldura arredondada do laboratório atrás dos controles", () => {
+  const mobile = compactCss(loadCss("app/styles/mobile.css"));
+  const rule = mobile.match(/\.mobile-topbar::before \{([^}]*)\}/);
+  assert.notEqual(rule, null, "moldura arredondada da topbar ausente");
+
+  const body = rule[1];
+  assert.match(body, /position:\s*absolute;/);
+  assert.match(body, /z-index:\s*-1;/);
+  assert.match(body, /border-radius:\s*var\(--radius-glass-card\);/);
+  assert.match(body, /border:\s*1px solid var\(--glass-border-soft\);/);
+  assert.match(body, /radial-gradient\(/);
+  assert.match(body, /var\(--color-theme-bg-secondary\)/);
+  assert.match(body, /pointer-events:\s*none;/);
+});

@@ -127,6 +127,34 @@
       box-shadow: none;
     }
 
+    /* Moldura arredondada do laboratório atrás dos controles da topbar
+       (avatar, pílula de data e botões Páginas/Painel). Fica num ::before
+       para não mexer no sticky, nas áreas seguras nem no alvo de toque. */
+    .mobile-topbar::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: calc(var(--mobile-safe-top) + 2px);
+      right: calc(var(--mobile-safe-right) + 6px);
+      bottom: 2px;
+      left: calc(var(--mobile-safe-left) + 6px);
+      border-radius: var(--radius-glass-card);
+      border: 1px solid var(--glass-border-soft);
+      background:
+        radial-gradient(
+          70% 90% at 18% 10%,
+          color-mix(in srgb, var(--color-theme-accent-primary) 26%, transparent),
+          transparent 72%
+        ),
+        radial-gradient(
+          60% 80% at 85% 90%,
+          color-mix(in srgb, var(--color-theme-accent-tertiary) 22%, transparent),
+          transparent 74%
+        ),
+        var(--color-theme-bg-secondary);
+      pointer-events: none;
+    }
+
     .mobile-pages-topbar {
       z-index: 40;
     }
