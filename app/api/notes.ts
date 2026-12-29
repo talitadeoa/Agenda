@@ -89,6 +89,19 @@ export function toDbRow(
   };
 }
 
+export function toDbNoteContentUpdate(fields: Partial<NoteBlock>): DbNoteUpdate {
+  const updates: DbNoteUpdate = {};
+  if ("text" in fields) updates.text = fields.text ?? "";
+  if ("isCheckbox" in fields) updates.is_checkbox = !!fields.isCheckbox;
+  if ("parentId" in fields) updates.parent_id = fields.parentId ?? null;
+  if ("startTime" in fields) updates.start_time = fields.startTime ?? null;
+  if ("endTime" in fields) updates.end_time = fields.endTime ?? null;
+  if ("routineId" in fields) updates.routine_id = fields.routineId ?? null;
+  if ("projectId" in fields) updates.project_id = fields.projectId ?? null;
+  if ("sourceId" in fields) updates.source_id = fields.sourceId ?? null;
+  return updates;
+}
+
 export const remoteAdapter = {
   isAvailable(): boolean {
     return notesPersistence.isRemoteAvailable();
@@ -118,6 +131,63 @@ export const remoteAdapter = {
     const rows = notes.map((note, idx) => toDbRow(note, idx, userId, date));
     return runRemote("Error upserting notes:", () =>
       notesPersistence.remote.upsertMany(rows),
+    );
+  },
+
+  /**
+   * Insere/atualiza notas novas com a posição que elas ocupam no dia inteiro
+   * (a ordem não pode ser reindexada a partir do índice do subconjunto).
+   */
+  async upsertManyAt(
+    entries: Array<{ note: NoteBlock; order: number }>,
+    userId: string,
+    date: string,
+  ): Promise<boolean> {
+    if (entries.length === 0) return true;
+
+    const rows = entries.map(({ note, order }) =>
+      toDbRow(note, order, userId, date),
+    );
+    return runRemote("Error upserting notes:", () =>
+      notesPersistence.remote.upsertMany(rows),
+    );
+  },
+
+  /**
+   * Reindexa a ordem sem tocar no restante da linha: o upsert completo
+   * reescreveria `completed`/`completed_at` com o estado em memória do cliente
+   * e poderia desfazer conclusões feitas em outra aba/dispositivo.
+   */
+  updateOrders(
+    changes: Array<{ id: string; order: number }>,
+    userId: string,
+    date: string,
+  ): Promise<boolean> {
+    if (changes.length === 0) return Promise.resolve(true);
+
+    return runRemote("Error updating note orders:", () =>
+      notesPersistence.remote.upsertMany(
+        changes.map(({ id, order }) => ({
+          id,
+          user_id: userId,
+          date,
+          order,
+        })),
+      ),
+    );
+  },
+
+  /** Atualiza só os campos de conteúdo da nota (nunca `completed`). */
+  updateContent(
+    noteId: string,
+    userId: string,
+    fields: Partial<NoteBlock>,
+  ): Promise<boolean> {
+    const updates = toDbNoteContentUpdate(fields);
+    if (Object.keys(updates).length === 0) return Promise.resolve(true);
+
+    return runRemote("Error updating note content:", () =>
+      notesPersistence.remote.updateById(userId, noteId, updates),
     );
   },
 

@@ -209,8 +209,13 @@ export function useWeekNotes({
         }
         // Reindexa as demais notas do dia como o NotesProvider faz ao inserir:
         // o insert grava `order = insertIndex`, então as seguintes precisam
-        // acompanhar para a posição sobreviver ao reload.
-        void remoteAdapter.upsertMany(next, user.id, dateStr);
+        // acompanhar para a posição sobreviver ao reload. Só a ordem muda:
+        // upsert completo reescreveria `completed` de notas já concluídas.
+        void remoteAdapter.updateOrders(
+          next.map((note, order) => ({ id: note.id, order })),
+          user.id,
+          dateStr,
+        );
       } else {
         const stored = localAdapter.load(dateStr);
         if (current.length === 0 && stored.length > 0) {
@@ -461,7 +466,11 @@ export function useWeekNotes({
           setNotesByDateRaw((prev) => ({ ...prev, [dateStr]: current }));
           return;
         }
-        void remoteAdapter.upsertMany(next, user.id, dateStr);
+        void remoteAdapter.updateOrders(
+          next.map((note, order) => ({ id: note.id, order })),
+          user.id,
+          dateStr,
+        );
       } else {
         const parsed = localAdapter.load(dateStr);
         const parsedDescendants = collectDescendantIds(parsed, id);

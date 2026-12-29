@@ -55,6 +55,7 @@ import {
 } from "../domain/subtasks";
 import { syncRoutineNotesForDate } from "../domain/routineGeneration";
 import { collapseRoutineOccurrences } from "../domain/routineOccurrenceDedupe";
+import { diffNotesForSync } from "../domain/noteSyncDiff";
 import {
   appendMissingRoutineOccurrences,
   isRoutineMaterializationDay,
@@ -244,7 +245,11 @@ export function NotesProvider({
   const { call: scheduleOrderUpdate } = useDebouncedCallback(
     (currentNotes: NoteBlock[], currentUserId: string, dateStr: string) => {
       remoteAdapter
-        .upsertMany(currentNotes, currentUserId, dateStr)
+        .updateOrders(
+          currentNotes.map((note, order) => ({ id: note.id, order })),
+          currentUserId,
+          dateStr,
+        )
         .catch((error) =>
           console.error("Error in batched order update:", error),
         );
@@ -393,13 +398,30 @@ export function NotesProvider({
             // Upsert antes do delete: as subtarefas herdadas de um pai
             // duplicado precisam já apontar para o pai oficial quando o
             // duplicado for apagado (parent_id tem ON DELETE CASCADE).
-            if (shouldInsertWelcome || addedRoutines) {
-              const ok = await remoteAdapter.upsertMany(
-                merged,
+            // Só entram linhas novas/alterações de conteúdo: reescrever o dia
+            // inteiro podia zerar conclusões feitas em outra aba/dispositivo.
+            const plan = diffNotesForSync(fetched, merged);
+            if (plan.creates.length > 0) {
+              const ok = await remoteAdapter.upsertManyAt(
+                plan.creates,
                 currentUserId,
                 currentDate,
               );
               if (!ok && shouldInsertWelcome) return;
+            }
+            for (const update of plan.updates) {
+              await remoteAdapter.updateContent(
+                update.id,
+                currentUserId,
+                update.fields,
+              );
+            }
+            if (plan.orderChanges.length > 0) {
+              await remoteAdapter.updateOrders(
+                plan.orderChanges,
+                currentUserId,
+                currentDate,
+              );
             }
 
             if (removedIds.length > 0) {
@@ -881,7 +903,11 @@ export function NotesProvider({
       markLocalMutation();
 
       if (isRemote && userId) {
-        const ok = await remoteAdapter.upsertMany(nextNotes, userId, date);
+        const ok = await remoteAdapter.updateOrders(
+          nextNotes.map((note, order) => ({ id: note.id, order })),
+          userId,
+          date,
+        );
         if (!ok) {
           setNotesState(previousNotes);
           return false;
@@ -1081,11 +1107,20 @@ export function NotesProvider({
     if (isRemote && userId) {
       markLocalMutation();
 
-      // Upsert antes do delete: as subtarefas herdadas de um pai duplicado já
-      // apontam para o pai oficial quando o duplicado for apagado (parent_id
-      // tem ON DELETE CASCADE). As linhas que já existem são updates, então não
-      // esbarram no índice único.
-      await remoteAdapter.upsertMany(synced.notes, userId, date);
+      // Grava só o que mudou na reconciliação: notas novas entram por inteiro,
+      // conteúdo alterado vira patch parcial (nunca `completed`) e posição vira
+      // patch só de `order`. Upsert do dia inteiro zerava conclusões alheias.
+      const plan = diffNotesForSync(previousNotes, synced.notes);
+
+      if (plan.creates.length > 0) {
+        await remoteAdapter.upsertManyAt(plan.creates, userId, date);
+      }
+      for (const update of plan.updates) {
+        await remoteAdapter.updateContent(update.id, userId, update.fields);
+      }
+      if (plan.orderChanges.length > 0) {
+        await remoteAdapter.updateOrders(plan.orderChanges, userId, date);
+      }
 
       if (synced.removedIds.length > 0) {
         await Promise.all(
