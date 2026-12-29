@@ -1,21 +1,11 @@
-export { SettingsProvider } from "./context";
 export {
   UiSettingsProvider,
   useUiSettingsContext,
   assertUiSettingsContext,
 } from "./uiContext";
-export {
-  DataMaintenanceProvider,
-  useDataMaintenanceContext,
-  assertDataMaintenanceContext,
-} from "./dataMaintenanceContext";
 export type {
-  SettingsContextValue,
-  SettingsProviderProps,
   UiSettingsContextValue,
   UiSettingsProviderProps,
-  DataMaintenanceContextValue,
-  DataMaintenanceProviderProps,
 } from "./contracts";
 
 export { settingsReducer } from "./reducer";

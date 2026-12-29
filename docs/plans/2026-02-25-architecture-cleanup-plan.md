@@ -1,5 +1,7 @@
 # Architecture Cleanup Implementation Plan
 
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
+
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** reduzir acoplamento no app Agenda sem reescrita grande, mantendo comportamento.
@@ -15,7 +17,7 @@
 **Files:**
 - Create: `app/features/settings/services/databaseTransfer.ts`
 - Modify: `app/features/settings/store/context.tsx`
-- Test: `tests/settings-database-transfer.test.js`
+- Test: `tests/settings-database-transfer.test.js` (removido: a transferência CSV saiu do app)
 
 **Steps (TDD):**
 1. Escrever testes falhando para serialização/deserialização CSV.

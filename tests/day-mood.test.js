@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
+import { read } from "./helpers/source.js";
 import {
   buildDayMoodTimeline,
   computeEmojiFrequency,
@@ -373,10 +372,7 @@ test("filterEmojiGroups remove grupos sem resultado e resolveRecentEmojis dedupl
 });
 
 test("DayMoodProvider revalida humor ao voltar o foco, a visibilidade e a rede", () => {
-  const source = readFileSync(
-    resolve(process.cwd(), "app/features/dayMood/store/context.tsx"),
-    "utf8",
-  );
+  const source = read("app/features/dayMood/store/context.tsx");
 
   assert.match(source, /visibilitychange/);
   assert.match(source, /addEventListener\("focus", refresh\)/);
@@ -387,10 +383,7 @@ test("DayMoodProvider revalida humor ao voltar o foco, a visibilidade e a rede",
 });
 
 test("DayMoodModal não retorna antes dos hooks (ordem de hooks estável)", () => {
-  const source = readFileSync(
-    resolve(process.cwd(), "app/components/DayMood/DayMoodModal.tsx"),
-    "utf8",
-  );
+  const source = read("app/components/DayMood/DayMoodModal.tsx");
 
   const earlyReturn = source.indexOf("if (!isOpen) return null;");
   const lastHook = Math.max(
@@ -405,4 +398,36 @@ test("DayMoodModal não retorna antes dos hooks (ordem de hooks estável)", () =
     lastHook < earlyReturn,
     "todo hook deve vir antes do `if (!isOpen) return null;`",
   );
+});
+
+test("humor sem registro usa o emoji felizinho padrão no painel e no modal", () => {
+  const painelMood = read("app/routes/painel/PanelMood.tsx");
+  const modal = read("app/components/DayMood/DayMoodModal.tsx");
+  const constants = read("app/shared/constants/emojiUsage.ts");
+
+  assert.match(constants, /DAY_MOOD_EMPTY_EMOJI = "\u{1F642}"/u);
+  assert.match(painelMood, /emoji \|\| DAY_MOOD_EMPTY_EMOJI/);
+  assert.match(modal, /emoji \|\| DAY_MOOD_EMPTY_EMOJI/);
+  assert.doesNotMatch(painelMood, /🫥/);
+  assert.doesNotMatch(modal, /🫥/);
+});
+
+test("visualização dia não mostra humor ao lado da data no desktop nem no mobile", () => {
+  const desktopDay = read("app/routes/agenda/AgendaNotesContent.tsx");
+  const mobileDay = read("app/layouts/mobile/MobileShell.tsx");
+
+  assert.doesNotMatch(desktopDay, /DayMoodBadge/);
+  assert.doesNotMatch(mobileDay, /DayMoodBadge/);
+});
+
+test("humor continua disponível no menu e no painel de hoje", () => {
+  const userMenu = read("app/components/UserMenu/UserMenu.tsx");
+  const painel = read("app/routes/painel/PainelView.tsx");
+  const painelMood = read("app/routes/painel/PanelMood.tsx");
+
+  assert.match(userMenu, /<DayMoodModal/);
+  assert.match(painel, /<PanelMood/);
+  assert.match(painel, /moodByDate\[todayStr\]/);
+  assert.match(painel, /dateStr=\{todayStr\}/);
+  assert.match(painelMood, /Humor de hoje/);
 });

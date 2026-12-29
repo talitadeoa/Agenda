@@ -161,6 +161,8 @@ const STORE_STRUCTURE_EXCEPTIONS = {
   celebration: ['context.tsx', 'index.ts'],
   interaction: ['state.ts', 'actions.ts', 'reducer.ts', 'selectors.ts', 'index.ts'],
   mobile: ['state.ts', 'actions.ts', 'reducer.ts', 'context.tsx', 'index.ts'],
+  routines: ['context.tsx', 'index.ts'],
+  settings: ['state.ts', 'actions.ts', 'reducer.ts', 'selectors.ts', 'uiContext.tsx', 'index.ts'],
 };
 
 function checkStoreStructure() {

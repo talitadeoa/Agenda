@@ -1,7 +1,6 @@
 import {
   useTheme,
   useUiSettings,
-  useDatabase,
   useDateNavigation,
   useLunarData,
   useMobileUI,
@@ -48,7 +47,6 @@ export function useAgendaDataSources() {
   } = useProjects();
   const { user, isAuthenticated, displayName } = useAuth();
   const { primaryView, setPrimaryView } = useUiSettings();
-  const { exportDatabase, importDatabase, clearDatabase } = useDatabase();
   const mobile = useMobileUI();
   const {
     notes,
@@ -111,9 +109,6 @@ export function useAgendaDataSources() {
     displayName,
     primaryView,
     setPrimaryView,
-    exportDatabase,
-    importDatabase,
-    clearDatabase,
     mobile,
     notes,
     setNotes,

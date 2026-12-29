@@ -232,6 +232,6 @@ também lê o `.env` para as chaves do Supabase quando as tools forem chamadas.
 gravávies dentro das legíveis, `user_id` nunca gravável, filtros/limites da
 query, `confirm` obrigatório nas ferramentas de escrita, annotations, schema,
 árvore de notas, progresso de projeto, `dry_run` sem rede e resources.
-`tests/agenda-mcp-http.test.js` cobre o endpoint remoto: bearer token
+`tests/agenda-mcp.test.js` cobre o endpoint remoto: bearer token
 (ausente/errado/certo, `X-API-Key`), falha fechada sem `MCP_AUTH_TOKEN`, 405 em
 métodos não-POST, `initialize` e `tools/list` sobre Streamable HTTP.

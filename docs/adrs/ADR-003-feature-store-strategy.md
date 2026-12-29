@@ -24,8 +24,6 @@ Composicao central de providers em `app/features/providers/FeatureProviders.tsx`
 - Menor acoplamento da rota principal
 
 ## Update (2026-02-25)
-- `settings` evoluiu para dois contexts especializados:
+- `settings` evoluiu para um context especializado:
   - `UiSettingsProvider` (estado de UI)
-  - `DataMaintenanceProvider` (import/export/clear + feedback + refresh)
 - Tipos compartilhados de `settings` foram centralizados em `store/contracts.ts`.
-- A facade `SettingsProvider` foi mantida para composicao, mas sem `useSettingsContext` agregado.

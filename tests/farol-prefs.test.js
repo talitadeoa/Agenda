@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
+import { read } from "./helpers/source.js";
 import {
   DEFAULT_FAROL_PREFS,
   FAROL_OPTIONS,
@@ -19,10 +18,6 @@ import {
   parseFarolPrefs as mcpParseFarolPrefs,
   resolveFarolPrefsUpdate,
 } from "../scripts/agenda-mcp.mjs";
-
-function read(relativePath) {
-  return readFileSync(resolve(process.cwd(), relativePath), "utf8");
-}
 
 test("parseFarolPrefs normaliza entrada inválida e limita o motivo", () => {
   assert.deepEqual(parseFarolPrefs(null), DEFAULT_FAROL_PREFS);

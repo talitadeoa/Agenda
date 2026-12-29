@@ -12,7 +12,7 @@ import { useRoutines, RoutinesProvider } from "@features/routines";
 import { PagesProvider } from "@features/pages";
 import { ProjectsProvider } from "@features/projects";
 import { DayMoodProvider } from "@features/dayMood";
-import { DataMaintenanceProvider, UiSettingsProvider } from "@features/settings";
+import { UiSettingsProvider } from "@features/settings";
 import { MobileProvider, useMobileUI } from "@features/mobile";
 import { CelebrationProvider } from "@features/celebration";
 import { FeatureRuntimeProvider, useFeatureRuntime } from "./FeatureRuntime";
@@ -119,9 +119,7 @@ function RefreshableDomainDataProviders({
     <RoutinesProvider key={`feature-runtime-${refreshToken}`}>
       <BacklogProvider>
         <PagesProvider>
-          <ProjectsProvider>
-            <DataMaintenanceProvider>{children}</DataMaintenanceProvider>
-          </ProjectsProvider>
+          <ProjectsProvider>{children}</ProjectsProvider>
         </PagesProvider>
       </BacklogProvider>
     </RoutinesProvider>

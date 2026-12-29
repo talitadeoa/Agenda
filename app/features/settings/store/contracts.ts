@@ -7,15 +7,7 @@ import type {
   ThemeName,
 } from "@shared/types";
 
-export interface SettingsProviderProps {
-  children: ReactNode;
-}
-
 export interface UiSettingsProviderProps {
-  children: ReactNode;
-}
-
-export interface DataMaintenanceProviderProps {
   children: ReactNode;
 }
 
@@ -35,12 +27,3 @@ export interface UiSettingsContextValue {
   setCalendarRange: Dispatch<SetStateAction<CalendarViewRange>>;
   farolPrefs: FarolPrefs;
 }
-
-export interface DataMaintenanceContextValue {
-  exportDatabase: () => void;
-  importDatabase: (file: File) => Promise<void>;
-  clearDatabase: () => void;
-}
-
-export type SettingsContextValue = UiSettingsContextValue &
-  DataMaintenanceContextValue;

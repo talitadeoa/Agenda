@@ -1,5 +1,7 @@
 # Rotinas duplicando tarefas no mesmo dia
 
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
+
 Status: **corrigido** (2026-11-28).
 
 ## Sintoma
@@ -56,7 +58,7 @@ dia/rotina, estabilidade do sync (rodar 2× não muda nada), colapso de 3 pais
 legados em 1, herança de subtarefas, `appendMissingRoutineOccurrences` no dia e
 preservação de notas que não são rotina.
 
-`tests/routines-subtasks.test.js` foi ajustado para a assinatura nova
+`tests/routines-subtasks.test.js` (unificado em `tests/routines-domain.test.js`; removido) foi ajustado para a assinatura nova
 (`buildRoutineNotes(routine, date)`).
 
 ## Ordem de deploy

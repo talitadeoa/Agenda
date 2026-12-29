@@ -165,14 +165,14 @@ elemento fixo no topo/rodape do mobile soma esses valores (ver `.mobile-topbar`,
 
 O `<html>` recebe `data-surface="glass"` em `app/root.tsx`, entao **a app inteira
 e vidro**; nao existe modo "flat" selecionavel (o estado `surfaceStyle` foi
-removido — ver `tests/crystal-surface-only.test.js`).
+removido — ver `tests/settings.test.js`).
 
 Contrato:
 
 1. Toda regra de vidro em `glass.css` comeca por `[data-surface="glass"]`.
 2. Overrides por tema escuro tambem: `[data-surface="glass"]:is([data-theme="dark"], ...)`.
    `npm run css:audit` **reporta** (`Surface scope leaks`) e
-   `tests/css-contracts.test.js` / `tests/css-audit-contract.test.js` **quebram**
+   `tests/css-contracts.test.js` **quebram**
    se um override de calendario escuro escapar do escopo.
 3. Estrutura de um card de vidro: `border` de 1.5px `--glass-border-soft`,
    `background-color` `--glass-surface-bg-strong`, `background-image` em duas
@@ -223,8 +223,8 @@ Contrato:
    ele roda antes da hidratacao e evita flash do tema errado.
 6. Conferir contraste de texto de apoio e de `accent-primary` sobre
    `bg-primary`, e anel de foco visivel.
-7. Rodar `npm test` (cobre `tests/theme-selection.test.js`,
-   `tests/theme-time.test.js`, `tests/tailwind-token-contract.test.js`).
+7. Rodar `npm test` (cobre `tests/settings.test.js` e
+   `tests/css-contracts.test.js`).
 
 ## 6. Componentes
 
@@ -692,7 +692,7 @@ O projeto usa **Tailwind v4 (CSS-first)**: os utilitarios nascem do bloco
 componente. Nao existe diretiva `@config` em `app/app.css`.
 
 Consequencia pratica: `config/styles/tailwind.config.ts` **nao e carregado pelo
-build**; ele e mantido porque `tests/tailwind-token-contract.test.js` valida que
+build**; ele e mantido porque `tests/css-contracts.test.js` valida que
 todo token ali mapeia para `var(--color-theme-*)`. Portanto:
 
 - token novo → primeiro em `@theme` (`themes.css`), depois (se fizer sentido)
@@ -731,12 +731,10 @@ npm run validate    # arch + docs + typecheck + css + build + testes
 ```
 
 `css:audit` e **diagnostico** (nao retorna erro); quem barra leak e o
-`tests/css-audit-contract.test.js`.
+`tests/css-contracts.test.js`.
 
 Testes de contrato relevantes: `tests/css-contracts.test.js`,
-`tests/css-audit-contract.test.js`, `tests/tailwind-token-contract.test.js`,
-`tests/theme-selection.test.js`, `tests/theme-time.test.js`,
-`tests/crystal-surface-only.test.js`, `tests/mobile-surface-props.test.js`.
+`tests/settings.test.js`, `tests/mobile-surface-props.test.js`.
 
 Testes de contrato que leem CSS/estrutura visual falham de forma ruidosa quando
 alguem muda `.open`, escopo de vidro ou tokens. Se um PR precisa editar esses

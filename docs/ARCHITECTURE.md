@@ -62,11 +62,9 @@ app/
 │   ├── stats/
 │   └── settings/
 │       ├── hooks/useTheme.ts
+│       ├── hooks/useFarolPrefs.ts
 │       ├── hooks/useUiSettings.ts
-│       ├── hooks/useDatabase.ts
-│       ├── services/databaseTransfer.ts
-│       ├── services/dataMaintenanceFlow.ts
-│       └── store/(context + uiContext + dataMaintenanceContext + contracts + modules)
+│       └── store/(uiContext + contracts + reducer/actions/state/selectors/modules)
 ├── layouts/
 │   ├── desktop/
 │   │   └── DesktopShell.tsx
@@ -114,7 +112,7 @@ Cada feature pode ter `domain/` (regras puras), `hooks/` e `store/`. O registro 
    - `FeatureRuntimeProvider` (feedback + `refreshToken`)
    - `UiSettingsProvider` + `DayMoodProvider` + `MobileProvider`
    - `CalendarProvider`
-   - subtree de dados refreshable (`RoutinesProvider` -> `BacklogProvider` -> `PagesProvider` -> `ProjectsProvider` -> `DataMaintenanceProvider`)
+   - subtree de dados refreshable (`RoutinesProvider` -> `BacklogProvider` -> `PagesProvider` -> `ProjectsProvider`)
    - `NotesFeatureProvider` + `TagsProvider` + `CelebrationProvider`
 4. `AgendaContent` conecta hooks publicos das features, monta props de visualizacao e escolhe shell desktop/mobile.
 5. `app/layouts/desktop/DesktopShell.tsx` e `app/layouts/mobile/MobileShell.tsx` organizam a composicao visual de alto nivel.
@@ -125,10 +123,9 @@ Cada feature pode ter `domain/` (regras puras), `hooks/` e `store/`. O registro 
 - `app/features/providers/composition.ts` declara ordem/dependencias de providers; `FeatureProviders.tsx` valida a composicao em tempo de bootstrap (`areProviderDependenciesSatisfied`, throw no modulo).
 - `FeatureRuntime` e estrito: `useFeatureRuntime()` fora do provider gera erro explicito.
 - `refreshToken` remonta apenas o subtree de dados refreshable (nao toda arvore de providers).
-- `settings` foi dividido em dois providers:
+- `settings` tem um provider:
   - `UiSettingsProvider`: tema (slots claro/escuro, sincronizados em `profiles.theme_prefs`)/checkbox/menu/primaryView
-  - `DataMaintenanceProvider`: export/import/clear + feedback + refresh
-- `FeatureProviders.tsx` monta `UiSettingsProvider` e `DataMaintenanceProvider` diretamente. `SettingsProvider` existe em `app/features/settings/store/context.tsx` como facade exportada para compatibilidade, mas nenhuma arvore o monta hoje.
+- `FeatureProviders.tsx` monta `UiSettingsProvider` diretamente.
 - A superficie visual e `data-surface="glass"` (`app/root.tsx`); `crystal` e o nome de um tema claro (`docs/DESIGN.md`).
 
 ## Projetos
@@ -207,9 +204,9 @@ Regra:
 - `app/features/mobile/store/context.tsx`, `app/layouts/mobile/MobileShell.tsx` e `app/layouts/mobile/PagesSheet.tsx` nao podem reintroduzir heuristica de gesto inline nos fluxos criticos
 - rotas top-level (`app/routes/*.tsx`) nao usam `@api/*`, `fetch(` nem `localStorage` (rota fina)
 - `features` nao definem `mapDb*`/`toDb*` nem mappers de payload/realtime (todos ficam em `app/api`)
-- todo `app/features/*/store` tem os arquivos padrao (`state`, `actions`, `reducer`, `selectors`, `context`, `index`); excecoes (`celebration`, `interaction`, `mobile`) ficam allowlistadas no script
+- todo `app/features/*/store` tem os arquivos padrao (`state`, `actions`, `reducer`, `selectors`, `context`, `index`); excecoes (`celebration`, `interaction`, `mobile`, `routines`, `settings`) ficam allowlistadas no script
 
-Alem do script, `tests/feature-providers-composition.test.js` verifica que todo provider declarado em `composition.ts` esta montado em `FeatureProviders.tsx` e que o aninhamento JSX segue `FEATURE_PROVIDER_ORDER`. Regras de negocio dentro de rota alem da heuristica continuam revisao de PR.
+Alem do script, `tests/feature-stores.test.js` verifica que todo provider declarado em `composition.ts` esta montado em `FeatureProviders.tsx` e que o aninhamento JSX segue `FEATURE_PROVIDER_ORDER`. Regras de negocio dentro de rota alem da heuristica continuam revisao de PR.
 
 Arquivo de enforcement:
 - `scripts/check-arch.mjs`

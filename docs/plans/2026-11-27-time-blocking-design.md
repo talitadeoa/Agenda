@@ -187,7 +187,7 @@ Arquivos: `layouts/mobile/WeekSheet.tsx`, `layouts/mobile/mobileSurfaceProps.ts`
 `layouts/mobile/MobileShell.tsx`, `features/mobile/store/*`,
 `components/TimeBlockingView/TimeBlockingView.tsx`, `styles/mobile.css` e
 `styles/time-blocking.css`. Testes: `tests/mobile-surface-props.test.js`,
-`tests/feature-stores.test.js`, `tests/date-utils.test.js`.
+`tests/feature-stores.test.js`, `tests/calendar.test.js`.
 
 ## 6. Integração
 

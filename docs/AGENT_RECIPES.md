@@ -4,7 +4,7 @@ Passo-a-passo das mudanças mais comuns, rastreado em casos reais. Gate: `pnpm r
 
 Âncoras apontam para arquivo e símbolo (`arquivo#Simbolo`), não para número de linha — resolva com grep.
 
-Regras globais (`scripts/check-arch.mjs#rules`): `@api/client` só em `app/api/*`; `shared` não importa `api/core/features/layouts`; `layouts/mobile` não importa `features/*/store/*`; superfície mobile via `interactionActions`; rota top-level sem `@api/*`/`fetch`/`localStorage`; `features` sem `mapDb*`/`toDb*` nem mappers de payload/realtime (mappers em `app/api`); estrutura padrão de `store/` por feature (exceções allowlist). Provider montado em `FeatureProviders.tsx` é verificado por `tests/feature-providers-composition.test.js`.
+Regras globais (`scripts/check-arch.mjs#rules`): `@api/client` só em `app/api/*`; `shared` não importa `api/core/features/layouts`; `layouts/mobile` não importa `features/*/store/*`; superfície mobile via `interactionActions`; rota top-level sem `@api/*`/`fetch`/`localStorage`; `features` sem `mapDb*`/`toDb*` nem mappers de payload/realtime (mappers em `app/api`); estrutura padrão de `store/` por feature (exceções allowlist). Provider montado em `FeatureProviders.tsx` é verificado por `tests/feature-stores.test.js`.
 
 ## 1. Feature slice
 
@@ -46,16 +46,16 @@ export interface DayMoodState {
 </NotesFeatureProvider>
 ```
 
-**O `check:arch` cobra:** `features` sem `@api/client` — use `@api/<entidade>`; `features/mobile` sem `@features/interaction/store`; `shared` sem `features`; estrutura padrão do `store/` (exceções allowlist no script). `FeatureProviders.tsx` valida a ordem declarada em runtime (`areProviderDependenciesSatisfied`) e `tests/feature-providers-composition.test.js` verifica que cada provider declarado está montado na árvore.
+**O `check:arch` cobra:** `features` sem `@api/client` — use `@api/<entidade>`; `features/mobile` sem `@features/interaction/store`; `shared` sem `features`; estrutura padrão do `store/` (exceções allowlist no script). `FeatureProviders.tsx` valida a ordem declarada em runtime (`areProviderDependenciesSatisfied`) e `tests/feature-stores.test.js` verifica que cada provider declarado está montado na árvore.
 
-**Verificar:** `pnpm run check:arch`, `pnpm run typecheck:fast`, `pnpm run test:file --test tests/feature-providers-composition.test.js`, `pnpm run test:file --test tests/feature-stores.test.js`.
+**Verificar:** `pnpm run check:arch`, `pnpm run typecheck:fast`, `pnpm run test:file --test tests/feature-stores.test.js`.
 
 **Armadilhas:**
 - **`composition.ts` não é runtime.** Registrar na ordem sem envolver o provider não monta nada; o teste de composição falha se o componente não estiver montado ou se o aninhamento JSX divergir de `FEATURE_PROVIDER_ORDER`.
-- **Dependência = contexto de leitura.** `notes` depende de `calendar`+`routines`, `celebration` dos três, `data-maintenance` de `routines`+`backlog`+`projects` (`app/features/providers/composition.ts#FEATURE_PROVIDER_DEPENDENCIES`).
+- **Dependência = contexto de leitura.** `notes` depende de `calendar`+`routines` e `celebration` dos três (`app/features/providers/composition.ts#FEATURE_PROVIDER_DEPENDENCIES`).
 - **`useFeatureRuntime()` lança fora do provider** (`app/features/providers/FeatureRuntime.tsx#useFeatureRuntime`). `estatisticas.tsx` e `lunacoes.tsx` montam providers próprios via `app/routes/StandaloneShell.tsx#StandaloneFeatureProviders` (`FeatureRuntimeProvider` + `UiSettingsProvider` + `DayMoodProvider` + `MobileProvider`); provider que use feedback e fique só no `FeatureProviders` não é montado nessas rotas.
 - **Logoff/login duplica dados** se gravar estado remoto no `localStorage` na troca de identidade: `useIdentityReset` antes de `useAuthGatedInit` (`app/features/routines/store/context.tsx#RoutinesProvider`) + `useLocalFallbackSync` (`app/shared/hooks/useLocalFallbackSync.ts#useLocalFallbackSync`).
-- **`routines` não é bom modelo:** `actions/reducer/selectors` são mortos e o provider usa `useState` (`app/features/routines/store/context.tsx#RoutinesProvider`). Copie `dayMood`/`notes`.
+- **`routines` não é bom modelo:** o provider usa `useState` direto (sem reducer/actions; exceção no `check:arch`). Copie `dayMood`/`notes`.
 - **`value` sem `useMemo`** re-renderiza a árvore (`app/features/dayMood/store/context.tsx#DayMoodProvider`).
 - **Realtime exige três registros**: publicação no banco (receita 2), união `TableName` em `app/api/realtime.ts#TableName` e `.on(...)` em `app/api/realtime.ts#subscribeToRealtimeChanges`.
 
@@ -90,7 +90,7 @@ create policy "Users can CRUD own metas" on metas
 
 Mesmo padrão em `data/supabase_schema.sql` (notes/backlog). **Não copie `data/security_hardening_rls.sql`**: ele endurece as tabelas do Better Auth (`user/session/account/verification`) com deny-all e não afeta as do app.
 
-**Verificar:** `pnpm run typecheck:fast` e `pnpm run test:file --test tests/api-mappers.test.js` (modelo: `tests/api-mappers.test.js`). Não há teste de banco: rode a query de conferência do fim da migração (ex.: `data/day_mood_migration.sql`).
+**Verificar:** `pnpm run typecheck:fast` e `pnpm run test:file --test tests/api.test.js` (modelo: `tests/api.test.js`). Não há teste de banco: rode a query de conferência do fim da migração (ex.: `data/day_mood_migration.sql`).
 
 **Armadilhas:**
 - **Tipos são escritos à mão** (sem `supabase gen types`; futuro em `docs/NEXT_STEPS.md`). Coluna no banco sem tipo → erro de TS; tipo sem banco → erro 400.
@@ -188,7 +188,7 @@ const { pageId } = useParams();
 return <AgendaContent activeTab="pages" routePageId={pageId ?? null} />;
 ```
 
-**Regra da rota fina:** sem `@api/client` (`scripts/check-arch.mjs#rules`); rota top-level (`app/routes/*.tsx`) não usa `@api/*`, `fetch(` nem `localStorage` (check automático); em subpastas como `app/routes/agenda/`, chamar `@api/<entidade>` é permitido (`app/routes/agenda/useTaskInteractions.ts`), mas prefira mover para a feature; sem regra de negócio — vai para `features/<x>/domain` ou `app/routes/agenda/application/` (testados direto: `tests/agenda-task-use-cases.test.js`); providers ficam no layout (`app/routes/agenda-shell.tsx`).
+**Regra da rota fina:** sem `@api/client` (`scripts/check-arch.mjs#rules`); rota top-level (`app/routes/*.tsx`) não usa `@api/*`, `fetch(` nem `localStorage` (check automático); em subpastas como `app/routes/agenda/`, chamar `@api/<entidade>` é permitido (`app/routes/agenda/useTaskInteractions.ts`), mas prefira mover para a feature; sem regra de negócio — vai para `features/<x>/domain` ou `app/routes/agenda/application/` (testados direto: `tests/agenda-routes.test.js`); providers ficam no layout (`app/routes/agenda-shell.tsx`).
 
 **Verificar:** `pnpm run typecheck:fast` (roda typegen antes do tsc), `pnpm run check:arch`, `pnpm run test:file --test tests/navigation.test.js`.
 

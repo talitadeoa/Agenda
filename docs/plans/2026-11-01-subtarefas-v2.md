@@ -1,5 +1,7 @@
 # Subtarefas v2 Implementation Plan
 
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Tornar as subtarefas das notas colapsáveis e criáveis nos dois ambientes (desktop e mobile), tirando a cascata automática de conclusão e o atalho `[]`.

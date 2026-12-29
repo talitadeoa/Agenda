@@ -24,8 +24,6 @@ export { useDayMood, DayMoodProvider } from "./dayMood";
 export {
   useTheme,
   useUiSettings,
-  useDatabase,
-  SettingsProvider,
 } from "./settings";
 export { useMobileUI, MobileProvider } from "./mobile";
 export * from "./interaction";

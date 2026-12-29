@@ -39,7 +39,7 @@ tocados sem intervenção humana. Tempo e nº de rodadas são observação, não
 - `app/features/<nova>/{domain,store,hooks,index.ts}` com `state/actions/reducer/selectors/context/index`.
 - Provider declarado em `FEATURE_PROVIDER_ORDER` + `FEATURE_PROVIDER_DEPENDENCIES` e montado em `FeatureProviders.tsx` na posição correta.
 - Reexport em `app/features/index.ts`.
-- Testes de domínio/reducer passando; `tests/feature-providers-composition.test.js` verde.
+- Testes de domínio/reducer passando; `tests/feature-stores.test.js` verde.
 - `pnpm run validate` verde.
 
 **Sinais de tropeço:** copiar `routines` (provider com `useState`), esquecer o barrel `index.ts`, ou declarar no `composition.ts` sem montar o componente.

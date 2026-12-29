@@ -1,5 +1,7 @@
 # Plano: melhoria do desenvolvimento por agentes
 
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
+
 Data: 2026-12-17
 Status: itens 1–6 implementados; restam itens opcionais/revisão manual.
 

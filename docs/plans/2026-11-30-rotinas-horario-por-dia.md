@@ -1,5 +1,7 @@
 # Rotinas com horário por dia da semana
 
+<!-- docs-lint: allow-missing-paths: plano historico; cita arquivos de outro estado do repo. -->
+
 Status: implementado. Complementa
 [2026-11-27-time-blocking-design.md](./2026-11-27-time-blocking-design.md)
 (horário do bloco da rotina) e
@@ -104,5 +106,6 @@ antigos, sem a coluna, importam sem horário por dia — nada muda.
 - `tests/routines-weekday-times.test.js` — sanitização, resolução por data,
   alvo do ajuste, persistência (`frequency_config`, store local, DB),
   ocorrência, grade, chip e CSV.
-- `tests/routines-weekday-times-ui.test.js` — contrato de UI (editor, dia na
-  chamada da grade, controlador, CSS).
+- Contrato de UI (editor, dia na chamada da grade, controlador, CSS) foi
+  unificado em `tests/routines-weekday-times.test.js`; o antigo
+  `tests/routines-weekday-times-ui.test.js` foi removido.

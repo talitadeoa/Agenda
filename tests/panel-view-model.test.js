@@ -20,40 +20,33 @@ import {
   shiftPanelWeek,
 } from "../app/routes/painel/panelViewModel.ts";
 import { resolvePanelQuote } from "../app/routes/painel/dailyQuote.ts";
+import { fixtureFactory } from "./helpers/fixtures.js";
+import { compactCss, read } from "./helpers/source.js";
 
-function note(overrides = {}) {
-  return {
-    id: overrides.id ?? "n",
-    text: "x",
-    isCheckbox: true,
-    completed: false,
-    ...overrides,
-  };
-}
+const note = fixtureFactory({
+  id: "n",
+  text: "x",
+  isCheckbox: true,
+  completed: false,
+});
 
-function routine(overrides = {}) {
-  return {
-    id: overrides.id ?? "r",
-    text: "Rotina",
-    type: "daily",
-    days: [0, 1, 2, 3, 4, 5, 6],
-    ...overrides,
-  };
-}
+const routine = fixtureFactory({
+  id: "r",
+  text: "Rotina",
+  type: "daily",
+  days: [0, 1, 2, 3, 4, 5, 6],
+});
 
-function project(overrides = {}) {
-  return {
-    id: overrides.id ?? "p",
-    name: "Projeto",
-    description: "",
-    area: "Casa",
-    color: 0,
-    archived: false,
-    createdAt: "2026-01-01T00:00:00Z",
-    updatedAt: "2026-01-01T00:00:00Z",
-    ...overrides,
-  };
-}
+const project = fixtureFactory({
+  id: "p",
+  name: "Projeto",
+  description: "",
+  area: "Casa",
+  color: 0,
+  archived: false,
+  createdAt: "2026-01-01T00:00:00Z",
+  updatedAt: "2026-01-01T00:00:00Z",
+});
 
 test("semana: 7 dias começando no domingo, isToday e isSelected", () => {
   const days = buildPanelWeekDays("2026-12-16", "2026-12-16");
@@ -799,4 +792,56 @@ test("divisor: deslogado dá 60% para tarefas e 40% para contexto, logado manté
     }),
     PANEL_CONTEXT_MAX_WIDTH,
   );
+});
+
+
+test("panel-beam.css é carregado no app", () => {
+  const app = compactCss(read("app/app.css"));
+  assert.match(app, /@import "\.\/styles\/panel-beam\.css";/);
+});
+
+test("Border Beam: só o card do painel ativo recebe o efeito, em todos os temas", () => {
+  const css = compactCss(read("app/styles/panel-beam.css"));
+
+  assert.match(
+    css,
+    /\[data-panel-card\]\[data-panel-card-active="true"\]::before/,
+  );
+  assert.match(css, /padding: 1\.5px;/);
+  assert.match(css, /background-size: 200% 100%;/);
+  assert.match(css, /animation: panel-card-beam-sweep 9s linear infinite;/);
+  assert.match(css, /@keyframes panel-card-beam-sweep/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+
+  // O seletor do beam não depende de data-theme: vale para claro e escuro.
+  const beamStart = css.indexOf("[data-panel-card] {");
+  assert.notEqual(beamStart, -1, "bloco do card do painel ausente");
+  const beamEnd = css.indexOf("@media (prefers-reduced-motion", beamStart);
+  assert.notEqual(beamEnd, -1, "media de reduced-motion do beam ausente");
+  assert.equal(
+    css.slice(beamStart, beamEnd).includes("data-theme"),
+    false,
+    "o beam deve valer em todos os temas",
+  );
+});
+
+test("cards do painel marcam e o hook ativa/limpa o beam na interação", () => {
+  for (const file of [
+    "app/routes/painel/PanelSection.tsx",
+    "app/routes/painel/PanelPending.tsx",
+    "app/routes/painel/PanelDayTasks.tsx",
+    "app/routes/painel/PanelRoutines.tsx",
+  ]) {
+    assert.equal(read(file).includes("data-panel-card"), true, file);
+  }
+
+  const view = read("app/routes/painel/PainelView.tsx");
+  assert.equal(view.includes("usePanelCardInteraction"), true);
+
+  const hook = read("app/routes/painel/usePanelCardInteraction.ts");
+  assert.match(hook, /addEventListener\("pointerdown", handlePointerDown, true\)/);
+  assert.match(hook, /addEventListener\("focusin", handleFocusIn, true\)/);
+  assert.match(hook, /setAttribute\(ACTIVE_ATTRIBUTE, "true"\)/);
+  assert.match(hook, /removeAttribute\(ACTIVE_ATTRIBUTE\)/);
+  assert.match(hook, /setActiveCard\(findCard\(event\.target\)\)/);
 });

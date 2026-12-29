@@ -90,7 +90,7 @@
 
 **Files:**
 - Modify: `scripts/css-audit.mjs`
-- Test: `tests/css-contracts.test.js` (ou novo `tests/css-audit-contract.test.js`)
+- Test: `tests/css-contracts.test.js`
 
 **Steps (TDD):**
 1. Escrever teste falhando para nova verificação de “surface scope leak” e uso indevido de `.open` em surface mobile.

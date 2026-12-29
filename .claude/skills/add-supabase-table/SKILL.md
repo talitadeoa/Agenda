@@ -35,7 +35,7 @@ Toda tabela do app tem `user_id` + RLS + policy `for all using (auth.uid() = use
 
 ```bash
 pnpm run typecheck:fast
-pnpm run test:file --test tests/api-mappers.test.js
+pnpm run test:file --test tests/api.test.js
 pnpm run test:file --test tests/agenda-mcp.test.js
 pnpm run check:arch
 ```

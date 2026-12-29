@@ -9,16 +9,14 @@ import {
   selectRoutineTasks,
   shouldPlayCelebration,
 } from "../app/features/celebration/completion.ts";
+import { fixtureFactory } from "./helpers/fixtures.js";
 
-function note(overrides) {
-  return {
-    id: overrides.id ?? "n",
-    text: overrides.text ?? "Tarefa",
-    isCheckbox: overrides.isCheckbox ?? true,
-    completed: overrides.completed ?? false,
-    ...(overrides.routineId ? { routineId: overrides.routineId } : {}),
-  };
-}
+const note = fixtureFactory({
+  id: "n",
+  text: "Tarefa",
+  isCheckbox: true,
+  completed: false,
+});
 
 test("selectDayTasks ignores routine, non-checkbox and blank notes", () => {
   const notes = [

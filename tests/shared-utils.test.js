@@ -14,62 +14,8 @@ import {
   getLocalNoteDates,
   hasLocalDataToSync,
 } from "../app/shared/utils/localStorageSync.ts";
-
-class MemoryStorage {
-  #items = new Map();
-
-  get length() {
-    return this.#items.size;
-  }
-
-  clear() {
-    this.#items.clear();
-    for (const key of Object.keys(this)) delete this[key];
-  }
-
-  getItem(key) {
-    return this.#items.has(key) ? this.#items.get(key) : null;
-  }
-
-  key(index) {
-    return Array.from(this.#items.keys())[index] ?? null;
-  }
-
-  removeItem(key) {
-    this.#items.delete(key);
-    delete this[key];
-  }
-
-  setItem(key, value) {
-    this.#items.set(key, String(value));
-    this[key] = this.#items.get(key);
-  }
-}
-
-function withMockWindow(fn) {
-  const prevWindow = globalThis.window;
-  const prevLocalStorage = globalThis.localStorage;
-
-  const localStorage = new MemoryStorage();
-  globalThis.window = {};
-  globalThis.localStorage = localStorage;
-
-  try {
-    return fn(localStorage);
-  } finally {
-    if (prevWindow === undefined) {
-      delete globalThis.window;
-    } else {
-      globalThis.window = prevWindow;
-    }
-
-    if (prevLocalStorage === undefined) {
-      delete globalThis.localStorage;
-    } else {
-      globalThis.localStorage = prevLocalStorage;
-    }
-  }
-}
+import { withMockWindow } from "./helpers/window.js";
+import { createSessionCache } from "../app/shared/utils/sessionCache.ts";
 
 test("sanitizeAuthError maps known errors to friendly messages", () => {
   assert.equal(
@@ -210,4 +156,138 @@ test("hasLocalDataToSync considera humores do dia e histórico local", () => {
     );
     assert.equal(hasLocalDataToSync(), true);
   });
+});
+
+
+const ENV_MODULE = "../app/core/config/env.ts";
+
+function freshImport() {
+  // Cache-busting para recalcular o singleton `_env` a cada cenário.
+  return import(`${ENV_MODULE}?t=${Math.random()}`);
+}
+
+test("getEnv não explode quando `process` não existe (browser sem .env)", async () => {
+  const originalProcess = globalThis.process;
+  // @ts-expect-error simula browser: sem `process`
+  delete globalThis.process;
+  // @ts-expect-error simula browser
+  globalThis.window = {};
+
+  try {
+    const { getEnv } = await freshImport();
+    const env = getEnv();
+    assert.equal(env.hasSupabaseCredentials, false);
+    assert.equal(env.isBrowser, true);
+  } finally {
+    globalThis.process = originalProcess;
+    // @ts-expect-error limpa o stub
+    delete globalThis.window;
+  }
+});
+
+test("getEnv lê credenciais de import.meta.env quando disponíveis", async () => {
+  const { getEnv } = await freshImport();
+  const env = getEnv();
+  // Sem `.env` no ambiente de teste, não há credenciais reais.
+  assert.equal(typeof env.hasSupabaseCredentials, "boolean");
+  assert.equal(typeof env.isProd, "boolean");
+});
+
+test("getEnv prioriza SUPABASE_URL/SUPABASE_ANON_KEY (sem prefixo VITE_)", async () => {
+  const original = { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY };
+  process.env.SUPABASE_URL = "https://exemplo.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "chave-publica";
+
+  try {
+    const env = (await freshImport()).getEnv();
+    assert.equal(env.supabaseUrl, "https://exemplo.supabase.co");
+    assert.equal(env.supabaseAnonKey, "chave-publica");
+    assert.equal(env.hasSupabaseCredentials, true);
+  } finally {
+    if (original.url === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = original.url;
+    if (original.key === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = original.key;
+  }
+});
+
+test("createSessionCache returns undefined for missing keys", () => {
+  const cache = createSessionCache();
+  assert.equal(cache.get("a"), undefined);
+  assert.equal(cache.has("a"), false);
+});
+
+test("createSessionCache getOrLoad loads once and reuses the value", async () => {
+  const cache = createSessionCache();
+  let loads = 0;
+
+  const first = await cache.getOrLoad("u1", async () => {
+    loads += 1;
+    return { desktop: { firstSeenDate: "2026-02-20" } };
+  });
+  const second = await cache.getOrLoad("u1", async () => {
+    loads += 1;
+    return { desktop: { firstSeenDate: "changed" } };
+  });
+
+  assert.equal(loads, 1);
+  assert.deepEqual(first, { desktop: { firstSeenDate: "2026-02-20" } });
+  assert.equal(first, second);
+});
+
+test("createSessionCache getOrLoad dedupes concurrent loaders", async () => {
+  const cache = createSessionCache();
+  let loads = 0;
+  let release = () => {};
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+
+  const load = () => {
+    loads += 1;
+    return gate.then(() => ({ value: loads }));
+  };
+
+  const pending = [cache.getOrLoad("u1", load), cache.getOrLoad("u1", load)];
+  release();
+  const results = await Promise.all(pending);
+
+  assert.equal(loads, 1);
+  assert.deepEqual(results[0], { value: 1 });
+  assert.equal(results[0], results[1]);
+});
+
+test("createSessionCache does not cache a rejected load", async () => {
+  const cache = createSessionCache();
+  let loads = 0;
+
+  await assert.rejects(
+    cache.getOrLoad("u1", async () => {
+      loads += 1;
+      throw new Error("boom");
+    }),
+  );
+
+  const value = await cache.getOrLoad("u1", async () => {
+    loads += 1;
+    return { ok: true };
+  });
+
+  assert.equal(loads, 2);
+  assert.deepEqual(value, { ok: true });
+});
+
+test("createSessionCache set/clear control the cached value per key", async () => {
+  const cache = createSessionCache();
+
+  cache.set("u1", { a: 1 });
+  cache.set("u2", { b: 2 });
+  assert.deepEqual(cache.get("u1"), { a: 1 });
+
+  cache.clear("u1");
+  assert.equal(cache.has("u1"), false);
+  assert.deepEqual(cache.get("u2"), { b: 2 });
+
+  cache.clear();
+  assert.equal(cache.has("u2"), false);
 });

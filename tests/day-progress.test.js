@@ -8,16 +8,14 @@ import {
   countDayProgress,
   selectDayProgressTasks,
 } from "../app/shared/utils/dayProgress.ts";
+import { fixtureFactory } from "./helpers/fixtures.js";
 
-function note(overrides) {
-  return {
-    id: overrides.id ?? "n",
-    text: "x",
-    isCheckbox: true,
-    completed: false,
-    ...overrides,
-  };
-}
+const note = fixtureFactory({
+  id: "n",
+  text: "x",
+  isCheckbox: true,
+  completed: false,
+});
 
 test("tarefa do dia: topo, checkbox, sem rotina e com texto", () => {
   const notes = [

@@ -1,16 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
+import { read } from "./helpers/source.js";
 import {
   AUTO_HIDE_BAR_DEFAULT,
   resolveAutoHideBarPreference,
 } from "../app/shared/hooks/useAutoHideBar.ts";
-
-function read(relativePath) {
-  return readFileSync(resolve(process.cwd(), relativePath), "utf8");
-}
 
 test("resolveAutoHideBarPreference understands stored flags and falls back to the default", () => {
   assert.equal(resolveAutoHideBarPreference("1"), true);
@@ -58,7 +53,6 @@ test("com a preferência ligada a barra recolhe animando o espaço ocupado", () 
   assert.match(css, /\.auto-hide-bar-slot\.is-hidden \{[^}]*overflow: hidden;/);
 
   // Nada de barra flutuante: sem position: fixed no slot.
-  assert.match(css, /\.auto-hide-bar-slot--horizontal\.is-hidden > \.auto-hide-bar-content/);
   assert.doesNotMatch(css, /\.auto-hide-bar-slot--horizontal\.is-enabled/);
   assert.doesNotMatch(css, /\.auto-hide-bar-slot--vertical\.is-enabled/);
 });

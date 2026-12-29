@@ -30,9 +30,9 @@ Receita completa: `docs/AGENT_RECIPES.md` seção 1. Modelos reais: `app/feature
 ## Armadilhas
 
 - `check:arch` valida a estrutura do `store/` (allowlist para exceções) e proíbe `@api/client` em features — use `@api/<entidade>`.
-- `tests/feature-providers-composition.test.js` falha se um provider declarado não estiver montado em `FeatureProviders.tsx`.
+- `tests/feature-stores.test.js` falha se um provider declarado não estiver montado em `FeatureProviders.tsx`.
 - Logoff/login: `useIdentityReset` antes de `useAuthGatedInit` + `useLocalFallbackSync` para não duplicar dados.
-- `metas`/`routines` têm `actions/reducer/selectors` legados não usados pelo provider.
+- `routines` não tem `actions/reducer/selectors` (exceção no `check:arch`); o provider usa `useState` direto.
 - Rota top-level (estatísticas/lunações/painel) não monta `FeatureProviders`: veja `StandaloneShell.tsx` / `app/routes/painel.tsx`.
 
 ## Verificar
@@ -40,7 +40,6 @@ Receita completa: `docs/AGENT_RECIPES.md` seção 1. Modelos reais: `app/feature
 ```bash
 pnpm run check:arch
 pnpm run typecheck:fast
-pnpm run test:file --test tests/feature-providers-composition.test.js
 pnpm run test:file --test tests/feature-stores.test.js
 ```
 
