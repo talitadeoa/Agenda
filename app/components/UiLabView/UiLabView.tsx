@@ -1007,14 +1007,14 @@ export function UiLabView() {
           <div className="ui-lab-item">
             <div className="ui-lab-item-head">
               <h3>Chapado</h3>
-              <span className="ui-lab-tag">alternativa</span>
+              <span className="ui-lab-tag">adotado no escuro</span>
             </div>
             <div className="lab-topbar-stage">
               <MobileTopbarMock variant="flat" />
             </div>
             <p className="ui-lab-hint">
               Superfície opaca e linha fina, sem gradiente de vidro, blur ou
-              sombra — o mesmo corte chapado dos itens do menu lateral.
+              sombra — nos temas escuros é o estilo da topbar mobile.
             </p>
           </div>
         </div>

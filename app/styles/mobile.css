@@ -1693,4 +1693,59 @@
     border-color: var(--color-theme-accent-primary);
     background-color: var(--color-theme-surface-muted);
   }
+
+  /* Temas escuros: pílula de data e botões Páginas/Painel adotam o chapado do
+     laboratório — azulejo opaco com linha fina, sem vidro, blur ou sombra.
+     Temas claros mantêm o vidro. Fica fora do @layer para vencer a textura de
+     vidro em camada do mobile.css. */
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    :is(.mobile-date-pill, .mobile-topbar-icon:not(.mobile-avatar-button)) {
+    border: 1px solid color-mix(
+      in srgb,
+      var(--color-theme-text-secondary) 24%,
+      transparent
+    );
+    background-color: var(--color-theme-bg-primary);
+    background-image: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    :is(.mobile-date-pill, .mobile-topbar-icon:not(.mobile-avatar-button)):hover {
+    border-color: color-mix(
+      in srgb,
+      var(--color-theme-text-secondary) 42%,
+      transparent
+    );
+    background-color: var(--color-theme-hover);
+    color: var(--color-theme-text-primary);
+  }
+
+  [data-surface="glass"]:is(
+      [data-theme="dark"],
+      [data-theme="catppuccin"],
+      [data-theme="obsidian-forge"],
+      [data-theme="midnight"],
+      [data-theme="dracula-night"]
+    )
+    :is(.mobile-date-pill, .mobile-topbar-icon:not(.mobile-avatar-button)):focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--color-theme-bg-secondary),
+      0 0 0 4px var(--color-theme-accent-primary);
+  }
 }

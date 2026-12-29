@@ -412,3 +412,43 @@ test("botões do menu lateral mobile no escuro viram azulejos chapados", () => {
   // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
   assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
 });
+
+test("pílula de data e botões Páginas/Painel no escuro usam o chapado do laboratório", () => {
+  const mobile = compactCss(loadCss("app/styles/mobile.css"));
+  const layerEnd = mobile.indexOf(
+    "Fica fora do @layer de propósito: o fundo de `.notes-container` em glass.css",
+  );
+  assert.notEqual(layerEnd, -1, "âncora do fim do @layer components não encontrada");
+
+  const darkScope =
+    /\[data-surface="glass"]:is\( \[data-theme="dark"], \[data-theme="catppuccin"], \[data-theme="obsidian-forge"], \[data-theme="midnight"], \[data-theme="dracula-night"] \) :is\(\.mobile-date-pill, \.mobile-topbar-icon:not\(\.mobile-avatar-button\)\)/;
+  const rule = mobile.match(new RegExp(`${darkScope.source} \\{([^}]*)\\}`));
+  assert.notEqual(rule, null, "regra chapada da topbar mobile ausente");
+
+  const body = rule[1];
+  assert.match(body, /border:\s*1px solid color-mix\(/);
+  assert.match(body, /background-color:\s*var\(--color-theme-bg-primary\);/);
+  assert.match(body, /background-image:\s*none;/);
+  assert.match(body, /box-shadow:\s*none;/);
+  assert.match(body, /backdrop-filter:\s*none;/);
+  assert.equal(
+    body.includes("--glass"),
+    false,
+    "a topbar escura não deve carregar tokens de vidro",
+  );
+
+  const hover = mobile.match(new RegExp(`${darkScope.source}:hover \\{([^}]*)\\}`));
+  assert.notEqual(hover, null, "estado de hover do chapado ausente");
+  assert.match(hover[1], /border-color:\s*color-mix\(/);
+  assert.match(hover[1], /background-color:\s*var\(--color-theme-hover\);/);
+
+  assert.match(
+    mobile,
+    new RegExp(`${darkScope.source}:focus-visible \\{[^}]*box-shadow:`),
+  );
+
+  // Só nos temas escuros — o seletor carrega a lista de temas escuros.
+  assert.match(rule[0], /\[data-theme="catppuccin"]/);
+  // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
+  assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
+});
