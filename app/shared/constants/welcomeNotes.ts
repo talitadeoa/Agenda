@@ -15,7 +15,7 @@ const DESKTOP_WELCOME_NOTES: Omit<NoteBlock, "id">[] = [
     completed: false,
   },
   {
-    text: "Use a caixa de pesquisa para encontrar rapidamente notas e tarefas pelo texto.",
+    text: "Dá pra organizar as anotações com #tags #desse #jeito. E você pode usar a caixa de pesquisa pra encontrar rapidamente notas relacionadas a tag. Algumas que uso são #nome-projeto e #ideia-presente-pra-namorada.",
     isCheckbox: false,
     completed: false,
   },
@@ -68,6 +68,11 @@ const MOBILE_WELCOME_NOTES: Omit<NoteBlock, "id">[] = [
   },
   {
     text: "🔁 Adicione em Rotinas e marque quando concluir.\nElas vão reaparecer automaticamente a cada semana, quinzena ou mês, prontinhas para serem marcadas de novo.",
+    isCheckbox: false,
+    completed: false,
+  },
+  {
+    text: "🏷️ Organize suas anotações com #tags #assim.\nDepois é só usar a busca para encontrar tudo relacionado àquela tag.\nAlgumas que uso são #nome-projeto, #ideia-presente-pra-namorada e #consulta-importante.",
     isCheckbox: false,
     completed: false,
   },
