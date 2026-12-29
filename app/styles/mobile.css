@@ -345,6 +345,7 @@
       padding-bottom: calc(190px + var(--mobile-safe-bottom));
       padding-left: calc(20px + var(--mobile-safe-left));
       padding-right: calc(20px + var(--mobile-safe-right));
+      background: transparent;
       touch-action: pan-y;
       overscroll-behavior-y: contain;
     }
