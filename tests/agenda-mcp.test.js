@@ -5,6 +5,7 @@ import {
   TABLES,
   TOOLS,
   assertColumns,
+  attachProjectTaskSchedules,
   buildNoteTree,
   buildQuery,
   buildSearchOr,
@@ -13,8 +14,12 @@ import {
   computeProjectProgress,
   describeSchema,
   encodeFilter,
+  findProjectTaskScheduleCandidates,
   mainMoonPhaseForDate,
+  normalizeScheduleDate,
+  planProjectTaskSchedule,
   readResource,
+  resolveBacklogTask,
   resolveStatsWindow,
   sanitizeProjectImageUrl,
   tableDef,
@@ -30,6 +35,8 @@ const WRITE_TOOLS = [
   "agenda_create_project",
   "agenda_update_project",
   "agenda_set_project_image",
+  "agenda_schedule_project_task",
+  "agenda_set_farol",
 ];
 
 const READ_TOOLS = [
@@ -43,6 +50,7 @@ const READ_TOOLS = [
   "agenda_project",
   "agenda_stats",
   "agenda_today",
+  "agenda_farol",
 ];
 
 test("every table declares writable columns inside its readable columns", () => {
@@ -299,6 +307,291 @@ test("project tools preview writes with dry_run and validate fields without netw
       dry_run: true,
     }),
     /Nada para atualizar/,
+  );
+});
+
+test("normalizeScheduleDate accepts real dates and treats empty as clear", () => {
+  assert.equal(normalizeScheduleDate("2027-01-05"), "2027-01-05");
+  assert.equal(normalizeScheduleDate(" 2027-01-05 "), "2027-01-05");
+  assert.equal(normalizeScheduleDate(""), null);
+  assert.equal(normalizeScheduleDate(null), null);
+  assert.equal(normalizeScheduleDate(undefined), null);
+  assert.throws(() => normalizeScheduleDate("05/01/2027"), /date inválida/);
+  assert.throws(() => normalizeScheduleDate("2027-02-30"), /data real/);
+});
+
+test("resolveBacklogTask resolves by id, exact text and case-insensitive fallback", () => {
+  const tasks = [
+    { id: "t1", text: "Prazos", project_id: "p1" },
+    { id: "t2", text: "Revisar", project_id: "p1" },
+    { id: "t3", text: "Outro", project_id: "p2" },
+  ];
+  assert.equal(resolveBacklogTask(tasks, { taskId: "t2" }).id, "t2");
+  assert.equal(resolveBacklogTask(tasks, { text: " prazos " }).id, "t1");
+  assert.equal(resolveBacklogTask(tasks, { text: "REVISAR" }).id, "t2");
+  assert.throws(() => resolveBacklogTask(tasks, { taskId: "x" }), /não encontrada/);
+  assert.throws(() => resolveBacklogTask(tasks, { text: "nada" }), /Nenhuma tarefa/);
+  assert.throws(
+    () =>
+      resolveBacklogTask(
+        [
+          { id: "a", text: "Igual", project_id: "p1" },
+          { id: "b", text: "Igual", project_id: "p1" },
+        ],
+        { text: "igual" },
+      ),
+    /Mais de uma tarefa/,
+  );
+});
+
+test("attachProjectTaskSchedules maps scheduled_date from parent source_id notes", () => {
+  const tasks = [
+    { id: "t1", text: "a" },
+    { id: "t2", text: "b" },
+  ];
+  const notes = [
+    { id: "n1", parent_id: null, source_id: "t1", date: "2027-01-05" },
+    { id: "n2", parent_id: null, source_id: "t1", date: "2027-02-05" },
+    { id: "n3", parent_id: "n1", source_id: "t1", date: "2027-01-05" },
+    { id: "n4", parent_id: null, source_id: null, date: "2027-01-06" },
+  ];
+  const attached = attachProjectTaskSchedules(tasks, notes);
+  assert.deepEqual(attached[0], {
+    ...tasks[0],
+    scheduled_date: "2027-01-05",
+    scheduled_note_id: "n1",
+  });
+  assert.deepEqual(attached[1], {
+    ...tasks[1],
+    scheduled_date: null,
+    scheduled_note_id: null,
+  });
+});
+
+test("findProjectTaskScheduleCandidates finds linked notes and orphan same-text notes", () => {
+  const task = { id: "t-new", project_id: "p1", text: "Prazos" };
+  const parentNotes = [
+    { id: "linked", parent_id: null, project_id: "p1", source_id: "t-new", text: "Outro" },
+    { id: "orphan", parent_id: null, project_id: "p1", source_id: "t-old", text: "Prazos" },
+    { id: "loose", parent_id: null, project_id: "p1", source_id: null, text: "Prazos" },
+    { id: "other", parent_id: null, project_id: "p2", source_id: "t-old", text: "Prazos" },
+    { id: "child", parent_id: "orphan", project_id: "p1", source_id: "t-old", text: "Prazos" },
+  ];
+  const { linked, orphans, candidates } = findProjectTaskScheduleCandidates({
+    task,
+    liveTaskIds: ["t-new", "t-other"],
+    parentNotes,
+  });
+  assert.deepEqual(linked.map((note) => note.id), ["linked"]);
+  assert.deepEqual(orphans.map((note) => note.id), ["orphan"]);
+  assert.deepEqual(candidates.map((note) => note.id), ["linked", "orphan"]);
+});
+
+test("planProjectTaskSchedule creates linked parent and subtasks without duplicating", () => {
+  const task = {
+    id: "t1",
+    project_id: "p1",
+    text: "Live",
+    completed: false,
+    subtasks: [
+      { id: "s1", text: "Testar", completed: true },
+      { id: "s2", text: "  ", completed: false },
+      { id: "s3", text: "Publicar", completed: false },
+    ],
+  };
+  const plan = planProjectTaskSchedule({
+    task,
+    date: "2027-01-19",
+    liveTaskIds: ["t1"],
+    parentNotes: [],
+    childNotes: [],
+    newParentId: "n-new",
+    newChildIds: ["c1", "c2"],
+    order: 4,
+  });
+  assert.equal(plan.action, "create");
+  assert.equal(plan.note_id, "n-new");
+  assert.deepEqual(plan.parent_insert, {
+    id: "n-new",
+    date: "2027-01-19",
+    text: "Live",
+    is_checkbox: true,
+    completed: false,
+    completed_at: null,
+    parent_id: null,
+    project_id: "p1",
+    source_id: "t1",
+    order: 4,
+  });
+  assert.equal(plan.child_inserts.length, 2);
+  assert.deepEqual(
+    plan.child_inserts.map((child) => [
+      child.id,
+      child.parent_id,
+      child.source_id,
+      child.date,
+      child.order,
+      child.completed,
+    ]),
+    [
+      ["c1", "n-new", null, "2027-01-19", 5, true],
+      ["c2", "n-new", null, "2027-01-19", 6, false],
+    ],
+  );
+  assert.deepEqual(plan.delete_parent_ids, []);
+});
+
+test("planProjectTaskSchedule moves parent and children dates together", () => {
+  const task = { id: "t1", project_id: "p1", text: "Live" };
+  const parentNotes = [
+    { id: "n1", date: "2027-01-05", text: "Live", parent_id: null, project_id: "p1", source_id: "t1" },
+  ];
+  const childNotes = [
+    { id: "c1", date: "2027-01-05", parent_id: "n1", project_id: "p1", source_id: null },
+    { id: "c2", date: "2027-01-05", parent_id: "n1", project_id: "p1", source_id: "s3" },
+  ];
+  const plan = planProjectTaskSchedule({
+    task,
+    date: "2027-01-10",
+    liveTaskIds: ["t1"],
+    parentNotes,
+    childNotes,
+  });
+  assert.equal(plan.action, "moved");
+  assert.equal(plan.note_id, "n1");
+  assert.deepEqual(plan.parent_update, { id: "n1", data: { date: "2027-01-10" } });
+  assert.deepEqual(plan.child_updates, [
+    { id: "c1", data: { date: "2027-01-10" } },
+    { id: "c2", data: { date: "2027-01-10" } },
+  ]);
+  assert.deepEqual(plan.children, [
+    { id: "c1", date: "2027-01-10" },
+    { id: "c2", date: "2027-01-10" },
+  ]);
+
+  const same = planProjectTaskSchedule({
+    task,
+    date: "2027-01-05",
+    liveTaskIds: ["t1"],
+    parentNotes,
+    childNotes,
+  });
+  assert.equal(same.action, "unchanged");
+  assert.equal(same.parent_update, null);
+  assert.deepEqual(same.child_updates, []);
+});
+
+test("planProjectTaskSchedule adopts orphan scheduled note instead of creating duplicate", () => {
+  const task = { id: "t-new", project_id: "p1", text: "Prazos" };
+  const parentNotes = [
+    { id: "orphan", date: "2027-01-05", text: "Prazos", parent_id: null, project_id: "p1", source_id: "t-old" },
+    { id: "loose", date: "2027-01-06", text: "Prazos", parent_id: null, project_id: "p1", source_id: null },
+  ];
+  const childNotes = [{ id: "c1", date: "2027-01-05", parent_id: "orphan", project_id: "p1" }];
+  const plan = planProjectTaskSchedule({
+    task,
+    date: "2027-02-01",
+    liveTaskIds: ["t-new"],
+    parentNotes,
+    childNotes,
+  });
+  assert.equal(plan.action, "linked");
+  assert.equal(plan.note_id, "orphan");
+  assert.equal(plan.relinked_from, "t-old");
+  assert.deepEqual(plan.parent_update, {
+    id: "orphan",
+    data: { date: "2027-02-01", source_id: "t-new" },
+  });
+  assert.deepEqual(plan.child_updates, [{ id: "c1", data: { date: "2027-02-01" } }]);
+  assert.equal(plan.parent_insert, null);
+  assert.deepEqual(plan.delete_parent_ids, []);
+});
+
+test("planProjectTaskSchedule dedupes repeated schedules preferring the target date", () => {
+  const task = { id: "t1", project_id: "p1", text: "Live" };
+  const parentNotes = [
+    { id: "a", date: "2027-01-05", text: "Live", parent_id: null, project_id: "p1", source_id: "t1" },
+    { id: "b", date: "2027-01-10", text: "Live", parent_id: null, project_id: "p1", source_id: "t1" },
+  ];
+  const childNotes = [{ id: "ca", date: "2027-01-05", parent_id: "a", project_id: "p1" }];
+  const plan = planProjectTaskSchedule({
+    task,
+    date: "2027-01-10",
+    liveTaskIds: ["t1"],
+    parentNotes,
+    childNotes,
+  });
+  assert.equal(plan.action, "updated");
+  assert.equal(plan.note_id, "b");
+  assert.equal(plan.parent_update, null);
+  assert.deepEqual(plan.delete_parent_ids, ["a"]);
+  assert.deepEqual(plan.delete_child_ids, ["ca"]);
+});
+
+test("planProjectTaskSchedule clears dates deleting parent and children notes", () => {
+  const task = { id: "t1", project_id: "p1", text: "Live" };
+  const parentNotes = [
+    { id: "n1", date: "2027-01-05", text: "Live", parent_id: null, project_id: "p1", source_id: "t1" },
+  ];
+  const childNotes = [{ id: "c1", date: "2027-01-05", parent_id: "n1", project_id: "p1" }];
+  const plan = planProjectTaskSchedule({
+    task,
+    date: "",
+    liveTaskIds: ["t1"],
+    parentNotes,
+    childNotes,
+  });
+  assert.equal(plan.action, "clear");
+  assert.equal(plan.date, null);
+  assert.deepEqual(plan.delete_parent_ids, ["n1"]);
+  assert.deepEqual(plan.delete_child_ids, ["c1"]);
+
+  const none = planProjectTaskSchedule({
+    task,
+    date: null,
+    liveTaskIds: ["t1"],
+    parentNotes: [],
+    childNotes: [],
+  });
+  assert.equal(none.action, "unchanged");
+  assert.deepEqual(none.delete_parent_ids, []);
+
+  assert.throws(
+    () =>
+      planProjectTaskSchedule({
+        task: { id: "b1", project_id: null, text: "Solto" },
+        date: "2027-01-05",
+      }),
+    /não pertence a um projeto/,
+  );
+});
+
+test("schedule tool validates date and task identity before network", async () => {
+  await assert.rejects(
+    callTool("agenda_schedule_project_task", {
+      task_id: "x",
+      date: "2026-02-30",
+      confirm: false,
+      dry_run: true,
+    }),
+    /date inválida/,
+  );
+  await assert.rejects(
+    callTool("agenda_schedule_project_task", {
+      date: "2027-01-05",
+      confirm: false,
+      dry_run: true,
+    }),
+    /Informe task_id ou text/,
+  );
+  await assert.rejects(
+    callTool("agenda_schedule_project_task", {
+      text: "x",
+      date: "2027-01-05",
+      confirm: false,
+      dry_run: true,
+    }),
+    /Informe project_id ou project_name/,
   );
 });
 

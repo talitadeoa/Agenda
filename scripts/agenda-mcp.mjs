@@ -7,6 +7,7 @@
  */
 
 import fs from "node:fs";
+import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -157,7 +158,7 @@ export const TABLES = {
   },
   profiles: {
     userScoped: false,
-    columns: ["id", "username", "updated_at"],
+    columns: ["id", "username", "farol_prefs", "updated_at"],
     writable: ["username"],
     searchable: ["username"],
   },
@@ -187,15 +188,16 @@ export const TABLE_NAMES = Object.keys(TABLES);
 
 export const TABLE_NOTES = {
   notes:
-    "Tarefas/notas por dia. parent_id liga subtarefa ao pai; routine_id marca ocorrência de rotina; project_id/source_id ligam a tarefa do backlog/projeto; start_time/end_time em HH:MM:SS; completed_at ISO ao concluir.",
+    "Tarefas/notas por dia. parent_id liga subtarefa ao pai; routine_id marca ocorrência de rotina; project_id/source_id ligam a tarefa do backlog/projeto; start_time/end_time em HH:MM:SS; completed_at ISO ao concluir. Tarefa de projeto agendada = note com parent_id null, source_id = backlog.id e project_id = backlog.project_id; as subtarefas são notes filhas (parent_id = note.id) na mesma data. Use agenda_schedule_project_task para definir/mudar/remover a data sem duplicar notas.",
   routines:
     "Rotinas recorrentes. type = daily | weekly | monthly | lunar. frequency_config guarda days, weekInterval, monthDays, lastDayOfMonth, moon_phase, horários (startTime/endTime/weekdayTimes) e projectId.",
   backlog:
-    "Pendências/ideias. project_id liga a projeto; section agrupa; subtasks é array JSON; order é a ordem manual.",
+    "Pendências/ideias. project_id liga a projeto; section agrupa; subtasks é array JSON; order é a ordem manual. O backlog não tem coluna de data: a data de uma tarefa de projeto fica em uma note agendada com source_id = backlog.id (veja notes) e deve ser alterada só via agenda_schedule_project_task, sem recriar a tarefa.",
   projects:
-    "Projetos. name/description/area/color (0..5)/image_url/archived/order. image_url é o link http(s) da foto de capa; string vazia remove a foto e usa a capa gerada pela cor. As tarefas são itens de backlog com project_id, as notas agendadas têm notes.project_id e as rotinas usam frequency_config.projectId; o progresso é derivado (não persistido). Para criar/editar projeto ou foto use agenda_create_project, agenda_update_project e agenda_set_project_image.",
+    "Projetos. name/description/area/color (0..5)/image_url/archived/order. image_url é o link http(s) da foto de capa; string vazia remove a foto e usa a capa gerada pela cor. As tarefas são itens de backlog com project_id, as notas agendadas têm notes.project_id e source_id = backlog.id, e as rotinas usam frequency_config.projectId; o progresso é derivado (não persistido). Para criar/editar projeto ou foto use agenda_create_project, agenda_update_project e agenda_set_project_image. Para dar data a uma tarefa use agenda_schedule_project_task.",
   pages: "Páginas com title/content (HTML sanitizado) e pinned.",
-  profiles: "Perfil do usuário (username etc.).",
+  profiles:
+    "Perfil do usuário (username, farol_prefs etc.). O farol do painel fica em profiles.farol_prefs e deve ser lido/alterado com agenda_farol e agenda_set_farol (ritmo, amplitude, brilho, motivo).",
   day_moods: "Humor do dia: date, emoji, note.",
   day_mood_history: "Histórico de humores selecionados (date, emoji, note, selected_at).",
 };
@@ -216,6 +218,86 @@ export function describeSchema(table) {
   return table ? entries[table] : { tables: entries };
 }
 
+export const FAROL_OPTIONS = {
+  ritmo: ["lento", "normal", "rapido"],
+  amplitude: ["baixa", "media", "alta"],
+  brilho: ["suave", "normal", "intenso"],
+};
+
+export const DEFAULT_FAROL_PREFS = {
+  ritmo: "normal",
+  amplitude: "media",
+  brilho: "normal",
+  motivo: "",
+  updatedAt: null,
+};
+
+const FAROL_FIELDS = ["ritmo", "amplitude", "brilho", "motivo"];
+
+function pickFarolOption(value, options, fallback) {
+  return typeof value === "string" && options.includes(value) ? value : fallback;
+}
+
+export function parseFarolPrefs(raw) {
+  let value = raw;
+  if (typeof value === "string") {
+    if (!value.trim()) return { ...DEFAULT_FAROL_PREFS };
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return { ...DEFAULT_FAROL_PREFS };
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { ...DEFAULT_FAROL_PREFS };
+  }
+  return {
+    ritmo: pickFarolOption(value.ritmo, FAROL_OPTIONS.ritmo, DEFAULT_FAROL_PREFS.ritmo),
+    amplitude: pickFarolOption(
+      value.amplitude,
+      FAROL_OPTIONS.amplitude,
+      DEFAULT_FAROL_PREFS.amplitude,
+    ),
+    brilho: pickFarolOption(value.brilho, FAROL_OPTIONS.brilho, DEFAULT_FAROL_PREFS.brilho),
+    motivo:
+      typeof value.motivo === "string"
+        ? value.motivo.trim().slice(0, 280)
+        : DEFAULT_FAROL_PREFS.motivo,
+    updatedAt:
+      typeof value.updatedAt === "string" && value.updatedAt.trim()
+        ? value.updatedAt
+        : null,
+  };
+}
+
+/** Mescla campos parciais do farol sobre o valor atual, validando as opções. */
+export function resolveFarolPrefsUpdate(current, input = {}, now = new Date().toISOString()) {
+  const provided = FAROL_FIELDS.filter((field) => input[field] !== undefined);
+  if (provided.length === 0) {
+    throw new Error(
+      `Informe ao menos um campo do farol: ${FAROL_FIELDS.join(", ")}.`,
+    );
+  }
+  const next = parseFarolPrefs(current);
+  for (const key of ["ritmo", "amplitude", "brilho"]) {
+    if (input[key] === undefined || input[key] === null) continue;
+    if (typeof input[key] !== "string" || !FAROL_OPTIONS[key].includes(input[key])) {
+      throw new Error(
+        `Valor inválido para ${key}: "${input[key]}". Use: ${FAROL_OPTIONS[key].join(" | ")}.`,
+      );
+    }
+    next[key] = input[key];
+  }
+  if (input.motivo !== undefined) {
+    if (input.motivo !== null && typeof input.motivo !== "string") {
+      throw new Error("motivo deve ser texto curto (até 280 caracteres).");
+    }
+    next.motivo = input.motivo === null ? "" : input.motivo.trim().slice(0, 280);
+  }
+  next.updatedAt = typeof now === "string" && now ? now : new Date().toISOString();
+  return next;
+}
+
 export function buildNoteTree(notes = []) {
   const byId = new Map();
   for (const note of notes) {
@@ -234,6 +316,267 @@ export function computeProjectProgress(tasks = []) {
   const total = tasks.length;
   const completed = tasks.filter((task) => task.completed === true).length;
   return { completed, total, ratio: total > 0 ? completed / total : null };
+}
+
+/** Anexa a data agendada (note com source_id = backlog.id) a cada tarefa do projeto. */
+export function attachProjectTaskSchedules(tasks = [], scheduledNotes = []) {
+  const bySource = new Map();
+  for (const note of scheduledNotes) {
+    if (!note.source_id || note.parent_id) continue;
+    if (!bySource.has(note.source_id)) bySource.set(note.source_id, note);
+  }
+  return tasks.map((task) => {
+    const scheduled = bySource.get(task.id);
+    return {
+      ...task,
+      scheduled_date: scheduled?.date ?? null,
+      scheduled_note_id: scheduled?.id ?? null,
+    };
+  });
+}
+
+/** Aceita YYYY-MM-DD; vazio/null remove a data. */
+export function normalizeScheduleDate(value) {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") {
+    throw new Error("date deve ser uma data YYYY-MM-DD (ou vazio/null para remover a data).");
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    throw new Error(
+      `date inválida: "${value}". Use YYYY-MM-DD ou vazio/null para remover a data.`,
+    );
+  }
+  const parsed = parseUtcDate(trimmed);
+  if (!parsed || formatUtcDate(parsed) !== trimmed) {
+    throw new Error(`date inválida: "${value}". Use uma data real no formato YYYY-MM-DD.`);
+  }
+  return trimmed;
+}
+
+/** Resolve uma tarefa do backlog por id ou pelo texto (exato, depois case-insensitive). */
+export function resolveBacklogTask(tasks = [], { taskId, text } = {}) {
+  if (taskId) {
+    const byId = tasks.find((task) => task.id === taskId);
+    if (!byId) throw new Error(`Tarefa ${taskId} não encontrada no backlog.`);
+    return byId;
+  }
+  const wanted = typeof text === "string" ? text.trim() : "";
+  if (!wanted) throw new Error("Informe task_id ou text (com project_id/project_name) da tarefa.");
+  const exact = tasks.filter((task) => String(task.text ?? "").trim() === wanted);
+  if (exact.length === 1) return exact[0];
+  if (exact.length > 1) {
+    throw new Error(
+      `Mais de uma tarefa com o texto "${wanted}": ${exact.map((task) => task.id).join(", ")}. Informe task_id.`,
+    );
+  }
+  const folded = wanted.toLocaleLowerCase("pt-BR");
+  const loose = tasks.filter(
+    (task) => String(task.text ?? "").trim().toLocaleLowerCase("pt-BR") === folded,
+  );
+  if (loose.length === 1) return loose[0];
+  if (loose.length > 1) {
+    throw new Error(
+      `Mais de uma tarefa parecida com "${wanted}": ${loose.map((task) => task.id).join(", ")}. Informe task_id.`,
+    );
+  }
+  throw new Error(`Nenhuma tarefa com o texto "${wanted}" no projeto.`);
+}
+
+/**
+ * Notas candidatas a representar o agendamento de uma tarefa: as ligadas por
+ * source_id e, como reparo, notas órfãs da mesma pasta/texto (source_id que não
+ * aponta para nenhuma tarefa viva do projeto, ex.: tarefa recriada).
+ */
+export function findProjectTaskScheduleCandidates({ task, liveTaskIds = [], parentNotes = [] }) {
+  const taskId = task?.id;
+  const projectId = task?.project_id;
+  const taskText = String(task?.text ?? "").trim();
+  const live = new Set(liveTaskIds);
+  const parents = parentNotes.filter(
+    (note) => !note.parent_id && (note.project_id === projectId || note.source_id === taskId),
+  );
+  const linked = parents.filter((note) => note.source_id === taskId);
+  const orphans = taskText
+    ? parents.filter(
+        (note) =>
+          note.source_id &&
+          note.source_id !== taskId &&
+          !live.has(note.source_id) &&
+          String(note.text ?? "").trim() === taskText,
+      )
+    : [];
+  return { linked, orphans, candidates: [...linked, ...orphans] };
+}
+
+function taskSubtaskCount(task) {
+  if (!Array.isArray(task?.subtasks)) return 0;
+  return task.subtasks.filter((subtask) => String(subtask?.text ?? "").trim()).length;
+}
+
+export function planProjectTaskSchedule({
+  task,
+  date,
+  liveTaskIds = [],
+  parentNotes = [],
+  childNotes = [],
+  newParentId,
+  newChildIds = [],
+  order = 0,
+}) {
+  if (!task?.id) throw new Error("Tarefa inválida para agendamento.");
+  if (!task.project_id) {
+    throw new Error("A tarefa não pertence a um projeto; só tarefas de projeto podem receber data.");
+  }
+  const targetDate = normalizeScheduleDate(date);
+  const { candidates } = findProjectTaskScheduleCandidates({
+    task,
+    liveTaskIds: [...liveTaskIds, task.id],
+    parentNotes,
+  });
+  const childByParent = new Map();
+  for (const child of childNotes) {
+    if (!child.parent_id) continue;
+    const list = childByParent.get(child.parent_id) ?? [];
+    list.push(child);
+    childByParent.set(child.parent_id, list);
+  }
+
+  if (targetDate === null) {
+    const deleteChildIds = [];
+    for (const parent of candidates) {
+      for (const child of childByParent.get(parent.id) ?? []) deleteChildIds.push(child.id);
+    }
+    const deleteParentIds = candidates.map((parent) => parent.id);
+    return {
+      action: deleteParentIds.length ? "clear" : "unchanged",
+      task_id: task.id,
+      project_id: task.project_id,
+      date: null,
+      note_id: null,
+      children: [],
+      relinked_from: null,
+      parent_insert: null,
+      child_inserts: [],
+      parent_update: null,
+      child_updates: [],
+      delete_parent_ids: deleteParentIds,
+      delete_child_ids: deleteChildIds,
+    };
+  }
+
+  if (candidates.length === 0) {
+    if (!newParentId) throw new Error("newParentId é obrigatório para criar o agendamento.");
+    const parentInsert = {
+      id: newParentId,
+      date: targetDate,
+      text: task.text ?? "",
+      is_checkbox: true,
+      completed: Boolean(task.completed),
+      completed_at: task.completed_at ?? null,
+      parent_id: null,
+      project_id: task.project_id,
+      source_id: task.id,
+      order,
+    };
+    const childInserts = [];
+    let subtaskIndex = 0;
+    for (const subtask of Array.isArray(task.subtasks) ? task.subtasks : []) {
+      if (!String(subtask?.text ?? "").trim()) continue;
+      const childId = newChildIds[subtaskIndex];
+      if (!childId) throw new Error("newChildIds insuficientes para as subtarefas da tarefa.");
+      childInserts.push({
+        id: childId,
+        date: targetDate,
+        text: subtask.text,
+        is_checkbox: true,
+        completed: Boolean(subtask.completed),
+        completed_at: subtask.completed_at ?? null,
+        parent_id: newParentId,
+        project_id: task.project_id,
+        source_id: null,
+        order: order + 1 + subtaskIndex,
+      });
+      subtaskIndex += 1;
+    }
+    return {
+      action: "create",
+      task_id: task.id,
+      project_id: task.project_id,
+      date: targetDate,
+      note_id: newParentId,
+      children: childInserts.map((child) => ({ id: child.id, date: child.date })),
+      relinked_from: null,
+      parent_insert: parentInsert,
+      child_inserts: childInserts,
+      parent_update: null,
+      child_updates: [],
+      delete_parent_ids: [],
+      delete_child_ids: [],
+    };
+  }
+
+  const ranked = [...candidates].sort((a, b) => {
+    const aLinked = a.source_id === task.id ? 0 : 1;
+    const bLinked = b.source_id === task.id ? 0 : 1;
+    if (aLinked !== bLinked) return aLinked - bLinked;
+    const aSameDate = a.date === targetDate ? 0 : 1;
+    const bSameDate = b.date === targetDate ? 0 : 1;
+    if (aSameDate !== bSameDate) return aSameDate - bSameDate;
+    const byDate = String(a.date ?? "").localeCompare(String(b.date ?? ""));
+    if (byDate !== 0) return byDate;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  const keeper = ranked[0];
+  const duplicates = ranked.slice(1);
+  const adopted = keeper.source_id !== task.id;
+
+  const parentData = {};
+  if (keeper.date !== targetDate) parentData.date = targetDate;
+  if (keeper.project_id !== task.project_id) parentData.project_id = task.project_id;
+  if (keeper.source_id !== task.id) parentData.source_id = task.id;
+  const parentUpdate = Object.keys(parentData).length ? { id: keeper.id, data: parentData } : null;
+
+  const keeperChildren = childByParent.get(keeper.id) ?? [];
+  const childUpdates = [];
+  for (const child of keeperChildren) {
+    const data = {};
+    if (child.date !== targetDate) data.date = targetDate;
+    if (child.project_id !== task.project_id) data.project_id = task.project_id;
+    if (Object.keys(data).length) childUpdates.push({ id: child.id, data });
+  }
+
+  const deleteParentIds = [];
+  const deleteChildIds = [];
+  for (const duplicate of duplicates) {
+    deleteParentIds.push(duplicate.id);
+    for (const child of childByParent.get(duplicate.id) ?? []) deleteChildIds.push(child.id);
+  }
+
+  const changed = Boolean(parentUpdate || childUpdates.length || duplicates.length);
+  const action = !changed
+    ? "unchanged"
+    : adopted
+      ? "linked"
+      : parentUpdate?.data?.date
+        ? "moved"
+        : "updated";
+  return {
+    action,
+    task_id: task.id,
+    project_id: task.project_id,
+    date: targetDate,
+    note_id: keeper.id,
+    children: keeperChildren.map((child) => ({ id: child.id, date: targetDate })),
+    relinked_from: adopted ? keeper.source_id : null,
+    parent_insert: null,
+    child_inserts: [],
+    parent_update: parentUpdate,
+    child_updates: childUpdates,
+    delete_parent_ids: deleteParentIds,
+    delete_child_ids: deleteChildIds,
+  };
 }
 
 export const PROJECT_IMAGE_URL_MAX_LENGTH = 2048;
@@ -1611,6 +1954,13 @@ export const TOOLS = [
     annotations: READ_ANNOTATIONS,
   },
   {
+    name: "agenda_farol",
+    description:
+      "Lê o farol do painel (profiles.farol_prefs): ritmo (lento|normal|rapido), amplitude (baixa|media|alta), brilho (suave|normal|intenso), motivo e updatedAt, além dos valores aceitos. Use com agenda_stats (produtividade e humor) para decidir como a Musa deve ajustar o farol.",
+    inputSchema: { type: "object", properties: {} },
+    annotations: READ_ANNOTATIONS,
+  },
+  {
     name: "agenda_add_task",
     description: "Cria uma tarefa (note) para um dia. Exige confirm=true (ou dry_run=true).",
     inputSchema: {
@@ -1685,6 +2035,49 @@ export const TOOLS = [
         dry_run: { type: "boolean" },
       },
       required: ["image_url", "confirm"],
+    },
+    annotations: WRITE_ANNOTATIONS,
+  },
+  {
+    name: "agenda_schedule_project_task",
+    description:
+      "Define, muda ou remove a data de uma tarefa de projeto (item do backlog com project_id) sem duplicar: usa a nota agendada ligada por source_id = task_id, move também as subtarefas e reaproveita/religa nota órfã do mesmo projeto e texto; remove duplicatas antigas. Identifica a tarefa por task_id ou por project_id/project_name + text. date em YYYY-MM-DD; vazio ou null remove a data. Exige confirm=true (ou dry_run=true).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        task_id: { type: "string", description: "Id do item de backlog da tarefa do projeto." },
+        project_id: { type: "string", description: "Id do projeto (opcional com task_id; use com text)." },
+        project_name: { type: "string", description: "Nome exato do projeto (alternativa a project_id)." },
+        text: { type: "string", description: "Texto da tarefa no backlog (alternativa a task_id, exige projeto)." },
+        date: {
+          type: ["string", "null"],
+          description: "YYYY-MM-DD; string vazia ou null remove a data da tarefa.",
+        },
+        confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
+      },
+      required: ["date", "confirm"],
+    },
+    annotations: WRITE_ANNOTATIONS,
+  },
+  {
+    name: "agenda_set_farol",
+    description:
+      "Ajusta o farol do painel (profiles.farol_prefs) para a Musa refletir produtividade, humor ou contexto: ritmo (lento|normal|rapido), amplitude (baixa|media|alta), brilho (suave|normal|intenso) e motivo (texto curto, até 280 caracteres). Campos são opcionais e parciais; o app lê o valor e aplica a animação sem recarregar. Exige confirm=true (ou dry_run=true).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ritmo: { type: "string", enum: FAROL_OPTIONS.ritmo },
+        amplitude: { type: "string", enum: FAROL_OPTIONS.amplitude },
+        brilho: { type: "string", enum: FAROL_OPTIONS.brilho },
+        motivo: {
+          type: "string",
+          description: "Motivo curto (até 280 caracteres), ex.: \"Semana intensa, humor animado\".",
+        },
+        confirm: { type: "boolean" },
+        dry_run: { type: "boolean" },
+      },
+      required: ["confirm"],
     },
     annotations: WRITE_ANNOTATIONS,
   },
@@ -1923,6 +2316,28 @@ export async function callTool(name, args = {}) {
       return loadDaySummary(args.date || todayLocal());
     }
 
+    case "agenda_farol": {
+      const userId = ENV_USER_ID || (await resolveUserId());
+      const rows = await rest("profiles", {
+        method: "GET",
+        query: buildQuery("profiles", {
+          filters: { id: userId },
+          select: "id,farol_prefs",
+          limit: 1,
+        }),
+      });
+      if (!rows || rows.length === 0) {
+        throw new Error(`Perfil ${userId} não encontrado.`);
+      }
+      return {
+        user_id: userId,
+        farol: parseFarolPrefs(rows[0].farol_prefs),
+        opcoes: FAROL_OPTIONS,
+        dica:
+          "Use agenda_stats para olhar produtividade e humor recentes antes de ajustar; motivo é um texto curto para registrar o porquê.",
+      };
+    }
+
     case "agenda_project": {
       if (!args.id && !args.name) throw new Error("Informe id ou name do projeto.");
       const filter = args.id ? { id: args.id } : { name: args.name };
@@ -1968,7 +2383,7 @@ export async function callTool(name, args = {}) {
       );
       return {
         project,
-        tasks,
+        tasks: attachProjectTaskSchedules(tasks, scheduledNotes),
         scheduled_notes: scheduledNotes,
         routines: projectRoutines,
         progress: computeProjectProgress(tasks),
@@ -2127,6 +2542,257 @@ export async function callTool(name, args = {}) {
       return updated;
     }
 
+    case "agenda_schedule_project_task": {
+      const targetDate = normalizeScheduleDate(args.date);
+      if (!args.task_id && !(typeof args.text === "string" && args.text.trim())) {
+        throw new Error(
+          "Informe task_id ou text (com project_id/project_name) da tarefa de projeto.",
+        );
+      }
+
+      let task = null;
+      let projectTasks = [];
+      if (args.task_id) {
+        const taskRows = await rest("backlog", {
+          method: "GET",
+          query: buildQuery("backlog", {
+            filters: await scopedFilters("backlog", { id: args.task_id }),
+            limit: 1,
+          }),
+        });
+        if (!taskRows || taskRows.length === 0) {
+          throw new Error(`Tarefa ${args.task_id} não encontrada no backlog.`);
+        }
+        task = taskRows[0];
+        if (!task.project_id) {
+          throw new Error(
+            "A tarefa não pertence a um projeto; só tarefas de projeto podem receber data.",
+          );
+        }
+        projectTasks = await restAll("backlog", {
+          filters: await scopedFilters("backlog", { project_id: task.project_id }),
+          order: "order.asc,created_at.asc",
+          maxRows: 5000,
+        });
+      } else {
+        if (!args.project_id && !args.project_name) {
+          throw new Error(
+            "Informe project_id ou project_name junto com text (ou use task_id).",
+          );
+        }
+        let project = null;
+        if (args.project_id) {
+          const projectRows = await rest("projects", {
+            method: "GET",
+            query: buildQuery("projects", {
+              filters: await scopedFilters("projects", { id: args.project_id }),
+              limit: 1,
+            }),
+          });
+          project = projectRows?.[0] ?? null;
+          if (!project) throw new Error(`Projeto não encontrado: ${args.project_id}`);
+        } else {
+          project = await fetchScopedProject({ project_name: args.project_name });
+        }
+        projectTasks = await restAll("backlog", {
+          filters: await scopedFilters("backlog", { project_id: project.id }),
+          order: "order.asc,created_at.asc",
+          maxRows: 5000,
+        });
+        task = resolveBacklogTask(projectTasks, { text: args.text });
+        if (!task.project_id) task.project_id = project.id;
+      }
+
+      const liveTaskIds = projectTasks.map((item) => item.id);
+      const parentSelect =
+        "id,date,text,parent_id,project_id,source_id,order,completed,completed_at";
+      const parentsByProject = await restAll("notes", {
+        filters: await scopedFilters("notes", {
+          project_id: task.project_id,
+          parent_id: null,
+        }),
+        select: parentSelect,
+        order: "date.asc,order.asc",
+      });
+      const parentsBySource = await restAll("notes", {
+        filters: await scopedFilters("notes", {
+          source_id: task.id,
+          parent_id: null,
+        }),
+        select: parentSelect,
+        order: "date.asc,order.asc",
+      });
+      const parentById = new Map();
+      for (const note of [...parentsByProject, ...parentsBySource]) {
+        parentById.set(note.id, note);
+      }
+      const parentNotes = [...parentById.values()];
+      const { candidates } = findProjectTaskScheduleCandidates({
+        task,
+        liveTaskIds,
+        parentNotes,
+      });
+
+      let childNotes = [];
+      const candidateIds = candidates.map((note) => note.id);
+      if (candidateIds.length) {
+        childNotes = await restAll("notes", {
+          filters: await scopedFilters("notes", { parent_id: candidateIds }),
+          select: "id,date,text,parent_id,project_id,source_id,order,completed",
+          order: "order.asc",
+          maxRows: 5000,
+        });
+      }
+
+      let nextOrder = 0;
+      if (targetDate && candidates.length === 0) {
+        const dateNotes =
+          (await rest("notes", {
+            method: "GET",
+            query: buildQuery("notes", {
+              filters: await scopedFilters("notes", { date: targetDate }),
+              select: "order",
+              limit: 500,
+            }),
+          })) ?? [];
+        nextOrder = dateNotes.reduce((max, note) => {
+          const value = Number(note.order);
+          return Number.isFinite(value) ? Math.max(max, value) : max;
+        }, -1) + 1;
+      }
+
+      const plan = planProjectTaskSchedule({
+        task,
+        date: targetDate,
+        liveTaskIds,
+        parentNotes,
+        childNotes,
+        newParentId: randomUUID(),
+        newChildIds: Array.from({ length: taskSubtaskCount(task) }, () => randomUUID()),
+        order: nextOrder,
+      });
+
+      if (args.dry_run === true) {
+        return { dry_run: true, table: "notes", ...plan };
+      }
+      requireWrite(args.confirm);
+      const userId = ENV_USER_ID || (await resolveUserId());
+
+      if (plan.parent_insert) {
+        await restWrite("notes", {
+          method: "POST",
+          body: { ...plan.parent_insert, user_id: userId },
+          prefer: "return=representation",
+        });
+      }
+      if (plan.child_inserts.length) {
+        await restWrite("notes", {
+          method: "POST",
+          body: plan.child_inserts.map((child) => ({ ...child, user_id: userId })),
+          prefer: "return=representation",
+        });
+      }
+      for (const update of plan.child_updates) {
+        await restWrite("notes", {
+          method: "PATCH",
+          query: buildQuery("notes", { filters: { id: update.id } }),
+          body: update.data,
+          prefer: "return=representation",
+        });
+      }
+      if (plan.parent_update) {
+        await restWrite("notes", {
+          method: "PATCH",
+          query: buildQuery("notes", { filters: { id: plan.parent_update.id } }),
+          body: plan.parent_update.data,
+          prefer: "return=representation",
+        });
+      }
+      if (plan.delete_child_ids.length) {
+        await rest("notes", {
+          method: "DELETE",
+          query: buildQuery("notes", { filters: { id: plan.delete_child_ids } }),
+          prefer: "return=representation",
+        });
+      }
+      if (plan.delete_parent_ids.length) {
+        await rest("notes", {
+          method: "DELETE",
+          query: buildQuery("notes", { filters: { id: plan.delete_parent_ids } }),
+          prefer: "return=representation",
+        });
+      }
+
+      appendLog({
+        action: "schedule_project_task",
+        table: "notes",
+        id: plan.note_id,
+        task_id: task.id,
+        date: plan.date,
+        plan_action: plan.action,
+        deleted: plan.delete_parent_ids,
+      });
+      return {
+        action: plan.action,
+        task_id: task.id,
+        task_text: task.text,
+        project_id: plan.project_id,
+        date: plan.date,
+        note_id: plan.note_id,
+        children: plan.children,
+        relinked_from: plan.relinked_from,
+        removed_duplicate_parent_ids: plan.delete_parent_ids,
+        removed_duplicate_child_ids: plan.delete_child_ids,
+      };
+    }
+
+    case "agenda_set_farol": {
+      if (args.dry_run === true) {
+        const preview = resolveFarolPrefsUpdate(DEFAULT_FAROL_PREFS, args);
+        return {
+          dry_run: true,
+          action: "update",
+          table: "profiles",
+          id: ENV_USER_ID || cachedUserId || "<resolvido automaticamente>",
+          farol_prefs: preview,
+          observacao:
+            "Preview sobre os valores padrão; com confirm=true os campos não enviados mantêm o valor atual do perfil.",
+        };
+      }
+      resolveFarolPrefsUpdate(DEFAULT_FAROL_PREFS, args);
+      requireWrite(args.confirm);
+      const userId = ENV_USER_ID || (await resolveUserId());
+      const currentRows = await rest("profiles", {
+        method: "GET",
+        query: buildQuery("profiles", {
+          filters: { id: userId },
+          select: "id,farol_prefs",
+          limit: 1,
+        }),
+      });
+      if (!currentRows || currentRows.length === 0) {
+        throw new Error(`Perfil ${userId} não encontrado.`);
+      }
+      const now = new Date().toISOString();
+      const next = resolveFarolPrefsUpdate(currentRows[0].farol_prefs, args, now);
+      const rows = await rest("profiles", {
+        method: "PATCH",
+        query: buildQuery("profiles", { filters: { id: userId } }),
+        body: { farol_prefs: next, updated_at: now },
+        prefer: "return=representation",
+      });
+      appendLog({
+        action: "update",
+        table: "profiles",
+        id: userId,
+        fields: ["farol_prefs"],
+      });
+      return {
+        farol: next,
+        row: rows?.[0] ?? null,
+      };
+    }
+
     case "agenda_toggle_task": {
       if (args.dry_run === true) {
         return {
@@ -2196,8 +2862,10 @@ Regras:
 - Use agenda_schema antes de montar filtros ou escritas se não souber as colunas/formatos.
 - Leituras são livres: agenda_day (ou agenda_today) para o dia mastigado, agenda_project para um projeto, agenda_stats para estatísticas prontas (tarefas, rotinas, palavras, fases da lua e humor por período), agenda_search_all para busca global, além de agenda_list/get/search.
 - Em agenda_list use sempre fields com só as colunas necessárias, filtros e limit baixo; nunca puxe tabelas inteiras. Prefira agenda_day/agenda_today/agenda_project/search_all quando couber.
-- Projetos: agenda_create_project cria; agenda_update_project edita name/description/area/color/image_url/archived/order por id ou project_name; agenda_set_project_image define ou remove a foto de capa (image_url http(s); vazio volta à capa da cor). Use agenda_project para o projeto mastigado (tarefas, notas agendadas, rotinas e progresso).
-- TODA escrita (create/update/delete/add_task/toggle_task/create_project/update_project/set_project_image) exige confirm=true. Para pré-visualizar sem gravar, chame com dry_run=true (sem confirm=true), mostre ao usuário o resultado e só então repita com confirm=true.
+- Projetos: agenda_create_project cria; agenda_update_project edita name/description/area/color/image_url/archived/order por id ou project_name; agenda_set_project_image define ou remove a foto de capa (image_url http(s); vazio volta à capa da cor). Use agenda_project para o projeto mastigado (tarefas, notas agendadas, rotinas e progresso; cada tarefa traz scheduled_date).
+- Datas de tarefas de projeto: use SEMPRE agenda_schedule_project_task (task_id ou project_name/project_id + text; date YYYY-MM-DD, vazio/null remove). A ferramenta cria/move a note agendada ligada por source_id = backlog.id, move as subtarefas junto e reaproveita nota órfã do mesmo projeto/texto em vez de duplicar. O backlog não tem coluna date; nunca recrie a tarefa nem crie outra note para "agendar" uma tarefa existente.
+- Farol do painel (oscilação da luz do farol): agenda_farol lê o valor atual (ritmo lento|normal|rapido, amplitude baixa|media|alta, brilho suave|normal|intenso, motivo, updatedAt) e agenda_set_farol altera campos parciais com motivo curto. Use agenda_stats (produtividade e humor) para decidir o ajuste; o app lê profiles.farol_prefs e aplica a animação sozinho, sem recarregar.
+- TODA escrita (create/update/delete/add_task/toggle_task/schedule_project_task/create_project/update_project/set_project_image/set_farol) exige confirm=true. Para pré-visualizar sem gravar, chame com dry_run=true (sem confirm=true), mostre ao usuário o resultado e só então repita com confirm=true.
 - "Hoje" segue America/Sao_Paulo.
 - Não invente ids nem user_id; o servidor resolve o usuário automaticamente.
 - Para editar código do app, use as ferramentas de arquivo normais e leia AGENTS.md / docs/AGENT_RECIPES.md; estas ferramentas são só para DADOS.`;
