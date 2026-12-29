@@ -417,10 +417,10 @@ test("palmeiras na areia balançam com paleta própria e pausam juntas", () => {
     "brilho do tronco precisa ser recortado pelo tronco",
   );
 
-  // Palmeiras em primeiro plano com um terço do tamanho anterior: bases um
+  // Palmeiras em primeiro plano com metade do tamanho anterior: bases um
   // pouco abaixo da borda inferior e tamanhos diferentes entre as duas.
-  assert.match(tsx, /x:\s*4,\s*y:\s*200,\s*scale:\s*0\.51/);
-  assert.match(tsx, /x:\s*410,\s*y:\s*201,\s*scale:\s*0\.47/);
+  assert.match(tsx, /x:\s*4,\s*y:\s*208,\s*scale:\s*0\.76/);
+  assert.match(tsx, /x:\s*410,\s*y:\s*210,\s*scale:\s*0\.71/);
   assert.doesNotMatch(tsx, /mirror/);
 
   assert.match(artCss, /@keyframes panel-greeting-palm-sway/);
