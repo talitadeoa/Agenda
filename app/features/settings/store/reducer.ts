@@ -18,6 +18,11 @@ export function settingsReducer(
         darkTheme: action.payload.darkTheme,
         themePrefsUpdatedAt: action.payload.updatedAt,
       };
+    case "settings/setFarolPrefs":
+      return {
+        ...state,
+        farolPrefs: action.payload,
+      };
     case "settings/setCheckboxStyle":
       return {
         ...state,

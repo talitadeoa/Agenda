@@ -18,6 +18,19 @@ export interface ThemePrefs {
   updatedAt: string | null;
 }
 
+export type FarolRitmo = "lento" | "normal" | "rapido";
+export type FarolAmplitude = "baixa" | "media" | "alta";
+export type FarolBrilho = "suave" | "normal" | "intenso";
+
+/** Preferências do farol do painel, ajustáveis pela Muse via MCP. */
+export interface FarolPrefs {
+  ritmo: FarolRitmo;
+  amplitude: FarolAmplitude;
+  brilho: FarolBrilho;
+  motivo: string;
+  updatedAt: string | null;
+}
+
 export interface ThemeOption {
   id: ThemeName;
   label: string;

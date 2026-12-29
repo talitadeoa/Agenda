@@ -1518,12 +1518,12 @@
   0%,
   100% {
     opacity: 0.62;
-    transform: scale(0.88);
+    transform: scale(var(--panel-beacon-pulse-min, 0.88));
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(var(--panel-beacon-pulse-max, 1.08));
   }
 }
 
@@ -1531,22 +1531,26 @@
   0%,
   100% {
     opacity: 1;
-    transform: scaleX(1.16) rotate(4deg);
+    transform: scaleX(var(--panel-beacon-sweep-expand, 1.16))
+      rotate(var(--panel-beacon-sweep-angle, 4deg));
   }
 
   25% {
     opacity: 0.34;
-    transform: scaleX(0.68) rotate(1.5deg);
+    transform: scaleX(var(--panel-beacon-sweep-mid, 0.68))
+      rotate(var(--panel-beacon-sweep-angle-mid, 1.5deg));
   }
 
   50% {
     opacity: 0.06;
-    transform: scaleX(0.18) rotate(-4deg);
+    transform: scaleX(var(--panel-beacon-sweep-collapse, 0.18))
+      rotate(var(--panel-beacon-sweep-angle-neg, -4deg));
   }
 
   75% {
     opacity: 0.3;
-    transform: scaleX(0.64) rotate(-1.5deg);
+    transform: scaleX(var(--panel-beacon-sweep-return, 0.64))
+      rotate(var(--panel-beacon-sweep-angle-neg-mid, -1.5deg));
   }
 }
 
@@ -1554,22 +1558,26 @@
   0%,
   100% {
     opacity: 0.06;
-    transform: scaleX(0.18) rotate(-4deg);
+    transform: scaleX(var(--panel-beacon-sweep-collapse, 0.18))
+      rotate(var(--panel-beacon-sweep-angle-neg, -4deg));
   }
 
   25% {
     opacity: 0.3;
-    transform: scaleX(0.64) rotate(-1.5deg);
+    transform: scaleX(var(--panel-beacon-sweep-return, 0.64))
+      rotate(var(--panel-beacon-sweep-angle-neg-mid, -1.5deg));
   }
 
   50% {
     opacity: 1;
-    transform: scaleX(1.16) rotate(4deg);
+    transform: scaleX(var(--panel-beacon-sweep-expand, 1.16))
+      rotate(var(--panel-beacon-sweep-angle, 4deg));
   }
 
   75% {
     opacity: 0.34;
-    transform: scaleX(0.68) rotate(1.5deg);
+    transform: scaleX(var(--panel-beacon-sweep-mid, 0.68))
+      rotate(var(--panel-beacon-sweep-angle-mid, 1.5deg));
   }
 }
 
@@ -1577,24 +1585,24 @@
   0%,
   100% {
     opacity: 0.55;
-    transform: scale(0.86);
+    transform: scale(var(--panel-beacon-glow-min, 0.86));
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.12);
+    transform: scale(var(--panel-beacon-glow-max, 1.12));
   }
 }
 
 @keyframes panel-greeting-beacon-reflection {
   from {
     opacity: 0.35;
-    transform: scaleX(0.72);
+    transform: scaleX(var(--panel-beacon-reflection-min, 0.72));
   }
 
   to {
     opacity: 1;
-    transform: scaleX(1.12);
+    transform: scaleX(var(--panel-beacon-reflection-max, 1.12));
   }
 }
 
@@ -1932,11 +1940,14 @@
   fill: var(--panel-art-lantern);
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: panel-greeting-beacon-pulse 7.2s var(--ease-in-out) infinite;
+  filter: brightness(var(--panel-beacon-intensity, 1));
+  animation: panel-greeting-beacon-pulse
+    var(--panel-beacon-pulse-duration, 7.2s) var(--ease-in-out) infinite;
 }
 
 .panel-greeting-art-beacon-beams {
   opacity: var(--panel-beacon-beam-peak, 0.1);
+  filter: brightness(var(--panel-beacon-intensity, 1));
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 
@@ -1959,8 +1970,9 @@
   opacity: 0.55;
   transform-box: fill-box;
   transform-origin: 100% 50%;
-  animation: panel-greeting-beacon-sweep-left 7.2s
-    cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation: panel-greeting-beacon-sweep-left
+    var(--panel-beacon-sweep-duration, 7.2s) cubic-bezier(0.37, 0, 0.63, 1)
+    infinite;
 }
 
 .panel-greeting-art-beacon-beam--right {
@@ -1970,13 +1982,15 @@
 
 .panel-greeting-art-beacon-glow {
   opacity: var(--panel-beacon-glow-peak, 0.24);
+  filter: brightness(var(--panel-beacon-intensity, 1));
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 
 .panel-greeting-art-beacon-halo {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: panel-greeting-beacon-glow 7.2s var(--ease-in-out) infinite;
+  animation: panel-greeting-beacon-glow
+    var(--panel-beacon-glow-duration, 7.2s) var(--ease-in-out) infinite;
 }
 
 .panel-greeting-art-beacon-halo-stop-core {
@@ -1996,6 +2010,7 @@
 
 .panel-greeting-art-beacon-reflections {
   opacity: var(--panel-beacon-reflection-peak, 0.2);
+  filter: brightness(var(--panel-beacon-intensity, 1));
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 
@@ -2004,8 +2019,9 @@
   opacity: 0.72;
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: panel-greeting-beacon-reflection 3.6s var(--ease-in-out)
-    infinite alternate;
+  animation: panel-greeting-beacon-reflection
+    var(--panel-beacon-reflection-a-duration, 3.6s) var(--ease-in-out) infinite
+    alternate;
 }
 
 .panel-greeting-art-beacon-reflection--a {
@@ -2013,12 +2029,12 @@
 }
 
 .panel-greeting-art-beacon-reflection--b {
-  animation-duration: 2.9s;
+  animation-duration: var(--panel-beacon-reflection-b-duration, 2.9s);
   animation-delay: -1.5s;
 }
 
 .panel-greeting-art-beacon-reflection--c {
-  animation-duration: 4.1s;
+  animation-duration: var(--panel-beacon-reflection-c-duration, 4.1s);
   animation-delay: -2.3s;
 }
 

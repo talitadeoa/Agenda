@@ -17,7 +17,14 @@ import {
   resolveThemeSelection,
   toggleThemeSlot,
 } from "@shared/constants/themes";
+import {
+  DEFAULT_FAROL_PREFS,
+  FAROL_PREFS_STORAGE_KEY,
+  isSameFarolPrefs,
+  parseFarolPrefs,
+} from "@shared/constants/farol";
 import { themePrefsRemote } from "@api/themePrefs";
+import { farolPrefsRemote } from "@api/farolPrefs";
 import { useAuth } from "@core/auth";
 import {
   THEME_PREFS_STORAGE_KEY,
@@ -38,6 +45,7 @@ import {
   selectCalendarRange,
   selectCheckboxStyle,
   selectDarkTheme,
+  selectFarolPrefs,
   selectLightTheme,
   selectPrimaryView,
   selectShowMoonPhase,
@@ -99,6 +107,9 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
       const theme = inBrowser
         ? resolveThemeSelection(themePrefs)
         : storedTheme.theme;
+      const farolPrefs = inBrowser
+        ? parseFarolPrefs(localStorage.getItem(FAROL_PREFS_STORAGE_KEY))
+        : DEFAULT_FAROL_PREFS;
 
       return {
         ...initialSettingsState,
@@ -108,6 +119,7 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
         darkTheme: themePrefs.darkTheme,
         themePrefsUpdatedAt: themePrefs.updatedAt,
         theme,
+        farolPrefs,
       };
     },
   );
@@ -118,6 +130,7 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
   const primaryView = selectPrimaryView(state);
   const showMoonPhase = selectShowMoonPhase(state);
   const calendarRange = selectCalendarRange(state);
+  const farolPrefs = selectFarolPrefs(state);
 
   const stateRef = useRef(state);
   const themeInitializedRef = useRef(false);
@@ -266,6 +279,52 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
     };
   }, [userId]);
 
+  // O farol é ajustado pela Musa via MCP em `profiles.farol_prefs`. O app
+  // carrega no login e consulta periodicamente (e ao voltar para a aba) para
+  // refletir a mudança sem recarregar a página.
+  const farolSyncedUserRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!userId || !farolPrefsRemote.isAvailable()) {
+      farolSyncedUserRef.current = null;
+      return;
+    }
+    if (farolSyncedUserRef.current === userId) return;
+    farolSyncedUserRef.current = userId;
+
+    let active = true;
+    const sync = async () => {
+      const remote = await farolPrefsRemote.load(userId);
+      if (!active || !remote) return;
+      if (isSameFarolPrefs(stateRef.current.farolPrefs, remote)) return;
+      dispatch(settingsActions.setFarolPrefs(remote));
+    };
+    const syncIfVisible = () => {
+      if (document.visibilityState === "visible") void sync();
+    };
+
+    void sync();
+    const intervalId = window.setInterval(syncIfVisible, 60_000);
+    document.addEventListener("visibilitychange", syncIfVisible);
+    window.addEventListener("focus", syncIfVisible);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", syncIfVisible);
+      window.removeEventListener("focus", syncIfVisible);
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        FAROL_PREFS_STORAGE_KEY,
+        JSON.stringify(farolPrefs),
+      );
+    } catch {
+      // ignore localStorage failures
+    }
+  }, [farolPrefs]);
+
   // O tema aplicado é sempre derivado do que o usuário escolheu: um slot só
   // fica fixo, os dois alternam com o sol.
   useEffect(() => {
@@ -330,6 +389,7 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
       setShowMoonPhase,
       calendarRange,
       setCalendarRange,
+      farolPrefs,
     }),
     [
       theme,
@@ -345,6 +405,7 @@ export function UiSettingsProvider({ children }: UiSettingsProviderProps) {
       setShowMoonPhase,
       calendarRange,
       setCalendarRange,
+      farolPrefs,
     ],
   );
 

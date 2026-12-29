@@ -6,6 +6,7 @@ create table profiles (
   id uuid references auth.users not null primary key,
   username text,
   theme_prefs jsonb, -- { lightTheme, darkTheme, updatedAt } escolhidos pelo usuário
+  farol_prefs jsonb, -- { ritmo, amplitude, brilho, motivo, updatedAt } do farol do painel
   updated_at timestamp with time zone,
   
   constraint username_length check (char_length(username) >= 3)

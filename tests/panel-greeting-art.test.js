@@ -997,7 +997,27 @@ test("farol tem feixe oscilante, reflexo e luz própria por período", () => {
   );
   assert.match(
     artCss,
-    /\.panel-greeting-art-beacon\s*\{[^}]*animation:\s*panel-greeting-beacon-pulse 7\.2s/,
+    /\.panel-greeting-art-beacon\s*\{[^}]*animation:\s*panel-greeting-beacon-pulse\s+var\(--panel-beacon-pulse-duration,\s*7\.2s\)/,
+  );
+  assert.match(
+    artCss,
+    /@keyframes panel-greeting-beacon-pulse[\s\S]*?var\(--panel-beacon-pulse-min/,
+  );
+  assert.match(
+    artCss,
+    /@keyframes panel-greeting-beacon-sweep-left[\s\S]*?var\(--panel-beacon-sweep-expand/,
+  );
+  assert.match(
+    artCss,
+    /@keyframes panel-greeting-beacon-glow[\s\S]*?var\(--panel-beacon-glow-min/,
+  );
+  assert.match(
+    artCss,
+    /@keyframes panel-greeting-beacon-reflection[\s\S]*?var\(--panel-beacon-reflection-min/,
+  );
+  assert.match(
+    artCss,
+    /\.panel-greeting-art-beacon\s*\{[^}]*filter:\s*brightness\(var\(--panel-beacon-intensity/,
   );
 
   for (const selector of [

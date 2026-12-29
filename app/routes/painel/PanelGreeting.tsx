@@ -4,6 +4,7 @@ import {
   computeMoonSkyRoute,
   type MoonSkyWindow,
 } from "@api/lunar";
+import { useFarolPrefs } from "@features/settings";
 import { formatDateForURL } from "@shared/utils/dateUtils";
 import { resolvePanelQuote } from "./dailyQuote";
 import { PanelGreetingArt } from "./PanelGreetingArt";
@@ -40,6 +41,7 @@ function storeQuoteIndex(index: number): void {
 }
 
 export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
+  const farolPrefs = useFarolPrefs();
   const [now, setNow] = useState(() => new Date());
   const [quoteIndex, setQuoteIndex] = useState(() => readQuoteIndex());
   const [moonRoute, setMoonRoute] = useState<readonly MoonSkyWindow[] | null>(
@@ -117,6 +119,7 @@ export function PanelGreeting({ displayName, date }: PanelGreetingProps) {
         moonIllumination={moon.illumination}
         moonWaxing={moon.waxing}
         moonRoute={moonRoute}
+        farolPrefs={farolPrefs}
       />
       <p className="panel-greeting-title">
         {greeting}

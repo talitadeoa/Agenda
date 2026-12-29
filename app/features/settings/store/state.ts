@@ -1,9 +1,11 @@
 import type {
   CalendarViewRange,
   CheckboxStyle,
+  FarolPrefs,
   PrimaryView,
   ThemeName,
 } from "@shared/types";
+import { DEFAULT_FAROL_PREFS } from "@shared/constants/farol";
 
 export interface SettingsState {
   theme: ThemeName;
@@ -14,6 +16,7 @@ export interface SettingsState {
   primaryView: PrimaryView;
   showMoonPhase: boolean;
   calendarRange: CalendarViewRange;
+  farolPrefs: FarolPrefs;
 }
 
 export const initialSettingsState: SettingsState = {
@@ -25,4 +28,5 @@ export const initialSettingsState: SettingsState = {
   primaryView: "notes",
   showMoonPhase: false,
   calendarRange: "month",
+  farolPrefs: DEFAULT_FAROL_PREFS,
 };

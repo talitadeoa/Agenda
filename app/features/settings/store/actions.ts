@@ -1,6 +1,7 @@
 import type {
   CalendarViewRange,
   CheckboxStyle,
+  FarolPrefs,
   PrimaryView,
   ThemeName,
   ThemePrefs,
@@ -10,6 +11,7 @@ import type { SettingsState } from "./state";
 export type SettingsAction =
   | { type: "settings/setTheme"; payload: ThemeName }
   | { type: "settings/setThemePrefs"; payload: ThemePrefs }
+  | { type: "settings/setFarolPrefs"; payload: FarolPrefs }
   | { type: "settings/setCheckboxStyle"; payload: CheckboxStyle }
   | { type: "settings/setPrimaryView"; payload: PrimaryView }
   | { type: "settings/setShowMoonPhase"; payload: boolean }
@@ -22,6 +24,9 @@ export const settingsActions = {
   },
   setThemePrefs(themePrefs: ThemePrefs): SettingsAction {
     return { type: "settings/setThemePrefs", payload: themePrefs };
+  },
+  setFarolPrefs(farolPrefs: FarolPrefs): SettingsAction {
+    return { type: "settings/setFarolPrefs", payload: farolPrefs };
   },
   setCheckboxStyle(checkboxStyle: CheckboxStyle): SettingsAction {
     return { type: "settings/setCheckboxStyle", payload: checkboxStyle };

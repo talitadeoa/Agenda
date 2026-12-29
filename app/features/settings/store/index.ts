@@ -32,4 +32,5 @@ export {
   selectShowMoonPhase,
   selectThemePrefs,
   selectThemePrefsUpdatedAt,
+  selectFarolPrefs,
 } from "./selectors";

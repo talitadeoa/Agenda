@@ -450,7 +450,11 @@ redireciona para `/painel`.
   entre 6h e 18h e a lua segue a rota real de nascer/pôr do dia selecionado
   (`computeMoonSkyRoute` + `resolvePanelSkyState`, com a fase de
   `resolvePanelMoonPath` e reflexo na água acompanhando o astro); o viewBox
-  acompanha a largura real do cartão para não cortar os astros. O céu tem paleta própria
+  acompanha a largura real do cartão para não cortar os astros. O farol tem
+  feixe oscilante, pulsação, halo e reflexos na água cujo ritmo, amplitude e
+  brilho vêm de `profiles.farol_prefs` (`resolveFarolVisual` converte em
+  variáveis CSS `--panel-beacon-*`; a Musa ajusta via `agenda_set_farol` no
+  MCP e o `UiSettingsProvider` relê o perfil no login e periodicamente). O céu tem paleta própria
   fixa por período (não segue o tema claro/escuro do app) e o texto da saudação
   troca de contraste junto, com animação ambiente suave desligada em
   `prefers-reduced-motion`),

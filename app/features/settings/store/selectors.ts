@@ -39,3 +39,7 @@ export function selectThemePrefs(state: SettingsState) {
 export function selectCalendarRange(state: SettingsState) {
   return state.calendarRange;
 }
+
+export function selectFarolPrefs(state: SettingsState) {
+  return state.farolPrefs;
+}

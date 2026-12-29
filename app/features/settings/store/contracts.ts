@@ -2,6 +2,7 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type {
   CalendarViewRange,
   CheckboxStyle,
+  FarolPrefs,
   PrimaryView,
   ThemeName,
 } from "@shared/types";
@@ -32,6 +33,7 @@ export interface UiSettingsContextValue {
   setShowMoonPhase: Dispatch<SetStateAction<boolean>>;
   calendarRange: CalendarViewRange;
   setCalendarRange: Dispatch<SetStateAction<CalendarViewRange>>;
+  farolPrefs: FarolPrefs;
 }
 
 export interface DataMaintenanceContextValue {

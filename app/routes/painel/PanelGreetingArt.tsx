@@ -8,6 +8,8 @@ import {
   type CSSProperties,
 } from "react";
 import { computePanelConstellationSky } from "@api/constellations";
+import { DEFAULT_FAROL_PREFS, resolveFarolVisual } from "@shared/constants/farol";
+import type { FarolPrefs } from "@shared/types";
 import type { PanelTimePeriod } from "./panelViewModel";
 import { projectPanelConstellationSky } from "./panelGreetingConstellations";
 import {
@@ -29,6 +31,7 @@ interface PanelGreetingArtProps {
   moonIllumination: number;
   moonWaxing: boolean;
   moonRoute?: readonly PanelMoonSkyWindow[] | null;
+  farolPrefs?: FarolPrefs;
 }
 
 const VIEWBOX_HEIGHT = 190;
@@ -207,6 +210,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
   moonIllumination,
   moonWaxing,
   moonRoute,
+  farolPrefs = DEFAULT_FAROL_PREFS,
 }: PanelGreetingArtProps) {
   const [containerRef, skyWidth] = useArtWidth();
 
@@ -241,6 +245,10 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
     () => projectPanelConstellationSky(constellationSky, skyWidth),
     [constellationSky, skyWidth],
   );
+  const farolStyle = useMemo(
+    () => resolveFarolVisual(farolPrefs) as CSSProperties,
+    [farolPrefs],
+  );
   const moonPath = resolvePanelMoonPath(
     MOON_RADIUS,
     moonIllumination,
@@ -269,6 +277,7 @@ export const PanelGreetingArt = memo(function PanelGreetingArt({
       ref={containerRef}
       className="panel-greeting-art"
       data-time={period}
+      style={farolStyle}
       aria-hidden="true"
     >
       <svg
