@@ -1693,4 +1693,55 @@
     border-color: var(--color-theme-accent-primary);
     background-color: var(--color-theme-surface-muted);
   }
+
+  /* Pílula de data e botões Páginas/Painel da topbar mobile adotam o Liquid
+     Button do laboratório — azulejo chapado com o acento preenchendo de
+     baixo para cima no hover/foco/active — em todos os temas. Fica fora do
+     @layer para vencer a textura de vidro em camada do mobile.css. */
+  [data-surface="glass"]
+    :is(.mobile-date-pill, .mobile-topbar-icon:not(.mobile-avatar-button)) {
+    border: 1px solid color-mix(
+      in srgb,
+      var(--color-theme-text-secondary) 24%,
+      transparent
+    );
+    background-color: var(--color-theme-bg-primary);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-theme-accent-primary) 42%, transparent),
+      color-mix(in srgb, var(--color-theme-accent-secondary) 28%, transparent)
+    );
+    background-repeat: no-repeat;
+    background-position: 50% 100%;
+    background-size: 100% 0%;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition:
+      background-size var(--duration-slow) var(--ease-out),
+      border-color var(--duration-normal) var(--ease-out),
+      color var(--duration-normal) var(--ease-out);
+  }
+
+  [data-surface="glass"]
+    :is(.mobile-date-pill, .mobile-topbar-icon:not(.mobile-avatar-button)):is(
+      :hover,
+      :focus-visible,
+      :active
+    ) {
+    border-color: color-mix(
+      in srgb,
+      var(--color-theme-text-secondary) 42%,
+      transparent
+    );
+    background-size: 100% 100%;
+    color: var(--color-theme-text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-surface="glass"]
+      :is(.mobile-date-pill, .mobile-topbar-icon:not(.mobile-avatar-button)) {
+      transition: none;
+    }
+  }
 }

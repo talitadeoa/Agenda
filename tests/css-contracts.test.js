@@ -412,3 +412,46 @@ test("botões do menu lateral mobile no escuro viram azulejos chapados", () => {
   // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
   assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
 });
+
+test("pílula de data e botões Páginas/Painel adotam o Liquid Button em todos os temas", () => {
+  const mobile = compactCss(loadCss("app/styles/mobile.css"));
+  const layerEnd = mobile.indexOf(
+    "Fica fora do @layer de propósito: o fundo de `.notes-container` em glass.css",
+  );
+  assert.notEqual(layerEnd, -1, "âncora do fim do @layer components não encontrada");
+
+  const selector =
+    /\[data-surface="glass"] :is\(\.mobile-date-pill, \.mobile-topbar-icon:not\(\.mobile-avatar-button\)\)/;
+  const rule = mobile.match(
+    new RegExp(`${selector.source} \\{([^}]*)\\}`),
+  );
+  assert.notEqual(rule, null, "regra do Liquid Button na topbar mobile ausente");
+
+  const body = rule[1];
+  assert.match(body, /background-color:\s*var\(--color-theme-bg-primary\);/);
+  assert.match(body, /background-image:\s*linear-gradient\(/);
+  assert.match(body, /background-size:\s*100% 0%;/);
+  assert.match(body, /box-shadow:\s*none;/);
+  assert.match(body, /backdrop-filter:\s*none;/);
+  assert.equal(
+    body.includes("--glass"),
+    false,
+    "a topbar com Liquid Button não deve carregar tokens de vidro",
+  );
+  assert.equal(
+    rule[0].includes("data-theme"),
+    false,
+    "a regra do Liquid Button vale para todos os temas, não só escuros",
+  );
+
+  const active = mobile.match(
+    new RegExp(
+      `${selector.source}:is\\( :hover, :focus-visible, :active \\) \\{([^}]*)\\}`,
+    ),
+  );
+  assert.notEqual(active, null, "estado de hover/foco/active do liquid ausente");
+  assert.match(active[1], /background-size:\s*100% 100%;/);
+
+  // Fora do @layer para vencer a textura de vidro em camada do mobile.css.
+  assert.equal(mobile.indexOf(rule[0]) > layerEnd, true);
+});
