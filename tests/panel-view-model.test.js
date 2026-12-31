@@ -407,7 +407,7 @@ test("tarefas: nota vazia em foco continua visível para receber edição", () =
   ]);
 });
 
-test("projetos no painel: só com tarefas visíveis, sem data e do dia selecionado (dia no topo), check e subtarefas", () => {
+test("projetos no painel: só tarefas abertas sem data ou de hoje (hoje no topo)", () => {
   const projects = [
     project({ id: "later", name: "Zeladoria", order: 2, color: 3, area: "Casa" }),
     project({
@@ -471,6 +471,7 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
     tasks,
     scheduleByTaskId,
     selectedDateStr: "2026-12-16",
+    todayDateStr: "2026-12-16",
   });
 
   assert.deepEqual(
@@ -507,18 +508,9 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
         subtaskCompleted: 1,
         subtaskTotal: 2,
       },
-      {
-        id: "s2",
-        text: "Tarefa 2",
-        completed: true,
-        isOnSelectedDate: false,
-        subtasks: [],
-        subtaskCompleted: 0,
-        subtaskTotal: 0,
-      },
     ],
-    completedTasks: 1,
-    totalTasks: 3,
+    completedTasks: 0,
+    totalTasks: 2,
   });
 
   assert.deepEqual(
@@ -533,13 +525,13 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
     tasks,
     scheduleByTaskId,
     selectedDateStr: "2026-12-17",
+    todayDateStr: "2026-12-16",
   });
   assert.deepEqual(
     otherDay[0].tasks.map((task) => [task.id, task.isOnSelectedDate]),
     [
-      ["s4", true],
+      ["s3", false],
       ["s1", false],
-      ["s2", false],
     ],
   );
 
@@ -548,11 +540,12 @@ test("projetos no painel: só com tarefas visíveis, sem data e do dia seleciona
     tasks,
     scheduleByTaskId,
     selectedDateStr: "2026-12-16",
+    todayDateStr: "2026-12-16",
     limit: 1,
   });
   assert.equal(limited[0].tasks.length, 1);
-  assert.equal(limited[0].completedTasks, 1);
-  assert.equal(limited[0].totalTasks, 3);
+  assert.equal(limited[0].completedTasks, 0);
+  assert.equal(limited[0].totalTasks, 2);
   assert.equal(limited[0].tasks[0].id, "s3");
   assert.equal(limited[1].tasks.length, 1);
   assert.equal(limited[1].completedTasks, 0);

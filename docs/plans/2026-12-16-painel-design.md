@@ -38,7 +38,7 @@ páginas fixadas.
 | **Pendências** (cartão recolhível abaixo das tarefas do dia) | lista única do backlog solto (concluir/editar/subtarefas/mover ou agendar para o dia selecionado) e **+ Tarefa** abaixo da última pendência | `useBacklog` + `useProjects` + `buildPanelPending` |
 | **Saudação** (coluna direita) | bom dia/boa tarde/boa noite + nome + data de hoje | `useAuth` + `resolvePanelGreeting` |
 | **Calendário semanal** | 7 dias, semana anterior/próxima, Hoje, destaque de hoje e do selecionado | `buildPanelWeekDays` + `shiftPanelWeek` |
-| **Projetos ativos** | projetos não arquivados com tarefas abertas na data, nome/cor/área, barra de progresso e seta que expande/recolhe as tarefas | `useProjects` + notas do dia + `buildPanelActiveProjects` |
+| **Projetos ativos** | projetos não arquivados com tarefas abertas sem data ou agendadas para hoje (tarefas de outros dias e concluídas ficam de fora), nome/cor/área, barra de progresso e seta que expande/recolhe as tarefas | `useProjects` + notas do dia + `buildPanelActiveProjects` |
 | **Humor** | emoji/nota de hoje e emoji mais frequente em 30 dias | `useDayMood` + `useDayMoodStats` + `buildPanelMood` |
 | **Páginas fixadas** | links discretos no rodapé para páginas `pinned` | `usePages` + `selectPanelPinnedPages` |
 

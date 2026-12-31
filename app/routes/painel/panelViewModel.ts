@@ -308,16 +308,16 @@ export interface PanelActiveProject {
 
 /**
  * Projetos ativos do painel. As tarefas vivem no backlog (`projectId`); a data
- * vem do mapa de notas agendadas (`sourceId`). O painel mostra só as tarefas
- * sem data e as agendadas para o dia selecionado — as de outros dias ficam
- * para o dia correspondente. As do dia selecionado aparecem primeiro e
- * destacadas.
+ * vem do mapa de notas agendadas (`sourceId`). O painel mostra só tarefas
+ * abertas sem data ou agendadas para hoje. As de hoje aparecem primeiro; as
+ * agendadas para outros dias e as concluídas ficam de fora.
  */
 export function buildPanelActiveProjects(params: {
   projects: Project[];
   tasks: BacklogItem[];
   scheduleByTaskId?: Record<string, { date: string } | undefined>;
   selectedDateStr?: string;
+  todayDateStr: string;
   limit?: number;
 }): PanelActiveProject[] {
   const {
@@ -325,17 +325,15 @@ export function buildPanelActiveProjects(params: {
     tasks,
     scheduleByTaskId = {},
     selectedDateStr = "",
+    todayDateStr,
     limit,
   } = params;
 
   const tasksByProject = new Map<string, BacklogItem[]>();
   for (const task of tasks) {
-    if (!task.projectId) continue;
+    if (!task.projectId || task.completed) continue;
     const scheduledDate = scheduleByTaskId[task.id]?.date;
-    const isOnSelectedDate = Boolean(
-      selectedDateStr && scheduledDate === selectedDateStr,
-    );
-    if (scheduledDate && !isOnSelectedDate) continue;
+    if (scheduledDate && scheduledDate !== todayDateStr) continue;
 
     const list = tasksByProject.get(task.projectId);
     if (list) list.push(task);
@@ -358,7 +356,7 @@ export function buildPanelActiveProjects(params: {
       const undatedTasks: BacklogItem[] = [];
       for (const task of projectTasks) {
         const scheduledDate = scheduleByTaskId[task.id]?.date;
-        if (scheduledDate === selectedDateStr && selectedDateStr) {
+        if (scheduledDate === todayDateStr) {
           dayTasks.push(task);
         } else {
           undatedTasks.push(task);
@@ -400,7 +398,7 @@ export function buildPanelActiveProjects(params: {
             subtaskTotal: subtasks.length,
           };
         }),
-        completedTasks: orderedTasks.filter((task) => task.completed).length,
+        completedTasks: 0,
         totalTasks: orderedTasks.length,
       };
     });
